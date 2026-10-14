@@ -61,3 +61,19 @@ a skill ledger. Link to a durable task or artifact and state only the reusable
 workflow lesson. If the canonical skill source is not writable or is outside the
 current task's scope, provide a compact suggested entry instead of creating a
 second ledger.
+
+## Shared engineering skills
+
+The generic eight-skill suite is installed once at user scope from repo-kit;
+its lock and update procedure live in the sibling checkout at
+`../repo-kit/docs/skill-suite.md`.
+The medical skills described above remain canonical here and keep their separate
+versions, evidence boundaries and installation mirrors.
+
+Resolve `GLOSSARY.md` to the relevant group contracts and domain terminology;
+resolve ADRs to consequential decisions in the owning group or architecture docs.
+`CODING_STANDARDS.md` maps to [coding style](coding-style.md),
+[CONTRIBUTING.md](../CONTRIBUTING.md) and the existing checks. `next-slice` reads
+the relevant group's goals and findings. `show-me` may explain engineering;
+medical interpretation uses the evidence skill and its pinned sources.
+Accepted decisions and launch authorizations retain their original scope.

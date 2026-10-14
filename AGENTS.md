@@ -65,3 +65,11 @@ Run `make check PYTHON=python3.12` after staging intended changes and before
 committing tooling. The artifact gate reads the Git index. Check a clean staged
 or committed tree when unrelated changes are present. Never delete raw evidence
 or regenerate historical freezes as part of hygiene.
+
+## Shared agent skills
+
+The generic suite is installed once for the user account from repo-kit.
+Read [local mappings](docs/skill-lifecycle.md#shared-engineering-skills) before using it.
+Keep project-specific skills and rules here. Accepted decisions remain settled;
+continue already-authorized work without repeated confirmation unless a material
+ambiguity remains. Retro and architecture surveys require explicit invocation.
