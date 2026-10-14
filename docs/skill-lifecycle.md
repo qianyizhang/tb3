@@ -64,7 +64,7 @@ second ledger.
 
 ## Shared engineering skills
 
-The generic eight-skill suite is installed once at user scope from repo-kit;
+The generic nine-skill suite is installed once at user scope from repo-kit;
 its lock and update procedure live in the sibling checkout at
 `../repo-kit/docs/skill-suite.md`.
 The medical skills described above remain canonical here and keep their separate
@@ -77,3 +77,8 @@ resolve ADRs to consequential decisions in the owning group or architecture docs
 the relevant group's goals and findings. `show-me` may explain engineering;
 medical interpretation uses the evidence skill and its pinned sources.
 Accepted decisions and launch authorizations retain their original scope.
+
+For completed slices, `finish-work` uses [governance](governance.md), the owning
+group contracts, and [artifact retention](artifact-retention.md). Run the existing
+staged-artifact gate for tooling changes. Frozen bytes and original scores remain
+historical evidence; a code correction does not reinstate invalidated findings.
