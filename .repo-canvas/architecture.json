@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "title": "tb3 · research to explanation",
+  "modules": [
+    {
+      "id": "repo",
+      "parent": null,
+      "name": "tb3 · research to explanation",
+      "kind": "system",
+      "summary": "A local research workbench: frame a question, run a declared condition, assess the evidence, explain the result and recover the work. This is a conceptual map, not an artifact inventory.",
+      "sources": [
+        "docs/architecture.md",
+        "docs/governance.md",
+        "docs/repository-layout.md"
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "groups",
+      "parent": "repo",
+      "name": "Research records",
+      "kind": "data",
+      "summary": "Questions, conditions, provenance and qualified conclusions. Groups own scientific meaning; datasets and discussions provide linked context.",
+      "sources": [
+        "src/tb3_medical/core.py",
+        "docs/status-vocabulary.md",
+        "datasets/README.md"
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "src",
+      "parent": "repo",
+      "name": "Workbench services",
+      "kind": "package",
+      "summary": "The med CLI dispatches validated operations. Core derives current state; workflow coordinates execution and collection.",
+      "sources": [
+        "pyproject.toml",
+        "src/tb3_medical/cli.py",
+        "src/tb3_medical/core.py",
+        "src/tb3_medical/workflow.py"
+      ],
+      "x": 360,
+      "y": 0
+    },
+    {
+      "id": "runtime",
+      "parent": "repo",
+      "name": "Declared external runtime",
+      "kind": "external",
+      "summary": "Harbor, Docker and the requested model execute explicitly authorized tasks. Solver inputs and evaluator references have separate access; raw outputs stay local.",
+      "sources": [
+        "src/tb3_medical/workflow.py",
+        "src/tb3_medical/harbor.py",
+        "docs/workflow.md",
+        "docs/research-design.md"
+      ],
+      "x": -3,
+      "y": 233
+    },
+    {
+      "id": "presentation",
+      "parent": "repo",
+      "name": "Read-only presentation",
+      "kind": "module",
+      "summary": "Python builds static workbench and Task Explorer pages from current records, source-linked briefs and group stories.",
+      "sources": [
+        "src/tb3_medical/presentation.py",
+        "presentation/README.md",
+        "presentation/EXPLAINERS.md"
+      ],
+      "x": 360,
+      "y": 230
+    },
+    {
+      "id": "exports",
+      "parent": "repo",
+      "name": "Recovery & exports",
+      "kind": "module",
+      "summary": "Pinned recipes, selected inputs and verified fresh destinations. Replay, packaging and qualification have different meanings.",
+      "sources": [
+        "src/tb3_medical/packaging.py",
+        "src/tb3_medical/task_package.py",
+        "src/tb3_medical/artifact_retention.py",
+        "docs/reproduce.md"
+      ],
+      "x": 0,
+      "y": 460
+    },
+    {
+      "id": "assurance",
+      "parent": "repo",
+      "name": "Quality & retained context",
+      "kind": "system",
+      "summary": "Offline and browser checks validate software contracts. Governance, current docs and retained history preserve ownership and provenance; checks do not establish clinical validity.",
+      "sources": [
+        "CONTRIBUTING.md",
+        "docs/governance.md",
+        "Makefile"
+      ],
+      "x": 360,
+      "y": 460
+    },
+    {
+      "id": "groups/questions",
+      "parent": "groups",
+      "name": "Questions & ideas",
+      "kind": "data",
+      "summary": "Enduring scientific questions, scoped ideas and actor-attributed decisions; decisions retain source and reopening context.",
+      "sources": [
+        "src/tb3_medical/core.py",
+        "docs/research-design.md"
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "datasets",
+      "parent": "groups",
+      "name": "Datasets & samples",
+      "kind": "data",
+      "summary": "Source/release records, sample receipts and access/reference limits. Experiments separately define transformations and solver visibility.",
+      "sources": [
+        "datasets/README.md",
+        "src/tb3_medical/datasets.py"
+      ],
+      "x": 360,
+      "y": 0
+    },
+    {
+      "id": "groups/experiments",
+      "parent": "groups",
+      "name": "Experiment conditions",
+      "kind": "data",
+      "summary": "Manifest and protocol identify the question, exact condition, task inputs and declared method/reproduction support.",
+      "sources": [
+        "src/tb3_medical/workflow.py",
+        "docs/research-design.md"
+      ],
+      "x": 0,
+      "y": 230
+    },
+    {
+      "id": "groups/findings",
+      "parent": "groups",
+      "name": "Evidence & conclusions",
+      "kind": "data",
+      "summary": "Attempts and evaluations retain what happened. Issues and scoped reviews qualify the conclusions; findings cite experiments without rewriting original outcomes.",
+      "sources": [
+        "src/tb3_medical/core.py",
+        "src/tb3_medical/evidence.py",
+        "docs/governance.md"
+      ],
+      "x": 360,
+      "y": 230
+    },
+    {
+      "id": "src/core",
+      "parent": "src",
+      "name": "Inspect & assess",
+      "kind": "module",
+      "summary": "The med CLI loads validated records and projects current state. Decisions, issues and reviews retain actor and source provenance; file storage is shared infrastructure.",
+      "sources": [
+        "src/tb3_medical/core.py",
+        "src/tb3_medical/vocabulary.json",
+        "src/tb3_medical/cli.py",
+        "src/tb3_medical/storage.py"
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "src/workflow",
+      "parent": "src",
+      "name": "Prepare → run → collect",
+      "kind": "module",
+      "summary": "Task validation, freezes, controls, launch receipts, no automatic retry, append-only collection and reproduction orchestration.",
+      "sources": [
+        "src/tb3_medical/workflow.py"
+      ],
+      "x": 360,
+      "y": 0
+    },
+    {
+      "id": "src/methods",
+      "parent": "src",
+      "name": "Methods & scoring",
+      "kind": "module",
+      "summary": "Explicit ExperimentMethod adapters for landmarks and task packages; group methods own task-specific science.",
+      "sources": [
+        "src/tb3_medical/methods.py",
+        "src/tb3_medical/scoring.py",
+        "src/tb3_medical/landmarks.py"
+      ],
+      "x": 0,
+      "y": 230
+    },
+    {
+      "id": "presentation/build",
+      "parent": "presentation",
+      "name": "Build & validate",
+      "kind": "module",
+      "summary": "Python composes records, catalogues and authored content into static pages. Python-owned contracts and verified frontend assets keep browser payloads consistent.",
+      "sources": [
+        "src/tb3_medical/presentation.py",
+        "src/tb3_medical/task_catalog.py",
+        "src/tb3_medical/task_briefs.py",
+        "src/tb3_medical/presentation_contracts.py",
+        "src/tb3_medical/frontend.py"
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "presentation/frontend",
+      "parent": "presentation",
+      "name": "Browse & learn",
+      "kind": "module",
+      "summary": "The read-only workbench and Task Explorer let readers find tasks, datasets and evidence. Browser navigation does not launch studies or write research decisions.",
+      "sources": [
+        "presentation/frontend/README.md",
+        "presentation/README.md"
+      ],
+      "x": 360,
+      "y": 0
+    },
+    {
+      "id": "presentation/stories",
+      "parent": "presentation",
+      "name": "Explain a capability",
+      "kind": "data",
+      "summary": "Group-owned briefs and stories explain inputs, methods and evidence. Shared teaching assets and media exports support those narratives; review retains source limits.",
+      "sources": [
+        "src/tb3_medical/explanation_stories.py",
+        "presentation/EXPLAINERS.md"
+      ],
+      "x": 0,
+      "y": 230
+    },
+    {
+      "id": "exports/package",
+      "parent": "exports",
+      "name": "Reproduce & package",
+      "kind": "module",
+      "summary": "Recover declared inputs, verify pinned bytes, replay saved outputs or build a fresh selected export. Replay, packaging and qualification remain distinct.",
+      "sources": [
+        "src/tb3_medical/task_package.py",
+        "docs/reproduce.md",
+        "src/tb3_medical/packaging.py"
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "exports/retention",
+      "parent": "exports",
+      "name": "Artifact retention",
+      "kind": "module",
+      "summary": "Bounded inventories, content-addressed recovery stores, verification and fresh restoration. Retirement is separately authorized.",
+      "sources": [
+        "src/tb3_medical/artifact_retention.py",
+        "docs/artifact-retention.md"
+      ],
+      "x": 360,
+      "y": 0
+    }
+  ],
+  "connections": [
+    {
+      "id": "link-1",
+      "from": "groups",
+      "to": "src",
+      "label": "loads & projects",
+      "description": "core.py discovers validated source records; project_records derives current state without altering source outcomes."
+    },
+    {
+      "id": "link-2",
+      "from": "src",
+      "to": "runtime",
+      "label": "authorized launch",
+      "description": "workflow.run validates controls and task bytes, records attempt identity, then invokes the declared Harbor executable."
+    },
+    {
+      "id": "link-3",
+      "from": "runtime",
+      "to": "groups",
+      "label": "collects observations",
+      "description": "harbor.py normalizes raw trials; workflow.collect appends evaluations bound to retained attempt/task identity."
+    },
+    {
+      "id": "link-4",
+      "from": "src",
+      "to": "presentation",
+      "label": "builds static views",
+      "description": "presentation.present uses core.projection plus group-owned content and verified frontend assets."
+    },
+    {
+      "id": "link-5",
+      "from": "groups",
+      "to": "presentation",
+      "label": "supplies stories",
+      "description": "Authored group stories, briefs and dataset records provide content and source provenance."
+    },
+    {
+      "id": "link-6",
+      "from": "src",
+      "to": "exports",
+      "label": "recovers & packages",
+      "description": "CLI dispatches bundle/export/retention services; each operation validates its own inputs."
+    },
+    {
+      "id": "link-7",
+      "from": "runtime",
+      "to": "exports",
+      "label": "selected evidence",
+      "description": "Only explicitly selected raw inputs enter a pinned export or recovery operation; missing artifacts are reported."
+    },
+    {
+      "id": "link-8",
+      "from": "assurance",
+      "to": "src",
+      "label": "checks contracts",
+      "description": "Make and offline tests validate software/record contracts without starting studies."
+    },
+    {
+      "id": "link-9",
+      "from": "groups/questions",
+      "to": "groups/experiments",
+      "label": "defines condition",
+      "description": "Ideas and decisions carry provenance; experiments declare the executable study condition."
+    },
+    {
+      "id": "link-10",
+      "from": "datasets",
+      "to": "groups/experiments",
+      "label": "pins sources",
+      "description": "Dataset links identify sources; experiment contracts own exact transformation and solver visibility."
+    },
+    {
+      "id": "link-17",
+      "from": "src/workflow",
+      "to": "src/methods",
+      "label": "selects adapter",
+      "description": "method_for chooses the declared supported method; adapters may call workflow for replay observations."
+    },
+    {
+      "id": "link-23",
+      "from": "presentation/stories",
+      "to": "presentation/build",
+      "label": "compiles content",
+      "description": "Compiler and brief loader bind source-linked narratives to generated views."
+    },
+    {
+      "id": "link-25",
+      "from": "presentation/build",
+      "to": "presentation/frontend",
+      "label": "ships static assets",
+      "description": "Generated HTML/JSON and verified bundles form a read-only browser surface."
+    },
+    {
+      "id": "research-evidence",
+      "from": "groups/experiments",
+      "to": "groups/findings",
+      "label": "yields qualified evidence",
+      "description": "Retained attempts, evaluations, issues and reviews support a scoped finding; they are details of the evidence lifecycle."
+    },
+    {
+      "id": "workflow-inspect",
+      "from": "src/core",
+      "to": "src/workflow",
+      "label": "dispatches operations",
+      "description": "The CLI dispatches explicit prepare, run, collect and recovery operations; projection reads stored state."
+    }
+  ],
+  "annotations": [
+    {
+      "id": "note-1",
+      "target": "repo",
+      "text": "Source-backed architecture review, 2026-10-20. This map shows responsibilities and data flow, not a complete import graph. Root scopes group concepts; positions and folder names do not establish scientific dependencies.",
+      "author": "agent"
+    },
+    {
+      "id": "note-2",
+      "target": "groups/findings",
+      "text": "Evidence rule: correcting code does not reinstate invalidated evidence; clinical/reference disputes remain under review.",
+      "author": "agent"
+    },
+    {
+      "id": "note-3",
+      "target": "runtime",
+      "text": "Access boundary: solver-visible inputs, evaluator references and oracle solutions must remain explicit and distinct.",
+      "author": "agent"
+    },
+    {
+      "id": "note-4",
+      "target": "presentation",
+      "text": "Read-only boundary: building or viewing the presentation does not execute studies or write research decisions.",
+      "author": "agent"
+    },
+    {
+      "id": "note-5",
+      "target": "exports",
+      "text": "Separate ownership: an explicitly handed-off export is independently maintained; draft packaging is not submission qualification.",
+      "author": "agent"
+    }
+  ]
+}

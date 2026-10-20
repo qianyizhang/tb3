@@ -13,6 +13,11 @@ evidence retention and ownership.
 
 [Coding style](coding-style.md) defines contract, validation and reuse rules.
 
+The [Repo Canvas map](../.repo-canvas/architecture.json) is a source-backed visual
+projection of these responsibilities, with nested scopes and source references.
+It is not an exhaustive import graph; this guide and the owning code define the
+contracts. Its annotations retain review limits and evidence boundaries.
+
 ## System map
 
 ```mermaid
