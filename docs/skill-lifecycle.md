@@ -64,7 +64,7 @@ second ledger.
 
 ## Shared engineering skills
 
-The generic nine-skill suite is installed once at user scope from repo-kit;
+The shared skill suite is installed once at user scope from repo-kit;
 its lock and update procedure live in the sibling checkout at
 `../repo-kit/docs/skill-suite.md`.
 The medical skills described above remain canonical here and keep their separate

@@ -1,5 +1,8 @@
 # tb3-medical collaboration
 
+Use `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`) and its practice guides
+when present; local contracts and checks below still apply.
+
 Read CONTRIBUTING.md and docs/governance.md. The closed interview investigation
 is historical; authorized medical capability research is the current purpose.
 Informative successes, source research, visual explanations and qualified partial
@@ -16,11 +19,12 @@ Use [architecture](docs/architecture.md) for component boundaries and the
   freeze, runtime and result writers. Stage explicit paths; make focused commits.
 - Start with `uv run med list QUERY`. Groups own their questions,
   ideas, decisions, methods, experiments, findings and presentation. Read the
-  group's AGENTS.md. Shared code belongs in src/tb3_medical and presentation.
+  group's AGENTS.md, group.json, idea decisions and experiment protocol.
+  Shared code belongs in src/tb3_medical and presentation.
 - For requests to use a seg tool, SAM or LiteMedSAM, start with
   [the segmentation rulebook](docs/segmentation-tools.md) and its solver skill.
   Colored overlays need legends with matching colors and line styles.
-- Capture substantive discussion findings and useful explanations in a concise
+- Capture substantive findings, explanations and blockers in a concise
   existing idea card or a new stable ID. Retain source task links, prior findings,
   visual references, decisions and reopening conditions. Append decisions with
   the actual actor; an assistant recommendation is not a user decision. Search
@@ -33,9 +37,14 @@ Use [architecture](docs/architecture.md) for component boundaries and the
 - Agents may invalidate reproduced technical defects with retained proof.
   Clinical/reference disputes stay under review pending appropriate adjudication.
   Do not infer population or causal claims from one exploratory comparison.
-- Historical probes are replay adapters and retained snapshots. Do not execute
-  their authoring modules on import; some mutate artifacts. New work uses group
-  experiments and the common CLI. No model run is implied by an idea or plan.
+- Keep preparation, model instructions and evaluator references separate. Group
+  instructions are authoring guidance, never automatic solver inputs.
+- Historical probes are replay adapters and retained snapshots. Never run their
+  preparation, launch or authoring modules to inspect metadata; some mutate artifacts.
+  New work uses group experiments, new task revisions and the common CLI.
+  An idea or plan does not authorize a model run.
+- Current viewers and measurements need native coordinates, source provenance
+  and a static fallback.
 
 ## Model launches
 
@@ -70,6 +79,5 @@ or regenerate historical freezes as part of hygiene.
 
 The generic suite is installed once for the user account from repo-kit.
 Read [local mappings](docs/skill-lifecycle.md#shared-engineering-skills) before using it.
-Keep project-specific skills and rules here. Accepted decisions remain settled;
-continue already-authorized work without repeated confirmation unless a material
-ambiguity remains. Retro and architecture surveys require explicit invocation.
+Keep project-specific skills and rules here. `retro` and
+`improve-codebase-architecture` require explicit invocation.

@@ -94,12 +94,9 @@ make presentation-check
 PLAYWRIGHT_CHANNEL=chromium make presentation-check
 ```
 
-The harness uses disposable profiles. On macOS, run browser-launching checks
-outside the restricted command sandbox with approval for that specific command.
-If startup reports a permission denial or immediate LaunchServices/WindowServer
-abort, stop unchanged retries and report verification as blocked. Headless mode
-and Chrome's `--no-sandbox` flag do not bypass that outer execution boundary.
-Do not use personal browser profiles or stop unrelated browsers.
+The harness uses disposable profiles. Before browser checks on this Mac, read
+`$CODEX_HOME/practices/macos-browser-testing.md`
+(default `~/.codex/practices/macos-browser-testing.md`) when present.
 
 Reports and screenshots go to `.local/presentation-qa/`, separate from the site.
 Override `PRESENTATION_OUTPUT` and `PRESENTATION_REPORTS` when needed. Ordinary
