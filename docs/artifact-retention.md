@@ -9,6 +9,10 @@ This guide defines the workflow implemented by `med artifacts` and the
 [govern-artifacts skill](../skills/govern-artifacts/SKILL.md). General ownership and
 retirement boundaries remain in [governance](governance.md).
 
+Disposable verification paperwork follows [verification bundles](governance.md#verification-bundles).
+The workflow below is for evidence needing exact recovery, not every routine log
+or completed maintenance receipt.
+
 ## Retention decisions
 
 | Material | Default treatment | Required provenance |

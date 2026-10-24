@@ -20,6 +20,20 @@ and [the archive](../archive/README.md) for historical sources and recovery.
 | runs/, jobs/, .local/, .cache/, .venv*/ | Local raw outputs, credentials, environments and caches. Do not delete as cleanup. |
 | presentation/tours/data/, presentation/tours/web/, presentation/tours/exports/ | Local derived media; retain source provenance and static fallbacks in Git. |
 
+## Verification bundles
+
+Routine maintenance output follows installed `practices/artifacts.md`. Keep one
+README manifest per major outcome in ignored `.artifacts/<outcome>/`, recording
+result, source reference, final checks, limits and retention. Promote useful
+conclusions, then delete spent process output. Review leftovers older than
+30 days; an exception needs a named active use and next review date.
+
+Frozen task inputs, original scientific outcomes, necessary replay evidence,
+licenses and recovery manifests remain protected by their actual consumers.
+Ordinary cleanup receipts do not require permanent per-file inventories or new
+archive/restore exercises. Use `med artifacts` when exact payload recovery is
+still required; this policy does not authorize running or deleting experiments.
+
 Attempts identify executions. Evaluations identify observations or replays.
 Reviews assess experiment conclusions; they do not alter original scores. Groups,
 findings and exports cite experiments directly. An unresolved issue flags that

@@ -45,9 +45,18 @@ old authoring modules; some mutate artifacts.
 
 If a shallow clone lacks the commit, fetch the entry's verified Git bundle into
 a separate repository. An available `local_copy` is another exact-byte source;
-check its hash before use. Recovery records for earlier maintenance remain in
-the [cleanup receipt](../docs/evidence/docs-artifacts-cleanup-20260922.json) and
-[pruning receipt](../docs/evidence/docs-artifacts-prune-20260922.json).
+check its hash before use. Completed September maintenance receipts are condensed
+below; original source commits and bundle recovery identities remain available.
+The per-file cleanup inventories and routine test receipts are retired.
+
+| Source commit | Local recovery bundle | SHA-256 |
+| --- | --- | --- |
+| `d85f388deb9a3f993b9c3e9fc47d71e3f81458a4` | `.cache/docs-cleanup-20260922/pre-cleanup.bundle` | `aa0208ad6ddc069b0da69909578218e4ec30936fed520c734c83cec2e3805202` |
+| `8a07094da83d74012030b57d8c7df38819b9a29d` | `.cache/docs-prune-20260922/pre-prune.bundle` | `c69b3723f6c11e374fe141da1d45931d3ae9454589b80b84604faad5e0629537` |
+| `8a07094da83d74012030b57d8c7df38819b9a29d` | `.cache/docs-prune-20260922/retired-docs.tar.gz` | `561534f4c1ba7cc2c75a254f42771d731e40e28792becdb28fd7cc394029dc92` |
+
+These are same-disk recovery copies, not independently verified backups.
+
 
 The 2026-09-26 retirement originals were restored from their bundle into an empty
 repository and compared byte for byte. The [quality record](../discussions/records/source-package-quality.json)
