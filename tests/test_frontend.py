@@ -1,112 +1,152 @@
-"""The publication boundary rejects stale source and modified compiled assets."""
+"""Selected renderers reject their own drift without inheriting catalogue freshness."""
 
 import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from frontend_fixture import install_frontend
 
-from tb3_medical import frontend
+from tb3_medical import frontend, storage
 from tb3_medical.errors import MedicalError
 
 
 class FrontendTests(unittest.TestCase):
-    def test_declared_source_pack_bytes_invalidate_bundled_renderer(self):
-        install_frontend(self.root)
-        index = self.root / "presentation/assets/teaching-prefabs.json"
-        pack = self.root / "presentation/task-explorer/new-source-pack"
-        pack.mkdir(parents=True)
-        (pack / "manifest.json").write_text("{}")
-        asset = pack / "reference.json"
-        asset.write_text('{"label":"original"}')
-        index.write_text(
-            json.dumps(
-                {
-                    "packs": {
-                        "source": {
-                            "manifest": "presentation/task-explorer/new-source-pack/manifest.json",
-                            "retained_files": ["reference.json"],
-                        }
-                    }
-                }
-            )
-        )
-        receipt_path = self.root / frontend.BUILD_DIR / "manifest.json"
-        receipt = json.loads(receipt_path.read_text())
-        receipt["inputs"] = frontend.input_hashes(self.root)
-        receipt_path.write_text(json.dumps(receipt))
-        frontend.assets(self.root, "explorer")
-        asset.write_text('{"label":"changed"}')
-        with self.assertRaisesRegex(MedicalError, "stale"):
-            frontend.assets(self.root, "explorer")
-
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+        install_frontend(self.root)
+        self.manifest = self.root / frontend.BUILD_DIR / "manifest.json"
 
-    def test_missing_build_has_actionable_error(self):
+    def pin(self, entry, names=(), directories=(), outputs=()):
+        receipt = json.loads(self.manifest.read_text())
+        build = receipt["entries"][entry]
+        build["inputs"].update({name: storage.sha(self.root / name) for name in names})
+        build["directories"].update(
+            {name: frontend.directory_files(self.root, name) for name in directories}
+        )
+        build["outputs"].update(
+            {name: storage.sha(self.manifest.parent / name) for name in outputs}
+        )
+        self.manifest.write_text(json.dumps(receipt))
+
+    def test_missing_or_legacy_build_has_actionable_error(self):
+        for receipt in ({"schema_version": 1, "inputs": frontend.input_hashes(self.root)}, {}):
+            self.manifest.write_text(json.dumps(receipt))
+            with self.assertRaisesRegex(MedicalError, "npm run frontend:build"):
+                frontend.assets(self.root, "overview")
+        self.manifest.unlink()
         with self.assertRaisesRegex(MedicalError, "npm run frontend:build"):
-            frontend.assets(self.root, "explorer")
-
-    def test_source_change_and_new_module_invalidate_build(self):
-        install_frontend(self.root)
-        self.assertIn("Vite", frontend.assets(self.root, "explorer")[0])
-        (self.root / "package-lock.json").write_text('{"changed": true}')
-        with self.assertRaisesRegex(MedicalError, "stale"):
-            frontend.assets(self.root, "explorer")
-        install_frontend(self.root)
-        module = self.root / "presentation/frontend/new.ts"
-        module.parent.mkdir(parents=True)
-        module.write_text("export const added = true;")
-        with self.assertRaisesRegex(MedicalError, "stale"):
-            frontend.assets(self.root, "explorer")
-
-    def test_story_is_independent_but_bundled_fixture_invalidates_build(self):
-        install_frontend(self.root)
-        story = self.root / "groups/test/presentation/stories/test.story.md"
-        story.parent.mkdir(parents=True)
-        story.write_text("canonical story")
-        frontend.assets(self.root, "explorer")
-        install_frontend(self.root)
-        fixture = self.root / "presentation/assets/teaching-fixtures/test/route.json"
-        fixture.parent.mkdir(parents=True)
-        fixture.write_text('{"source": "changed"}')
-        with self.assertRaisesRegex(MedicalError, "stale"):
-            frontend.assets(self.root, "explorer")
-
-    def test_modified_output_is_rejected(self):
-        install_frontend(self.root)
-        (self.root / frontend.BUILD_DIR / "overview.js").write_text("altered")
-        with self.assertRaisesRegex(MedicalError, "stale"):
             frontend.assets(self.root, "overview")
 
-    def test_nested_asset_and_inventory_policy_changes_invalidate_build(self):
+    def test_unrelated_code_assets_and_stories_do_not_invalidate_selected_entries(self):
+        identities = {entry: frontend.identity(self.root, entry) for entry in frontend.ENTRIES}
         for name in (
-            "presentation/task-explorer/anatomy/nested/mesh.json",
-            "src/tb3_medical/frontend.py",
-            "presentation/tooling/python.mts",
-            "tsconfig.tooling.json",
+            "presentation/frontend/unimported.ts",
+            "presentation/task-explorer/cardiac-material/source.json",
+            "presentation/assets/teaching-fixtures/new/route.json",
+            "groups/test/presentation/stories/new.story.md",
+            "presentation/external-tasks/stories/new.story.md",
         ):
-            with self.subTest(input=name):
-                install_frontend(self.root)
-                source = self.root / name
-                source.parent.mkdir(parents=True, exist_ok=True)
-                source.write_text("changed")
-                with self.assertRaisesRegex(MedicalError, "stale"):
-                    frontend.assets(self.root, "explorer")
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("New unrelated source")
+        for entry, identity in identities.items():
+            self.assertEqual(frontend.identity(self.root, entry), identity)
 
-    def test_external_story_discovery_matches_supported_authoring_paths(self):
-        install_frontend(self.root)
-        for name in ("README.md", "nested/draft.story.md"):
-            note = self.root / "presentation/external-tasks/stories" / name
-            note.parent.mkdir(parents=True, exist_ok=True)
-            note.write_text("Not a compiled story")
+    def test_shared_inputs_invalidate_every_entry(self):
+        for name in frontend.SHARED_INPUTS:
+            with self.subTest(name=name):
+                path = self.root / name
+                before = path.read_bytes()
+                path.write_text("Changed shared build input")
+                for entry in frontend.ENTRIES:
+                    with self.assertRaisesRegex(MedicalError, "stale"):
+                        frontend.assets(self.root, entry)
+                path.write_bytes(before)
+
+    def test_selected_transitive_source_change_and_deletion_are_rejected(self):
+        for name in ("module.ts", "style.css", "record.json", "image.png"):
+            path = self.root / "presentation/frontend" / name
+            path.write_text("original")
+            self.pin("restoration-export", [str(path.relative_to(self.root))])
+            frontend.assets(self.root, "restoration-export")
+            for changed in (True, False):
+                if changed:
+                    path.write_text("changed")
+                else:
+                    path.unlink()
+                with self.assertRaisesRegex(MedicalError, "stale"):
+                    frontend.assets(self.root, "restoration-export")
+                frontend.assets(self.root, "overview")
+            path.write_text("original")
+
+    def test_glob_membership_including_empty_directories_is_scoped(self):
+        folder = "presentation/task-explorer/images"
+        self.pin("explorer", directories=[folder])
+        path = self.root / folder / "nested/new.png"
+        path.parent.mkdir(parents=True)
+        path.write_text("new glob match")
+        with self.assertRaisesRegex(MedicalError, "stale"):
+            frontend.assets(self.root, "explorer")
+        frontend.assets(self.root, "restoration-export")
+        self.pin("explorer", names=[str(path.relative_to(self.root))], directories=[folder])
         frontend.assets(self.root, "explorer")
-        story = self.root / "presentation/external-tasks/stories/accepted.story.md"
-        story.write_text("A supported story path")
-        frontend.assets(self.root, "explorer")
+        path.unlink()
+        with self.assertRaisesRegex(MedicalError, "stale"):
+            frontend.assets(self.root, "explorer")
+
+    def test_every_emitted_output_is_checked(self):
+        for name in ("overview.css", "lazy.js"):
+            path = self.manifest.parent / name
+            path.write_text("original output")
+            self.pin("overview", outputs=[name])
+            original = frontend.identity(self.root, "overview")
+            path.write_text("altered output")
+            with self.assertRaisesRegex(MedicalError, "stale"):
+                frontend.assets(self.root, "overview")
+            frontend.assets(self.root, "restoration-export")
+            path.write_text("original output")
+            self.assertEqual(frontend.identity(self.root, "overview"), original)
+
+    def test_incomplete_or_unsafe_entry_receipts_fail_closed(self):
+        original = self.manifest.read_text()
+        for inputs in ({}, {"../outside": "f" * 64}, {"package.json": "not-a-hash"}):
+            receipt = json.loads(original)
+            receipt["entries"]["overview"]["inputs"] = inputs
+            self.manifest.write_text(json.dumps(receipt))
+            with self.assertRaises(MedicalError):
+                frontend.assets(self.root, "overview")
+
+    def test_full_catalogue_validation_is_independent_of_build_input_scope(self):
+        names = (
+            "groups/a/presentation/stories/a.story.md",
+            "groups/b/presentation/stories/b.story.md",
+            "presentation/external-tasks/stories/c.story.md",
+            "presentation/external-tasks/stories/nested/draft.story.md",
+        )
+        for name in names:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("story")
+        with (
+            patch("pathlib.Path.cwd", return_value=self.root),
+            patch("builtins.print"),
+            patch("tb3_medical.explanation_stories.compile_story") as compile_story,
+        ):
+            frontend.main(["--validate-stories", "--build-snapshot"])
+            self.assertEqual(
+                {
+                    call.args[1].relative_to(self.root).as_posix()
+                    for call in compile_story.call_args_list
+                },
+                set(names[:3]),
+            )
+            compile_story.side_effect = ValueError("Invalid unselected story")
+            with self.assertRaisesRegex(ValueError, "Invalid unselected"):
+                frontend.main(["--validate-stories", "--build-snapshot"])
 
 
 if __name__ == "__main__":

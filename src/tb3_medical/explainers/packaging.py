@@ -9,7 +9,7 @@ from html import escape
 from pathlib import Path
 
 from .. import frontend
-from ..presentation_contracts import StoryPlan
+from ..presentation_contracts import ExplainerView, StoryPlan
 from ..types import Document
 from .assets import check_dependencies
 from .compiler import compile_view
@@ -19,19 +19,21 @@ def json_script(value: object) -> str:
     return json.dumps(value, ensure_ascii=False).replace("<", "\\u003c").replace("&", "\\u0026")
 
 
+def export_entry(view: ExplainerView | None) -> frontend.Entry:
+    """One renderer choice shared by packaging and selected batch snapshots."""
+    if view is None:
+        return "explainer-export"
+    return "native-trace-export" if view["family"] == "native-trace" else "restoration-export"
+
+
 def write_export(root: Path, plan: StoryPlan, output: Path) -> None:
     from ..explanation_stories import write_projections
 
     root = root.resolve()
     check_dependencies(root, plan["dependencies"])
     view = compile_view(root, plan)
-    entry = (
-        "native-trace-export"
-        if view and view["family"] == "native-trace"
-        else "restoration-export"
-        if view
-        else "explainer-export"
-    )
+    entry = export_entry(view)
+    build = frontend.identity(root, entry)
     script, css = frontend.assets(root, entry)
     write_projections(plan, output)
     source = next(name for name in plan["dependencies"] if name.endswith(".story.md"))
@@ -56,6 +58,7 @@ def write_export(root: Path, plan: StoryPlan, output: Path) -> None:
                 "schema": 1,
                 "story": plan["id"],
                 "entry": entry,
+                "frontend_build": build.model_dump(mode="json"),
                 "delivery": "selected-offline" if view else "legacy-offline",
                 "html_bytes": len(raw),
                 "gzip_bytes": len(gzip.compress(raw, mtime=0)),
@@ -69,7 +72,8 @@ def write_export(root: Path, plan: StoryPlan, output: Path) -> None:
         + "\n"
     )
     check_dependencies(root, view["dependencies"] if view else plan["dependencies"])
-    frontend.assets(root, entry)
+    if frontend.identity(root, entry) != build:
+        raise ValueError("Frontend changed during story packaging")
 
 
 def prepare_served(root: Path, output: Path, data: Document) -> tuple[Document, str]:

@@ -9,7 +9,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from . import core as c
-from . import packaging, storage, task_catalog
+from . import frontend, packaging, storage, task_catalog
 from . import workflow as w
 from .errors import MedicalError
 from .methods import method_for
@@ -57,7 +57,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("story", help="Draft, check and review canonical task stories")
     story_sub = p.add_subparsers(dest="story_command", required=True)
     story_sub.add_parser("recipes", help="Inspect supported draft recipes and channels")
-    story_sub.add_parser("export-context", help="Inspect checked renderer and exporter inputs")
+    s = story_sub.add_parser("export-context", help="Inspect checked renderer and exporter inputs")
+    s.add_argument("--entry", choices=frontend.ENTRIES)
     s = story_sub.add_parser("new", help="Create an unbound draft in its catalogue owner")
     s.add_argument("entry")
     s.add_argument("id")
@@ -447,7 +448,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             if args.story_command == "recipes":
                 result = [asdict(recipe) for recipe in story_authoring.recipes()]
             elif args.story_command == "export-context":
-                result = story_batches.export_context(root)
+                result = story_batches.export_context(root, args.entry)
             elif args.story_command == "new":
                 result = story_authoring.new(
                     root,

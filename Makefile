@@ -75,6 +75,7 @@ js-check:
 	node tests/story_review.cjs
 	node tests/media_export.mts
 	node --test tests/tooling.mts
+	node --test tests/frontend_freshness.mts
 
 # Critical hosted interactions; complete rendering/export coverage stays local.
 presentation-smoke: frontend-build

@@ -12,6 +12,7 @@ import { runPipedEncoder } from './encoder.mts';
 import { captureComposedFrame } from './capture.mts';
 import { reviewSamples, type ReviewCapture } from '../review-samples.mts';
 import { renderReview, reviewMode } from '../visual-review.mts';
+import type { EntryBuild } from '../frontend-build.mts';
 
 const sha = (bytes: string | Buffer) => crypto.createHash('sha256').update(bytes).digest('hex');
 export interface StoryOptions {
@@ -23,15 +24,25 @@ export interface StoryOptions {
 export async function exportStory(root: string, options: StoryOptions): Promise<void> {
   const output = path.resolve(options.output);
   if (fs.existsSync(output)) throw Error('Story exports require a fresh output directory');
-  const context = () =>
+  const context = (entry?: string) =>
     JSON.parse(
-      runPython(root, ['-m', 'tb3_medical.cli', '--root', root, 'story', 'export-context']),
+      runPython(root, [
+        '-m',
+        'tb3_medical.cli',
+        '--root',
+        root,
+        'story',
+        'export-context',
+        ...(entry ? ['--entry', entry] : []),
+      ]),
     ) as {
       exporter_dependencies: Record<string, string>;
-      frontend_manifest_sha256: string;
       python_version: string;
+      frontend_entry?: string;
+      frontend_build?: EntryBuild;
+      frontend_manifest_sha256?: string;
     };
-  const exportContext = context();
+  const exporterContext = context();
   runPython(root, [
     '-m',
     'tb3_medical.cli',
@@ -44,6 +55,16 @@ export async function exportStory(root: string, options: StoryOptions): Promise<
     output,
   ]);
   const plan: StoryPlan = JSON.parse(fs.readFileSync(path.join(output, 'plan.json'), 'utf8'));
+  const packageInfo = JSON.parse(fs.readFileSync(path.join(output, 'package.json'), 'utf8')) as {
+    entry: string;
+    frontend_build: EntryBuild;
+  };
+  const exportContext = context(packageInfo.entry);
+  if (
+    JSON.stringify(exportContext.frontend_build) !== JSON.stringify(packageInfo.frontend_build) ||
+    JSON.stringify(context()) !== JSON.stringify(exporterContext)
+  )
+    throw Error('Exporter or selected frontend changed during story packaging');
   const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
   const changed = [
     ...new Set([
@@ -62,7 +83,7 @@ export async function exportStory(root: string, options: StoryOptions): Promise<
     ]),
   );
   const receipt = {
-    schema: 1,
+    schema: 2,
     ...exportContext,
     samples: [] as ReviewCapture[],
     story: plan.id,
@@ -208,7 +229,13 @@ export async function exportStory(root: string, options: StoryOptions): Promise<
   } finally {
     // Preserve failed captures and reject mixed source snapshots, including single exports.
     try {
-      if (JSON.stringify(context()) !== JSON.stringify(exportContext))
+      const current = context(packageInfo.entry);
+      // The whole manifest remains provenance. Unrelated rebuilds do not change
+      // the selected renderer identity pinned in this receipt and its package.
+      if (
+        JSON.stringify(current.frontend_build) !== JSON.stringify(exportContext.frontend_build) ||
+        JSON.stringify(context()) !== JSON.stringify(exporterContext)
+      )
         throw Error('Exporter or frontend source changed during capture');
       for (const [name, expected] of Object.entries(plan.dependencies))
         if (sha(fs.readFileSync(path.join(root, name))) !== expected)

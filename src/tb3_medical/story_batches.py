@@ -11,11 +11,21 @@ from html import escape
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictInt,
+    field_validator,
+    model_validator,
+)
 
 from . import explanation_stories as stories
 from . import frontend, storage, story_authoring, task_catalog
 from .errors import MedicalError
+from .explainers.compiler import compile_view
+from .explainers.packaging import export_entry
 from .types import Document
 
 EXPORT_SOURCES = (
@@ -55,16 +65,28 @@ class OutputFingerprint(BaseModel):
 
 
 class ExportReceipt(BaseModel):
-    """Consumed schema-1 fields; keep the producer's additional provenance intact."""
+    """Retain schema-1 provenance; schema 2 additionally requires a scoped build identity."""
 
     model_config = ConfigDict(extra="allow", frozen=True)
-    schema_version: Annotated[StrictInt, Field(alias="schema", ge=1, le=1)]
+    schema_version: Annotated[StrictInt, Field(alias="schema", ge=1, le=2)]
     story: Annotated[str, Field(strict=True, min_length=1)]
     dependencies: dict[str, SHA256]
     frontend_manifest_sha256: SHA256
     errors: list[Annotated[str, Field(strict=True)]]
     outputs: dict[str, OutputFingerprint]
     exporter_dependencies: dict[str, SHA256] | None = None
+    frontend_entry: frontend.Entry | None = None
+    frontend_build: frontend.EntryBuild | None = None
+
+    @model_validator(mode="after")
+    def scoped_identity(self) -> ExportReceipt:
+        if self.schema_version == 2 and (
+            self.frontend_entry is None
+            or self.frontend_build is None
+            or not self.exporter_dependencies
+        ):
+            raise ValueError("Schema-2 receipt requires selected frontend and exporter identities")
+        return self
 
     @field_validator("outputs", mode="before")
     @classmethod
@@ -84,16 +106,22 @@ def read_receipt(path: Path) -> ExportReceipt:
     return ExportReceipt.model_validate_json(path.read_bytes())
 
 
-def export_context(root: Path) -> Document:
+def export_context(root: Path, entry: frontend.Entry | None = None) -> Document:
     """Read the existing export boundary's identity; never launch a browser."""
-    frontend.assets(root, "explainer-export")
-    return {
+    context: Document = {
         "exporter_dependencies": {
             name: storage.sha(storage.inside(root, name)) for name in EXPORT_SOURCES
         },
-        "frontend_manifest_sha256": storage.sha(root / frontend.BUILD_DIR / "manifest.json"),
         "python_version": sys.version,
     }
+    if entry is not None:
+        context.update(
+            frontend_entry=entry,
+            frontend_build=frontend.identity(root, entry).model_dump(mode="json"),
+            # Whole-build provenance remains literal; it is not a scoped freshness key.
+            frontend_manifest_sha256=storage.sha(root / frontend.BUILD_DIR / "manifest.json"),
+        )
+    return context
 
 
 class BatchEntry(BaseModel):
@@ -104,6 +132,7 @@ class BatchEntry(BaseModel):
     frames: int = Field(gt=0)
     fps: int = Field(gt=0)
     dependencies: dict[str, str]
+    frontend_entry: frontend.Entry | None = None
 
     @property
     def video_name(self) -> str:
@@ -112,12 +141,26 @@ class BatchEntry(BaseModel):
 
 class Batch(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
-    schema_version: Literal[1] = 1
+    schema_version: Literal[1, 2] = 1
     entries: tuple[BatchEntry, ...] = Field(min_length=1)
     stills_only: StrictBool
-    frontend_inputs: dict[str, str]
+    frontend_inputs: dict[str, str] | None = None
     frontend_manifest_sha256: str
     dependencies: dict[str, str]
+    frontend_entries: dict[frontend.Entry, frontend.EntryBuild] | None = None
+
+    @model_validator(mode="after")
+    def snapshot_scope(self) -> Batch:
+        if self.schema_version == 1:
+            if self.frontend_inputs is None or self.frontend_entries is not None:
+                raise ValueError("Schema-1 batch requires its original global input snapshot")
+        elif (
+            self.frontend_inputs is not None
+            or not self.frontend_entries
+            or {entry.frontend_entry for entry in self.entries} != set(self.frontend_entries)
+        ):
+            raise ValueError("Schema-2 batch requires exactly its selected frontend identities")
+        return self
 
 
 def _output_path(root: Path, output: Path) -> Path:
@@ -146,6 +189,7 @@ def new(
     context = export_context(root)
     dependencies = dict(context["exporter_dependencies"])
     entries = []
+    frontend_entries = {}
     selected_stories: set[str] = set()
     for entry_id in entry_ids:
         leaf, entry = story_authoring.entry_owner(root, entry_id, catalog)
@@ -158,6 +202,9 @@ def new(
             )
         selected_stories.add(story_id)
         plan = stories.resolve_stories(root, [entry])[story_id]
+        renderer = export_entry(compile_view(root, plan))
+        if renderer not in frontend_entries:
+            frontend_entries[renderer] = frontend.identity(root, renderer)
         dependencies[leaf.relative_to(root).as_posix()] = storage.sha(leaf)
         dependencies.update(plan["dependencies"])
         entries.append(
@@ -168,17 +215,19 @@ def new(
                 frames=plan["durationFrames"],
                 fps=plan["fps"],
                 dependencies=plan["dependencies"],
+                frontend_entry=renderer,
             )
         )
     batch = Batch(
+        schema_version=2,
         entries=tuple(entries),
         stills_only=stills_only,
-        frontend_inputs=frontend.input_hashes(root),
-        frontend_manifest_sha256=context["frontend_manifest_sha256"],
+        frontend_entries=frontend_entries,
+        frontend_manifest_sha256=storage.sha(root / frontend.BUILD_DIR / "manifest.json"),
         dependencies=dependencies,
     )
     output.mkdir(parents=True, exist_ok=False)
-    storage.write_new(output / "batch.json", batch.model_dump(mode="json"))
+    storage.write_new(output / "batch.json", batch.model_dump(mode="json", exclude_none=True))
     _gallery(output, batch)
     return {"batch": str(output), "entries": len(entries), "visual_review": "pending"}
 
@@ -196,11 +245,19 @@ def snapshot_issues(root: Path, batch: Batch) -> list[str]:
         path = storage.inside(root, name)
         if not path.is_file() or storage.sha(path) != expected:
             issues.append(f"Source changed or missing: {name}")
-    if frontend.input_hashes(root) != batch.frontend_inputs:
-        issues.append("Frontend source snapshot changed")
-    manifest = root / frontend.BUILD_DIR / "manifest.json"
-    if not manifest.is_file() or storage.sha(manifest) != batch.frontend_manifest_sha256:
-        issues.append("Frontend build snapshot changed or missing")
+    if batch.schema_version == 1:
+        if frontend.input_hashes(root) != batch.frontend_inputs:
+            issues.append("Frontend source snapshot changed")
+        manifest = root / frontend.BUILD_DIR / "manifest.json"
+        if not manifest.is_file() or storage.sha(manifest) != batch.frontend_manifest_sha256:
+            issues.append("Frontend build snapshot changed or missing")
+    else:
+        for entry, expected_build in (batch.frontend_entries or {}).items():
+            try:
+                if frontend.identity(root, entry) != expected_build:
+                    issues.append(f"Frontend build snapshot changed: {entry}")
+            except (MedicalError, OSError, ValueError) as exc:
+                issues.append(f"{entry}: {exc}")
     return issues
 
 
@@ -279,8 +336,24 @@ def check(root: Path, output: Path, *, decode: bool = False) -> Document:
                 or plan["dependencies"] != entry.dependencies
             ):
                 raise ValueError("story dependencies differ")
-            if receipt.frontend_manifest_sha256 != batch.frontend_manifest_sha256:
-                raise ValueError("frontend fingerprint differs")
+            if batch.schema_version == 1:
+                if (
+                    receipt.schema_version != 1
+                    or receipt.frontend_manifest_sha256 != batch.frontend_manifest_sha256
+                ):
+                    raise ValueError("frontend fingerprint differs")
+            elif (
+                receipt.schema_version != 2
+                or receipt.frontend_entry != entry.frontend_entry
+                or entry.frontend_entry is None
+                or receipt.frontend_build
+                != (batch.frontend_entries or {}).get(entry.frontend_entry)
+            ):
+                raise ValueError("selected frontend fingerprint differs")
+            if batch.schema_version == 2 and receipt.exporter_dependencies != {
+                name: batch.dependencies.get(name) for name in EXPORT_SOURCES
+            }:
+                raise ValueError("exporter dependencies differ")
             if receipt.exporter_dependencies is not None and any(
                 batch.dependencies.get(name) != expected
                 for name, expected in receipt.exporter_dependencies.items()

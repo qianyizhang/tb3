@@ -199,6 +199,20 @@ Drafts do not alter catalogue bindings; batch checks do
 not assign visual acceptance. The batch runner invokes the existing exporter and
 stops on source changes or the first execution failure.
 
+Frontend build freshness is per entry. The builder validates the full canonical
+story catalogue first, then records each renderer's transitive files, shared build
+inputs, consumed source-pack evidence, glob directory membership and emitted
+outputs. Adding or changing an unrelated asset does not stale a selected renderer.
+Glob membership is conservative within each glob's source directory. Unsupported
+side dependencies (CSS preprocessing/imports/URLs, worker builds, variable imports
+and `new URL(..., import.meta.url)` assets) fail the build until their dependencies
+are captured; direct `?raw`, `?url` and `?inline` imports are tracked.
+
+Schema-2 export batches pin the selected renderer identities. Their whole frontend
+manifest hash records build provenance, so an unrelated rebuild does not invalidate
+the selected identities. Schema-1 batches retain their original global checks;
+historical receipts, story dependencies and visual acceptance are never rewritten.
+
 [skill_checks.py](../src/tb3_medical/skill_checks.py) checks portable skill resources
 and optionally compares installed mirrors. It never installs skills or runs their
 workflows; canonical ownership remains with the repository skill directories.

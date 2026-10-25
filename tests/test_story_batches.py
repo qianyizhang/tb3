@@ -8,6 +8,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from frontend_fixture import install_frontend
+
 from tb3_medical import frontend, storage
 from tb3_medical import story_batches as batches
 from tb3_medical.errors import MedicalError
@@ -61,7 +63,7 @@ class StoryBatchTests(unittest.TestCase):
                 json.dumps({"schema": 2, "id": entry.story_id, "dependencies": self.dependencies})
             )
             receipt = {
-                "schema": 1,
+                "schema": self.batch.schema_version,
                 "story": entry.story_id,
                 "dependencies": self.dependencies,
                 "frontend_manifest_sha256": self.batch.frontend_manifest_sha256,
@@ -74,7 +76,141 @@ class StoryBatchTests(unittest.TestCase):
                     for name in batches.REQUIRED_OUTPUTS
                 },
             }
+            if self.batch.schema_version == 2:
+                receipt.update(
+                    frontend_entry=entry.frontend_entry,
+                    frontend_build=self.batch.frontend_entries[entry.frontend_entry].model_dump(
+                        mode="json"
+                    ),
+                    exporter_dependencies=batches.export_context(self.root)[
+                        "exporter_dependencies"
+                    ],
+                )
             storage.write_new(folder / "receipt.json", receipt)
+
+    def use_scoped_batch(self):
+        install_frontend(self.root)
+        for name in batches.EXPORT_SOURCES:
+            target = self.root / name
+            if not target.exists():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text("fixture")
+        entries = tuple(
+            entry.model_copy(update={"frontend_entry": renderer})
+            for entry, renderer in zip(
+                self.batch.entries, ("restoration-export", "native-trace-export"), strict=True
+            )
+        )
+        self.batch = batches.Batch(
+            schema_version=2,
+            entries=entries,
+            stills_only=True,
+            frontend_entries={
+                entry.frontend_entry: frontend.identity(self.root, entry.frontend_entry)
+                for entry in entries
+            },
+            frontend_manifest_sha256=storage.sha(self.root / frontend.BUILD_DIR / "manifest.json"),
+            dependencies={
+                **self.dependencies,
+                **batches.export_context(self.root)["exporter_dependencies"],
+            },
+        )
+        storage.atomic_write(
+            self.output / "batch.json", self.batch.model_dump(mode="json", exclude_none=True)
+        )
+
+    def test_new_batches_pin_the_renderer_chosen_by_packaging(self):
+        self.use_scoped_batch()
+        selected = {"illustration": {"story_id": "first"}}
+        plan = {
+            "recipe": "native-trace-v1",
+            "durationFrames": 120,
+            "fps": 24,
+            "dependencies": self.dependencies,
+        }
+        with (
+            patch.object(
+                batches.story_authoring,
+                "entry_owner",
+                return_value=(self.root / "source.md", selected),
+            ),
+            patch.object(batches.stories, "resolve_stories", return_value={"first": plan}),
+            patch.object(batches, "compile_view", return_value={"family": "native-trace"}),
+        ):
+            batches.new(self.root, ["first"], Path("new-batch"), stills_only=True)
+        saved = batches.load(self.root / "new-batch")
+        self.assertEqual(saved.schema_version, 2)
+        self.assertEqual(set(saved.frontend_entries), {"native-trace-export"})
+        self.assertEqual(saved.entries[0].frontend_entry, "native-trace-export")
+        self.assertEqual(batches.snapshot_issues(self.root, saved), [])
+
+    def test_selected_batches_survive_unrelated_asset_changes_and_rebuilds(self):
+        self.use_scoped_batch()
+        self.export_fixture()
+        before = (self.output / "first/receipt.json").read_bytes()
+        selected_context = batches.export_context(self.root, "restoration-export")
+        unrelated = self.root / "presentation/task-explorer/cardiac-material/source.json"
+        unrelated.parent.mkdir(parents=True)
+        unrelated.write_text("changed unrelated asset")
+        self.assertTrue(batches.check(self.root, self.output)["ok"])
+        manifest = self.root / frontend.BUILD_DIR / "manifest.json"
+        value = storage.read_object(manifest)
+        output = manifest.parent / "explorer.js"
+        output.write_text("rebuilt unrelated renderer")
+        value["entries"]["explorer"]["outputs"]["explorer.js"] = storage.sha(output)
+        storage.atomic_write(manifest, value)
+        current = batches.export_context(self.root, "restoration-export")
+        self.assertNotEqual(
+            current["frontend_manifest_sha256"], selected_context["frontend_manifest_sha256"]
+        )
+        self.assertEqual(current["frontend_build"], selected_context["frontend_build"])
+        self.assertTrue(batches.check(self.root, self.output)["ok"])
+        self.assertEqual(before, (self.output / "first/receipt.json").read_bytes())
+
+    def test_scoped_receipts_cannot_drop_or_substitute_their_evidence_pins(self):
+        self.use_scoped_batch()
+        self.export_fixture()
+        path = self.output / "first/receipt.json"
+        original = storage.read_object(path)
+        for field in ("frontend_entry", "frontend_build", "exporter_dependencies"):
+            value = dict(original)
+            del value[field]
+            storage.atomic_write(path, value)
+            self.assertFalse(batches.check(self.root, self.output)["ok"])
+        for field, value in (
+            ("schema", 1),
+            (
+                "exporter_dependencies",
+                {
+                    batches.EXPORT_SOURCES[0]: original["exporter_dependencies"][
+                        batches.EXPORT_SOURCES[0]
+                    ]
+                },
+            ),
+            ("frontend_entry", "native-trace-export"),
+            (
+                "frontend_build",
+                self.batch.frontend_entries["native-trace-export"].model_dump(mode="json"),
+            ),
+        ):
+            storage.atomic_write(path, dict(original, **{field: value}))
+            self.assertFalse(batches.check(self.root, self.output)["ok"])
+        storage.atomic_write(path, original)
+        self.assertTrue(batches.check(self.root, self.output)["ok"])
+        (self.root / frontend.BUILD_DIR / "native-trace-export.js").unlink()
+        self.assertFalse(batches.check(self.root, self.output)["ok"])
+
+    def test_selected_frontend_drift_stops_the_next_launch(self):
+        self.use_scoped_batch()
+
+        def change_selected(command, **kwargs):
+            (self.root / "presentation/frontend/restoration-export.tsx").write_text("changed")
+            return subprocess.CompletedProcess(command, 0)
+
+        with patch.object(subprocess, "run", side_effect=change_selected) as launch:
+            with self.assertRaisesRegex(MedicalError, "Source changed during batch"):
+                batches.run(self.root, self.output)
+            self.assertEqual(launch.call_count, 1)
 
     def test_verified_bytes_do_not_assign_visual_acceptance(self):
         self.export_fixture()
