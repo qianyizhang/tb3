@@ -2152,6 +2152,42 @@ SCOPE = (
 )
 
 
+@dataclass(frozen=True)
+class RecipePolicy:
+    asset_pack: str
+    source_class: Literal["procedural-teaching", "source-derived-teaching", "symbolic-protocol"]
+    reference_policy: Literal["no-reference-assets", "reader-reference-reveal"]
+
+
+def recipe_policy(recipe: str) -> RecipePolicy:
+    """Own story-level provenance for both draft creation and compilation."""
+    pack = RECIPE_PACKS[recipe]
+    source_class: Literal["procedural-teaching", "source-derived-teaching", "symbolic-protocol"]
+    # These mixed-asset workflows are symbolic stories; their retained source
+    # records keep their separate asset-level provenance in resolve_assets.
+    if pack in SYMBOLIC_SOURCE_PACKS or pack in {
+        "retained-automed-full-iu-report-workflow-v1",
+        "retained-automed-pathology-caption-100-workflow-v1",
+        "retained-automed-pathology-caption-500-workflow-v1",
+    }:
+        source_class = "symbolic-protocol"
+    elif (
+        pack == "retained-anatomy-v1"
+        or pack in SOURCE_REFERENCE_PACKS
+        or pack in SOURCE_INPUT_PACKS
+    ):
+        source_class = "source-derived-teaching"
+    else:
+        source_class = "procedural-teaching"
+    return RecipePolicy(
+        asset_pack=pack,
+        source_class=source_class,
+        reference_policy=(
+            "reader-reference-reveal" if pack in SOURCE_REFERENCE_PACKS else "no-reference-assets"
+        ),
+    )
+
+
 class UniqueLoader(yaml.SafeLoader):  # type: ignore[misc]
     # PyYAML is confined to the untyped parse boundary; Pydantic checks its output.
     """Reject duplicate keys instead of silently keeping the last occurrence."""
@@ -7982,28 +8018,12 @@ def compile_story(root: Path, path: Path) -> StoryPlan:
         return compile_components(root, path)[0]
     if document.schema == 2:
         story = parse_expansion(_legacy_semantics(document, source, source_sha))
-        expected_pack = RECIPE_PACKS[story.recipe]
-        if story.asset_pack != expected_pack:
+        policy = recipe_policy(story.recipe)
+        if story.asset_pack != policy.asset_pack:
             raise ValueError("Recipe asset pack mismatch")
-        expected_source_class = (
-            "symbolic-protocol"
-            if story.asset_pack in SYMBOLIC_SOURCE_PACKS
-            or story.asset_pack == "retained-automed-full-iu-report-workflow-v1"
-            or story.asset_pack == "retained-automed-pathology-caption-100-workflow-v1"
-            or story.asset_pack == "retained-automed-pathology-caption-500-workflow-v1"
-            else "source-derived-teaching"
-            if (
-                story.asset_pack == "retained-anatomy-v1"
-                or story.asset_pack in SOURCE_REFERENCE_PACKS
-                or story.asset_pack in SOURCE_INPUT_PACKS
-            )
-            else "procedural-teaching"
-        )
-        if story.source_class != expected_source_class:
+        if story.source_class != policy.source_class:
             raise ValueError("Recipe provenance mismatch")
-        if (story.asset_pack in SOURCE_REFERENCE_PACKS) != (
-            story.reference_policy == "reader-reference-reveal"
-        ):
+        if story.reference_policy != policy.reference_policy:
             raise ValueError("Recipe reference policy mismatch")
         manifest_hash, dependencies = resolve_assets(root, story.asset_pack)
         if story.recipe == "topology-v1":

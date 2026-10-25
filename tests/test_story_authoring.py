@@ -3,6 +3,7 @@
 import itertools
 import json
 import re
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +11,8 @@ from pathlib import Path
 from tb3_medical import explanation_stories as stories
 from tb3_medical import story_authoring as author
 from tb3_medical.errors import MedicalError
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class StoryAuthoringTests(unittest.TestCase):
@@ -82,3 +85,59 @@ class StoryAuthoringTests(unittest.TestCase):
         with self.assertRaisesRegex(MedicalError, "found 2"):
             author.new(self.root, "example", "draft", recipe="correspondence-v1")
         self.assertFalse((self.owner / "stories").exists())
+
+    def test_completed_drafts_compile_and_reject_changed_provenance_and_reference_policy(self):
+        cases = (
+            ("automed-iu-xray-report-v1", "symbolic-protocol", "no-reference-assets"),
+            ("automed-pathology-caption-100-v1", "symbolic-protocol", "no-reference-assets"),
+            ("automed-pathology-caption-500-v1", "symbolic-protocol", "no-reference-assets"),
+            ("automed-mri-sr-v1", "symbolic-protocol", "no-reference-assets"),
+            ("correspondence-v1", "procedural-teaching", "no-reference-assets"),
+            ("automed-skin-lesion-cls-v1", "source-derived-teaching", "no-reference-assets"),
+            ("anatomy-curation-v1", "source-derived-teaching", "reader-reference-reveal"),
+        )
+        before = self.leaf.read_bytes()
+        for recipe, source_class, reference_policy in cases:
+            with self.subTest(recipe=recipe):
+                _, dependencies = stories.resolve_assets(ROOT, stories.RECIPE_PACKS[recipe])
+                for name in {*dependencies, *stories.COMPILER_SOURCES}:
+                    destination = self.root / name
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(ROOT / name, destination)
+                result = author.new(self.root, "example", f"draft-{recipe}", recipe=recipe)
+                path = self.root / result["destination"]
+                completed = re.sub(r"\[\[AUTHOR:.*?\]\]", "Authored explanation", path.read_text())
+                path.write_text(completed)
+                plan = stories.compile_story(self.root, path)
+                self.assertEqual(plan["source_class"], source_class)
+                self.assertEqual(plan["reference_policy"], reference_policy)
+                self.assertEqual(plan["durationFrames"], 360)
+                self.assertIn(self.brief.relative_to(self.root).as_posix(), plan["dependencies"])
+                for wrong_class in {
+                    "symbolic-protocol",
+                    "procedural-teaching",
+                    "source-derived-teaching",
+                } - {source_class}:
+                    path.write_text(
+                        completed.replace(
+                            f"source_class: {source_class}", f"source_class: {wrong_class}"
+                        )
+                    )
+                    with self.assertRaisesRegex(ValueError, "Recipe provenance mismatch"):
+                        stories.compile_story(self.root, path)
+                wrong_policy = (
+                    "reader-reference-reveal"
+                    if reference_policy == "no-reference-assets"
+                    else "no-reference-assets"
+                )
+                path.write_text(
+                    completed.replace(
+                        f"reference_policy: {reference_policy}",
+                        f"reference_policy: {wrong_policy}",
+                    )
+                )
+                with self.assertRaisesRegex(ValueError, "Recipe reference policy mismatch"):
+                    stories.compile_story(self.root, path)
+                path.write_text(completed)
+        self.assertEqual(self.leaf.read_bytes(), before)
+        self.assertEqual(stories.resolve_stories(self.root, [self.entry]), {})

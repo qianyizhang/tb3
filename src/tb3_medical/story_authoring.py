@@ -107,6 +107,7 @@ def new(
     ]
     if existing or destination.exists():
         raise MedicalError(f"Story ID or draft already exists: {story_id}")
+    policy = stories.recipe_policy(recipe)
     header: Document = {
         "schema": 2,
         "id": story_id,
@@ -115,21 +116,9 @@ def new(
         "purpose": "[[AUTHOR: one operation this condition asks the solver to perform]]",
         "scope": "[[AUTHOR: actual inputs, assistance, output and teaching/reference limits]]",
         "recipe": recipe,
-        "asset_pack": spec.asset_pack,
-        "source_class": (
-            "symbolic-protocol"
-            if spec.asset_pack in stories.SYMBOLIC_SOURCE_PACKS
-            else "source-derived-teaching"
-            if spec.asset_pack == "retained-anatomy-v1"
-            or spec.asset_pack in stories.SOURCE_REFERENCE_PACKS
-            or spec.asset_pack in stories.SOURCE_INPUT_PACKS
-            else "procedural-teaching"
-        ),
-        "reference_policy": (
-            "reader-reference-reveal"
-            if spec.asset_pack in stories.SOURCE_REFERENCE_PACKS
-            else "no-reference-assets"
-        ),
+        "asset_pack": policy.asset_pack,
+        "source_class": policy.source_class,
+        "reference_policy": policy.reference_policy,
         "fps": 24,
         "source_locators": [brief.relative_to(root).as_posix()],
     }
