@@ -48,10 +48,10 @@ back to the tasks. Dataset pages are included in standalone and integrated build
 
 ## Explainer completion scope
 
-Use the [scope and priority register](EXPLAINER-SCOPE.md) before selecting work.
-It separates core clinical imaging, related candidates and excluded/reference
-material across all 205 catalogue entries. The [completion plan](EXPLAINER-CANDIDATES.md)
-joins scope eligibility with live [review status](EXPLAINER-LEDGER.json); historical
-all-entry sequences do not override the scope gate.
+Use the [selection guide](EXPLAINER-CANDIDATES.md) and `med explainer queue` before
+selecting work. The [scope guide](EXPLAINER-SCOPE.md) explains eligibility; inspect
+selected review rows and source audits as needed. The ledger preserves acceptance
+history, while the [native-context plan](ANATOMY-TRACE-PLAN.md) tracks a separate
+enhancement pass. Historical queues and acceptance counts do not select new work.
 Use the [scoped workflow](EXPLAINER-WORKFLOW.md) for queue commands, dependency
 deferral, worker ownership and reusable review collection.

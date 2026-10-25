@@ -7,7 +7,7 @@ import { serveDirectory, withBrowser } from '../presentation/tooling/browser.mts
 import type {} from '../presentation/frontend/capture.ts';
 
 const root = resolve(process.argv[2] || '.local/anatomy-pose');
-const output = resolve(process.argv[3] || join(root, `native-reader-review-${Date.now()}`));
+const output = resolve(process.argv[3] || `.artifacts/native-reader-check-${Date.now()}/qa`);
 mkdirSync(output, { recursive: true });
 const server = await serveDirectory(root);
 const results: object[] = [];

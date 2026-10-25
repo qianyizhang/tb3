@@ -11,7 +11,7 @@ if (positionals.length < 1 || positionals.length > 2)
   throw Error('Usage: task_visual_review.mts INPUT_HTML [OUTPUT_DIR] [--from-inventory]');
 review(
   resolve(positionals[0]),
-  resolve(positionals[1] || '.local/task-visual-review'),
+  resolve(positionals[1] || '.artifacts/task-visual-review/qa'),
   values['from-inventory'],
 )
   .then((inventory) => {

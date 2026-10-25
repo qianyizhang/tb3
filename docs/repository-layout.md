@@ -31,6 +31,7 @@ tb3/
 ├── exports/                   Recipes, support files and export lineage
 ├── probes/                    Retained historical implementations and evidence
 ├── archive/                   Retirement manifests and recovery locators
+├── .artifacts/                Disposable maintenance verification bundles
 └── .local/, runs/, jobs/, .cache/, .venv*/  Local payloads and environments
 ```
 
@@ -61,7 +62,10 @@ the layout used for new work.
 | A repository-wide design discussion | `discussions/` as local scratch by default. A durable record in `discussions/records/` needs a stable ID, source-task link, reopening conditions and an exact ignore exception. |
 | An export recipe or lineage record | `exports/recipes/` or `exports/records/`; generated packages go to fresh, explicitly owned destinations. |
 | A reusable authoring/explanation skill | `skills/<name>/`; packaged solver skills live in `src/tb3_medical/skills/`. Follow [skill lifecycle](skill-lifecycle.md); installed copies are mirrors. |
-| Logs, raw answers, scans, caches, rendered reports or videos | An owned local output directory, usually `.local/`; retain paths/hashes in concise source records where needed. |
+| Research inputs, raw answers or exact review witnesses | The experiment/export's declared local location; retain source roles, hashes, licenses and recovery links with its records. |
+| Rebuildable frontend assets | `.local/frontend/`, owned by the frontend builder; keep development previews in their declared location. |
+| Routine maintenance logs, generated test sites and QA captures | `.artifacts/<outcome>/`; keep `site/` and `qa/` separate. Apply the [lifecycle and retention rules](governance.md#lifecycles). |
+| Runtime environments or credentials | Their existing runtime-owned locations; keep them outside tracked sources and maintenance bundles. |
 
 `scripts/` holds explicit tooling entry points, not a second Python service layer.
 Do not add new studies to `probes/` or turn historical round numbers into lookup

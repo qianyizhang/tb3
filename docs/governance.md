@@ -5,20 +5,28 @@ and selection queue are historical. The [existing submission](submission.md)
 remains independently owned. Use [current documentation](README.md) for operations
 and [the archive](../archive/README.md) for historical sources and recovery.
 
-| Location | Authority and treatment |
+## Lifecycles
+
+Classify material by its role and consumers. Use the
+[layout guide](repository-layout.md) for locations; a directory or file extension
+does not determine retention.
+
+| Material | Authority and treatment |
 | --- | --- |
-| groups/ | Semantic ownership: ideas, decisions, methods, experiments, findings, presentation. Small source records are tracked. |
-| groups/<group>/history/ | Dated research closeouts, retrospectives and trace accounts. Current findings and presentation remain separate; narrative navigation may be maintained without changing scientific outcomes. |
-| datasets/ | Source explanations, selected samples, pinned receipts, task links and access/recovery gaps; no implicit downloads or trial authorization. See [dataset contracts](../datasets/README.md). |
-| discussions/ | Local notes and artifacts are ignored by default. Exact exceptions retain stable records under records/ and necessary narrative context. Maintained Task Explorer content lives in presentation/external-tasks/. |
-| src/tb3_medical/, scripts/, tests/, configs/ | Common interfaces, adapters, executable checks and artifact policy. |
-| presentation/ | Shared read-only renderer, media tools and portable publication support. |
-| exports/ | Pinned recipes and lineage records. Generated destinations have explicit ownership; never overwrite them. |
-| probes/ and docs/evidence/ | Retained medical task/source snapshots and concise historical receipts. Original bytes stay immutable. |
-| docs/research-rounds/ | Historical protocols/outcomes and active writers' handoffs. Round numbers are historical provenance, not lookup aliases. |
-| archive/README.md and manifest.json | Recovery locators, exact hashes and retirement reasons. Payload under archive/legacy/ is ignored. |
-| runs/, jobs/, .local/, .cache/, .venv*/ | Local raw outputs, credentials, environments and caches. Do not delete as cleanup. |
-| presentation/tours/data/, presentation/tours/web/, presentation/tours/exports/ | Local derived media; retain source provenance and static fallbacks in Git. |
+| Research questions, protocols, findings and authored explanations | Groups own scientific meaning. Revise with source links and explicit decisions; keep original observations separate. |
+| Frozen inputs, results, evaluations and acceptance witnesses | Preserve exact bytes, hashes, roles and review scope. Append corrections and reassessments; refactoring does not rewrite evidence. |
+| Implementation and current operating guides | Code, configuration, tests and their guides change together under the relevant checks. Retained historical implementations remain evidence, not refactoring targets. |
+| Completed campaigns and design history | Keep decisions, rationale, limits and recovery links in existing dated records. Current instructions link to history rather than repeat its old queues or commands. |
+| Derived builds and caches | Replace from declared sources when no evidence or recovery consumer requires the exact output. Build freshness is separate from scientific acceptance. |
+| Routine maintenance output | Keep in a verification bundle while needed to decide or debug; remove spent output after checking consumers and active writers. |
+| Acquired data, raw runs, credentials and environments | Keep under their research/runtime owner with access, licensing and recovery obligations. Maintenance does not delete or reprovision them. |
+
+An export or capture cited as an acceptance or research witness has an exact-byte
+retention obligation even if it was generated. A successful test log does not gain
+that obligation merely by being saved. Unknown roles or consumers remain on hold.
+Existing frozen paths and acceptance locators stay valid; do not move them to fit
+a tidier directory tree. `.local/` contains several lifecycles and is never a
+whole-directory cleanup scope.
 
 ## Verification bundles
 
@@ -27,6 +35,12 @@ README manifest per major outcome in ignored `.artifacts/<outcome>/`, recording
 result, source reference, final checks, limits and retention. Promote useful
 conclusions, then delete spent process output. Review leftovers older than
 30 days; an exception needs a named active use and next review date.
+
+Presentation checks default to `.artifacts/presentation-check/site/` and sibling
+`qa/`. Keep screenshots and reports outside publishable output. Explicit output
+paths remain available for a named run. The frontend build cache remains
+`.local/frontend/`; research exports and their review witnesses retain their
+declared locations and evidence obligations.
 
 Frozen task inputs, original scientific outcomes, necessary replay evidence,
 licenses and recovery manifests remain protected by their actual consumers.
@@ -51,8 +65,9 @@ local working artifacts out of Git; it does not exempt allowlisted records from
 validation. Elsewhere, do not blanket-ignore docs, probes, JSON, archives or license
 files to bypass the gate.
 
-Archive only an enumerated, verified scope. Keep the original Git commit and a
-verified bundle; record required local artifacts separately. A same-disk copy is
+For material needing exact recovery, archive only an enumerated, verified scope.
+Keep the original Git commit and a verified bundle; record required local
+artifacts separately. A same-disk copy is
 recovery convenience, not independent backup. No scheduled deletion, history
 rewrite or `git clean -fdx`. CI never starts Docker, inference or authoring scripts
 that overwrite historical evidence. Stage only your owned changes, then run

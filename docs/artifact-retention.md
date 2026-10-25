@@ -2,26 +2,24 @@
 
 Preserve provenance for every occurrence; store identical bytes once. A task's
 identity, role, original location and review history remain separate from the
-content hash of its payload. The [storage review](explainer-framework.md#artifact-retention-review--2026-10-02)
-identified repeated worker snapshots and HTML as the main growth drivers.
+content hash of its payload.
 
 This guide defines the workflow implemented by `med artifacts` and the
 [govern-artifacts skill](../skills/govern-artifacts/SKILL.md). General ownership and
 retirement boundaries remain in [governance](governance.md).
 
-Disposable verification paperwork follows [verification bundles](governance.md#verification-bundles).
-The workflow below is for evidence needing exact recovery, not every routine log
-or completed maintenance receipt.
+First apply [the lifecycle rules](governance.md#lifecycles). This workflow serves
+material with an exact-recovery obligation. Spent routine logs, reproducible test
+sites and maintenance captures follow [verification bundles](governance.md#verification-bundles)
+without creating another archive or receipt hierarchy.
 
 ## Retention decisions
 
-| Material | Default treatment | Required provenance |
-| --- | --- | --- |
-| Active work | Keep working paths available | Owner, source task, current writer; no concurrent packing |
-| Accepted evidence and unique acquired sources | Keep exact bytes available or in a verified archive with restoration | Original receipt/source hashes, roles, licenses, geometry, references and access limits |
-| Failed or rejected attempts | Retain observations and exact evidence needed to explain the failure | Attempt identity, outcome, logs, decisive captures and superseding links |
-| Rebuildable builds and extracted workspaces | Prefer deduplicated recovery; retire redundant copies only after scoped review | Baseline commit, dirty patch, lockfiles/tool identity, inputs and tested rebuild/restore route |
-| Unclassified files | Hold for review | Owner, consumers and uniqueness still unresolved |
+For a scope needing exact recovery, record the owner, closed writer state,
+consumer references, roles, licenses and original receipt/source hashes. Retain
+failed/rejected attempts' identities and decisive evidence separately from later
+successes. Copied workspaces need their baseline commit, dirty bytes, tool/lock
+identity and a tested restore route. Active or unclassified scopes stay in place.
 
 `keep`, `archive`, `rebuild` and `unknown` are retention intentions in a job;
 `active`/`closed` describe writer ownership. These fields do not change original
@@ -151,8 +149,8 @@ requires a pinned plan, a verified store and a complete restored copy.
 Before retiring an existing live copy:
 
 1. Identify the exact closed scope and consumer references, including source
-   receipts, failed attempts, handoffs and dirty changes. The old 154-entry
-   closeout inventory is a useful seed; it is not a complete retention graph.
+   receipts, failed attempts, handoffs and dirty changes. A campaign inventory
+   is a starting point, not a complete retention graph.
 2. Pack, verify and restore. Compare original occurrence hashes, not merely file
    counts. If independent backup is required, copy the store/manifest to the
    designated independent destination and verify there. A same-disk pack does
@@ -203,16 +201,8 @@ This does not confer independent-backup status.
 
 ## Applied migration
 
-The [archive overview](../archive/README.md#consolidated-explainer-artifacts)
-summarizes both completed passes and their recovery routes. The first
-[migration record](../archive/artifact-migration-20261002.json) covers baseline
-archives, copied workspaces and superseded HTML. The
-[47-workspace follow-up](../archive/referenced-workspace-consolidation-20261002.json)
-narrows provisional holds after classifying historical directory references.
-Each record pins its occurrence index, selection, source history and retained-file
-comparison. Full restoration preceded retirement in every batch. Historical
-receipts and measurements remain dated observations; raw evidence, acquired
-inputs, environments and accepted/live references remain in place.
+Completed migrations, dated measurements, pinned indexes and recovery routes
+remain in the [archive overview](../archive/README.md#consolidated-explainer-artifacts).
 
 ## Prevent the next accumulation
 
@@ -221,11 +211,10 @@ inputs, environments and accepted/live references remain in place.
 - **Workers:** recoverable baseline plus a focused patch and unique inputs; reuse
   shared objects across jobs instead of repeated full `baseline.tar` and extracted
   snapshots. Keep each worker's handoff and failures independently addressable.
-- **Closeout:** pack completed scopes once, link a compact manifest/receipt, and
-  measure duplicate bytes and added stored bytes. Review unresolved references.
+- **Closeout:** pack completed exact-recovery scopes once and link their compact
+  manifest/receipt. Remove spent maintenance output under the lifecycle rules.
 - **Budgets:** report per-family and per-batch sizes using existing packaging
-  receipts. Establish budgets from representative native-image/spatial pilots;
-  a symbolic restoration export's 319 KB is not a universal medical-asset budget.
+  receipts. Establish budgets from representative native-image/spatial pilots.
 - **Deletion:** no time-based purge or automatic object GC. A future GC requires a
   complete manifest-root set, a grace period, recovery validation and explicit
   retirement authority. Absence from one ledger does not make an object disposable.

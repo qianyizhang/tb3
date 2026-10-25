@@ -2,20 +2,22 @@
 name: complete-explainers
 description: Run the TB3 scoped explainer queue with source resolution, labelled symbolic fallback, bounded delegation and source-pinned review. Use for completing or resuming multiple Task Explorer entries.
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # Complete explainers
 
-Resolve the active workspace from `workbench.toml`. Read its
-`presentation/EXPLAINER-CANDIDATES.md`, `presentation/EXPLAINER-SCOPE.json`,
-`presentation/EXPLAINER-LEDGER.json` and `presentation/EXPLAINER-WORKFLOW.md`.
-The scope ledger owns eligibility; the review ledger owns current status and
-dependency reasons. Historical active entries and cached counts cannot select work.
+Resolve the active workspace from `workbench.toml`. Read its current
+`presentation/EXPLAINER-CANDIDATES.md` and `presentation/EXPLAINER-WORKFLOW.md`,
+then inspect `med explainer queue`. Scope JSON owns eligibility; the review ledger
+owns status, dependency reasons and acceptance history. Read the selected entry's
+scope/ledger rows and cited audits when resolving its question. Consult rendered
+contract snapshots only for an audit of past acceptance. Keep their bytes and pins
+intact; historical active entries and cached counts cannot select work.
 
 ## Select and prepare
 
-Run `med explainer queue`. Follow the current user policy and ordered resolution
+Follow the current user policy and ordered resolution
 queue before treating missing assets as external barriers. `needs_resolution`
 means actionable investigation; `ready` means production review can be prepared.
 The 2026-09-29 policy authorizes source-resolution attempts and symbolic fallback
@@ -44,6 +46,8 @@ evidence and a reopening condition, then continue to the next core entry.
 
 Use `med explainer prepare ENTRY --output FRESH-DIRECTORY` once the entry reaches
 production review; source-resolution work starts from its queue row and sources.
+Preparation rejects unresolved/deferred entries; use `--regression` for an
+already reviewed core entry under an authorized regression scope.
 Read prior audits before researching sources. Use `author-task-brief` for unresolved
 contracts, `author-task-story` for canonical stories, and `video-explainer` for
 established story exports. Apply only the needed workflow. Task packets and review

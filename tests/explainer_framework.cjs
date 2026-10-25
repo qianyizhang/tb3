@@ -6,7 +6,13 @@ const { pathToFileURL } = require('node:url');
 const { withBrowser, serveDirectory } = require('../presentation/tooling/browser.mts');
 const { runPython } = require('../presentation/tooling/python.mts');
 const root = path.resolve(__dirname, '..');
-const output = path.resolve(process.argv[2] || '.local/explainer-framework-check');
+const output = path.resolve(process.argv[2] || '.artifacts/explainer-framework-check/site');
+const reports = path.resolve(
+  process.argv[3] || (process.argv[2] ? output + '-qa' : '.artifacts/explainer-framework-check/qa'),
+);
+if (reports === output || reports.startsWith(output + path.sep)) {
+  throw Error('Keep browser reports outside the publishable site directory');
+}
 const definitions = JSON.parse(
   fs.readFileSync(path.join(root, 'presentation/explainers/restoration.json')),
 ).definitions;
@@ -17,6 +23,7 @@ const stories = Object.values(definitions).map(({ pack }) => {
   return path.basename(path.dirname(index.packs[pack].manifest));
 });
 fs.mkdirSync(output, { recursive: true });
+fs.mkdirSync(reports, { recursive: true });
 for (const story of stories)
   runPython(root, [
     '-m',
@@ -61,6 +68,8 @@ withBrowser(async (browser) => {
   try {
     for (const story of stories) {
       const directory = path.join(output, story);
+      const captures = path.join(reports, story);
+      fs.mkdirSync(captures, { recursive: true });
       const url = pathToFileURL(path.join(directory, 'index.html')).href;
       const plan = JSON.parse(fs.readFileSync(path.join(directory, 'plan.json')));
       const receipt = JSON.parse(fs.readFileSync(path.join(directory, 'package.json')));
@@ -88,7 +97,7 @@ withBrowser(async (browser) => {
           plan.beats[index].caption,
         );
         await page.screenshot({
-          path: path.join(directory, `chapter-${index}.png`),
+          path: path.join(captures, `chapter-${index}.png`),
           fullPage: true,
         });
       }
@@ -125,7 +134,7 @@ withBrowser(async (browser) => {
           'Changing layout does not fork the player',
         );
         await page.screenshot({
-          path: path.join(directory, variant.toLowerCase() + '.png'),
+          path: path.join(captures, variant.toLowerCase() + '.png'),
           fullPage: true,
         });
       }
@@ -137,7 +146,7 @@ withBrowser(async (browser) => {
           false,
         );
       }
-      await page.screenshot({ path: path.join(directory, 'mobile.png'), fullPage: true });
+      await page.screenshot({ path: path.join(captures, 'mobile.png'), fullPage: true });
       await page.goto(url + '?lang=zh-CN');
       await page.locator('.scene-language-note').waitFor();
       assert.match(await page.locator('.scene-play').innerText(), /播放/);
@@ -163,7 +172,7 @@ withBrowser(async (browser) => {
           bounds.y + bounds.height <= 720,
           `${story}/${index}: canonical protocol content fits the capture (${bounds.y + bounds.height}px)`,
         );
-        await page.screenshot({ path: path.join(directory, `capture-${index}.png`) });
+        await page.screenshot({ path: path.join(captures, `capture-${index}.png`) });
       }
       const last = plan.beats.at(-1).startFrame;
       await page.getByRole('button', { name: 'Reveal source metric rules', exact: true }).click();
@@ -200,7 +209,7 @@ withBrowser(async (browser) => {
       await page.locator(`[data-recipe="${Object.keys(definitions)[1]}"]`).waitFor();
       await page.goBack();
       await page.locator(`[data-recipe="${Object.keys(definitions)[0]}"]`).waitFor();
-      await page.screenshot({ path: path.join(output, 'served.png'), fullPage: true });
+      await page.screenshot({ path: path.join(reports, 'served.png'), fullPage: true });
       const failure = await context.newPage();
       await failure.route('**/assets/*.json', (route) =>
         route.fulfill({ status: 404, body: 'missing' }),
@@ -215,7 +224,7 @@ withBrowser(async (browser) => {
     }
     assert.deepEqual(errors, []);
     fs.writeFileSync(
-      path.join(output, 'report.json'),
+      path.join(reports, 'report.json'),
       JSON.stringify({ stories: stories.length, variants: 3, sizes, requests, errors }, null, 2) +
         '\n',
     );

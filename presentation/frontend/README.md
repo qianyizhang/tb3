@@ -107,11 +107,19 @@ the disposable-browser harness for standalone and served navigation, all task
 conditions, source/reference reveals, scenes, keyboard behavior and mobile views.
 Follow the root macOS execution instructions for browser launches.
 
+Default maintenance output is `.artifacts/presentation-check/site/` with reports
+and screenshots in sibling `qa/`. Override `PRESENTATION_OUTPUT` and
+`PRESENTATION_REPORTS` for a named run; reports must stay outside the site.
+The frontend cache and development preview retain their existing `.local/` paths.
+
 `node scripts/task_visual_review.mts PATH/TO/index.html OUTPUT_DIR` writes a local
 entry-to-renderer inventory and screenshot sheet for every authored illustration,
 distinguishing spatial, planar, static and fallback views. Add `--from-inventory`
 to rebuild only the HTML report: saved inventory bytes and recorded errors remain
 intact, and a failed inventory still returns a nonzero status.
+Omitting `OUTPUT_DIR` uses `.artifacts/task-visual-review/qa/`. Retention follows
+[verification bundles](../../docs/governance.md#verification-bundles); exact
+acceptance witnesses remain with their declared research/export records.
 New inventories identify explorer chapter-start captures and their committed
 frames; old inventories show unknown metadata. Canonical endpoint witnesses live
 in the existing story export's `review.html`, using its exact captured PNGs.
@@ -141,5 +149,9 @@ and content-addressed images; full offline exports remain available.
 See [the framework record](../../docs/explainer-framework.md#first-vertical-slice)
 for ownership, comparison comments and the remaining legacy boundaries.
 Run `node tests/explainer_framework.cjs` after a frontend build for the focused
-four-story browser regression and retained screenshots. On macOS use the approved
+four-story browser regression. Its default outputs are
+`.artifacts/explainer-framework-check/site/` and sibling `qa/`; optional first and
+second arguments select the exact site and QA destinations. The opt-in native
+reader check keeps each default QA run in a fresh `.artifacts/native-reader-check-TIME/qa/`
+directory. On macOS use the approved
 browser execution boundary described in the repository instructions.

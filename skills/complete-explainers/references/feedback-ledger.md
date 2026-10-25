@@ -1,6 +1,6 @@
 # Feedback ledger: complete-explainers
 
-- Current skill version: `1.2.0`
+- Current skill version: `1.2.1`
 - Canonical source: `skills/complete-explainers/`
 
 ## Active lessons
@@ -14,6 +14,8 @@ Declared audit receipts must exist and match their pins. Browser sign-off needs 
 current export/Explorer/harness witness, not a matching story name alone.
 Default delegated workers to GPT-6.1 Sol (`gpt-6.1-sol`) at medium effort,
 while preserving explicit user model and effort choices.
+Select through the existing queue and entry records. Historical rendered contract
+snapshots are audit evidence, not required context for every selection.
 
 ## History
 
@@ -87,3 +89,18 @@ while preserving explicit user model and effort choices.
   Final154-entry retained audit streamed all export fingerprints while preserving
   original98 reviews and51 exclusions. Preserve historical receipt schemas and
   qualify missing historical hash fields; do not invent retrospective inspection.
+
+### EXPLAINER-2026-006
+
+- Date: 2026-10-25
+- Invoked version: `1.2.0` reading-path review; no production invocation.
+- Source: User request to separate research/evidence, implementation and artifact
+  lifecycles, then implement the first three reviewed simplifications.
+- Observation: Mandatory whole-ledger reading included rendered contract snapshots
+  unrelated to selection. Omitting those fields in memory preserved the complete
+  queue result while reducing the reader representation by 83.2%.
+- Resolution: Version `1.2.1` reads the queue and selected rows first; historical
+  snapshots remain available for acceptance audits. No ledger bytes, pins or
+  review authority are migrated.
+- Validation: Queue equivalence, protected-byte comparison and repository checks;
+  this is not a claim of tested agent throughput or production behavior.

@@ -98,7 +98,9 @@ The harness uses disposable profiles. Before browser checks on this Mac, read
 `$CODEX_HOME/practices/macos-browser-testing.md`
 (default `~/.codex/practices/macos-browser-testing.md`) when present.
 
-Reports and screenshots go to `.local/presentation-qa/`, separate from the site.
+Reports and screenshots go to `.artifacts/presentation-check/qa/`, beside the
+generated `site/` directory. Explicit output overrides remain supported; keep QA
+outside publishable output. Retention follows [governance](../../docs/governance.md#verification-bundles).
 Override `PRESENTATION_OUTPUT` and `PRESENTATION_REPORTS` when needed. Ordinary
 `make check` does not launch a browser.
 

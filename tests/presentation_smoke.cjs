@@ -9,8 +9,10 @@ const { checkPortability } = require('./frontend_portability.cjs');
 const { checkLanguage } = require('./presentation_language.cjs');
 const { checkNativeReader } = require('./native_reader_ui.cjs');
 
-const root = path.resolve(process.argv[2] || '.local/presentation-check');
-const reports = path.resolve(process.argv[3] || root + '-qa');
+const root = path.resolve(process.argv[2] || '.artifacts/presentation-check/site');
+const reports = path.resolve(
+  process.argv[3] || (process.argv[2] ? root + '-qa' : '.artifacts/presentation-check/qa'),
+);
 if (reports === root || reports.startsWith(root + path.sep)) {
   throw Error('Keep browser reports outside the publishable site directory');
 }

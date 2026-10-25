@@ -1,6 +1,6 @@
 PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
-PRESENTATION_OUTPUT ?= .local/presentation-check
-PRESENTATION_REPORTS ?= .local/presentation-qa
+PRESENTATION_OUTPUT ?= .artifacts/presentation-check/site
+PRESENTATION_REPORTS ?= .artifacts/presentation-check/qa
 
 .PHONY: ci-check test-critical presentation-smoke actionlint artifacts build-check check contracts-check docs-check format format-check \
 	frontend-build hooks hygiene js-check lint med-check presentation-check pre-commit-check \

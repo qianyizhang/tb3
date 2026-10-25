@@ -159,8 +159,10 @@ The accepted design uses ordinary modules, directories and compact authoring
 records. Generate snapshots, receipts and export manifests during operations;
 do not make authors maintain them by hand. Retain historical execution records
 without requiring a native implementation for every old trial. Extract scientific
-helpers when maintained methods demonstrate reuse. Keep `make check` as the fast
-offline gate; selected runs, replays and exports validate their own inputs.
+helpers when maintained methods demonstrate reuse. Follow the
+[development checks](../CONTRIBUTING.md#checks); selected runs, replays and exports
+validate their own inputs. [Governance](governance.md#lifecycles) separates current
+implementation, research sources, immutable evidence and disposable output.
 
 Keep command syntax in `cli`, reusable operation logic in its owning service, and
 scientific record fields with their validators. Add task-specific preparation,
@@ -190,7 +192,10 @@ exporter accepts a story source. See [the explainer contract](../presentation/EX
 `med story` uses [story_authoring.py](../src/tb3_medical/story_authoring.py) for
 unbound drafts and compiler checks, and
 [story_batches.py](../src/tb3_medical/story_batches.py) for selected export batches
-and receipt verification. Drafts do not alter catalogue bindings; batch checks do
+and receipt verification. Draft creation and compilation share `recipe_policy()`
+in `explanation_stories.py` for asset-pack binding, story provenance and reference
+policy; asset-level provenance remains with asset validation.
+Drafts do not alter catalogue bindings; batch checks do
 not assign visual acceptance. The batch runner invokes the existing exporter and
 stops on source changes or the first execution failure.
 

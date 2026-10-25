@@ -5,6 +5,10 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { withBrowser } = require('../presentation/tooling/browser.mts');
 
+const report = path.resolve(process.argv[3]);
+const reports = path.dirname(report);
+fs.mkdirSync(reports, { recursive: true });
+
 withBrowser(async (browser) => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1050 } });
   const errors = [],
@@ -83,7 +87,7 @@ withBrowser(async (browser) => {
   await page.waitForSelector('.task-detail');
   await page.goForward();
   await page.waitForSelector('[data-dataset="dataset-resect"]');
-  await page.screenshot({ path: '.local/dataset-explorer/desktop.png', fullPage: true });
+  await page.screenshot({ path: path.join(reports, 'desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => {
     location.hash = 'datasets/dataset-toothfairy3';
@@ -93,7 +97,7 @@ withBrowser(async (browser) => {
     await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
     'No mobile horizontal overflow',
   );
-  await page.screenshot({ path: '.local/dataset-explorer/mobile.png', fullPage: true });
+  await page.screenshot({ path: path.join(reports, 'mobile.png'), fullPage: true });
   await page.evaluate(() => {
     location.hash = 'datasets/not-a-dataset';
   });
@@ -114,6 +118,6 @@ withBrowser(async (browser) => {
     image_decode: 'all rendered sample and reference images passed',
     enlargement: 'zoom and keyboard dismissal passed',
   };
-  fs.writeFileSync(process.argv[3], JSON.stringify(result, null, 2) + '\n');
+  fs.writeFileSync(report, JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));
 });

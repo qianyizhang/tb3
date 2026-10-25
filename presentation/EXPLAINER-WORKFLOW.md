@@ -2,8 +2,15 @@
 
 The [scope ledger](EXPLAINER-SCOPE.json) selects core entries and group priority.
 The [review ledger](EXPLAINER-LEDGER.json) owns live status, exact dependency reasons,
-reopening actions and acceptance receipts. The [completion plan](EXPLAINER-CANDIDATES.md)
-owns the current user scope. Generated queues and dependency registers are projections.
+reopening actions and acceptance receipts. The [selection guide](EXPLAINER-CANDIDATES.md)
+links current scope and separate campaigns. Generated queues and dependency registers
+are projections; historical snapshots retain their original acceptance meaning.
+
+Start with `med explainer queue`, then read the selected scope/ledger rows and
+referenced audits. Whole-ledger rendered contract snapshots are needed only to
+audit past acceptance. Ready production entries use a fresh packet; unresolved
+source work uses its queue row and sources. Keep the [lifecycle boundary](../docs/governance.md#lifecycles)
+between research sources, immutable review evidence and maintenance output.
 
 ## Resolve sources before deferring
 
@@ -18,21 +25,8 @@ The original all-205 goal remains paused and is not this workflow's selection au
 `deferred`. The ledger's `dependency_resolution` owns the current category, attempt
 state and next action; `dependency_deferral` and original blocker wording preserve
 the earlier decision. A missing download or unperformed audit is actionable work,
-not evidence of an external access barrier. All 106 unfinished core entries start
-in the resolution queue; none gains visual acceptance from this policy change.
-
-| Recorded issue at policy change | Entries | First action |
-| --- | ---: | --- |
-| Contract/visibility audit not established | 50 | Read pinned prompt, staging, operator and evaluator; inspect local examples |
-| AutoMedBench Full declares data not included | 46 | Follow the official per-task dataset route; try a small matching sample |
-| Missing case evidence | 4 | Resolve CT/report, CT/label or retained trace pairing |
-| Low-dose CT source/version mismatch | 1 | Find matching 300-photon data and units; do not reuse incompatible 1000-photon results |
-| Cardiac source-asset delivery scope | 5 | Apply interpretation scope; inspect retained audits and applicable local-use terms |
-
-These are local-record classifications, not a fresh access audit. The four case
-gaps are report-backed reading, HealthAgentBench CT-RATE, AutoMedBench KiTS19 and
-RadAgent. An earlier KiTS19 request timed out; CT-RATE account authorization was
-not tested. Neither establishes that acquisition is impossible.
+not evidence of an external access barrier. Derive counts from the current queue;
+the original policy, attempts and blockers remain in the ledger's history.
 
 For each entry, inspect retained audits/assets before revisiting the official
 repository and dataset route. Reuse one dataset-level resolution receipt across
@@ -49,8 +43,8 @@ Only an obstacle that also prevents a sound symbolic explanation stays deferred:
 set `dependency_resolution.state` to `external-blocked`, with concrete `evidence`
 and `reopen_condition`. Preserve attempts and distinguish external access from
 an unresolved scientific contract. Do not ask the same scope question again.
-The [dependency register](EXPLAINER-DEPENDENCIES.md) is a dated generated view;
-regenerate it from the live ledger when dependency state changes.
+Use `med explainer dependencies` for current dependency state. Saved campaign
+registers are historical snapshots; new derived output stays local.
 
 ```sh
 uv run --no-sync med explainer queue --output .local/explainers/NEW-QUEUE.json

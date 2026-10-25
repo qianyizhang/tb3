@@ -4,9 +4,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
-async function checkWorkbench(browser, directory, reportDirectory = directory) {
+async function checkWorkbench(browser, directory, reportDirectory) {
   const root = path.resolve(directory);
-  const reports = path.resolve(reportDirectory);
+  const reports = path.resolve(reportDirectory ?? root + '-qa');
+  if (reports === root || reports.startsWith(root + path.sep)) {
+    throw Error('Keep browser reports outside the publishable site directory');
+  }
   await fs.mkdir(reports, { recursive: true });
   const server = await serveDirectory(root);
   const base = server.url;
@@ -149,7 +152,14 @@ async function checkWorkbench(browser, directory, reportDirectory = directory) {
 module.exports = { checkWorkbench };
 if (require.main === module) {
   withBrowser((browser) =>
-    checkWorkbench(browser, process.argv[2] || '.local/presentation-check'),
+    checkWorkbench(
+      browser,
+      process.argv[2] || '.artifacts/presentation-check/site',
+      process.argv[3] ||
+        (process.argv[2]
+          ? path.resolve(process.argv[2]) + '-qa'
+          : '.artifacts/presentation-check/qa'),
+    ),
   ).catch((error) => {
     console.error(error);
     process.exitCode = 1;

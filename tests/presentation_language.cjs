@@ -94,7 +94,7 @@ module.exports = { checkLanguage };
 if (require.main === module) {
   const { withBrowser } = require('../presentation/tooling/browser.mts');
   withBrowser((browser) =>
-    checkLanguage(browser, process.argv[2] || '.local/presentation-check'),
+    checkLanguage(browser, process.argv[2] || '.artifacts/presentation-check/site'),
   ).catch((error) => {
     console.error(error);
     process.exitCode = 1;
