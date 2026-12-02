@@ -16,6 +16,7 @@ MODULES = [
     "test_workflow_refinements",
     "test_harbor_import",
     "test_hub",
+    "test_runs",
     "test_task_package",
     "test_artifact_retention",
     "test_evidence",

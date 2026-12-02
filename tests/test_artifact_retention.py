@@ -149,9 +149,7 @@ class ArtifactRetentionTests(unittest.TestCase):
         for limits in ({"max_files": 2}, {"max_bytes": 1}):
             self.update_job(**limits)
             with (
-                mock.patch.object(
-                    a, "_read_source", side_effect=AssertionError("hashed too early")
-                ),
+                mock.patch.object(a, "read_source", side_effect=AssertionError("hashed too early")),
                 self.assertRaisesRegex(MedicalError, "exceeds job limits"),
             ):
                 self.make_plan()

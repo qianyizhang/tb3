@@ -2,13 +2,14 @@
 
 import io
 import json
+import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from tb3_medical import cli, core, harbor, storage, workflow
+from tb3_medical import cli, core, harbor, run_prune, storage, workflow
 
 
 class RunsTests(unittest.TestCase):
@@ -89,6 +90,7 @@ class RunsTests(unittest.TestCase):
             agent="codex",
             model="test/model",
             task_digest="a" * 64,
+            freeze_id="freeze-fixture",
         )
         self.observation(
             "score",
@@ -160,6 +162,9 @@ class RunsTests(unittest.TestCase):
         self.assertEqual(scored["run"]["outcome"], "no_verdict")
         self.assertEqual(scored["run"]["reward"], 0.734191)
         self.assertTrue(scored["run"]["trace_declared"])
+        self.assertEqual(
+            scored["run"]["declared_trace_paths"], ["runs/imported/trial/agent/trajectory.json"]
+        )
         self.assertEqual(
             [row["id"] for row in scored["history"]], ["late-trace", "late-replay", "score"]
         )
@@ -376,3 +381,197 @@ class RunsTests(unittest.TestCase):
         members = {run["attempt_id"]: run for group in report["groups"] for run in group["runs"]}
         self.assertEqual(members["attempt-zero"]["cost_usd"], 0)
         self.assertIsNone(members["attempt-changed"]["cost_usd"])
+
+    def smoke(self, job, *, finished=True):
+        started = "2026-09-21T01:00:00Z"
+        ended = "2026-09-21T01:00:01Z" if finished else None
+        self.write(
+            f"{job}/config.json",
+            job_name=Path(job).name,
+            jobs_dir=str(self.root / Path(job).parent),
+        )
+        self.write(
+            f"{job}/result.json",
+            id="job-fixture",
+            n_total_trials=1,
+            started_at=started,
+            finished_at=ended,
+        )
+        self.write(
+            f"{job}/trial/result.json",
+            id="trial-fixture",
+            trial_name="trial",
+            started_at=started,
+            finished_at=ended,
+        )
+        self.text(f"{job}/trial/agent/trajectory.json", "[]\n")
+
+    def init_git(self):
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        self.text(".gitignore", "/.local/\n/.artifacts/\n/runs/\n")
+
+    def test_prune_applies_exact_closed_smoke_and_preserves_registry_and_neighbors(self):
+        self.init_git()
+        target, neighbor = ".local/smokes/test", ".local/smokes/test2"
+        self.smoke(target)
+        self.smoke(neighbor)
+        self.write(harbor.SMOKE_JOBS, jobs=[target, neighbor], owner="fixture")
+        self.text("docs/neighbor.md", f"Evidence at {neighbor}/trial/result.json\n")
+        registry = (self.root / harbor.SMOKE_JOBS).read_bytes()
+        self.assertIn("explicit prune scope", self.invoke("prune")[2])
+        dry = self.data("prune", "--job", target)
+        candidate = dry["candidates"][0]
+        self.assertEqual(candidate["protected_reasons"], [])
+        self.assertEqual(candidate["job"], target)
+        self.assertEqual(candidate["file_count"], 4)
+        self.assertIn("eligible", self.invoke("prune", "--job", target)[1])
+        self.assertTrue((self.root / target).is_dir())
+        self.assertIn("hash differs", self.invoke("prune", "--job", target, "--apply", "0" * 64)[2])
+        done = self.data("prune", "--job", target, "--apply", dry["plan_sha256"])
+        self.assertEqual(done["removed_jobs"], 1)
+        self.assertEqual(done["removed_logical_bytes"], candidate["logical_bytes"])
+        self.assertFalse((self.root / target).exists())
+        self.assertTrue((self.root / neighbor / "trial/result.json").is_file())
+        self.assertEqual((self.root / harbor.SMOKE_JOBS).read_bytes(), registry)
+
+    def test_prune_protects_attempts_and_unfinished_shared_and_unregistered_jobs(self):
+        self.init_git()
+        live = ".artifacts/fixture/live"
+        historical = "runs/old/job"
+        frozen = ".local/freezes/fixture/job"
+        unregistered = ".local/smokes/unregistered"
+        for job in (live, historical, frozen, unregistered):
+            self.smoke(job, finished=job != live)
+        self.write(harbor.SMOKE_JOBS, jobs=[live, historical, frozen])
+        self.attempt(
+            "attempt-research",
+            source_result=f"{historical}/trial/result.json",
+            agent="codex",
+            diagnostic=True,
+        )
+        self.observation("eval-research", "attempt-research", execution_state="error", reward=0)
+        report = self.data(
+            "prune", "--registered-smoke", "--attempt", "attempt-research", "--job", unregistered
+        )
+        reasons = {row["job"]: " ".join(row["protected_reasons"]) for row in report["candidates"]}
+        self.assertIn("unfinished", reasons[live])
+        self.assertIn("outside disposable", reasons[frozen])
+        self.assertIn("outside disposable", reasons[historical])
+        self.assertIn("indexed attempt evidence", reasons[historical])
+        self.assertIn("not registered", reasons[unregistered])
+        research = next(row for row in report["candidates"] if row["job"] == historical)
+        self.assertGreater(research["logical_bytes"], 0)
+        self.assertEqual(research["attempts"], ["attempt-research"])
+        self.assertIn(
+            "only eligible smoke jobs",
+            self.invoke(
+                "prune",
+                "--registered-smoke",
+                "--attempt",
+                "attempt-research",
+                "--job",
+                unregistered,
+                "--apply",
+                report["plan_sha256"],
+            )[2],
+        )
+        self.assertTrue((self.root / historical).is_dir())
+
+    def test_prune_rejects_stale_files_registry_state_and_references(self):
+        self.init_git()
+        job = ".local/smokes/stale"
+        self.smoke(job)
+        self.write(harbor.SMOKE_JOBS, jobs=[job])
+        selector = ("prune", "--job", job)
+        for drift in ("bytes", "same-bytes-new-file", "closure", "registry", "reference"):
+            with self.subTest(drift=drift):
+                dry = self.data(*selector)
+                self.assertFalse(dry["candidates"][0]["protected_reasons"])
+                file = self.root / f"{job}/trial/agent/trajectory.json"
+                if drift == "bytes":
+                    file.write_text("changed\n")
+                elif drift == "same-bytes-new-file":
+                    self.text(f"{job}/trial/agent/replacement", file.read_text()).replace(file)
+                elif drift == "closure":
+                    self.smoke(job, finished=False)
+                elif drift == "registry":
+                    self.write(harbor.SMOKE_JOBS, jobs=[])
+                else:
+                    self.write(
+                        ".artifacts/verification/review.json", evidence=f"{job}/trial/result.json"
+                    )
+                self.assertIn(
+                    "plan changed", self.invoke(*selector, "--apply", dry["plan_sha256"])[2]
+                )
+                self.assertTrue(file.is_file())
+                self.smoke(job)
+                self.write(harbor.SMOKE_JOBS, jobs=[job])
+        row = self.data(*selector)["candidates"][0]
+        self.assertIn(
+            "evidence reference in .artifacts/verification/review.json", row["protected_reasons"]
+        )
+
+    def test_prune_protects_scope_overlaps_tracked_paths_and_symlinks(self):
+        self.init_git()
+        job = ".local/smokes/job"
+        self.smoke(job)
+        self.write(harbor.SMOKE_JOBS, jobs=[job, f"{job}/trial"])
+        self.assertIn("scope overlaps", self.invoke("prune", "--job", job)[1])
+        self.write(harbor.SMOKE_JOBS, jobs=[job])
+        tracked = f"{job}/trial/result.json"
+        subprocess.run(["git", "-C", str(self.root), "add", "-f", "--", tracked], check=True)
+        self.assertIn("overlaps tracked files", self.invoke("prune", "--job", job)[1])
+        subprocess.run(
+            ["git", "-C", str(self.root), "rm", "--cached", "-q", "--", tracked], check=True
+        )
+        outside = self.text(".local/other.txt", "unrelated")
+        (self.root / job / "link").symlink_to(outside)
+        self.assertIn("symlink", self.invoke("prune", "--job", job)[1])
+        self.assertEqual(outside.read_text(), "unrelated")
+
+    def test_prune_protects_staged_consumer_and_parent_recovery_scope(self):
+        self.init_git()
+        job = ".artifacts/campaign/jobs/smoke"
+        self.smoke(job)
+        self.write(harbor.SMOKE_JOBS, jobs=[job])
+        relative = "docs/receipt.json"
+        self.write(relative, result=f"{job}/trial/result.json")
+        subprocess.run(["git", "-C", str(self.root), "add", "--", relative], check=True)
+        self.write(relative, result="unrelated")
+        protected = self.data("prune", "--job", job)["candidates"][0]
+        self.assertIn(f"evidence reference in {relative}", protected["protected_reasons"])
+
+        other = ".local/campaign/jobs/smoke"
+        self.smoke(other)
+        self.write(harbor.SMOKE_JOBS, jobs=[job, other])
+        manifest = ".local/retention/job.json"
+        self.write(manifest, scopes=[{"path": ".local/campaign/jobs"}])
+        covered = self.data("prune", "--job", other)["candidates"][0]
+        self.assertIn(f"evidence reference in {manifest}", covered["protected_reasons"])
+        with patch.object(run_prune.shutil, "which", return_value=None):
+            self.assertEqual(self.data("prune", "--job", other)["candidates"][0], covered)
+
+    def test_prune_interruption_restores_untouched_jobs(self):
+        self.init_git()
+        first, second = ".local/smokes/first", ".local/smokes/second"
+        self.smoke(first)
+        self.smoke(second)
+        self.write(harbor.SMOKE_JOBS, jobs=[first, second])
+        selection = ("prune", "--job", first, "--job", second)
+        report = self.data(*selection)
+        self.assertTrue(all(not row["protected_reasons"] for row in report["candidates"]))
+        unlink = Path.unlink
+
+        def fail_inside_first_job(path, *args, **kwargs):
+            if any(part.startswith(".med-prune-") for part in path.parts) and "first" in path.parts:
+                raise OSError("fixture interruption")
+            return unlink(path, *args, **kwargs)
+
+        with patch.object(Path, "unlink", new=fail_inside_first_job):
+            status, _, error = self.invoke(*selection, "--apply", report["plan_sha256"])
+        self.assertEqual(status, 1)
+        self.assertIn("Prune interrupted", error)
+        self.assertTrue((self.root / second / "result.json").is_file())
+        self.assertEqual(
+            len(list(self.root.glob(".local/smokes/.med-prune-*/first/result.json"))), 1
+        )

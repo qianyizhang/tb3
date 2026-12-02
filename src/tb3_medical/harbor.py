@@ -39,7 +39,10 @@ def smoke_job_paths(root: Path) -> set[Path]:
     jobs = storage.read_object(registry).get("jobs")
     if not isinstance(jobs, list) or any(not isinstance(job, str) or not job for job in jobs):
         raise MedicalError(f"{SMOKE_JOBS} needs a jobs list of workspace-relative directories")
-    return {storage.inside(root, job).relative_to(root) for job in jobs}
+    paths = {Path(job) for job in jobs}
+    if any(path.is_absolute() or not path.parts or ".." in path.parts for path in paths):
+        raise MedicalError(f"{SMOKE_JOBS} needs workspace-relative job paths")
+    return paths
 
 
 @dataclass(frozen=True, slots=True)
@@ -321,6 +324,39 @@ def parse_cases(path: Path) -> ParsedCases:
             warnings=("Duplicate or contradictory verifier case names; inspect raw evidence.",)
         )
     return ParsedCases(cases=tuple(cases))
+
+
+def closed_job(root: Path, job: Path) -> bool:
+    """Require a terminal Harbor job result and all of its named terminal trial results."""
+    try:
+        config_path, result_path = job / "config.json", job / "result.json"
+        if not all(safe_trial_file(root, path) for path in (config_path, result_path)):
+            return False
+        config = obj(read_json(config_path))
+        result = obj(read_json(result_path))
+        planned = result.get("n_total_trials")
+        if config.get("job_name") != job.name or not result.get("id") or seconds(result) is None:
+            return False
+        trials = candidate_trials(root, job)
+        if type(planned) is not int or planned < 1 or planned != len(trials):
+            return False
+        if set(trials) != {path for path in job.iterdir() if path.is_dir()}:
+            return False
+        seen: set[str] = set()
+        for trial in trials:
+            trial_result = trial / "result.json"
+            if not safe_trial_file(root, trial_result):
+                return False
+            raw = obj(read_json(trial_result))
+            identity = machine_label(raw.get("id"))
+            if not identity or identity in seen or raw.get("trial_name") != trial.name:
+                return False
+            if seconds(raw) is None:
+                return False
+            seen.add(identity)
+    except (HarborError, MedicalError, OSError):
+        return False
+    return True
 
 
 def evidence_file(root: Path, path: Path, label: str) -> EvidenceFile:

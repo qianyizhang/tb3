@@ -72,6 +72,7 @@ class RunSummary:
     source_result: str | None
     source_sha256: str | None
     trace_declared: bool
+    declared_trace_paths: tuple[str, ...]
     execution_path: str | None
     record_path: str
     retained: bool
@@ -147,7 +148,9 @@ def recorded_job(source_result: str | None) -> Path | None:
         source = Path(source_result)
         if not source.is_absolute() and ".." not in source.parts and len(source.parts) >= 3:
             # An individual Harbor result belongs to one trial within a job.
-            return source.parent.parent
+            job = source.parent.parent
+            if job.as_posix() not in {"runs", "jobs", ".local", ".artifacts"}:
+                return job
     return None
 
 
@@ -191,7 +194,7 @@ class RunIndex:
         observation = self.executions.get(identity, {})
         freeze = self.records.get(attempt.get("freeze_id") or "", {})
         harbor_task = harbor.machine_label(observation.get("task_id"))
-        if harbor_task in ("task", "unknown"):
+        if harbor_task == "unknown" or (harbor_task == "task" and attempt.get("freeze_id")):
             harbor_task = None
         links = tuple(sorted(self.links[experiment], key=lambda link: link.task_id))
         catalogue = links[0].task_id if len({link.task_id for link in links}) == 1 else None
@@ -200,6 +203,14 @@ class RunIndex:
         agent = label(observation.get("agent")) or label(attempt.get("agent"))
         model = label(observation.get("model")) or label(attempt.get("model"))
         job = launch_job(identity, receipt) or recorded_job(source)
+        declared_traces = []
+        for entry in observation.get("evidence", []):
+            if trace_path := label(entry.get("path")):
+                path = Path(trace_path)
+                if path.name == "trajectory.json" or (
+                    "sessions" in path.parts and path.suffix == ".jsonl"
+                ):
+                    declared_traces.append(trace_path)
         return RunSummary(
             attempt_id=identity,
             experiment_id=experiment,
@@ -243,14 +254,8 @@ class RunIndex:
             evaluation_id=label(observation.get("id")),
             source_result=source,
             source_sha256=harbor.checksum(observation.get("source_sha256")),
-            trace_declared=any(
-                Path(entry.get("path", "")).name == "trajectory.json"
-                or (
-                    "sessions" in Path(entry.get("path", "")).parts
-                    and Path(entry.get("path", "")).suffix == ".jsonl"
-                )
-                for entry in observation.get("evidence", [])
-            ),
+            trace_declared=bool(declared_traces),
+            declared_trace_paths=tuple(declared_traces),
             execution_path=receipt,
             record_path=attempt["record_path"],
             retained=not Path(attempt["record_path"]).is_relative_to(core.LOCAL_RUN_RECORDS),
@@ -322,6 +327,8 @@ class RunTrace:
 def _receipt(root: Path, run: RunSummary) -> tuple[str, str | None]:
     if run.execution_path is None:
         return "not-declared", None
+    if launch_job(run.attempt_id, run.execution_path) is None:
+        return "ownership-mismatch", None
     try:
         path = storage.inside(root, run.execution_path)
         if not path.is_file():

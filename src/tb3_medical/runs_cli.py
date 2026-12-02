@@ -9,7 +9,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from . import core, run_stats, runs, storage
+from . import core, run_prune, run_stats, runs, storage
 from .types import Document
 
 
@@ -56,7 +56,28 @@ def add_parser(subcommands: argparse._SubParsersAction[Any]) -> None:
     trace.add_argument(
         "--file", help="Print this exact workspace-relative trace path from the listing"
     )
-    for command in (listing, show, trace, stats):
+    prune = sub.add_parser("prune", help="Plan cleanup of explicitly selected jobs")
+    prune.add_argument(
+        "--job",
+        action="append",
+        default=[],
+        help="Exact workspace-relative job directory (repeatable)",
+    )
+    prune.add_argument(
+        "--attempt",
+        action="append",
+        default=[],
+        help="Inventory an indexed attempt's job (repeatable)",
+    )
+    prune.add_argument(
+        "--registered-smoke", action="store_true", help="Select all registered smoke job paths"
+    )
+    prune.add_argument(
+        "--apply",
+        metavar="PLAN_SHA256",
+        help="Apply an exact reviewed plan with the same selectors",
+    )
+    for command in (listing, show, trace, stats, prune):
         command.add_argument("--json", action="store_true", help="Emit structured JSON")
 
 
@@ -171,6 +192,8 @@ def _show(detail: runs.RunDetail) -> None:
     )
     for name, value in fields:
         print(f"  {name:<25} {_display(value)}")
+    for path in run.declared_trace_paths:
+        print(f"  Recorded trace path       {path}")
     if run.catalogue_tasks:
         print("Catalogue links")
         for link in run.catalogue_tasks:
@@ -305,6 +328,39 @@ def _stats(report: Document) -> None:
         )
 
 
+def _prune(index: runs.RunIndex, args: argparse.Namespace) -> None:
+    selection = run_prune.Selection(
+        tuple(sorted(set(args.job))), tuple(sorted(set(args.attempt))), args.registered_smoke
+    )
+    if args.apply is not None:
+        result = run_prune.apply(index, selection, args.apply)
+        if args.json:
+            _json(result)
+        else:
+            print(
+                f"Removed {result['removed_jobs']} smoke jobs ({result['removed_logical_bytes']} logical bytes)"
+            )
+        return
+    result = run_prune.plan(index, selection).document()
+    if args.json:
+        _json(result)
+        return
+    print(f"Dry run  {result['plan_sha256']}")
+    if not result["candidates"]:
+        print("No job candidates")
+    for row in result["candidates"]:
+        scope = row["job"] or ", ".join(row["attempts"])
+        size = (
+            f"{row['logical_bytes']} logical bytes, {row['file_count']} files"
+            if row["logical_bytes"] is not None
+            else "size unavailable"
+        )
+        status = "protected" if row["protected_reasons"] else "eligible"
+        print(f"  {scope}  {status}  {size}")
+        for reason in row["protected_reasons"]:
+            print(f"    {reason}")
+
+
 def _json(result: Document) -> None:
     print(json.dumps(result, indent=2, allow_nan=False))
 
@@ -331,6 +387,8 @@ def dispatch(root: Path, args: argparse.Namespace) -> None:
             _json(report)
         else:
             _stats(report)
+    elif args.runs_command == "prune":
+        _prune(index, args)
     elif args.runs_command == "show":
         detail = index.detail(args.attempt)
         if args.json:

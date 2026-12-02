@@ -139,7 +139,8 @@ def _location(path: Path) -> Path:
     return path
 
 
-def _signature(info: os.stat_result) -> tuple[int, ...]:
+def file_signature(info: os.stat_result) -> tuple[int, ...]:
+    """Identity and mutation metadata for a local retirement source."""
     return (
         info.st_dev,
         info.st_ino,
@@ -168,16 +169,19 @@ def _files(root: Path, job: Job) -> Iterator[tuple[int, Path]]:
                 raise MedicalError(f"Only regular files/directories are supported: {path}")
 
 
-def _read_source(path: Path) -> tuple[str, os.stat_result]:
+def read_source(path: Path) -> tuple[str, os.stat_result]:
+    """Hash a regular file and reject identity or metadata changes during the read."""
     before = path.lstat()
     if not stat.S_ISREG(before.st_mode):
         raise MedicalError(f"Source is not a regular file: {path}")
     with path.open("rb") as stream:
-        if _signature(before) != _signature(os.fstat(stream.fileno())):
+        if file_signature(before) != file_signature(os.fstat(stream.fileno())):
             raise MedicalError(f"Source changed while opening: {path}")
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
         after = os.fstat(stream.fileno())
-    if _signature(before) != _signature(after) or _signature(after) != _signature(path.lstat()):
+    if file_signature(before) != file_signature(after) or file_signature(after) != file_signature(
+        path.lstat()
+    ):
         raise MedicalError(f"Source changed while hashing: {path}")
     return digest, after
 
@@ -222,7 +226,7 @@ def plan(root: Path, job_path: Path, output: Path) -> Document:
         raise MedicalError("Plan output must be outside the selected scopes")
     rows = []
     for index, path in selected:
-        digest, info = _read_source(path)
+        digest, info = read_source(path)
         if info.st_mode & 0o7000:
             raise MedicalError(f"Special file permissions are unsupported: {path}")
         rows.append(
@@ -287,7 +291,7 @@ def _check_sources(root: Path, manifest: Plan) -> dict[str, tuple[int, ...]]:
     signatures = {}
     for item in manifest.files:
         path = storage.inside(root, item.path)
-        digest, info = _read_source(path)
+        digest, info = read_source(path)
         if (digest, info.st_size, stat.S_IMODE(info.st_mode), info.st_mtime_ns) != (
             item.sha256,
             item.bytes,
@@ -295,7 +299,7 @@ def _check_sources(root: Path, manifest: Plan) -> dict[str, tuple[int, ...]]:
             item.mtime_ns,
         ):
             raise MedicalError(f"Source differs from plan: {item.path}")
-        signatures[item.path] = _signature(info)
+        signatures[item.path] = file_signature(info)
     return signatures
 
 
@@ -374,7 +378,8 @@ def pack(root: Path, plan_path: Path, store: Path, output: Path) -> Document:
         finally:
             temporary.unlink(missing_ok=True)
     current_signatures = {
-        p.relative_to(root).as_posix(): _signature(p.lstat()) for _, p in _files(root, manifest.job)
+        p.relative_to(root).as_posix(): file_signature(p.lstat())
+        for _, p in _files(root, manifest.job)
     }
     if source_signatures != current_signatures:
         raise MedicalError("Sources changed during packing; no receipt published")
@@ -497,7 +502,7 @@ def retire(
     verify(stored_manifest, store)
     for item in manifest.files:
         recovered = storage.inside(recovery, item.path)
-        recovered_digest, info = _read_source(recovered)
+        recovered_digest, info = read_source(recovered)
         if (recovered_digest, info.st_size, stat.S_IMODE(info.st_mode), info.st_mtime_ns) != (
             item.sha256,
             item.bytes,
@@ -534,7 +539,7 @@ def retire(
     with (output / "events.jsonl").open("x") as events:
         for item in manifest.files:
             source = storage.inside(root, item.path)
-            if _signature(source.lstat()) != signatures[item.path]:
+            if file_signature(source.lstat()) != signatures[item.path]:
                 raise MedicalError(f"Source changed before retirement: {item.path}; inspect events")
             # The durable intent and pinned manifest enumerate the entire operation.
             # Batch completion events; an interruption is reconciled against source

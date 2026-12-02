@@ -76,3 +76,34 @@ experiments share a Harbor task name.
   selected attempts whose raw result bytes match the selected evaluation hash.
   Coverage distinguishes missing, changed, unverified and unreported cost.
   A reported zero contributes to coverage and totals.
+
+## Preview smoke cleanup
+
+```sh
+uv run med runs prune --registered-smoke
+uv run med runs prune --attempt ATTEMPT_ID
+uv run med runs prune --job .local/CAMPAIGN/jobs/SMOKE --json
+```
+
+Prune defaults to a dry run. Select exact job paths or indexed attempt IDs.
+The plan lists scope, logical bytes, file count and protection reasons. The JSON
+plan enumerates file paths and hashes for eligible jobs. An indexed attempt,
+including a failed or diagnostic research run, stays protected. Historical run
+roots, shared freezes, inputs and record folders are protected scopes.
+
+Apply eligibility requires a registered smoke job in `.local/` or `.artifacts/`,
+a terminal Harbor job result with the expected terminal trials, and a disjoint
+scope with no tracked files or evidence references. Prune checks workbench
+records, tracked and staged files, and local text metadata. Unknown writer state
+and unsafe file types protect the job. Stop any external writer that uses the
+job before applying a plan.
+
+After reviewing an eligible plan, repeat its exact selectors and add
+`--apply PLAN_SHA256` using the digest shown in the preview. Apply checks
+registration, writer closure, references, file identities and bytes again.
+Select eligible smoke jobs individually if a larger plan includes protected
+entries. Registry entries remain in place. If removal is interrupted, a reported
+`.med-prune-*` holding directory may contain the remaining files.
+
+Use [artifact retention](artifact-retention.md) for payloads with exact recovery
+obligations.

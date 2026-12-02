@@ -172,6 +172,9 @@ an operational command failure.
 
 ## Collect and inspect
 
+[Inspect indexed runs](runs.md) to filter attempts, read observation history,
+locate local traces and compare recorded executions.
+
 For authorized pickup, monitoring or recovery of an existing job, use
 [babysit](../.codex/skills/babysit/SKILL.md). Start from its attempt or handoff
 and reconcile live ownership before dispatching more work.
