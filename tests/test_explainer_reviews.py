@@ -6,9 +6,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tb3_medical import explainer_reviews as reviews
-from tb3_medical import storage, story_batches
+from tb3_medical import storage
 from tb3_medical.errors import MedicalError
+from tb3_medical.explainers import batches as story_batches
+from tb3_medical.explainers import reviews as reviews
 
 
 class ExplainerReviewTests(unittest.TestCase):

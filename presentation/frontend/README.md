@@ -40,7 +40,7 @@ also reject that build. Compiled assets are local outputs, not tracked source.
 Vite records the modules and assets used by each renderer, including the contents
 of directories expanded by glob imports. Canonical narrative stories
 and the Python story compiler are excluded from bundle freshness. The build still
-validates every canonical story; `python -m tb3_medical.frontend --validate-stories`
+validates every canonical story; `python -m tb3_medical.presentation.frontend --validate-stories`
 also runs that gate directly. Selected plans pin compiler and source dependencies,
 and exports pin capture/encoder code separately. Changing an unrelated story does
 not require a renderer rebuild; selected-source drift still blocks its export.
@@ -52,7 +52,7 @@ and licenses are retained locally; the standalone browser does not fetch them.
 
 ## Shared contracts
 
-[presentation_contracts.py](../../src/tb3_medical/presentation_contracts.py) owns
+[presentation/contracts.py](../../src/tb3_medical/presentation/contracts.py) owns
 the versioned Python `TypedDict` projections, nested runtime validation and
 TypeScript generation. The overview and task-brief builders validate the actual
 payload before publication. Extensible scientific fields remain with their

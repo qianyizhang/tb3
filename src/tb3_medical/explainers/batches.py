@@ -21,11 +21,13 @@ from pydantic import (
     model_validator,
 )
 
-from . import explanation_stories as stories
-from . import frontend, storage, task_catalog
-from .errors import MedicalError
-from .explainers.packaging import export_entry
-from .types import Document
+from .. import storage
+from ..errors import MedicalError
+from ..presentation import catalog as task_catalog
+from ..presentation import frontend
+from ..types import Document
+from . import stories
+from .packaging import export_entry
 
 EXPORT_SOURCES = (
     "scripts/export_med_tours.mts",
@@ -39,7 +41,7 @@ EXPORT_SOURCES = (
     "presentation/tooling/python.mts",
     "src/tb3_medical/cli.py",
     "src/tb3_medical/explainers/cli.py",
-    "src/tb3_medical/story_batches.py",
+    "src/tb3_medical/explainers/batches.py",
     "tsconfig.tooling.json",
     "presentation/ui.css",
 )

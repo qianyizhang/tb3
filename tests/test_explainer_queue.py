@@ -9,8 +9,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tb3_medical import explainer_queue, storage
+from tb3_medical import storage
 from tb3_medical.errors import MedicalError
+from tb3_medical.explainers import queue as explainer_queue
 
 
 def _fixture(tmp_path: Path) -> tuple[Path, dict[str, object], dict[str, object]]:

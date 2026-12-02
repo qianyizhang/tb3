@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tb3_medical import presentation_i18n
 from tb3_medical.errors import MedicalError
+from tb3_medical.presentation import i18n as presentation_i18n
 
 
 class PresentationLanguageTests(unittest.TestCase):

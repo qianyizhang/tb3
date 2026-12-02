@@ -19,7 +19,7 @@ from typing import Literal, Self, cast
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
 
 from .. import storage
-from ..presentation_contracts import (
+from ..presentation.contracts import (
     NativeTracePlan,
     NativeTraceView,
     StoryPlan,
@@ -468,9 +468,7 @@ def _compile_trace(root: Path, source: StorySource, *, allow_missing: bool) -> D
                 if manifest.adapter == "whole-slide-search"
                 else {}
             ),
-            "explanation_stories.py": storage.sha(
-                Path(__file__).parents[1] / "explanation_stories.py"
-            ),
+            "stories.py": storage.sha(Path(__file__).with_name("stories.py")),
             **(
                 {"landmark_trace.py": storage.sha(Path(__file__).with_name("landmark_trace.py"))}
                 if manifest.adapter in {"ct-landmarks", "longitudinal-mri", "coronary-cpr"}

@@ -9,7 +9,7 @@ import unittest
 import zlib
 from pathlib import Path
 
-from tb3_medical import explanation_stories as stories
+from tb3_medical.explainers import stories
 
 ROOT = Path(__file__).resolve().parents[1]
 STORY = Path("presentation/external-tasks/stories/automedbench-full-medxpertqa-mm-task.story.md")
@@ -55,7 +55,7 @@ class AutomedMedxpertStoryTests(unittest.TestCase):
         )
 
     def test_full_inventory_native_binding_tiers_and_calibration_boundaries(self):
-        from tb3_medical import task_briefs
+        from tb3_medical.presentation import briefs as task_briefs
 
         doc = task_briefs.load(ROOT)
         self.assertEqual(len(doc["entries"]), 205)
@@ -87,7 +87,7 @@ class AutomedMedxpertStoryTests(unittest.TestCase):
         self.assertIn("do not contribute to MCQ", c["scorer_backend"])
 
     def test_ready_transition_requires_mixed_basis_and_real_structured_attempts(self):
-        from tb3_medical.explainer_queue import _ready_transition
+        from tb3_medical.explainers.queue import _ready_transition
 
         receipt = "presentation/external-tasks/sources/automedbench-full-medxpertqa-mm-task-resolution.json"
         row = {

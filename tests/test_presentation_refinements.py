@@ -7,9 +7,10 @@ from pathlib import Path
 
 from frontend_fixture import install_explorer, install_frontend
 
-from tb3_medical import presentation as p
-from tb3_medical import storage, task_briefs
+from tb3_medical import storage
 from tb3_medical.errors import MedicalError
+from tb3_medical.presentation import briefs as task_briefs
+from tb3_medical.presentation import site as p
 
 
 class PresentationRefinementTests(unittest.TestCase):

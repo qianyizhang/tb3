@@ -8,10 +8,12 @@ from pathlib import Path
 
 import yaml  # type: ignore[import-untyped]
 
-from . import explanation_stories as stories
-from . import storage, task_briefs, task_catalog
-from .errors import MedicalError
-from .types import Document
+from .. import storage
+from ..errors import MedicalError
+from ..presentation import briefs as task_briefs
+from ..presentation import catalog as task_catalog
+from ..types import Document
+from . import stories
 
 
 @dataclass(frozen=True)

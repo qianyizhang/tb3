@@ -7,9 +7,10 @@ from pathlib import Path
 
 from frontend_fixture import install_explorer
 
-from tb3_medical import core, task_briefs
-from tb3_medical import presentation_contracts as contracts
+from tb3_medical import core
 from tb3_medical.errors import MedicalError
+from tb3_medical.presentation import briefs as task_briefs
+from tb3_medical.presentation import contracts as contracts
 
 
 class PresentationContractTests(unittest.TestCase):

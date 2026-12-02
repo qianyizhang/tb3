@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tb3_medical import explanation_stories as stories
+from tb3_medical.explainers import stories
 
 ROOT = Path(__file__).resolve().parents[1]
 STORY = Path("presentation/external-tasks/stories/bcer-short-superres.story.md")

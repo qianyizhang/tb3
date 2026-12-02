@@ -4,8 +4,8 @@ import copy
 import unittest
 from pathlib import Path
 
-from tb3_medical import explanation_stories as stories
-from tb3_medical import task_briefs
+from tb3_medical.explainers import stories
+from tb3_medical.presentation import briefs as task_briefs
 
 ROOT = Path(__file__).resolve().parents[1]
 

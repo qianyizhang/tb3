@@ -11,7 +11,7 @@ const { loadFrontend } = require('./frontend_bundle.cjs');
       path.join(root, '.venv/bin/python'),
       [
         '-c',
-        'import json; from pathlib import Path; from tb3_medical.explanation_stories import compile_story; r=Path.cwd(); print(json.dumps(compile_story(r,r/"groups/tubular-anatomy/presentation/stories/route-unfold-teaching-v1.story.md")))',
+        'import json; from pathlib import Path; from tb3_medical.explainers.stories import compile_story; r=Path.cwd(); print(json.dumps(compile_story(r,r/"groups/tubular-anatomy/presentation/stories/route-unfold-teaching-v1.story.md")))',
       ],
       { cwd: root, encoding: 'utf8' },
     ),

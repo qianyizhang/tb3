@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tb3_medical import task_catalog
 from tb3_medical.errors import MedicalError
+from tb3_medical.presentation import catalog as task_catalog
 
 
 class TaskModalityTests(unittest.TestCase):

@@ -12,12 +12,13 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
-from . import core as c
-from . import frontend, storage
-from .errors import MedicalError
+from .. import core as c
+from .. import storage
+from ..errors import MedicalError
+from ..types import Document, Pathish
+from . import frontend
+from .contracts import validate_payload
 from .markdown import markdown as markdown
-from .presentation_contracts import validate_payload
-from .types import Document, Pathish
 
 
 def pointer(value: Any, path: str) -> Any:
@@ -294,7 +295,7 @@ def present(
             ),
         )
     # Imported locally because the brief renderer reuses this module's Markdown renderer.
-    from . import task_briefs
+    from . import briefs as task_briefs
 
     explorer = None
     if (root / task_briefs.DEFAULT_CATALOG).is_file():

@@ -4,14 +4,14 @@ from pathlib import Path
 from typing import cast
 
 from .. import storage
-from ..presentation_contracts import ExplainerAsset, ExplainerBundle
+from ..presentation.contracts import ExplainerAsset, ExplainerBundle
 
 # Explicit compiler identity stays with selected plans, not renderer bundle freshness.
 COMPILER_SOURCES = (
-    "src/tb3_medical/explanation_stories.py",
+    "src/tb3_medical/explainers/stories.py",
     "src/tb3_medical/explainers/assets.py",
     "src/tb3_medical/explainers/manuscript.py",
-    "src/tb3_medical/presentation_contracts.py",
+    "src/tb3_medical/presentation/contracts.py",
     "src/tb3_medical/storage.py",
     "src/tb3_medical/errors.py",
     "src/tb3_medical/types.py",

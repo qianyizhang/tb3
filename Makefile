@@ -14,7 +14,7 @@ test-critical:
 	$(PYTHON) tests/critical_suite.py
 
 contracts-check:
-	$(PYTHON) -m tb3_medical.presentation_contracts --check
+	$(PYTHON) -m tb3_medical.presentation.contracts --check
 
 frontend-build:
 	npm run frontend:build

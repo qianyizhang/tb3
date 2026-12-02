@@ -5,7 +5,7 @@ import json
 import shutil
 from pathlib import Path
 
-from tb3_medical import frontend
+from tb3_medical.presentation import frontend
 
 
 def install_explorer(root: Path) -> None:

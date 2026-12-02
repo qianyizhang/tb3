@@ -8,8 +8,9 @@ from unittest.mock import patch
 
 from frontend_fixture import install_frontend
 
-from tb3_medical import frontend, storage
+from tb3_medical import storage
 from tb3_medical.errors import MedicalError
+from tb3_medical.presentation import frontend
 
 
 class FrontendTests(unittest.TestCase):
@@ -134,7 +135,7 @@ class FrontendTests(unittest.TestCase):
         with (
             patch("pathlib.Path.cwd", return_value=self.root),
             patch("builtins.print"),
-            patch("tb3_medical.explanation_stories.compile_story") as compile_story,
+            patch("tb3_medical.explainers.stories.compile_story") as compile_story,
         ):
             frontend.main(["--validate-stories", "--build-snapshot"])
             self.assertEqual(

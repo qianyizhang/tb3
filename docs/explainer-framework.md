@@ -130,9 +130,9 @@ src/tb3_medical/explainers/
   families/          typed content and scientific validators
 ```
 
-Keep `explanation_stories.py` as a thin import facade while its public callers
-migrate. Keep CLI dispatch, batch execution and review services in their current
-owners. The first extraction preserves accepted inputs and emitted plans byte
+The compiler lives in [explainers/stories.py](../src/tb3_medical/explainers/stories.py).
+The root `explanation_stories.py` provides compatibility imports for compilation and
+export. The explainer package also owns its CLI, batches and reviews. The first extraction preserves accepted inputs and emitted plans byte
 for byte; splitting files alone must not introduce schema 3.
 
 A fresh offline export and batch renderer selection use `compile_for_export()`.
@@ -393,7 +393,7 @@ No latest-campaign worker paths appear directly in that list, but worker handoff
 source acquisitions, failed attempts and reproducibility records can still depend
 on them. Archive/reference analysis must inspect those additional dependencies.
 
-`explainer_reviews.py` pins packets, batches, exact HTML, export receipts, videos,
+`explainers/reviews.py` pins packets, batches, exact HTML, export receipts, videos,
 collections, browser matrices and inspected screenshots. Rebuilding with the new
 renderer produces new evidence; it does not replace historical accepted bytes.
 Keep source rights/notices, coordinate metadata, helper/output/reference roles and

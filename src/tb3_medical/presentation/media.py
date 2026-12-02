@@ -7,10 +7,10 @@ import re
 import shutil
 from pathlib import Path
 
-from . import core, storage
-from .errors import MedicalError
-from .storage import read
-from .types import Document, Pathish
+from .. import core, storage
+from ..errors import MedicalError
+from ..storage import read
+from ..types import Document, Pathish
 
 
 def _require(condition: bool, message: str) -> None:

@@ -13,8 +13,8 @@ from unittest.mock import patch
 from frontend_fixture import install_explorer
 
 from tb3_medical import cli
-from tb3_medical import task_briefs as briefs
 from tb3_medical.errors import MedicalError
+from tb3_medical.presentation import briefs as briefs
 
 
 class TaskBriefTests(unittest.TestCase):

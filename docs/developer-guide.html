@@ -1469,16 +1469,16 @@
                   <tr>
                     <td>Static assembly</td>
                     <td>
-                      <a href="../src/tb3_medical/presentation.py"><code>presentation.py</code></a>
-                      + <a href="../src/tb3_medical/task_briefs.py"><code>task_briefs.py</code></a>
+                      <a href="../src/tb3_medical/presentation/site.py"><code>presentation/site.py</code></a>
+                      + <a href="../src/tb3_medical/presentation/briefs.py"><code>presentation/briefs.py</code></a>
                     </td>
                     <td>Workbench pages and Task Explorer payloads.</td>
                   </tr>
                   <tr>
                     <td>Browser contract</td>
                     <td>
-                      <a href="../src/tb3_medical/presentation_contracts.py"
-                        ><code>presentation_contracts.py</code></a
+                      <a href="../src/tb3_medical/presentation/contracts.py"
+                        ><code>presentation/contracts.py</code></a
                       >
                     </td>
                     <td>Python types, payload checks, generated TypeScript.</td>
@@ -1981,7 +1981,7 @@
                 </li>
                 <li>
                   If browser data changes, update the owning Python projection and validation in
-                  <code>presentation_contracts.py</code>, then regenerate TypeScript.
+                  <code>presentation/contracts.py</code>, then regenerate TypeScript.
                 </li>
                 <li>
                   Build a new static preview. Check navigation, keyboard use, narrow screens,

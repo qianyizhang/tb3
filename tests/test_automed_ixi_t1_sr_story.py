@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tb3_medical import explanation_stories as stories
+from tb3_medical.explainers import stories
 
 ROOT = Path(__file__).resolve().parents[1]
 STORY = Path("presentation/external-tasks/stories/automedbench-full-ixi-t1-sr-task.story.md")
@@ -41,7 +41,7 @@ class AutomedIxiT1SrStoryTests(unittest.TestCase):
         self.assertFalse(source["source_condition"]["private_target_available"])
 
     def test_full_brief_inventory_degradation_private_and_effective_boundaries(self):
-        from tb3_medical import task_briefs
+        from tb3_medical.presentation import briefs as task_briefs
 
         document = task_briefs.load(ROOT)
         self.assertEqual(len(document["entries"]), 205)
@@ -63,7 +63,7 @@ class AutomedIxiT1SrStoryTests(unittest.TestCase):
         self.assertIn("absent TASK_NORM", source["task_contract"]["effective"])
 
     def test_ready_transition_requires_canonical_basis_and_structured_attempts(self):
-        from tb3_medical.explainer_queue import _ready_transition
+        from tb3_medical.explainers.queue import _ready_transition
 
         receipt = (
             "presentation/external-tasks/sources/automedbench-full-ixi-t1-sr-task-resolution.json"

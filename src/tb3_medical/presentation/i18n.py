@@ -3,9 +3,9 @@
 import re
 from pathlib import Path
 
-from . import storage
-from .errors import MedicalError
-from .types import Document, Pathish
+from .. import storage
+from ..errors import MedicalError
+from ..types import Document, Pathish
 
 MANIFEST = "presentation/i18n-coverage.json"
 DATASET_FIELDS = (

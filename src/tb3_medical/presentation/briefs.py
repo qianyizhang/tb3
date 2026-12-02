@@ -10,19 +10,17 @@ from fnmatch import fnmatch
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from . import (
-    dataset_previews,
-    datasets,
-    explanation_stories,
-    frontend,
-    presentation_i18n,
-    storage,
-    task_catalog,
-)
-from .errors import MedicalError
+from .. import storage
+from ..datasets import previews as dataset_previews
+from ..datasets import registry as datasets
+from ..errors import MedicalError
+from ..explainers import stories as explanation_stories
+from ..types import Document, Pathish, Records
+from . import catalog as task_catalog
+from . import frontend
+from . import i18n as presentation_i18n
+from .contracts import validate_payload
 from .markdown import markdown
-from .presentation_contracts import validate_payload
-from .types import Document, Pathish, Records
 
 DEFAULT_CATALOG = task_catalog.DEFAULT_CATALOG
 MARKER = "<!-- tb3-task-explorer: generated -->"
@@ -233,7 +231,7 @@ def load(root: Pathish, catalog: Pathish = DEFAULT_CATALOG) -> Document:
     root = Path(root).resolve()
     data = task_catalog.collection(root, catalog)
     data["explanation_stories"] = explanation_stories.resolve_stories(root, data["entries"])
-    from .explainers.compiler import compile_views
+    from ..explainers.compiler import compile_views
 
     data["explainer_views"] = compile_views(root, data["explanation_stories"])
     experiment_count = task_catalog.classify(root, data)
@@ -372,7 +370,7 @@ def build(
         raise MedicalError("Refusing to overwrite an unowned file: " + str(output))
     document = (base / "index.html").read_text()
     if served:
-        from .explainers.packaging import prepare_served
+        from ..explainers.packaging import prepare_served
 
         data, app_css = prepare_served(root, output, data)
         document = document.replace(

@@ -6,8 +6,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tb3_medical import storage, task_briefs, task_catalog
+from tb3_medical import storage
 from tb3_medical.errors import MedicalError
+from tb3_medical.presentation import briefs as task_briefs
+from tb3_medical.presentation import catalog as task_catalog
 
 
 class TaskCatalogTests(unittest.TestCase):

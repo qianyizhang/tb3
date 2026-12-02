@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tb3_medical import explanation_stories as stories
+from tb3_medical.explainers import stories
 
 ROOT = Path(__file__).resolve().parents[1]
 STORY = Path("presentation/external-tasks/stories/imaging101-mri-t2-mapping.story.md")
@@ -57,7 +57,7 @@ class ImagingT2MappingStoryTests(unittest.TestCase):
         self.assertFalse(source["echo_display"]["fitting_or_model_executed"])
 
     def test_ready_transition_requires_canonical_basis_and_structured_attempts(self):
-        from tb3_medical.explainer_queue import _ready_transition
+        from tb3_medical.explainers.queue import _ready_transition
 
         receipt = "presentation/external-tasks/sources/imaging101-mri-t2-mapping-resolution.json"
         row = {

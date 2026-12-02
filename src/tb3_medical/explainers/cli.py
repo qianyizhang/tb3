@@ -7,8 +7,10 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from .. import frontend_assets, storage, task_catalog
+from .. import storage
 from ..errors import MedicalError
+from ..presentation import catalog as task_catalog
+from ..presentation import frontend_assets
 from ..types import Document
 
 
@@ -78,7 +80,8 @@ def add_parsers(sub: argparse._SubParsersAction[Any]) -> None:
 
 
 def story(root: Path, args: argparse.Namespace) -> Document | list[Document]:
-    from .. import story_authoring, story_batches
+    from . import authoring as story_authoring
+    from . import batches as story_batches
 
     if args.story_command == "recipes":
         return [asdict(recipe) for recipe in story_authoring.recipes()]
@@ -98,7 +101,7 @@ def story(root: Path, args: argparse.Namespace) -> Document | list[Document]:
     if args.story_command == "check":
         return story_authoring.check(root, args.source)
     if args.story_command == "build":
-        from ..explanation_stories import build_export
+        from .stories import build_export
 
         output = args.output if args.output.is_absolute() else root / args.output
         if output.exists():
@@ -119,10 +122,10 @@ def story(root: Path, args: argparse.Namespace) -> Document | list[Document]:
 
 
 def explainer(root: Path, args: argparse.Namespace) -> Document:
-    from .. import explainer_queue
+    from . import queue as explainer_queue
 
     if args.explainer_command == "review":
-        from .. import explainer_reviews
+        from . import reviews as explainer_reviews
 
         return explainer_reviews.record(
             root, args.packet, args.batch, args.inspection, args.output, accept=args.accept

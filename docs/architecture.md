@@ -96,11 +96,11 @@ The installed entry point is `med = tb3_medical.cli:main` in
 | [task_package.py](../src/tb3_medical/task_package.py), [packaging.py](../src/tb3_medical/packaging.py) | Portable task recovery/evaluation and selected-input exports with manifests and hashes. |
 | [evidence.py](../src/tb3_medical/evidence.py) | Pinned evidence inventories and explanation artifacts. |
 | [artifact_retention.py](../src/tb3_medical/artifact_retention.py) | Bounded artifact inventories, deduplicated recovery stores and explicitly authorized retirement. |
-| [presentation.py](../src/tb3_medical/presentation.py), [task_catalog.py](../src/tb3_medical/task_catalog.py), [task_briefs.py](../src/tb3_medical/task_briefs.py) | Workbench build, catalogue composition, validated briefs and the Task Explorer. The catalogue retains each entry’s declaring file for authoring and batch lookup. |
-| [presentation_contracts.py](../src/tb3_medical/presentation_contracts.py), [frontend.py](../src/tb3_medical/frontend.py) | Canonical browser payloads, runtime validation, generated TypeScript and the frontend build command. Packaging reads verified renderer bytes from [frontend_assets.py](../src/tb3_medical/frontend_assets.py). |
-| [explanation_stories.py](../src/tb3_medical/explanation_stories.py), [story_authoring.py](../src/tb3_medical/story_authoring.py), [story_batches.py](../src/tb3_medical/story_batches.py) | Parse-once story compilation, explicit recipe semantics, unbound drafts, selected dependency snapshots and typed export-receipt verification. |
-| [explainer_queue.py](../src/tb3_medical/explainer_queue.py), [explainer_reviews.py](../src/tb3_medical/explainer_reviews.py) | Scope-filtered live queue, explicit per-entry dependency deferral, pinned production/regression packets and evidence-checked reviewer sign-off. |
-| [datasets.py](../src/tb3_medical/datasets.py), [dataset_previews.py](../src/tb3_medical/dataset_previews.py), [media.py](../src/tb3_medical/media.py) | Dataset source/receipt contracts, pinned previews and explicit local media operations. |
+| [presentation/site.py](../src/tb3_medical/presentation/site.py), [presentation/catalog.py](../src/tb3_medical/presentation/catalog.py), [presentation/briefs.py](../src/tb3_medical/presentation/briefs.py) | Workbench build, catalogue composition, validated briefs and the Task Explorer. The catalogue retains each entry’s declaring file for authoring and batch lookup. |
+| [presentation/contracts.py](../src/tb3_medical/presentation/contracts.py), [presentation/frontend.py](../src/tb3_medical/presentation/frontend.py) | Canonical browser payloads, runtime validation, generated TypeScript and the frontend build command. Packaging reads verified renderer bytes from [presentation/frontend_assets.py](../src/tb3_medical/presentation/frontend_assets.py). |
+| [explainers/stories.py](../src/tb3_medical/explainers/stories.py), [explainers/authoring.py](../src/tb3_medical/explainers/authoring.py), [explainers/batches.py](../src/tb3_medical/explainers/batches.py) | Parse-once story compilation, explicit recipe semantics, unbound drafts, selected dependency snapshots and typed export-receipt verification. |
+| [explainers/queue.py](../src/tb3_medical/explainers/queue.py), [explainers/reviews.py](../src/tb3_medical/explainers/reviews.py) | Scope-filtered live queue, explicit per-entry dependency deferral, pinned production/regression packets and evidence-checked reviewer sign-off. |
+| [datasets/registry.py](../src/tb3_medical/datasets/registry.py), [datasets/previews.py](../src/tb3_medical/datasets/previews.py), [presentation/media.py](../src/tb3_medical/presentation/media.py) | Dataset source/receipt contracts, pinned previews and explicit local media operations. |
 | [workload.py](../src/tb3_medical/workload.py) | Read-only, local workload report over an external Codex Usage Tracker index and workbench med results; generated output stays under `.local/`. |
 | [presentation/](../presentation/README.md) | React/TypeScript views, shared styles, reusable teaching assets and tour renderers; scientific stories and internal briefs live with groups. |
 
@@ -193,16 +193,16 @@ change. Update the layout guide when a canonical home changes, and use the
 
 ## Canonical explanation projection
 
-`explanation_stories.py` parses group-owned story scripts, explicitly resolves
+`explainers/stories.py` parses group-owned story scripts, explicitly resolves
 shared teaching fixtures and projects Python-owned browser plans. The existing
 typed task-visual feature and Three.js stage render them; the existing media
 exporter accepts a story source. See [the explainer contract](../presentation/EXPLAINERS.md).
 
-`med story` uses [story_authoring.py](../src/tb3_medical/story_authoring.py) for
+`med story` uses [explainers/authoring.py](../src/tb3_medical/explainers/authoring.py) for
 unbound drafts and compiler checks, and
-[story_batches.py](../src/tb3_medical/story_batches.py) for selected export batches
+[explainers/batches.py](../src/tb3_medical/explainers/batches.py) for selected export batches
 and receipt verification. Draft creation and compilation share `recipe_policy()`
-in `explanation_stories.py` for asset-pack binding, story provenance and reference
+in `explainers/stories.py` for asset-pack binding, story provenance and reference
 policy; asset-level provenance remains with asset validation.
 Drafts do not alter catalogue bindings; batch checks do
 not assign visual acceptance. The batch runner invokes the existing exporter and

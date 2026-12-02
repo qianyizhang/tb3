@@ -9,9 +9,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tb3_medical import explanation_stories as stories
-from tb3_medical.explainer_queue import _ready_transition, prepare
-from tb3_medical.task_briefs import _brief_projection
+from tb3_medical.explainers import stories
+from tb3_medical.explainers.queue import _ready_transition, prepare
+from tb3_medical.presentation.briefs import _brief_projection
 
 ROOT = Path(__file__).resolve().parents[1]
 ENTRY = "automedbench-full-ctorg-ctsr-task"

@@ -19,7 +19,7 @@ function inputHashes(validate = false): BuildSnapshot {
   return JSON.parse(
     runPython(root, [
       '-m',
-      'tb3_medical.frontend',
+      'tb3_medical.presentation.frontend',
       '--build-snapshot',
       ...(validate ? ['--validate-stories'] : []),
     ]),

@@ -8,9 +8,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tb3_medical import explanation_stories as stories
-from tb3_medical import story_authoring as author
 from tb3_medical.errors import MedicalError
+from tb3_medical.explainers import authoring as author
+from tb3_medical.explainers import stories
 
 ROOT = Path(__file__).resolve().parents[1]
 

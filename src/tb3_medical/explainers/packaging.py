@@ -8,8 +8,9 @@ import re
 from html import escape
 from pathlib import Path
 
-from .. import frontend_assets, storage
-from ..presentation_contracts import ExplainerView, StoryPlan
+from .. import storage
+from ..presentation import frontend_assets
+from ..presentation.contracts import ExplainerView, StoryPlan
 from ..types import Document
 from .assets import check_dependencies
 from .compiler import CompiledStory, compile_view

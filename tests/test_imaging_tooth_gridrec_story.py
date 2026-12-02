@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tb3_medical import explanation_stories as stories
+from tb3_medical.explainers import stories
 
 ROOT = Path(__file__).resolve().parents[1]
 STORY = Path("presentation/external-tasks/stories/imaging101-xray-tooth-gridrec.story.md")
@@ -41,7 +41,7 @@ class ImagingToothGridrecStoryTests(unittest.TestCase):
         self.assertEqual(source["source_condition"]["available_truth_keys"], [])
 
     def test_full_brief_inventory_and_calibration_metric_boundaries(self):
-        from tb3_medical import task_briefs
+        from tb3_medical.presentation import briefs as task_briefs
 
         document = task_briefs.load(ROOT)
         self.assertEqual(len(document["entries"]), 205)
@@ -61,7 +61,7 @@ class ImagingToothGridrecStoryTests(unittest.TestCase):
         self.assertTrue(source["native_display"]["no_native_log_filter_inverse_or_reconstruction"])
 
     def test_ready_transition_requires_canonical_basis_and_structured_attempts(self):
-        from tb3_medical.explainer_queue import _ready_transition
+        from tb3_medical.explainers.queue import _ready_transition
 
         receipt = (
             "presentation/external-tasks/sources/imaging101-xray-tooth-gridrec-resolution.json"

@@ -68,7 +68,7 @@
       "kind": "module",
       "summary": "Python builds static workbench and Task Explorer pages from current records, source-linked briefs and group stories.",
       "sources": [
-        "src/tb3_medical/presentation.py",
+        "src/tb3_medical/presentation/site.py",
         "presentation/README.md",
         "presentation/EXPLAINERS.md"
       ],
@@ -125,7 +125,7 @@
       "summary": "Source/release records, sample receipts and access/reference limits. Experiments separately define transformations and solver visibility.",
       "sources": [
         "datasets/README.md",
-        "src/tb3_medical/datasets.py"
+        "src/tb3_medical/datasets/registry.py"
       ],
       "x": 360,
       "y": 0
@@ -208,11 +208,11 @@
       "kind": "module",
       "summary": "Python composes records, catalogues and authored content into static pages. Python-owned contracts and verified frontend assets keep browser payloads consistent.",
       "sources": [
-        "src/tb3_medical/presentation.py",
-        "src/tb3_medical/task_catalog.py",
-        "src/tb3_medical/task_briefs.py",
-        "src/tb3_medical/presentation_contracts.py",
-        "src/tb3_medical/frontend.py"
+        "src/tb3_medical/presentation/site.py",
+        "src/tb3_medical/presentation/catalog.py",
+        "src/tb3_medical/presentation/briefs.py",
+        "src/tb3_medical/presentation/contracts.py",
+        "src/tb3_medical/presentation/frontend.py"
       ],
       "x": 0,
       "y": 0
@@ -237,7 +237,7 @@
       "kind": "data",
       "summary": "Group-owned briefs and stories explain inputs, methods and evidence. Shared teaching assets and media exports support those narratives; review retains source limits.",
       "sources": [
-        "src/tb3_medical/explanation_stories.py",
+        "src/tb3_medical/explainers/stories.py",
         "presentation/EXPLAINERS.md"
       ],
       "x": 0,

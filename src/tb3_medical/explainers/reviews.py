@@ -11,9 +11,12 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 
-from . import explainer_queue, storage, story_batches, task_briefs
-from .errors import MedicalError
-from .types import Document
+from .. import storage
+from ..errors import MedicalError
+from ..presentation import briefs as task_briefs
+from ..types import Document
+from . import batches as story_batches
+from . import queue as explainer_queue
 
 Text = Annotated[str, Field(strict=True, min_length=1)]
 Digest = Annotated[str, Field(strict=True, pattern=r"^[a-f0-9]{64}$")]

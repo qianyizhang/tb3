@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tb3_medical import explanation_stories as stories
+from tb3_medical.explainers import stories
 
 ROOT = Path(__file__).resolve().parents[1]
 STORY = Path("presentation/external-tasks/stories/imaging101-mri-sense.story.md")
@@ -41,7 +41,7 @@ class ImagingSenseStoryTests(unittest.TestCase):
         self.assertEqual(source["source_condition"]["available_truth_keys"], ["image"])
 
     def test_ready_transition_requires_canonical_basis_and_structured_attempts(self):
-        from tb3_medical.explainer_queue import _ready_transition
+        from tb3_medical.explainers.queue import _ready_transition
 
         receipt = "presentation/external-tasks/sources/imaging101-mri-sense-resolution.json"
         row = {

@@ -11,8 +11,8 @@
     "frontend:build": "npm run typecheck && node scripts/build_frontend.mts",
     "typecheck": "npm run contracts:check && tsc --noEmit && npm run tooling:typecheck",
     "frontend:dev": "npm run frontend:build && uv run --no-sync med present --output .local/frontend-preview && vite --config presentation/vite.config.mjs",
-    "contracts:generate": "uv run --no-sync python -m tb3_medical.presentation_contracts",
-    "contracts:check": "uv run --no-sync python -m tb3_medical.presentation_contracts --check",
+    "contracts:generate": "uv run --no-sync python -m tb3_medical.presentation.contracts",
+    "contracts:check": "uv run --no-sync python -m tb3_medical.presentation.contracts --check",
     "tooling:typecheck": "tsc --project tsconfig.tooling.json",
     "visual-review": "node scripts/task_visual_review.mts"
   },

@@ -7,9 +7,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tb3_medical import explanation_stories as stories
-from tb3_medical import storage, task_briefs, task_catalog
+from tb3_medical import storage
 from tb3_medical.errors import MedicalError
+from tb3_medical.explainers import stories
+from tb3_medical.presentation import briefs as task_briefs
+from tb3_medical.presentation import catalog as task_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = Path("groups/tubular-anatomy/presentation/stories/route-unfold-teaching-v1.story.md")
@@ -318,7 +320,7 @@ class ExplanationStoriesTests(unittest.TestCase):
 
         from frontend_fixture import install_frontend
 
-        from tb3_medical import frontend
+        from tb3_medical.presentation import frontend
 
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve()
@@ -336,7 +338,7 @@ class ExplanationStoriesTests(unittest.TestCase):
                 (root / "sibling.story.md").write_text("Unrelated")
                 self.assertEqual(stories.compile_story(root, source), plan)
                 frontend.assets(root, "explorer")
-                compiler = root / "src/tb3_medical/explanation_stories.py"
+                compiler = root / "src/tb3_medical/explainers/stories.py"
                 compiler.write_text(compiler.read_text() + "\n# changed compiler\n")
                 updated = stories.compile_story(root, source)
                 self.assertNotEqual(plan["dependencies"], updated["dependencies"])

@@ -68,7 +68,7 @@ The six-tour data bundle falls from 38.81 MB to 15.54 MB, a 60.0% reduction, wit
 
 ## Extend and reproduce
 
-- `tb3_medical.media`: restore the retained derived snapshot, check scientific display invariants, optimize lossless web assets.
+- `tb3_medical.presentation.media`: restore the retained derived snapshot, check scientific display invariants, optimize lossless web assets.
 - `presentation/tours/inputs.json`: exact canonical inputs, restored under `.local/inputs/tours/`.
 - `scripts/export_med_tours.mts`: typed argument parsing and dispatch to the internal `presentation/tooling/media/` library. Tour planning is independent of browser rendering and encoding.
 - `docs/migration/retired-interfaces.json`: recovery locators for historical raw derivation programs. They are not runtime dependencies.

@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tb3_medical import explanation_stories as stories
+from tb3_medical.explainers import stories
 
 ROOT = Path(__file__).resolve().parents[1]
 STORY = Path(
@@ -47,7 +47,7 @@ class AutomedSynthradMrctStoryTests(unittest.TestCase):
         )
 
     def test_full_inventory_domain_geometry_backend_and_denominator_boundaries(self):
-        from tb3_medical import task_briefs
+        from tb3_medical.presentation import briefs as task_briefs
 
         doc = task_briefs.load(ROOT)
         self.assertEqual(len(doc["entries"]), 205)
@@ -87,7 +87,7 @@ class AutomedSynthradMrctStoryTests(unittest.TestCase):
         self.assertTrue(s["symbolic_display"]["no_resizing_or_model"])
 
     def test_ready_transition_requires_canonical_basis_and_structured_attempts(self):
-        from tb3_medical.explainer_queue import _ready_transition
+        from tb3_medical.explainers.queue import _ready_transition
 
         receipt = "presentation/external-tasks/sources/automedbench-full-synthrad2025-mrct-task-resolution.json"
         row = {

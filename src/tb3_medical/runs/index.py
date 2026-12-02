@@ -8,8 +8,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
-from .. import core, harbor, storage, task_catalog
+from .. import core, harbor, storage
 from ..errors import MedicalError
+from ..presentation import catalog as task_catalog
 from ..types import Document
 
 type Sort = Literal["newest", "oldest", "duration", "reward", "tokens"]

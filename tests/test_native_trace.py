@@ -13,9 +13,8 @@ from unittest.mock import patch
 from frontend_fixture import install_explorer
 from pydantic import ValidationError
 
-from tb3_medical import explanation_stories as stories
 from tb3_medical.errors import MedicalError
-from tb3_medical.explainers import manuscript, native_trace, packaging
+from tb3_medical.explainers import manuscript, native_trace, packaging, stories
 from tb3_medical.explainers.native_trace import (
     Manifest,
     compile_components,
@@ -272,7 +271,7 @@ class NativeTraceTests(unittest.TestCase):
         self.assertEqual(missing_plan["beats"], plan["beats"])
 
     def test_reader_contract_rejects_malformed_trace_action(self):
-        from tb3_medical.presentation_contracts import validate_native_trace_view
+        from tb3_medical.presentation.contracts import validate_native_trace_view
 
         self.fixture()
         self.install_compiler()

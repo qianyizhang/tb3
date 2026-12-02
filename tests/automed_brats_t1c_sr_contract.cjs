@@ -22,7 +22,7 @@ const { loadFrontend } = require('./frontend_bundle.cjs');
   const p = JSON.parse(
     runPython(path.resolve(__dirname, '..'), [
       '-c',
-      "import json;from pathlib import Path;from tb3_medical.explanation_stories import compile_story;print(json.dumps(compile_story(Path.cwd(),Path('presentation/external-tasks/stories/automedbench-full-brats-t1c-sr-task.story.md'))))",
+      "import json;from pathlib import Path;from tb3_medical.explainers.stories import compile_story;print(json.dumps(compile_story(Path.cwd(),Path('presentation/external-tasks/stories/automedbench-full-brats-t1c-sr-task.story.md'))))",
     ]),
   );
   for (let i = 0; i < 3; i++)

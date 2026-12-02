@@ -12,9 +12,11 @@ import uuid
 from datetime import date as Date
 from pathlib import Path
 
-from . import explanation_stories, storage, task_catalog
-from .errors import MedicalError
-from .types import Document, Pathish
+from .. import storage
+from ..errors import MedicalError
+from ..presentation import catalog as task_catalog
+from ..types import Document, Pathish
+from . import stories as explanation_stories
 
 SCOPE = "presentation/EXPLAINER-SCOPE.json"
 LEDGER = "presentation/EXPLAINER-LEDGER.json"

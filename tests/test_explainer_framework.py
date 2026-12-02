@@ -9,10 +9,13 @@ from unittest.mock import patch
 
 from frontend_fixture import install_explorer
 
-from tb3_medical import explanation_stories, frontend, storage, task_briefs
+from tb3_medical import storage
 from tb3_medical.errors import MedicalError
+from tb3_medical.explainers import stories as explanation_stories
 from tb3_medical.explainers.compiler import compile_views
 from tb3_medical.explainers.families import restoration
+from tb3_medical.presentation import briefs as task_briefs
+from tb3_medical.presentation import frontend
 
 ROOT = Path(__file__).resolve().parents[1]
 STORIES = [

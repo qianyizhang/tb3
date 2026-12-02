@@ -8,10 +8,11 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from . import core as c
-from . import hub, packaging, storage, task_catalog
+from . import hub, packaging, storage
 from .errors import MedicalError
 from .experiments import controls, methods, reproduction, tasks
 from .explainers import cli as explainers_cli
+from .presentation import catalog as task_catalog
 from .runs import execute
 from .types import Document
 
@@ -301,17 +302,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif command == "show":
             result = c.projection(root)[args.id]
         elif command == "check":
-            from .presentation import assets, check
+            from .presentation.site import assets, check
 
             result = check(root)
-            from . import task_briefs
+            from .presentation import briefs as task_briefs
 
             if (root / task_briefs.DEFAULT_CATALOG).is_file():
                 result["task_briefs"] = task_briefs.check(root)
             if args.assets:
                 result.update(assets(root))
         elif command == "brief":
-            from . import task_briefs
+            from .presentation import briefs as task_briefs
 
             if args.brief_command == "new":
                 result = task_briefs.new(
@@ -436,7 +437,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 else method.view(args.case, args.output)
             )
         elif command == "media":
-            from . import media
+            from .presentation import media
 
             operations = {
                 "prepare": media.prepare,
@@ -449,7 +450,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 root, args.recipe, args.destination, include_flagged=args.include_flagged
             )
         elif command == "present":
-            from .presentation import present, serve
+            from .presentation.site import present, serve
 
             output = args.output if args.output.is_absolute() else root / args.output
             result = present(root, output, args.local_media, served=args.serve)

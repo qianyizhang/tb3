@@ -13,9 +13,10 @@ from frontend_fixture import install_frontend
 from harbor_fixture import fake_harbor
 
 from tb3_medical import core as c
-from tb3_medical import packaging, presentation, storage
+from tb3_medical import packaging, storage
 from tb3_medical.errors import MedicalError
 from tb3_medical.experiments import controls, tasks
+from tb3_medical.presentation import site as presentation
 from tb3_medical.runs import execute
 
 

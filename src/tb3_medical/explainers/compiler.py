@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .. import storage
-from ..presentation_contracts import ExplainerView, StoryPlan
+from ..presentation.contracts import ExplainerView, StoryPlan
 from .assets import check_dependencies
 from .families.restoration import compile_view as restoration_view
 from .native_trace import compile_view as native_view

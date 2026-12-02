@@ -4,9 +4,9 @@ import base64
 import re
 from pathlib import Path
 
-from . import storage
-from .errors import MedicalError
-from .types import Pathish, Records
+from .. import storage
+from ..errors import MedicalError
+from ..types import Pathish, Records
 
 CATALOG = "datasets/previews/catalog.json"
 STATES = {"paired", "input-only", "reference-only", "unavailable"}

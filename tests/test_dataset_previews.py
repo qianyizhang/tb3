@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tb3_medical import dataset_previews as previews
 from tb3_medical import storage
+from tb3_medical.datasets import previews as previews
 from tb3_medical.errors import MedicalError
 
 

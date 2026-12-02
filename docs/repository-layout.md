@@ -9,6 +9,16 @@ Before adding files, inspect Git status and active task ownership, run
 `uv run med list QUERY`, then read the relevant group's README and AGENTS.md.
 Extend an existing record or guide when it already owns the subject.
 
+## Python package navigation
+
+| When changing | Start in |
+| --- | --- |
+| Story compilation, authoring, export batches, review queues or sign-off | [explainers/](../src/tb3_medical/explainers/) |
+| Site and brief assembly, catalogue, translations, browser contracts, frontend builds or tour media | [presentation/](../src/tb3_medical/presentation/) |
+| Dataset records, coverage audits or previews | [datasets/](../src/tb3_medical/datasets/) |
+| Task preparation, snapshots, controls or reproduction | [experiments/](../src/tb3_medical/experiments/) |
+| Launch, collection, run inspection or smoke-job cleanup | [runs/](../src/tb3_medical/runs/) |
+
 ## Top-level map
 
 ```text

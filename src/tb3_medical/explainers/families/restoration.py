@@ -5,7 +5,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
 from ... import storage
-from ...presentation_contracts import (
+from ...presentation.contracts import (
     RestorationGeometry,
     RestorationView,
     StoryPlan,
@@ -67,7 +67,7 @@ def compile_view(root: Path, plan: StoryPlan) -> RestorationView | None:
         "output": ("path", "format", "coverage", "boundary", "rules"),
     }
     dependencies = dict(plan["dependencies"])
-    paths = [root / DEFINITIONS, manifest, root / "src/tb3_medical/presentation_contracts.py"]
+    paths = [root / DEFINITIONS, manifest, root / "src/tb3_medical/presentation/contracts.py"]
     paths.extend((root / "src/tb3_medical/explainers").rglob("*.py"))
     dependencies.update({path.relative_to(root).as_posix(): storage.sha(path) for path in paths})
     dependencies.update({asset["path"]: asset["sha256"] for asset in bundle["assets"]})

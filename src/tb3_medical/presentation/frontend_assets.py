@@ -9,8 +9,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import storage
-from .errors import MedicalError
+from .. import storage
+from ..errors import MedicalError
 
 BUILD_DIR = Path(".local/frontend")
 Entry = Literal[
@@ -43,8 +43,10 @@ BUILD_INPUTS = (
     "presentation/task-explorer/assets/Apache-2.0.txt",
 )
 SHARED_INPUTS = (
-    *BUILD_INPUTS[:-2],
-    "src/tb3_medical/frontend_assets.py",
+    *BUILD_INPUTS[:6],
+    "src/tb3_medical/presentation/frontend.py",
+    "src/tb3_medical/presentation/contracts.py",
+    "src/tb3_medical/presentation/frontend_assets.py",
     "presentation/tooling/frontend-build.mts",
 )
 SHA256 = Annotated[str, Field(strict=True, pattern=r"^[a-f0-9]{64}$")]

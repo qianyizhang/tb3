@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tb3_medical import datasets, storage
+from tb3_medical import storage
+from tb3_medical.datasets import registry as datasets
 from tb3_medical.errors import MedicalError
 
 

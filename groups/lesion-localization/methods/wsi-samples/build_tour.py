@@ -5,8 +5,8 @@ import base64
 import json
 from pathlib import Path
 
-from tb3_medical.presentation import markdown
-from tb3_medical.task_briefs import sections
+from tb3_medical.presentation.briefs import sections
+from tb3_medical.presentation.markdown import markdown
 
 ROOT = Path(".local/wsi-ground-truth")
 OUT = ROOT / "explainer"

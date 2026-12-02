@@ -116,7 +116,7 @@ A bound story is not automatically accepted; unresolved entries remain visible.
   External task scripts live beside their briefs in
   `presentation/external-tasks/stories/`. Scripts own captions, narration, scope,
   sequencing and integer frame timing. Scientific briefs/protocols remain authoritative.
-- `explanation_stories.py` retains the v1 route parser and adds closed v2 models
+- `explainers/stories.py` retains the v1 route parser and adds closed v2 models
   discriminated by recipe. Frontmatter and fenced beats are parsed once; only
   integer schema 1 or 2 selects validation. Comments, spacing and CRLF are accepted;
   booleans, numeric strings, duplicate keys and malformed beats are rejected.

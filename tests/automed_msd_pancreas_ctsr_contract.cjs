@@ -10,7 +10,7 @@ const { loadFrontend } = require('./frontend_bundle.cjs');
   const p = JSON.parse(
     runPython(path.resolve(__dirname, '..'), [
       '-c',
-      "import json;from pathlib import Path;from tb3_medical.explanation_stories import compile_story;print(json.dumps(compile_story(Path.cwd(),Path('presentation/external-tasks/stories/automedbench-full-msd-pancreas-ctsr-task.story.md'))))",
+      "import json;from pathlib import Path;from tb3_medical.explainers.stories import compile_story;print(json.dumps(compile_story(Path.cwd(),Path('presentation/external-tasks/stories/automedbench-full-msd-pancreas-ctsr-task.story.md'))))",
     ]),
   );
   const expectedFrames = [576, 687, 752, 863];

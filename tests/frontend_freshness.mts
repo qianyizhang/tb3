@@ -35,7 +35,7 @@ test('real build scopes freshness, preserves evidence, and rejects incomplete pu
       environment.TB3_PYTHON,
       [
         '-c',
-        'from pathlib import Path; from tb3_medical.frontend import assets; import sys; assets(Path.cwd(), sys.argv[1])',
+        'from pathlib import Path; from tb3_medical.presentation.frontend import assets; import sys; assets(Path.cwd(), sys.argv[1])',
         entry,
       ],
       { cwd: root, env: environment, stdio: 'pipe' },
@@ -50,9 +50,9 @@ test('real build scopes freshness, preserves evidence, and rejects incomplete pu
       'scripts/build_frontend.mts',
       'presentation/tooling/python.mts',
       'presentation/tooling/frontend-build.mts',
-      'src/tb3_medical/frontend.py',
-      'src/tb3_medical/frontend_assets.py',
-      'src/tb3_medical/presentation_contracts.py',
+      'src/tb3_medical/presentation/frontend.py',
+      'src/tb3_medical/presentation/frontend_assets.py',
+      'src/tb3_medical/presentation/contracts.py',
     ])
       write(name, fs.readFileSync(path.join(repository, name), 'utf8'));
     write(

@@ -10,10 +10,11 @@ from unittest.mock import patch
 
 from frontend_fixture import install_frontend
 
-from tb3_medical import frontend, storage
-from tb3_medical import story_batches as batches
+from tb3_medical import storage
 from tb3_medical.errors import MedicalError
+from tb3_medical.explainers import batches as batches
 from tb3_medical.explainers.compiler import CompiledStory
+from tb3_medical.presentation import frontend
 
 
 class StoryBatchTests(unittest.TestCase):

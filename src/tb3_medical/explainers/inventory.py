@@ -14,8 +14,8 @@ from pathlib import Path
 from .. import core as c
 from .. import harbor, storage
 from ..errors import MedicalError
-from ..explainer_queue import LEDGER, SCOPE, _index, _load
 from ..types import Document, Pathish
+from .queue import LEDGER, SCOPE, _index, _load
 
 HASH_LIMIT = 1024 * 1024
 

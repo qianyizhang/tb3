@@ -6,9 +6,9 @@ from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import storage
-from .errors import MedicalError
-from .types import Document, Pathish
+from .. import storage
+from ..errors import MedicalError
+from ..types import Document, Pathish
 
 DEFAULT_CATALOG = "presentation/task-explorer/catalog.json"
 
