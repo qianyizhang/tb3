@@ -9,8 +9,10 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from . import core, run_prune, run_stats, runs, storage
-from .types import Document
+from .. import core, storage
+from ..types import Document
+from . import index as runs
+from . import prune, stats, trace
 
 
 def _filters(parser: argparse.ArgumentParser) -> None:
@@ -219,26 +221,26 @@ def _show(detail: runs.RunDetail) -> None:
 
 
 def _trace(root: Path, run: runs.RunSummary, args: argparse.Namespace) -> None:
-    trace = runs.locate_trace(root, run)
+    found = trace.locate_trace(root, run)
     if args.print_trace or args.file:
-        chosen = runs.select_trace(trace, args.file)
+        chosen = trace.select_trace(found, args.file)
         with storage.inside(root, chosen.path).open("r", encoding="utf-8", newline="") as stream:
             if args.json:
-                _json({**asdict(trace), "selected": asdict(chosen), "content": stream.read()})
+                _json({**asdict(found), "selected": asdict(chosen), "content": stream.read()})
             else:
                 for line in stream:
                     sys.stdout.write(line)
     elif args.json:
-        _json(asdict(trace))
+        _json(asdict(found))
     else:
-        print(f"{trace.attempt_id}  {trace.status}")
+        print(f"{found.attempt_id}  {found.status}")
         print(
-            f"  Launch receipt  {trace.receipt_status}  {_display(trace.receipt_state)}  {_display(trace.receipt_path)}"
+            f"  Launch receipt  {found.receipt_status}  {_display(found.receipt_state)}  {_display(found.receipt_path)}"
         )
-        print(f"  Candidate trials  {len(trace.candidate_trials)}")
-        for trial in trace.candidate_trials:
+        print(f"  Candidate trials  {len(found.candidate_trials)}")
+        for trial in found.candidate_trials:
             print(f"    {trial}")
-        for file in trace.files:
+        for file in found.files:
             print(f"  {file.kind:<12} {file.path}")
 
 
@@ -329,11 +331,11 @@ def _stats(report: Document) -> None:
 
 
 def _prune(index: runs.RunIndex, args: argparse.Namespace) -> None:
-    selection = run_prune.Selection(
+    selection = prune.Selection(
         tuple(sorted(set(args.job))), tuple(sorted(set(args.attempt))), args.registered_smoke
     )
     if args.apply is not None:
-        result = run_prune.apply(index, selection, args.apply)
+        result = prune.apply(index, selection, args.apply)
         if args.json:
             _json(result)
         else:
@@ -341,7 +343,7 @@ def _prune(index: runs.RunIndex, args: argparse.Namespace) -> None:
                 f"Removed {result['removed_jobs']} smoke jobs ({result['removed_logical_bytes']} logical bytes)"
             )
         return
-    result = run_prune.plan(index, selection).document()
+    result = prune.plan(index, selection).document()
     if args.json:
         _json(result)
         return
@@ -377,7 +379,7 @@ def dispatch(root: Path, args: argparse.Namespace) -> None:
         else:
             print(f"No attempts to display ({len(rows)} matched)")
     elif args.runs_command == "stats":
-        report = run_stats.report(
+        report = stats.report(
             index,
             index.select(_selection(args)),
             drill_down=bool(args.task or args.experiment),

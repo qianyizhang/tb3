@@ -9,7 +9,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from tb3_medical import cli, core, harbor, run_prune, storage, workflow
+from tb3_medical import cli, core, harbor, storage, workflow
+from tb3_medical.runs import prune as run_prune
 
 
 class RunsTests(unittest.TestCase):

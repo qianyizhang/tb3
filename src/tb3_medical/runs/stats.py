@@ -4,10 +4,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import fmean, median
 
-from . import harbor, storage
-from .errors import MedicalError
-from .runs import RunIndex, RunSummary
-from .types import Document
+from .. import harbor, storage
+from ..errors import MedicalError
+from ..types import Document
+from .index import RunIndex, RunSummary
 
 
 def _coverage(values: list[float | None], *, total: bool = True) -> Document:

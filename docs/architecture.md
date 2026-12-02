@@ -88,8 +88,7 @@ The installed entry point is `med = tb3_medical.cli:main` in
 | [workflow.py](../src/tb3_medical/workflow.py) | Scaffolding, preparation dispatch, task snapshots, controls, execution, collection, qualification and replay provenance. |
 | [methods.py](../src/tb3_medical/methods.py) | `ExperimentMethod` and explicit `landmarks` / `task_package` adapters for prepare, evaluate, replay and view. |
 | [harbor.py](../src/tb3_medical/harbor.py) | Read external Harbor results and classify execution/result evidence for collection. |
-| [runs.py](../src/tb3_medical/runs.py) | Indexed attempt summaries, execution history and targeted local trace lookup. |
-| [run_stats.py](../src/tb3_medical/run_stats.py), [run_prune.py](../src/tb3_medical/run_prune.py) | Comparable execution summaries and exact-plan cleanup of eligible local smoke jobs. |
+| [runs/](../src/tb3_medical/runs/) | Indexed attempt summaries, execution history, local trace lookup, comparable statistics and reviewed smoke cleanup. |
 | [hub.py](../src/tb3_medical/hub.py) | Inventory Harbor upload payloads and gate explicit, reviewed Hub job uploads. |
 | [landmarks.py](../src/tb3_medical/landmarks.py), [scoring.py](../src/tb3_medical/scoring.py), [score_ct.py](../src/tb3_medical/score_ct.py), [score_mri.py](../src/tb3_medical/score_mri.py) | Native landmark inputs and views, answer contracts and scoring. |
 | [task_package.py](../src/tb3_medical/task_package.py), [packaging.py](../src/tb3_medical/packaging.py) | Portable task recovery/evaluation and selected-input exports with manifests and hashes. |

@@ -223,7 +223,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--case", required=True)
     p.add_argument("--answer", type=Path, required=True)
     p.add_argument("--python", default=sys.executable)
-    from . import runs_cli
+    from .runs import cli as runs_cli
 
     runs_cli.add_parser(sub)
     p = sub.add_parser("run")
@@ -303,7 +303,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         command = args.command
         if command == "runs":
-            from . import runs_cli
+            from .runs import cli as runs_cli
 
             runs_cli.dispatch(root, args)
             return 0
