@@ -31,14 +31,14 @@ server on loopback. Vite serves the TypeScript entries against that generated
 snapshot; restart the command after changing Python projections or source records.
 Never point the development server at raw research runtime directories.
 
-The build writes three self-contained browser bundles under `.local/frontend/`.
-Its manifest hashes the frontend source, package lock, build script and TypeScript
-configuration, plus compiled output bytes. Python rejects missing, modified or
+The build writes the overview, Task Explorer and story export renderers under
+`.local/frontend/`. The served Explorer also emits loadable chunks. Each entry in
+`manifest.json` pins its inputs and every output file used by that renderer. Python rejects missing, modified or
 stale bundles with an explicit rebuild instruction. Source changes during a build
 also reject that build. Compiled assets are local outputs, not tracked source.
 
-The explicit renderer inventory in `frontend.py` includes all maintained frontend
-modules, styles and bundled teaching/anatomy fixtures. Canonical narrative stories
+Vite records the modules and assets used by each renderer, including the contents
+of directories expanded by glob imports. Canonical narrative stories
 and the Python story compiler are excluded from bundle freshness. The build still
 validates every canonical story; `python -m tb3_medical.frontend --validate-stories`
 also runs that gate directly. Selected plans pin compiler and source dependencies,

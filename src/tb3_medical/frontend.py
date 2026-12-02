@@ -118,7 +118,8 @@ def input_hashes(root: Path) -> dict[str, str]:
     return {path.relative_to(root).as_posix(): storage.sha(path) for path in sorted(set(paths))}
 
 
-def _checked_build(root: Path, entry: str) -> tuple[EntryBuild, dict[str, bytes]]:
+def load_entry(root: Path, entry: str) -> tuple[EntryBuild, dict[str, bytes]]:
+    """Return the selected build identity and the exact verified output bytes."""
     if entry not in ENTRIES:
         raise MedicalError("Unknown frontend entry: " + entry)
     folder = root / BUILD_DIR
@@ -155,12 +156,12 @@ def _checked_build(root: Path, entry: str) -> tuple[EntryBuild, dict[str, bytes]
 
 def identity(root: Path, entry: str) -> EntryBuild:
     """Validate and pin the selected entry, including its complete emitted output closure."""
-    return _checked_build(root, entry)[0]
+    return load_entry(root, entry)[0]
 
 
 def assets(root: Path, entry: str) -> tuple[str, str]:
     """Return JS/CSS only when the selected source and output fingerprints match."""
-    _, outputs = _checked_build(root, entry)
+    _, outputs = load_entry(root, entry)
     return outputs[entry + ".js"].decode("utf-8"), outputs.get(entry + ".css", b"").decode("utf-8")
 
 

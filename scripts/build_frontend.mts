@@ -1,6 +1,6 @@
 /** Build local, self-contained UI bundles. Python verifies this receipt before export. */
 import { createHash } from 'node:crypto';
-import { readdir, readFile, mkdir, writeFile, rename, rm } from 'node:fs/promises';
+import { readFile, mkdir, writeFile, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
@@ -28,7 +28,6 @@ function inputHashes(validate = false): BuildSnapshot {
 await mkdir(pending, { recursive: true });
 try {
   const inputs = inputHashes(true);
-  let servedOutputs: string[] = [];
   const modules: Record<string, string[]> = {};
   const entries: Record<string, EntryBuild> = {};
   for (const entry of [
@@ -84,21 +83,13 @@ try {
         ),
       ),
     );
-    if (served) servedOutputs = files.map((file) => file.fileName);
   }
   if (JSON.stringify(inputs) !== JSON.stringify(inputHashes())) {
     throw Error('Frontend source changed during the build; rebuild the current source.');
   }
-  const outputs = Object.fromEntries(
-    await Promise.all(
-      (await readdir(pending))
-        .sort()
-        .map(async (name) => [name, hash(await readFile(path.join(pending, name)))]),
-    ),
-  );
   await writeFile(
     path.join(pending, 'manifest.json'),
-    JSON.stringify({ schema_version: 2, entries, outputs, servedOutputs, modules }, null, 2) + '\n',
+    JSON.stringify({ schema_version: 2, entries, modules }, null, 2) + '\n',
   );
   await rm(output, { recursive: true, force: true });
   await rename(pending, output);

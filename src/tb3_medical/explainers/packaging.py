@@ -8,7 +8,7 @@ import re
 from html import escape
 from pathlib import Path
 
-from .. import frontend
+from .. import frontend, storage
 from ..presentation_contracts import ExplainerView, StoryPlan
 from ..types import Document
 from .assets import check_dependencies
@@ -38,8 +38,9 @@ def write_compiled_export(root: Path, compiled: CompiledStory, output: Path) -> 
     compiled.check_inputs(root)
     plan, view = compiled.plan, compiled.view
     entry = export_entry(view)
-    build = frontend.identity(root, entry)
-    script, css = frontend.assets(root, entry)
+    build, outputs = frontend.load_entry(root, entry)
+    script = outputs[entry + ".js"].decode("utf-8")
+    css = outputs.get(entry + ".css", b"").decode("utf-8")
     write_projections(plan, output)
     source = next(name for name in plan["dependencies"] if name.endswith(".story.md"))
     (output / "canonical.story.md").write_bytes((root / source).read_bytes())
@@ -112,16 +113,14 @@ def write_projections(plan: StoryPlan, output: Path) -> None:
 
 def prepare_served(root: Path, output: Path, data: Document) -> tuple[Document, str]:
     """Write only the served JS closure and deduplicated browser images/selected plans."""
-    frontend.assets(root, "explorer-served")
-    build = root / frontend.BUILD_DIR
-    receipt = json.loads((build / "manifest.json").read_text())
+    _, outputs = frontend.load_entry(root, "explorer-served")
+    css = outputs.get("explorer-served.css", b"").decode("utf-8")
     assets = output.parent / "assets"
     assets.mkdir(parents=True, exist_ok=True)
-    for name in receipt["servedOutputs"]:
-        raw = (build / name).read_bytes()
-        if hashlib.sha256(raw).hexdigest() != receipt["outputs"][name]:
-            raise ValueError(f"Changed served frontend asset: {name}")
-        (assets / name).write_bytes(raw)
+    for name, raw in outputs.items():
+        target = storage.inside(assets, name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(raw)
 
     def write(raw: bytes, extension: str) -> str:
         name = hashlib.sha256(raw).hexdigest() + extension
@@ -158,4 +157,4 @@ def prepare_served(root: Path, output: Path, data: Document) -> tuple[Document, 
     result["explainer_views"] = {}
     projected = externalize(result)
     assert isinstance(projected, dict)
-    return projected, '<script type="module" src="./assets/explorer-served.js"></script>'
+    return projected, css

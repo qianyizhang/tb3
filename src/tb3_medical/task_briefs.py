@@ -368,38 +368,41 @@ def build(
     if presentation_context:
         data["presentation_context"] = presentation_context
     base = root / "presentation/task-explorer"
-    app_js, app_css = frontend.assets(root, "explorer-served" if served else "explorer")
     if output.exists() and MARKER not in output.read_text()[:200]:
         raise MedicalError("Refusing to overwrite an unowned file: " + str(output))
     document = (base / "index.html").read_text()
     if served:
         from .explainers.packaging import prepare_served
 
-        data, script_tag = prepare_served(root, output, data)
-        document = document.replace('<script id="explorer-app">__APP__</script>', script_tag)
+        data, app_css = prepare_served(root, output, data)
+        document = document.replace(
+            '<script id="explorer-app">__APP__</script>',
+            '<script type="module" src="./assets/explorer-served.js"></script>',
+        )
+    else:
+        app_js, app_css = frontend.assets(root, "explorer")
+        document = document.replace(
+            "__APP__", re.sub(r"</script", r"<\\/script", app_js, flags=re.I)
+        )
     payload = (
         json.dumps(data, ensure_ascii=False)
         .replace("<", "\\u003c")
         .replace(">", "\\u003e")
         .replace("&", "\\u0026")
     )
-    document = (
-        document.replace(
-            "__STYLE__",
-            "\n".join(
-                path.read_text()
-                for path in (
-                    base.parent / "ui.css",
-                    base / "style.css",
-                    base / "datasets.css",
-                )
+    document = document.replace(
+        "__STYLE__",
+        "\n".join(
+            path.read_text()
+            for path in (
+                base.parent / "ui.css",
+                base / "style.css",
+                base / "datasets.css",
             )
-            + "\n"
-            + app_css,
         )
-        .replace("__APP__", re.sub(r"</script", r"<\\/script", app_js, flags=re.I))
-        .replace("__DATA__", payload)
-    )
+        + "\n"
+        + app_css,
+    ).replace("__DATA__", payload)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(output.suffix + ".tmp")
     temporary.write_text(MARKER + "\n" + document)

@@ -24,124 +24,16 @@ const report = {
 };
 const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
-const cardiacRecipes = new Set([
-  'automed-totalsegmentator-ctsr-v1',
-  'automedbench-full-synthrad2025-mrct-task-v1',
-  'automed-msd-pancreas-ctsr-v1',
-  'automed-ctorg-ctsr-v1',
-  'automedbench-full-nih-cxr-sr-task-v1',
-  'automed-mri-sr-v1',
-  'automedbench-full-lidc-idri-denoising-task-v1',
-  'automed-ldct-denoising-v1',
-  'automedbench-full-ixi-t1-sr-task-v1',
-  'automedbench-full-deeplesion-denoising-task-v1',
-  'automedbench-full-brats-t1c-sr-task-v1',
-  'rex-usenhance-v1',
-  'imaging101-xray-tooth-gridrec-v1',
-  'imaging101-usct-fwi-v1',
-  'imaging-ultrasound-sos-v1',
-  'imaging101-pnp-mri-reconstruction-v1',
-  'imaging101-plane-wave-ultrasound-v1',
-  'imaging101-photoacoustic-tomography-v1',
-  'imaging101-pet-mlem-v1',
-  'imaging101-varnet-v1',
-  'imaging101-t2-mapping-v1',
-  'imaging101-sense-v1',
-  'imaging101-pnp-admm-v1',
-  'imaging101-noncartesian-v1',
-  'imaging101-wavelet-v1',
-  'imaging-grappa-v1',
-  'imaging-dynamic-mri-v1',
-  'imaging-eit-v1',
-  'imaging101-poisson-v1',
-  'bcer-grappa-v1',
-  'bcer-superres-v1',
-  'bcer-denoise-v1',
-  'automed-slake-v1',
-  'automed-pathvqa-v1',
-  'automed-vqa-rad-v1',
-  'automed-omni-v1',
-  'automed-kvasir-v1',
-  'automed-medxpert-mm-v1',
-  'automed-medframeqa-v1',
-  'automed-pathology-caption-500-v1',
-  'automed-pathology-caption-100-v1',
-  'automed-mimic-report-v1',
-  'automed-iu-xray-report-v1',
-  'automed-chexpert-report-v1',
-  'automed-skin-lesion-cls-v1',
-  'automed-pcam-cls-v1',
-  'automed-crc-cls-v1',
-  'automed-pneumonia-cls-v1',
-  'automed-brain-cls-v1',
-  'rex-ldct-iqa-v1',
-  'radagent-vqa-v1',
-  'abra-birads-v1',
-  'abra-vision-probe-v1',
-  'abra-metadata-qa-v1',
-  'abra-viewer-control-v1',
-  'bcer-brain-full-v1',
-  'bcer-cardiac-full-v1',
-  'bcer-brain-grade-v1',
-  'healthagentbench-cxr-correction-v1',
-  'healthagentbench-tumor-tiles-v1',
-  'radagent-report-v1',
-  'healthagentbench-ct-findings-v1',
-  'automed-full-tsg-multiorgan-v1',
-  'automed-full-spleen-v1',
-  'automed-full-prostate-seg-v1',
-  'automed-full-panther-t2-seg-v1',
-  'automed-full-panther-t1-seg-v1',
-  'automed-full-pancreas-seg-v1',
-  'automed-full-pancreas-oar-v1',
-  'automed-full-liver-v1',
-  'automed-full-kidney-v1',
-  'automed-full-hepaticvessel-v1',
-  'cardiac-contour-v1',
-  'cardiac-anchor-v1',
-  'cardiac-material-v1',
-  'automed-full-heart-seg-v1',
-  'automed-full-feta-seg-v1',
-  'automed-full-colon-seg-v1',
-  'automed-full-aeropath-seg-v1',
-  'automed-full-vindr-cxr-detection-v1',
-  'automed-full-grazpedwri-detection-v1',
-  'automed-full-dentex-detection-v1',
-  'automed-full-bccd-detection-v1',
-  'rex-topcow-mr-edges-v1',
-  'rex-topcow-ct-edges-v1',
-  'rex-topcow-mr-box-v1',
-  'rex-topcow-ct-box-v1',
-  'rex-topcow-mr-seg-v1',
-  'rex-topbrain-mr-v1',
-  'rex-topbrain-ct-v1',
-  'rex-seg-a-v1',
-  'rexmle-puma-track2-task2-v1',
-  'rexmle-puma-track1-task2-v1',
-  'rexmle-puma-track1-task1-v1',
-  'rex-panther-task2-v1',
-  'rex-panther-task1-v1',
-  'rexmle-neurips-cellseg-v1',
-  'rex-isles22-v1',
-  'rexmle-dentex-v1',
-  'abra-longitudinal-v1',
-  'bcer-prostate-registration-v1',
-  'bcer-brain-v1',
-  'automed-kidney-v1',
-  'report-reading-v1',
-  'cardiac-mask-mechanics-v1',
-  'cardiac-real-echo-v1',
-]);
 if (entryOnly) {
   assert.ok(currentBatch.entries.length > 0, 'Entry-only review requires entries');
   for (const entry of currentBatch.entries)
     assert.ok(
-      cardiacRecipes.has(entry.recipe) || entry.recipe === 'native-trace-v1',
+      operationSelectors(entry.recipe) || entry.recipe === 'native-trace-v1',
       `Entry-only interaction coverage missing: ${entry.recipe}`,
     );
 }
-function cardiacSelectors(plan) {
-  if (plan.recipe === 'automed-totalsegmentator-ctsr-v1')
+function operationSelectors(recipe) {
+  if (recipe === 'automed-totalsegmentator-ctsr-v1')
     return {
       scene: 'data-totalseg-stage',
       reference: '#totalseg-format-rules,#totalseg-metric-rules',
@@ -151,7 +43,7 @@ function cardiacSelectors(plan) {
       output: '[data-totalseg-stage="output"] code[class*="path"]',
       aside: '[data-totalseg-output]',
     };
-  if (plan.recipe === 'automedbench-full-synthrad2025-mrct-task-v1')
+  if (recipe === 'automedbench-full-synthrad2025-mrct-task-v1')
     return {
       scene: 'data-mrct-scene',
       reference: '[data-mrct-reference-revealed]',
@@ -161,7 +53,7 @@ function cardiacSelectors(plan) {
       output: '[data-mrct-output-schema]',
       aside: '[data-mrct-output]',
     };
-  if (plan.recipe === 'automed-msd-pancreas-ctsr-v1')
+  if (recipe === 'automed-msd-pancreas-ctsr-v1')
     return {
       scene: 'data-msdpancreas-stage',
       reference: '#msdpancreas-format-rules,#msdpancreas-metric-rules',
@@ -171,7 +63,7 @@ function cardiacSelectors(plan) {
       output: '[data-msdpancreas-stage="output"] code[class*="path"]',
       aside: '[data-msdpancreas-output]',
     };
-  if (plan.recipe === 'automed-ctorg-ctsr-v1')
+  if (recipe === 'automed-ctorg-ctsr-v1')
     return {
       scene: 'data-ctorg-stage',
       reference: '#ctorg-format-rules,#ctorg-metric-rules',
@@ -181,7 +73,7 @@ function cardiacSelectors(plan) {
       output: '[data-ctorg-stage="output"] code[class*="path"]',
       aside: '[data-ctorg-output]',
     };
-  if (plan.recipe === 'automedbench-full-nih-cxr-sr-task-v1')
+  if (recipe === 'automedbench-full-nih-cxr-sr-task-v1')
     return {
       scene: 'data-automed-nih-cxr-sr-scene',
       reference: '[data-automed-nih-cxr-sr-reference-revealed]',
@@ -191,7 +83,7 @@ function cardiacSelectors(plan) {
       output: '[data-automed-nih-cxr-sr-scene="output"] code',
       aside: '[data-automed-nih-cxr-sr-output]',
     };
-  if (plan.recipe === 'automed-mri-sr-v1')
+  if (recipe === 'automed-mri-sr-v1')
     return {
       scene: 'data-mrisr-stage',
       reference: '#mrisr-format-rules,#mrisr-metric-rules',
@@ -201,7 +93,7 @@ function cardiacSelectors(plan) {
       output: '[data-mrisr-stage="output"] code[class*="path"]',
       aside: '[data-mrisr-output]',
     };
-  if (plan.recipe === 'automedbench-full-lidc-idri-denoising-task-v1')
+  if (recipe === 'automedbench-full-lidc-idri-denoising-task-v1')
     return {
       scene: 'data-automed-lidc-denoise-scene',
       reference: '[data-automed-lidc-denoise-reference-revealed]',
@@ -211,7 +103,7 @@ function cardiacSelectors(plan) {
       output: '[data-automed-lidc-denoise-scene="output"] code',
       aside: '[data-automed-lidc-denoise-output]',
     };
-  if (plan.recipe === 'automed-ldct-denoising-v1')
+  if (recipe === 'automed-ldct-denoising-v1')
     return {
       scene: 'data-ldct-stage',
       reference: '#ldct-format-rules,#ldct-metric-rules',
@@ -221,7 +113,7 @@ function cardiacSelectors(plan) {
       output: '[data-ldct-stage="output"] code[class*="path"]',
       aside: '[data-ldct-output]',
     };
-  if (plan.recipe === 'automedbench-full-ixi-t1-sr-task-v1')
+  if (recipe === 'automedbench-full-ixi-t1-sr-task-v1')
     return {
       scene: 'data-automed-ixi-t1-sr-scene',
       reference: '[data-automed-ixi-t1-sr-reference-revealed]',
@@ -231,7 +123,7 @@ function cardiacSelectors(plan) {
       output: '[data-automed-ixi-t1-sr-scene="output"] code',
       aside: '[data-automed-ixi-t1-sr-output]',
     };
-  if (plan.recipe === 'automedbench-full-deeplesion-denoising-task-v1')
+  if (recipe === 'automedbench-full-deeplesion-denoising-task-v1')
     return {
       scene: 'data-automed-deeplesion-denoise-scene',
       reference: '[data-automed-deeplesion-denoise-reference-revealed]',
@@ -241,7 +133,7 @@ function cardiacSelectors(plan) {
       output: '[data-automed-deeplesion-denoise-scene="output"] code',
       aside: '[data-automed-deeplesion-denoise-output]',
     };
-  if (plan.recipe === 'automedbench-full-brats-t1c-sr-task-v1')
+  if (recipe === 'automedbench-full-brats-t1c-sr-task-v1')
     return {
       scene: 'data-automed-brats-t1c-sr-scene',
       reference: '[data-automed-brats-t1c-sr-reference-revealed]',
@@ -251,7 +143,7 @@ function cardiacSelectors(plan) {
       output: '[data-automed-brats-t1c-sr-scene="output"] code',
       aside: '[data-automed-brats-t1c-sr-output]',
     };
-  if (plan.recipe === 'rex-usenhance-v1')
+  if (recipe === 'rex-usenhance-v1')
     return {
       scene: 'data-usenhance-scene',
       reference:
@@ -262,7 +154,7 @@ function cardiacSelectors(plan) {
       output: '[data-usenhance-output-schema]',
       aside: '[data-usenhance-output]',
     };
-  if (plan.recipe === 'imaging101-xray-tooth-gridrec-v1')
+  if (recipe === 'imaging101-xray-tooth-gridrec-v1')
     return {
       scene: 'data-imaging-tooth-gridrec-scene',
       reference: '[data-imaging-tooth-gridrec-reference-revealed]',
@@ -272,7 +164,7 @@ function cardiacSelectors(plan) {
       output: '[data-imaging-tooth-gridrec-output-schema]',
       aside: '[data-imaging-tooth-gridrec-output]',
     };
-  if (plan.recipe === 'imaging101-usct-fwi-v1')
+  if (recipe === 'imaging101-usct-fwi-v1')
     return {
       scene: 'data-imaging-usct-fwi-scene',
       reference: '[data-imaging-usct-fwi-reference-revealed]',
@@ -282,7 +174,7 @@ function cardiacSelectors(plan) {
       output: '[data-imaging-usct-fwi-output-schema]',
       aside: '[data-imaging-usct-fwi-output]',
     };
-  if (plan.recipe === 'imaging-ultrasound-sos-v1')
+  if (recipe === 'imaging-ultrasound-sos-v1')
     return {
       scene: 'data-sos-scene',
       reference: '[data-sos-source-truth], [data-sos-metric-boundary], [data-sos-format]',
@@ -292,7 +184,7 @@ function cardiacSelectors(plan) {
       output: '[data-sos-output-schema]',
       aside: '[data-sos-output]',
     };
-  if (plan.recipe === 'imaging101-pnp-mri-reconstruction-v1')
+  if (recipe === 'imaging101-pnp-mri-reconstruction-v1')
     return {
       scene: 'data-imaging-pnp-mri-scene',
       reference: '[data-imaging-pnp-mri-reference-revealed]',
@@ -301,7 +193,7 @@ function cardiacSelectors(plan) {
       output: '[data-imaging-pnp-mri-scene="output"] code',
       aside: '[data-imaging-pnp-mri-output]',
     };
-  if (plan.recipe === 'imaging101-plane-wave-ultrasound-v1')
+  if (recipe === 'imaging101-plane-wave-ultrasound-v1')
     return {
       scene: 'data-imaging-plane-wave-scene',
       reference: '[data-imaging-plane-wave-reference-revealed]',
@@ -310,7 +202,7 @@ function cardiacSelectors(plan) {
       output: '[data-imaging-plane-wave-scene="output"] code',
       aside: '[data-imaging-plane-wave-output]',
     };
-  if (plan.recipe === 'imaging101-photoacoustic-tomography-v1')
+  if (recipe === 'imaging101-photoacoustic-tomography-v1')
     return {
       scene: 'data-imaging-photoacoustic-scene',
       reference: '[data-imaging-photoacoustic-reference-revealed]',
@@ -319,7 +211,7 @@ function cardiacSelectors(plan) {
       output: '[data-imaging-photoacoustic-scene="output"] code',
       aside: '[data-imaging-photoacoustic-output]',
     };
-  if (plan.recipe === 'imaging101-pet-mlem-v1')
+  if (recipe === 'imaging101-pet-mlem-v1')
     return {
       scene: 'data-imaging-pet-mlem-scene',
       reference: '[data-imaging-pet-mlem-reference-revealed]',
@@ -328,7 +220,7 @@ function cardiacSelectors(plan) {
       output: '[data-imaging-pet-mlem-scene="output"] code',
       aside: '[data-imaging-pet-mlem-output]',
     };
-  if (plan.recipe === 'imaging101-varnet-v1')
+  if (recipe === 'imaging101-varnet-v1')
     return {
       scene: 'data-imaging-varnet-scene',
       reference: '[data-imaging-varnet-reference-revealed]',
@@ -337,7 +229,7 @@ function cardiacSelectors(plan) {
       output: '[data-imaging-varnet-scene="output"] code',
       aside: '[data-imaging-varnet-output]',
     };
-  if (plan.recipe === 'imaging101-t2-mapping-v1')
+  if (recipe === 'imaging101-t2-mapping-v1')
     return {
       scene: 'data-imaging-t2-mapping-scene',
       reference: '[data-imaging-t2-mapping-reference-revealed]',
@@ -346,7 +238,7 @@ function cardiacSelectors(plan) {
       output: '[data-imaging-t2-mapping-scene="output"] code',
       aside: '[data-imaging-t2-mapping-output]',
     };
-  if (plan.recipe === 'imaging101-sense-v1')
+  if (recipe === 'imaging101-sense-v1')
     return {
       scene: 'data-imaging-sense-scene',
       reference: '[data-imaging-sense-reference-revealed]',
@@ -355,7 +247,7 @@ function cardiacSelectors(plan) {
       output: '[data-imaging-sense-scene="output"] code',
       aside: '[data-imaging-sense-output]',
     };
-  if (plan.recipe === 'imaging101-pnp-admm-v1')
+  if (recipe === 'imaging101-pnp-admm-v1')
     return {
       scene: 'data-imaging-pnp-admm-scene',
       reference: '[data-imaging-pnp-admm-reference-revealed]',
@@ -365,7 +257,7 @@ function cardiacSelectors(plan) {
       aside: '[data-imaging-pnp-admm-output]',
     };
 
-  if (plan.recipe === 'imaging101-noncartesian-v1')
+  if (recipe === 'imaging101-noncartesian-v1')
     return {
       scene: 'data-imaging-noncartesian-scene',
       reference: '[data-imaging-noncartesian-reference-revealed]',
@@ -374,7 +266,7 @@ function cardiacSelectors(plan) {
       output: '[data-imaging-noncartesian-scene="output"] code',
       aside: '[data-imaging-noncartesian-output]',
     };
-  if (plan.recipe === 'imaging101-wavelet-v1')
+  if (recipe === 'imaging101-wavelet-v1')
     return {
       scene: 'data-imaging-wavelet-scene',
       reference: '[data-imaging-wavelet-reference-revealed]',
@@ -384,7 +276,7 @@ function cardiacSelectors(plan) {
       aside: '[data-imaging-wavelet-output]',
     };
 
-  if (plan.recipe === 'imaging-grappa-v1')
+  if (recipe === 'imaging-grappa-v1')
     return {
       scene: 'data-grappa-scene',
       reference: '[data-grappa-full-target], [data-grappa-ssim]',
@@ -394,7 +286,7 @@ function cardiacSelectors(plan) {
       output: '[data-grappa-output-schema]',
       aside: '[data-grappa-output]',
     };
-  if (plan.recipe === 'imaging-dynamic-mri-v1')
+  if (recipe === 'imaging-dynamic-mri-v1')
     return {
       scene: 'data-dynamic-mri-scene',
       reference: '[data-dynamic-mri-source-series], [data-dynamic-mri-acquisition]',
@@ -404,7 +296,7 @@ function cardiacSelectors(plan) {
       output: '[data-dynamic-mri-output-schema]',
       aside: '[data-dynamic-mri-output]',
     };
-  if (plan.recipe === 'imaging-eit-v1')
+  if (recipe === 'imaging-eit-v1')
     return {
       scene: 'data-eit-scene',
       reference: '[data-eit-source-truth], [data-eit-task-metric]',
@@ -414,7 +306,7 @@ function cardiacSelectors(plan) {
       output: '[data-eit-output-schema]',
       aside: '[data-eit-output]',
     };
-  if (plan.recipe === 'imaging101-poisson-v1')
+  if (recipe === 'imaging101-poisson-v1')
     return {
       scene: 'data-imaging-poisson-scene',
       reference: '[data-imaging-poisson-reference-revealed]',
@@ -423,7 +315,7 @@ function cardiacSelectors(plan) {
       output: '[data-imaging-poisson-scene="output"] code',
       aside: '[data-imaging-poisson-output]',
     };
-  if (plan.recipe === 'bcer-grappa-v1')
+  if (recipe === 'bcer-grappa-v1')
     return {
       scene: 'data-bcer-grappa-scene',
       reference: '[data-bcer-grappa-reference-revealed]',
@@ -432,7 +324,7 @@ function cardiacSelectors(plan) {
       output: '[data-bcer-grappa-output-schema]',
       aside: '[data-bcer-grappa-output]',
     };
-  if (plan.recipe === 'bcer-superres-v1')
+  if (recipe === 'bcer-superres-v1')
     return {
       scene: 'data-bcer-superres-scene',
       reference: '[data-bcer-superres-reference-revealed]',
@@ -441,7 +333,7 @@ function cardiacSelectors(plan) {
       output: '[data-bcer-superres-scene="output"] pre',
       aside: '[data-bcer-superres-output]',
     };
-  if (plan.recipe === 'bcer-denoise-v1')
+  if (recipe === 'bcer-denoise-v1')
     return {
       scene: 'data-bcer-denoise-scene',
       reference: '[data-bcer-denoise-reference-revealed]',
@@ -450,7 +342,7 @@ function cardiacSelectors(plan) {
       output: '[data-bcer-denoise-output-schema]',
       aside: '[data-bcer-denoise-output]',
     };
-  if (plan.recipe === 'automed-slake-v1')
+  if (recipe === 'automed-slake-v1')
     return {
       scene: 'data-slake-scene',
       reference: '[data-slake-public-annotation]',
@@ -459,7 +351,7 @@ function cardiacSelectors(plan) {
       output: '[data-slake-output-schema]',
       aside: '[data-slake-output]',
     };
-  if (plan.recipe === 'automed-pathvqa-v1')
+  if (recipe === 'automed-pathvqa-v1')
     return {
       scene: 'data-pathvqa-scene',
       reference: '[data-pathvqa-reference-revealed]',
@@ -468,7 +360,7 @@ function cardiacSelectors(plan) {
       output: '[data-pathvqa-scene="output"] pre',
       aside: '[data-pathvqa-output]',
     };
-  if (plan.recipe === 'automed-vqa-rad-v1')
+  if (recipe === 'automed-vqa-rad-v1')
     return {
       scene: 'data-vqa-rad-scene',
       reference: '[data-vqa-rad-public-annotation]',
@@ -478,7 +370,7 @@ function cardiacSelectors(plan) {
       output: '[data-vqa-rad-output-schema]',
       aside: '[data-vqa-rad-output]',
     };
-  if (plan.recipe === 'automed-omni-v1')
+  if (recipe === 'automed-omni-v1')
     return {
       scene: 'data-omni-scene',
       reference: '[data-omni-reference-revealed]',
@@ -487,7 +379,7 @@ function cardiacSelectors(plan) {
       output: '[data-omni-scene="output"] pre',
       aside: '[data-omni-output]',
     };
-  if (plan.recipe === 'automed-kvasir-v1')
+  if (recipe === 'automed-kvasir-v1')
     return {
       scene: 'data-kvasir-scene',
       reference: '[data-kvasir-reference-revealed]',
@@ -496,7 +388,7 @@ function cardiacSelectors(plan) {
       output: '[data-kvasir-scene="output"] pre',
       aside: '[data-kvasir-output]',
     };
-  if (plan.recipe === 'automed-medxpert-mm-v1')
+  if (recipe === 'automed-medxpert-mm-v1')
     return {
       scene: 'data-medxpert-scene',
       reference: '[data-medxpert-reference-revealed]',
@@ -505,7 +397,7 @@ function cardiacSelectors(plan) {
       output: '[data-medxpert-output-schema]',
       aside: '[data-medxpert-output]',
     };
-  if (plan.recipe === 'automed-medframeqa-v1')
+  if (recipe === 'automed-medframeqa-v1')
     return {
       scene: 'data-medframeqa-scene',
       reference: '[data-medframeqa-reference]',
@@ -513,7 +405,7 @@ function cardiacSelectors(plan) {
       output: '[data-medframeqa-output-schema]',
       aside: '[data-medframeqa-output]',
     };
-  if (plan.recipe === 'automed-pathology-caption-500-v1')
+  if (recipe === 'automed-pathology-caption-500-v1')
     return {
       scene: 'data-pathology500-scene',
       reference: '[data-pathology500-reference-revealed]',
@@ -521,7 +413,7 @@ function cardiacSelectors(plan) {
       output: '[data-pathology500-output-schema]',
       aside: '[data-pathology500-output]',
     };
-  if (plan.recipe === 'automed-pathology-caption-100-v1')
+  if (recipe === 'automed-pathology-caption-100-v1')
     return {
       scene: 'data-pathology100-scene',
       reference: '[data-pathology100-reference-revealed]',
@@ -529,7 +421,7 @@ function cardiacSelectors(plan) {
       output: '[data-pathology100-output-schema]',
       aside: '[data-pathology100-output]',
     };
-  if (plan.recipe === 'automed-mimic-report-v1')
+  if (recipe === 'automed-mimic-report-v1')
     return {
       scene: 'data-mimic-scene',
       reference: '[data-mimic-private-reference]',
@@ -537,14 +429,14 @@ function cardiacSelectors(plan) {
       output: '[data-mimic-output-schema]',
       aside: '[data-mimic-output]',
     };
-  if (plan.recipe === 'automed-iu-xray-report-v1')
+  if (recipe === 'automed-iu-xray-report-v1')
     return {
       scene: 'data-iu-report-scene',
       reference: '[data-iu-report-reference-revealed]',
       output: '[data-iu-report-output-schema]',
       aside: '[data-iu-report-output]',
     };
-  if (plan.recipe === 'automed-chexpert-report-v1')
+  if (recipe === 'automed-chexpert-report-v1')
     return {
       scene: 'data-chexpert-scene',
       reference: '[data-chexpert-private-reference]',
@@ -552,14 +444,14 @@ function cardiacSelectors(plan) {
       output: '[data-chexpert-output-schema]',
       aside: '[data-chexpert-output]',
     };
-  if (plan.recipe === 'automed-skin-lesion-cls-v1')
+  if (recipe === 'automed-skin-lesion-cls-v1')
     return {
       scene: 'data-skin-lesion-scene',
       reference: '[data-skin-lesion-reference-revealed]',
       output: '[data-skin-lesion-fields]',
       aside: '[data-skin-lesion-output]',
     };
-  if (plan.recipe === 'automed-pcam-cls-v1')
+  if (recipe === 'automed-pcam-cls-v1')
     return {
       scene: 'data-pcam-cls-scene',
       reference: '[data-pcam-cls-private-reference]',
@@ -567,7 +459,7 @@ function cardiacSelectors(plan) {
       output: '[data-pcam-cls-output-schema]',
       aside: '[data-pcam-cls-output]',
     };
-  if (plan.recipe === 'automed-crc-cls-v1')
+  if (recipe === 'automed-crc-cls-v1')
     return {
       scene: 'data-crc-cls-scene',
       reference: '[data-crc-cls-private-reference]',
@@ -575,14 +467,14 @@ function cardiacSelectors(plan) {
       output: '[data-crc-cls-output-schema]',
       aside: '[data-crc-cls-output]',
     };
-  if (plan.recipe === 'automed-pneumonia-cls-v1')
+  if (recipe === 'automed-pneumonia-cls-v1')
     return {
       scene: 'data-pneumonia-scene',
       reference: '[data-pneumonia-reference-revealed]',
       output: '[data-pneumonia-output-schema]',
       aside: '[data-pneumonia-output]',
     };
-  if (plan.recipe === 'automed-brain-cls-v1')
+  if (recipe === 'automed-brain-cls-v1')
     return {
       scene: 'data-brain-cls-scene',
       reference: '[data-brain-cls-private-reference]',
@@ -590,7 +482,7 @@ function cardiacSelectors(plan) {
       output: '[data-brain-cls-output-schema]',
       aside: '[data-brain-cls-output]',
     };
-  if (plan.recipe === 'rex-ldct-iqa-v1')
+  if (recipe === 'rex-ldct-iqa-v1')
     return {
       scene: 'data-ldct-scene',
       reference: '[data-ldct-private-reference]',
@@ -598,35 +490,35 @@ function cardiacSelectors(plan) {
       output: '[data-ldct-output-schema]',
       aside: '[data-ldct-output]',
     };
-  if (plan.recipe === 'radagent-vqa-v1')
+  if (recipe === 'radagent-vqa-v1')
     return {
       scene: 'data-radagent-vqa-scene',
       reference: '[data-radagent-vqa-reference-revealed]',
       output: '[data-radagent-vqa-illustrative-format]',
       aside: '[data-radagent-vqa-output]',
     };
-  if (plan.recipe === 'abra-birads-v1')
+  if (recipe === 'abra-birads-v1')
     return {
       scene: 'data-birads-scene',
       reference: '[data-birads-reference-revealed]',
       output: '[data-birads-output-schema]',
       aside: '[data-birads-aside]',
     };
-  if (plan.recipe === 'abra-vision-probe-v1')
+  if (recipe === 'abra-vision-probe-v1')
     return {
       scene: 'data-abra-vision-probe-scene',
       reference: '[data-abra-vision-probe-reference-revealed]',
       output: '[data-abra-vision-probe-empty-output]',
       aside: '[data-abra-vision-probe-output]',
     };
-  if (plan.recipe === 'abra-metadata-qa-v1')
+  if (recipe === 'abra-metadata-qa-v1')
     return {
       scene: 'data-abra-metadata-scene',
       reference: '[data-abra-metadata-comparison-revealed]',
       output: '[data-abra-metadata-empty-output]',
       aside: '[data-abra-metadata-output]',
     };
-  if (plan.recipe === 'abra-viewer-control-v1')
+  if (recipe === 'abra-viewer-control-v1')
     return {
       scene: 'data-abra-viewer-scene',
       reference: '[data-abra-private-reference]',
@@ -634,7 +526,7 @@ function cardiacSelectors(plan) {
       output: '[data-abra-output-schema]',
       aside: '[data-abra-aside]',
     };
-  if (plan.recipe === 'bcer-brain-full-v1')
+  if (recipe === 'bcer-brain-full-v1')
     return {
       scene: 'data-intb-scene',
       reference: '[data-intb-private-reference]',
@@ -642,7 +534,7 @@ function cardiacSelectors(plan) {
       output: '[data-intb-output-schema]',
       aside: '[data-intb-aside]',
     };
-  if (plan.recipe === 'bcer-cardiac-full-v1')
+  if (recipe === 'bcer-cardiac-full-v1')
     return {
       scene: 'data-intb-scene',
       reference: '[data-intb-private-reference]',
@@ -650,7 +542,7 @@ function cardiacSelectors(plan) {
       output: '[data-intb-output-schema]',
       aside: '[data-intb-aside]',
     };
-  if (plan.recipe === 'bcer-brain-grade-v1')
+  if (recipe === 'bcer-brain-grade-v1')
     return {
       scene: 'data-intb-scene',
       reference: '[data-intb-private-reference]',
@@ -658,7 +550,7 @@ function cardiacSelectors(plan) {
       output: '[data-intb-output-schema]',
       aside: '[data-intb-aside]',
     };
-  if (plan.recipe === 'healthagentbench-cxr-correction-v1')
+  if (recipe === 'healthagentbench-cxr-correction-v1')
     return {
       scene: 'data-inta-scene',
       reference: '[data-inta-reference-state="revealed"]',
@@ -666,7 +558,7 @@ function cardiacSelectors(plan) {
       output: '[data-inta-schema]',
       aside: '[data-inta-output]',
     };
-  if (plan.recipe === 'healthagentbench-tumor-tiles-v1')
+  if (recipe === 'healthagentbench-tumor-tiles-v1')
     return {
       scene: 'data-inta-scene',
       reference: '[data-inta-reference-state="revealed"]',
@@ -674,7 +566,7 @@ function cardiacSelectors(plan) {
       output: '[data-inta-schema]',
       aside: '[data-inta-output]',
     };
-  if (plan.recipe === 'radagent-report-v1')
+  if (recipe === 'radagent-report-v1')
     return {
       scene: 'data-inta-scene',
       reference: '[data-inta-reference-state="revealed"]',
@@ -682,7 +574,7 @@ function cardiacSelectors(plan) {
       output: '[data-inta-schema]',
       aside: '[data-inta-output]',
     };
-  if (plan.recipe === 'healthagentbench-ct-findings-v1')
+  if (recipe === 'healthagentbench-ct-findings-v1')
     return {
       scene: 'data-inta-scene',
       reference: '[data-inta-reference-state="revealed"]',
@@ -690,7 +582,7 @@ function cardiacSelectors(plan) {
       output: '[data-inta-schema]',
       aside: '[data-inta-output]',
     };
-  if (plan.recipe === 'automed-full-tsg-multiorgan-v1')
+  if (recipe === 'automed-full-tsg-multiorgan-v1')
     return {
       scene: 'data-automed-d-scene',
       reference: '[data-automed-d-training-label]',
@@ -698,7 +590,7 @@ function cardiacSelectors(plan) {
       output: '[data-automed-d-empty-output]',
       aside: '[data-automed-d-output]',
     };
-  if (plan.recipe === 'automed-full-spleen-v1')
+  if (recipe === 'automed-full-spleen-v1')
     return {
       scene: 'data-automed-d-scene',
       reference: '[data-automed-d-training-label]',
@@ -706,7 +598,7 @@ function cardiacSelectors(plan) {
       output: '[data-automed-d-empty-output]',
       aside: '[data-automed-d-output]',
     };
-  if (plan.recipe === 'automed-full-prostate-seg-v1')
+  if (recipe === 'automed-full-prostate-seg-v1')
     return {
       scene: 'data-segc-scene',
       reference: '[data-segc-private-reference]',
@@ -714,7 +606,7 @@ function cardiacSelectors(plan) {
       output: '[data-segc-schema]',
       aside: '[data-segc-output]',
     };
-  if (plan.recipe === 'automed-full-panther-t2-seg-v1')
+  if (recipe === 'automed-full-panther-t2-seg-v1')
     return {
       scene: 'data-segc-scene',
       reference: '[data-segc-private-reference]',
@@ -722,7 +614,7 @@ function cardiacSelectors(plan) {
       output: '[data-segc-schema]',
       aside: '[data-segc-output]',
     };
-  if (plan.recipe === 'automed-full-panther-t1-seg-v1')
+  if (recipe === 'automed-full-panther-t1-seg-v1')
     return {
       scene: 'data-segc-scene',
       reference: '[data-segc-private-reference]',
@@ -730,7 +622,7 @@ function cardiacSelectors(plan) {
       output: '[data-segc-schema]',
       aside: '[data-segc-output]',
     };
-  if (plan.recipe === 'automed-full-pancreas-seg-v1')
+  if (recipe === 'automed-full-pancreas-seg-v1')
     return {
       scene: 'data-segc-scene',
       reference: '[data-segc-private-reference]',
@@ -738,7 +630,7 @@ function cardiacSelectors(plan) {
       output: '[data-segc-schema]',
       aside: '[data-segc-output]',
     };
-  if (plan.recipe === 'automed-full-pancreas-oar-v1')
+  if (recipe === 'automed-full-pancreas-oar-v1')
     return {
       scene: 'data-automed-b-scene',
       reference: '[data-automed-b-reference-overlay]',
@@ -746,7 +638,7 @@ function cardiacSelectors(plan) {
       output: '[data-automed-b-empty-output]',
       aside: '[data-automed-b-output]',
     };
-  if (plan.recipe === 'automed-full-liver-v1')
+  if (recipe === 'automed-full-liver-v1')
     return {
       scene: 'data-automed-b-scene',
       reference: '[data-automed-b-reference-overlay]',
@@ -754,7 +646,7 @@ function cardiacSelectors(plan) {
       output: '[data-automed-b-empty-output]',
       aside: '[data-automed-b-output]',
     };
-  if (plan.recipe === 'automed-full-kidney-v1')
+  if (recipe === 'automed-full-kidney-v1')
     return {
       scene: 'data-automed-b-scene',
       reference: '[data-automed-b-reference-overlay]',
@@ -762,7 +654,7 @@ function cardiacSelectors(plan) {
       output: '[data-automed-b-empty-output]',
       aside: '[data-automed-b-output]',
     };
-  if (plan.recipe === 'automed-full-hepaticvessel-v1')
+  if (recipe === 'automed-full-hepaticvessel-v1')
     return {
       scene: 'data-automed-b-scene',
       reference: '[data-automed-b-reference-overlay]',
@@ -770,7 +662,7 @@ function cardiacSelectors(plan) {
       output: '[data-automed-b-empty-output]',
       aside: '[data-automed-b-output]',
     };
-  if (plan.recipe === 'automed-full-heart-seg-v1')
+  if (recipe === 'automed-full-heart-seg-v1')
     return {
       scene: 'data-sega-scene',
       reference: '[data-sega-reference]',
@@ -778,7 +670,7 @@ function cardiacSelectors(plan) {
       output: '[data-sega-schema]',
       aside: '[data-sega-output]',
     };
-  if (plan.recipe === 'automed-full-feta-seg-v1')
+  if (recipe === 'automed-full-feta-seg-v1')
     return {
       scene: 'data-sega-scene',
       reference: '[data-sega-reference]',
@@ -786,7 +678,7 @@ function cardiacSelectors(plan) {
       output: '[data-sega-schema]',
       aside: '[data-sega-output]',
     };
-  if (plan.recipe === 'automed-full-colon-seg-v1')
+  if (recipe === 'automed-full-colon-seg-v1')
     return {
       scene: 'data-sega-scene',
       reference: '[data-sega-reference]',
@@ -794,7 +686,7 @@ function cardiacSelectors(plan) {
       output: '[data-sega-schema]',
       aside: '[data-sega-output]',
     };
-  if (plan.recipe === 'automed-full-aeropath-seg-v1')
+  if (recipe === 'automed-full-aeropath-seg-v1')
     return {
       scene: 'data-sega-scene',
       reference: '[data-sega-reference]',
@@ -802,7 +694,7 @@ function cardiacSelectors(plan) {
       output: '[data-sega-schema]',
       aside: '[data-sega-output]',
     };
-  if (plan.recipe === 'automed-full-vindr-cxr-detection-v1')
+  if (recipe === 'automed-full-vindr-cxr-detection-v1')
     return {
       scene: 'data-detection-scene',
       reference: '[data-detection-reference]',
@@ -810,7 +702,7 @@ function cardiacSelectors(plan) {
       output: '[data-detection-output-schema]',
       aside: '[data-detection-output]',
     };
-  if (plan.recipe === 'automed-full-grazpedwri-detection-v1')
+  if (recipe === 'automed-full-grazpedwri-detection-v1')
     return {
       scene: 'data-detection-scene',
       reference: '[data-detection-reference]',
@@ -818,7 +710,7 @@ function cardiacSelectors(plan) {
       output: '[data-detection-output-schema]',
       aside: '[data-detection-output]',
     };
-  if (plan.recipe === 'automed-full-dentex-detection-v1')
+  if (recipe === 'automed-full-dentex-detection-v1')
     return {
       scene: 'data-detection-scene',
       reference: '[data-detection-reference]',
@@ -826,7 +718,7 @@ function cardiacSelectors(plan) {
       output: '[data-detection-output-schema]',
       aside: '[data-detection-output]',
     };
-  if (plan.recipe === 'automed-full-bccd-detection-v1')
+  if (recipe === 'automed-full-bccd-detection-v1')
     return {
       scene: 'data-detection-scene',
       reference: '[data-detection-reference]',
@@ -834,7 +726,7 @@ function cardiacSelectors(plan) {
       output: '[data-detection-output-schema]',
       aside: '[data-detection-output]',
     };
-  if (plan.recipe === 'rex-topcow-mr-edges-v1')
+  if (recipe === 'rex-topcow-mr-edges-v1')
     return {
       scene: 'data-topcow-scene',
       reference: '[data-topcow-reference-panel]',
@@ -842,7 +734,7 @@ function cardiacSelectors(plan) {
       output: '[data-topcow-output-schema]',
       aside: '[data-topcow-output]',
     };
-  if (plan.recipe === 'rex-topcow-ct-edges-v1')
+  if (recipe === 'rex-topcow-ct-edges-v1')
     return {
       scene: 'data-topcow-scene',
       reference: '[data-topcow-reference-panel]',
@@ -850,7 +742,7 @@ function cardiacSelectors(plan) {
       output: '[data-topcow-output-schema]',
       aside: '[data-topcow-output]',
     };
-  if (plan.recipe === 'rex-topcow-mr-box-v1')
+  if (recipe === 'rex-topcow-mr-box-v1')
     return {
       scene: 'data-topcow-scene',
       reference: '[data-topcow-reference-panel]',
@@ -858,7 +750,7 @@ function cardiacSelectors(plan) {
       output: '[data-topcow-output-schema]',
       aside: '[data-topcow-output]',
     };
-  if (plan.recipe === 'rex-topcow-ct-box-v1')
+  if (recipe === 'rex-topcow-ct-box-v1')
     return {
       scene: 'data-topcow-scene',
       reference: '[data-topcow-reference-panel]',
@@ -866,7 +758,7 @@ function cardiacSelectors(plan) {
       output: '[data-topcow-output-schema]',
       aside: '[data-topcow-output]',
     };
-  if (plan.recipe === 'rex-topcow-mr-seg-v1')
+  if (recipe === 'rex-topcow-mr-seg-v1')
     return {
       scene: 'data-vascular-scene',
       reference: '[data-vascular-reference]',
@@ -874,15 +766,7 @@ function cardiacSelectors(plan) {
       output: '[data-vascular-output-schema]',
       aside: '[data-vascular-output]',
     };
-  if (plan.recipe === 'rex-topbrain-mr-v1')
-    return {
-      scene: 'data-vascular-scene',
-      reference: '[data-vascular-reference]',
-      referenceChannel: null,
-      output: '[data-vascular-output-schema]',
-      aside: '[data-vascular-output]',
-    };
-  if (plan.recipe === 'rex-topbrain-ct-v1')
+  if (recipe === 'rex-topbrain-mr-v1')
     return {
       scene: 'data-vascular-scene',
       reference: '[data-vascular-reference]',
@@ -890,7 +774,7 @@ function cardiacSelectors(plan) {
       output: '[data-vascular-output-schema]',
       aside: '[data-vascular-output]',
     };
-  if (plan.recipe === 'rex-seg-a-v1')
+  if (recipe === 'rex-topbrain-ct-v1')
     return {
       scene: 'data-vascular-scene',
       reference: '[data-vascular-reference]',
@@ -898,7 +782,15 @@ function cardiacSelectors(plan) {
       output: '[data-vascular-output-schema]',
       aside: '[data-vascular-output]',
     };
-  if (plan.recipe === 'rexmle-puma-track2-task2-v1')
+  if (recipe === 'rex-seg-a-v1')
+    return {
+      scene: 'data-vascular-scene',
+      reference: '[data-vascular-reference]',
+      referenceChannel: null,
+      output: '[data-vascular-output-schema]',
+      aside: '[data-vascular-output]',
+    };
+  if (recipe === 'rexmle-puma-track2-task2-v1')
     return {
       scene: 'data-puma-scene',
       reference: '[data-puma-private-reference]',
@@ -906,7 +798,7 @@ function cardiacSelectors(plan) {
       output: '[data-puma-empty-output]',
       aside: '[data-puma-output]',
     };
-  if (plan.recipe === 'rexmle-puma-track1-task2-v1')
+  if (recipe === 'rexmle-puma-track1-task2-v1')
     return {
       scene: 'data-puma-scene',
       reference: '[data-puma-private-reference]',
@@ -914,7 +806,7 @@ function cardiacSelectors(plan) {
       output: '[data-puma-empty-output]',
       aside: '[data-puma-output]',
     };
-  if (plan.recipe === 'rexmle-puma-track1-task1-v1')
+  if (recipe === 'rexmle-puma-track1-task1-v1')
     return {
       scene: 'data-puma-scene',
       reference: '[data-puma-private-reference]',
@@ -922,7 +814,7 @@ function cardiacSelectors(plan) {
       output: '[data-puma-empty-output]',
       aside: '[data-puma-output]',
     };
-  if (plan.recipe === 'rex-panther-task2-v1')
+  if (recipe === 'rex-panther-task2-v1')
     return {
       scene: 'data-panther-scene',
       reference: '[data-panther-private-reference]',
@@ -930,7 +822,7 @@ function cardiacSelectors(plan) {
       output: '[data-panther-output-schema]',
       aside: '[data-panther-output]',
     };
-  if (plan.recipe === 'rex-panther-task1-v1')
+  if (recipe === 'rex-panther-task1-v1')
     return {
       scene: 'data-panther-scene',
       reference: '[data-panther-private-reference]',
@@ -938,7 +830,7 @@ function cardiacSelectors(plan) {
       output: '[data-panther-output-schema]',
       aside: '[data-panther-output]',
     };
-  if (plan.recipe === 'rexmle-neurips-cellseg-v1')
+  if (recipe === 'rexmle-neurips-cellseg-v1')
     return {
       scene: 'data-cellseg-scene',
       reference: '[data-cellseg-private-reference]',
@@ -946,28 +838,28 @@ function cardiacSelectors(plan) {
       output: '[data-cellseg-empty-test-output]',
       aside: '[data-cellseg-output]',
     };
-  if (plan.recipe === 'rex-isles22-v1')
+  if (recipe === 'rex-isles22-v1')
     return {
       scene: 'data-isles-scene',
       reference: '[data-isles-reference]',
       output: '[data-isles-output-schema]',
       aside: '[data-isles-output]',
     };
-  if (plan.recipe === 'rexmle-dentex-v1')
+  if (recipe === 'rexmle-dentex-v1')
     return {
       scene: 'data-dentex-scene',
       reference: '[data-dentex-reference]',
       output: '[data-dentex-output-schema]',
       aside: '[data-dentex-output]',
     };
-  if (plan.recipe === 'abra-longitudinal-v1')
+  if (recipe === 'abra-longitudinal-v1')
     return {
       scene: 'data-abra-scene',
       reference: '[data-abra-private-reference]',
       output: '[data-abra-empty-output-schema]',
       aside: '[data-abra-output]',
     };
-  if (plan.recipe === 'bcer-prostate-registration-v1')
+  if (recipe === 'bcer-prostate-registration-v1')
     return {
       scene: 'data-bcer-prostate-scene',
       reference: '[data-bcer-prostate-private-reference]',
@@ -975,7 +867,7 @@ function cardiacSelectors(plan) {
       output: '[data-bcer-prostate-empty-output]',
       aside: '[data-bcer-prostate-output]',
     };
-  if (plan.recipe === 'bcer-brain-v1')
+  if (recipe === 'bcer-brain-v1')
     return {
       scene: 'data-bcer-brain-scene',
       reference: '[data-bcer-brain-private-reference]',
@@ -983,21 +875,21 @@ function cardiacSelectors(plan) {
       output: '[data-bcer-brain-label-semantics]',
       aside: '[data-bcer-brain-output]',
     };
-  if (plan.recipe === 'automed-kidney-v1')
+  if (recipe === 'automed-kidney-v1')
     return {
       scene: 'data-kidney-scene',
       reference: '[data-kidney-private-reference], [data-kidney-reference-revealed]',
       output: '[data-kidney-empty-output]',
       aside: '[data-kidney-output]',
     };
-  if (plan.recipe === 'report-reading-v1')
+  if (recipe === 'report-reading-v1')
     return {
       scene: 'data-report-reading-scene',
       reference: '[data-report-reading-reference]',
       output: '[data-report-reading-answer-schema]',
       aside: '[data-report-reading-output]',
     };
-  if (plan.recipe === 'cardiac-mask-mechanics-v1')
+  if (recipe === 'cardiac-mask-mechanics-v1')
     return {
       scene: 'data-mask-mechanics-scene',
       reference: '[data-mask-mechanics-reference]',
@@ -1005,7 +897,7 @@ function cardiacSelectors(plan) {
         '[data-mask-mechanics-saved-output], [data-mask-mechanics-saved-occupancy], [data-mask-mechanics-tensor]',
       aside: '[data-mask-mechanics-output]',
     };
-  if (plan.recipe === 'cardiac-real-echo-v1')
+  if (recipe === 'cardiac-real-echo-v1')
     return {
       scene: 'data-real-echo-scene',
       reference: '[data-real-echo-review]',
@@ -1013,14 +905,15 @@ function cardiacSelectors(plan) {
       aside: '[data-real-echo-output]',
       referenceChannel: 'review',
     };
-  if (plan.recipe === 'cardiac-material-v1')
+  if (recipe === 'cardiac-material-v1')
     return {
       scene: 'data-material-scene',
       reference: '[data-material-reference]',
       output: '[data-material-output]',
       aside: '[data-material-output-panel]',
     };
-  const contour = plan.recipe === 'cardiac-contour-v1';
+  const contour = recipe === 'cardiac-contour-v1';
+  if (!contour && recipe !== 'cardiac-anchor-v1') return;
   return {
     scene: contour ? 'data-cardiac-contour-scene' : 'data-cardiac-anchor-scene',
     reference: contour
@@ -1688,9 +1581,9 @@ async function checkTopcowReferenceText(page, plan) {
     assert.doesNotMatch(text, pattern, `${plan.id}: private reference leaked through narration`);
 }
 async function checkCardiacFrame(page, plan, frame) {
-  if (!cardiacRecipes.has(plan.recipe)) return;
+  const selectors = operationSelectors(plan.recipe);
+  if (!selectors) return;
   await checkSourceWarning(page, plan);
-  const selectors = cardiacSelectors(plan);
   await checkTopcowReferenceText(page, plan);
   const beat = plan.beats.find((b) => frame >= b.startFrame && frame < b.endFrame);
   const p = (frame - beat.startFrame) / (beat.endFrame - beat.startFrame - 1);
@@ -1770,10 +1663,10 @@ async function checkCardiacFrame(page, plan, frame) {
   );
 }
 async function reviewCardiacInteractions(page, plan, output, label) {
-  if (!cardiacRecipes.has(plan.recipe)) return;
+  const selectors = operationSelectors(plan.recipe);
+  if (!selectors) return;
   await page.bringToFront();
   await checkSourceWarning(page, plan);
-  const selectors = cardiacSelectors(plan);
   for (const [index, beat] of plan.beats.entries()) {
     await page.locator(`[data-story-step="${index}"]`).click();
     await page.waitForFunction(
@@ -10435,12 +10328,11 @@ withBrowser(async (browser) => {
       ) {
         for (const b of plan.beats) frames.push(b.startFrame);
       }
-      if (cardiacRecipes.has(plan.recipe)) {
+      const selectors = operationSelectors(plan.recipe);
+      if (selectors) {
         for (const b of plan.beats) {
           frames.push(b.startFrame);
-          const reveal = b.channels[cardiacSelectors(plan).referenceChannel || 'reference'] || [
-            0, 0,
-          ];
+          const reveal = b.channels[selectors.referenceChannel || 'reference'] || [0, 0];
           if (reveal[0] !== reveal[1])
             frames.push(
               Math.floor((b.startFrame + b.endFrame) / 2) - 1,
@@ -15010,7 +14902,7 @@ withBrowser(async (browser) => {
     assert.equal(await page.locator('[data-original-reference]').count(), 0);
     report.navigation.push({ id: 'imaging101-eht-black-hole-original', closuresAndReset: true });
   }
-  for (const entry of currentBatch.entries.filter((e) => cardiacRecipes.has(e.recipe))) {
+  for (const entry of currentBatch.entries.filter((e) => operationSelectors(e.recipe))) {
     const plan = JSON.parse(fs.readFileSync(path.join(folder, entry.story_id, 'plan.json')));
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(
