@@ -20,8 +20,9 @@ from harbor_fixture import fake_harbor
 
 from tb3_medical import cli, packaging, storage
 from tb3_medical import core as c
-from tb3_medical import workflow as w
 from tb3_medical.errors import MedicalError
+from tb3_medical.experiments import controls, tasks
+from tb3_medical.runs import execute
 
 
 class WorkflowRefinementTests(unittest.TestCase):
@@ -34,18 +35,18 @@ class WorkflowRefinementTests(unittest.TestCase):
             self.root / "groups/g/group.json",
             {"schema_version": 2, "kind": "group", "id": "g", "title": "Group"},
         )
-        w.new(self.root, "g", "study", "Study")
-        w.new(self.root, "g", "other", "Other study")
+        tasks.new(self.root, "g", "study", "Study")
+        tasks.new(self.root, "g", "other", "Other study")
         # Identical payloads permit deliberate cross-experiment control reuse.
         for name in ("study", "other"):
             (self.root / f"groups/g/experiments/{name}/task/instruction.md").write_text("Task\n")
-        self.enterContext(patch.object(w, "harbor_checksum", return_value="a" * 64))
-        self.enterContext(patch.object(w.subprocess, "run", side_effect=fake_harbor))
+        self.enterContext(patch.object(execute, "harbor_checksum", return_value="a" * 64))
+        self.enterContext(patch.object(execute.subprocess, "run", side_effect=fake_harbor))
 
     def run_fake(self, agent="oracle", experiment="study", **kwargs):
         if agent == "codex":
             kwargs.setdefault("model", "test/model")
-        return w.run(self.root, experiment, agent, "fake-harbor", **kwargs)
+        return execute.run(self.root, experiment, agent, "fake-harbor", **kwargs)
 
     def controls(self, experiment="study"):
         oracle = self.run_fake("oracle", experiment)
@@ -60,7 +61,7 @@ class WorkflowRefinementTests(unittest.TestCase):
         return row
 
     def review(self, assessment="usable", resolves=(), **kwargs):
-        return c.review(
+        return controls.review(
             self.root,
             "study",
             assessment,
@@ -173,7 +174,7 @@ class WorkflowRefinementTests(unittest.TestCase):
     def test_neutral_review_cannot_reset_an_issue_or_invalidation_before_usable_reassessment(self):
         oracle, _ = self.controls()
         self.review("not_assessed")
-        w.check_controls(self.root, oracle["task_digest"])
+        controls.check_controls(self.root, oracle["task_digest"])
         issue = c.issue(self.root, [oracle["attempt_id"]], "Oracle defect", [], "assistant")
         before = c.load(self.root)
         with self.assertRaisesRegex(MedicalError, "cannot be reset"):
@@ -202,7 +203,7 @@ class WorkflowRefinementTests(unittest.TestCase):
             if row["experiment_id"] == "other" and row.get("agent") == "nop":
                 self.append_observation(row, task_digest="different-task")
         with self.assertRaises(MedicalError) as caught:
-            w.check_controls(self.root, oracle["task_digest"])
+            controls.check_controls(self.root, oracle["task_digest"])
         message = str(caught.exception)
         self.assertIn(f"{oracle['attempt_id']} (owner study, needs_review)", message)
         self.assertIn(nop["attempt_id"], message)
@@ -224,9 +225,9 @@ class WorkflowRefinementTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.append_observation(oracle, **change)
                 with self.assertRaises(MedicalError):
-                    w.check_controls(self.root, oracle["task_digest"])
+                    controls.check_controls(self.root, oracle["task_digest"])
                 self.append_observation(oracle)
-                w.check_controls(self.root, oracle["task_digest"])
+                controls.check_controls(self.root, oracle["task_digest"])
 
     def test_unbound_launcher_receipt_supersedes_prior_pass(self):
         oracle, _ = self.controls()
@@ -239,7 +240,7 @@ class WorkflowRefinementTests(unittest.TestCase):
             freeze_checksum_verified=False,
         )
         with self.assertRaises(MedicalError):
-            w.check_controls(self.root, oracle["task_digest"])
+            controls.check_controls(self.root, oracle["task_digest"])
 
     def test_replay_trace_comparative_and_legacy_saved_reviews_do_not_replace_execution(self):
         oracle, _ = self.controls()
@@ -258,14 +259,14 @@ class WorkflowRefinementTests(unittest.TestCase):
             evidence_sha256=None,
             outcome="fail",
         )
-        w.check_controls(self.root, oracle["task_digest"])
+        controls.check_controls(self.root, oracle["task_digest"])
         state = c.projection(self.root)[oracle["attempt_id"]]["current"]
         self.assertEqual(state["outcome"], "pass")
 
     def test_legacy_harbor_results_and_launcher_receipts_keep_execution_semantics(self):
         oracle, _ = self.controls()
         self.append_observation(oracle, evaluation_kind=None)
-        w.check_controls(self.root, oracle["task_digest"])
+        controls.check_controls(self.root, oracle["task_digest"])
         attempt = c.lookup(self.root, oracle["attempt_id"])
         self.append_observation(
             oracle,
@@ -277,7 +278,7 @@ class WorkflowRefinementTests(unittest.TestCase):
             evidence=[c.evidence(self.root, attempt["execution_path"])],
         )
         with self.assertRaises(MedicalError):
-            w.check_controls(self.root, oracle["task_digest"])
+            controls.check_controls(self.root, oracle["task_digest"])
 
     def test_recollection_verifies_new_evidence_without_hashing_superseded_source(self):
         oracle, _ = self.controls()
@@ -285,17 +286,17 @@ class WorkflowRefinementTests(unittest.TestCase):
         payload = storage.read(path)
         payload["retained_metadata"] = "new detail"
         storage.atomic_write(path, payload)
-        recollected = w.collect(self.root, "study", [oracle["source_result"]])[0]
+        recollected = execute.collect(self.root, "study", [oracle["source_result"]])[0]
         self.assertNotEqual(oracle["id"], recollected["id"])
         with self.assertRaisesRegex(MedicalError, "Changed input"):
             c.verify_inputs(self.root, oracle["evidence"])
-        w.check_controls(self.root, oracle["task_digest"])
+        controls.check_controls(self.root, oracle["task_digest"])
 
     def test_changed_candidate_does_not_veto_another_valid_attempt(self):
         oracle, _ = self.controls()
         self.run_fake("oracle")
         (self.root / oracle["source_result"]).write_text("Changed raw result")
-        w.check_controls(self.root, oracle["task_digest"])
+        controls.check_controls(self.root, oracle["task_digest"])
         # The remaining stale candidate still cannot authorize reuse on its own.
         latest = c.execution_observations(c.load(self.root))
         replacement = next(
@@ -303,7 +304,7 @@ class WorkflowRefinementTests(unittest.TestCase):
         )
         (self.root / replacement["source_result"]).unlink()
         with self.assertRaisesRegex(MedicalError, "Unavailable evidence"):
-            w.check_controls(self.root, oracle["task_digest"])
+            controls.check_controls(self.root, oracle["task_digest"])
 
     def test_a_b_a_recollection_appends_restored_observation_then_deduplicates(self):
         oracle, _ = self.controls()
@@ -312,23 +313,23 @@ class WorkflowRefinementTests(unittest.TestCase):
         payload = storage.read(path)
         payload["verifier_result"]["rewards"]["reward"] = 0
         storage.atomic_write(path, payload)
-        middle = w.collect(self.root, "study", [oracle["source_result"]])[0]
+        middle = execute.collect(self.root, "study", [oracle["source_result"]])[0]
         with self.assertRaises(MedicalError):
-            w.check_controls(self.root, oracle["task_digest"])
+            controls.check_controls(self.root, oracle["task_digest"])
         path.write_bytes(original_bytes)
-        restored = w.collect(self.root, "study", [oracle["source_result"]])[0]
+        restored = execute.collect(self.root, "study", [oracle["source_result"]])[0]
         self.assertEqual(len({oracle["id"], middle["id"], restored["id"]}), 3)
         self.assertEqual(restored["attempt_id"], oracle["attempt_id"])
         self.assertEqual(
-            w.collect(self.root, "study", [oracle["source_result"]])[0]["id"], restored["id"]
+            execute.collect(self.root, "study", [oracle["source_result"]])[0]["id"], restored["id"]
         )
-        w.check_controls(self.root, oracle["task_digest"])
+        controls.check_controls(self.root, oracle["task_digest"])
 
     def test_qualification_uses_latest_execution_and_accepts_completed_scoring_failure(self):
         self.controls()
         result = self.run_fake("codex", diagnostic=True)
         original = c.lookup(self.root, result["collected"][0])
-        qualified = w.qualify_attempt(self.root, "study", result["attempt_id"])
+        qualified = controls.qualify_attempt(self.root, "study", result["attempt_id"])
         self.assertEqual(qualified["observation_id"], original["id"])
         self.assertEqual(original["outcome"], "fail")
         for change in (
@@ -340,13 +341,15 @@ class WorkflowRefinementTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.append_observation(original, **change)
                 with self.assertRaisesRegex(MedicalError, "normally completed"):
-                    w.qualify_attempt(self.root, "study", result["attempt_id"])
+                    controls.qualify_attempt(self.root, "study", result["attempt_id"])
                 restored = self.append_observation(original)
                 self.append_observation(
                     original, evaluation_kind="saved_output_replay", outcome="pass"
                 )
                 self.assertEqual(
-                    w.qualify_attempt(self.root, "study", result["attempt_id"])["observation_id"],
+                    controls.qualify_attempt(self.root, "study", result["attempt_id"])[
+                        "observation_id"
+                    ],
                     restored["id"],
                 )
 
@@ -355,7 +358,7 @@ class WorkflowRefinementTests(unittest.TestCase):
         result = self.run_fake("codex", diagnostic=True)
         issue = c.issue(self.root, ["study"], "Check exact control scope", [], "assistant")
         with self.assertRaises(MedicalError):
-            w.qualify_attempt(self.root, "study", result["attempt_id"])
+            controls.qualify_attempt(self.root, "study", result["attempt_id"])
         status, output, error = self.invoke(
             "review",
             "study",
@@ -415,7 +418,9 @@ class WorkflowRefinementTests(unittest.TestCase):
                 self.assertEqual(before, c.load(self.root))
 
     def test_launcher_failure_returns_nonzero_with_retained_receipt(self):
-        with patch.object(w.subprocess, "run", return_value=subprocess.CompletedProcess([], 17)):
+        with patch.object(
+            execute.subprocess, "run", return_value=subprocess.CompletedProcess([], 17)
+        ):
             status, output, _ = self.invoke(
                 "run", "study", "--agent", "oracle", "--harbor", "fake-harbor"
             )
@@ -433,7 +438,9 @@ class WorkflowRefinementTests(unittest.TestCase):
         self.assertEqual(status, 0, error)
         receipt = json.loads(output)
         self.assertEqual(c.lookup(self.root, receipt["collected"][0])["outcome"], "fail")
-        with patch.object(w.subprocess, "run", side_effect=AssertionError("Preview launched")):
+        with patch.object(
+            execute.subprocess, "run", side_effect=AssertionError("Preview launched")
+        ):
             status, output, error = self.invoke("run", "study", "--agent", "oracle", "--preview")
         self.assertEqual(status, 0, error)
         self.assertFalse(json.loads(output)["executes"])
@@ -447,7 +454,7 @@ class WorkflowRefinementTests(unittest.TestCase):
 
         def create(key):
             barrier.wait()
-            return w.new(self.root, "g", key, key)
+            return tasks.new(self.root, "g", key, key)
 
         with ThreadPoolExecutor(max_workers=2) as pool:
             list(pool.map(create, ("one", "two")))

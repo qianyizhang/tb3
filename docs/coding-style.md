@@ -120,7 +120,7 @@ For identity-sensitive refactors, retain synthetic baseline fixtures with their
 source revision; do not regenerate expected outputs merely to pass a check.
 
 Do not consolidate different policies just because helpers look similar:
-`workflow.tree_digest` uses compact JSON while `harbor.digest_json` uses default
+`experiments.tasks.tree_digest` uses compact JSON while `harbor.digest_json` uses default
 separators; `storage.inside` and `harbor.workspace_path` accept different paths.
 Frozen evidence and standalone copies are not a formatting backlog. Follow
 [governance](governance.md) for retained bytes and concurrent ownership.

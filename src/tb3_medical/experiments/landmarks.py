@@ -7,10 +7,11 @@ import shutil
 from collections.abc import Sequence
 from pathlib import Path
 
-from . import core as c
-from . import score_ct, score_mri, storage
-from .errors import MedicalError
-from .types import Document, Pathish
+from .. import core as c
+from .. import score_ct, score_mri, storage
+from ..errors import MedicalError
+from ..types import Document, Pathish
+from .tasks import task_files
 
 
 def case_inputs(root: Pathish, experiment: Document, case: str) -> Document:
@@ -28,8 +29,6 @@ def prepare_case(root: Pathish, experiment: Document, spec: Document, execute: b
         c.verify_inputs(root, inputs["files"])
         target = storage.inside(root, spec["task_path"])
         if target.exists():
-            from .workflow import task_files
-
             if task_files(target) != {f["destination"]: f["sha256"] for f in inputs["files"]}:
                 raise MedicalError(
                     "Prepared task differs; choose a fresh task_path before preparing"

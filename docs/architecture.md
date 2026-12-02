@@ -42,7 +42,7 @@ flowchart TD
 ```
 
 Arrows show service calls and data flow, not a strict import hierarchy. In
-particular, method adapters call workflow services when a replay must append an
+particular, the portable-package adapter calls the reproduction module to append a replay
 observation. A static page build is derived output; it does not execute studies or
 write research decisions back from the browser.
 
@@ -83,14 +83,16 @@ The installed entry point is `med = tb3_medical.cli:main` in
 | Component | Owns |
 | --- | --- |
 | [cli.py](../src/tb3_medical/cli.py) | Argument parsing, service dispatch, printed results and exit status. `build_parser()` does not execute commands. |
-| [core.py](../src/tb3_medical/core.py) | Record validation, relationships, current-state projection and idea/decision/issue/review writes. |
+| [core.py](../src/tb3_medical/core.py) | Record validation, relationships, current-state projection and idea, decision and issue writes. |
 | [storage.py](../src/tb3_medical/storage.py) | Workspace path containment, serialization, SHA-256, atomic exclusive publication and explicit replacement writes. It knows nothing about experiments or runtimes. |
-| [workflow.py](../src/tb3_medical/workflow.py) | Scaffolding, preparation dispatch, task snapshots, controls, execution, collection, qualification and replay provenance. |
-| [methods.py](../src/tb3_medical/methods.py) | `ExperimentMethod` and explicit `landmarks` / `task_package` adapters for prepare, evaluate, replay and view. |
+| [tasks.py](../src/tb3_medical/experiments/tasks.py) | Experiment scaffolding, validation and exact task snapshots. |
+| [controls.py](../src/tb3_medical/experiments/controls.py) | Exact-task controls, attempt qualification and scoped review writes. |
+| [reproduction.py](../src/tb3_medical/experiments/reproduction.py) | Bundle lineage and saved-output replay records for portable task packages. |
+| [methods.py](../src/tb3_medical/experiments/methods.py) | `ExperimentMethod` and explicit `landmarks` / `task_package` adapters for prepare, evaluate, replay and view. |
 | [harbor.py](../src/tb3_medical/harbor.py) | Read external Harbor results and classify execution/result evidence for collection. |
-| [runs/](../src/tb3_medical/runs/) | Indexed attempt summaries, execution history, local trace lookup, comparable statistics and reviewed smoke cleanup. |
+| [runs/](../src/tb3_medical/runs/) | [Execution, collection and retention](../src/tb3_medical/runs/execute.py), indexed attempt summaries, execution history, local trace lookup, comparable statistics and reviewed smoke cleanup. |
 | [hub.py](../src/tb3_medical/hub.py) | Inventory Harbor upload payloads and gate explicit, reviewed Hub job uploads. |
-| [landmarks.py](../src/tb3_medical/landmarks.py), [scoring.py](../src/tb3_medical/scoring.py), [score_ct.py](../src/tb3_medical/score_ct.py), [score_mri.py](../src/tb3_medical/score_mri.py) | Native landmark inputs and views, answer contracts and scoring. |
+| [landmarks.py](../src/tb3_medical/experiments/landmarks.py), [scoring.py](../src/tb3_medical/scoring.py), [score_ct.py](../src/tb3_medical/score_ct.py), [score_mri.py](../src/tb3_medical/score_mri.py) | Native landmark inputs and views, answer contracts and scoring. |
 | [task_package.py](../src/tb3_medical/task_package.py), [packaging.py](../src/tb3_medical/packaging.py) | Portable task recovery/evaluation and selected-input exports with manifests and hashes. |
 | [evidence.py](../src/tb3_medical/evidence.py) | Pinned evidence inventories and explanation artifacts. |
 | [artifact_retention.py](../src/tb3_medical/artifact_retention.py) | Bounded artifact inventories, deduplicated recovery stores and explicitly authorized retirement. |
@@ -173,7 +175,7 @@ Keep command syntax in `cli`, reusable operation logic in its owning service, an
 scientific record fields with their validators. Add task-specific preparation,
 scoring and inspection to a group method first. Extend `ExperimentMethod` when
 another maintained method needs its operations, with explicit selection in
-`method_for()`; keep execution and evidence writes in workflow/core services.
+`method_for()`. Run execution and collection belong in `runs.execute`.
 An authored task can also declare `task_path` and an explicit `prepare_command`
 without introducing a new method adapter.
 

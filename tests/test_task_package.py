@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from tb3_medical import task_package as package
 from tb3_medical.errors import MedicalError
+from tb3_medical.experiments import reproduction
 
 
 class TaskPackageTests(unittest.TestCase):
@@ -98,7 +99,6 @@ class TaskPackageTests(unittest.TestCase):
 
     def test_bundle_preserves_review_flags_and_writes_lineage(self):
         from tb3_medical import core as c
-        from tb3_medical import workflow as w
 
         experiment = {"id": "study", "reproduction_manifest": "recipe.json"}
         state = {"assessment": "needs_review", "attention": True}
@@ -107,9 +107,11 @@ class TaskPackageTests(unittest.TestCase):
             patch.object(c, "projection", return_value={"study": {"current": state}}),
         ):
             with self.assertRaisesRegex(MedicalError, "needs review"):
-                w.bundle(self.root, "study", self.root / "denied")
+                reproduction.bundle(self.root, "study", self.root / "denied")
             self.assertFalse((self.root / "denied").exists())
-            result = w.bundle(self.root, "study", self.root / "handoff", include_flagged=True)
+            result = reproduction.bundle(
+                self.root, "study", self.root / "handoff", include_flagged=True
+            )
         manifest = package.read(self.root / "handoff/manifest.json")
         self.assertEqual(manifest["source_assessments"], {"study": state})
         record = package.read(self.root / "exports/records" / (result["record"] + ".json"))
@@ -120,7 +122,6 @@ class TaskPackageTests(unittest.TestCase):
 
     def test_replay_appends_observation_and_preserves_original_execution(self):
         from tb3_medical import core as c
-        from tb3_medical import workflow as w
 
         dest = self.build()
         experiment = {
@@ -131,7 +132,7 @@ class TaskPackageTests(unittest.TestCase):
         }
         original = {"execution_state": "interrupted", "outcome": "unknown"}
         with patch.object(c, "load", return_value={"original": original}):
-            result = w.replay_package(
+            result = reproduction.replay_package(
                 self.root,
                 experiment,
                 dest,
@@ -139,7 +140,7 @@ class TaskPackageTests(unittest.TestCase):
                 "example",
                 sys.executable,
             )
-            w.replay_package(
+            reproduction.replay_package(
                 self.root,
                 experiment,
                 dest,

@@ -10,9 +10,9 @@ from pathlib import Path
 
 from . import core as c
 from . import frontend, hub, packaging, storage, task_catalog
-from . import workflow as w
 from .errors import MedicalError
-from .methods import method_for
+from .experiments import controls, methods, reproduction, tasks
+from .runs import execute
 from .types import Document
 
 
@@ -494,7 +494,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             else:
                 result = story_batches.check(root, args.output, decode=args.decode)
         elif command == "new":
-            result = w.new(root, args.group, args.id, args.title)
+            result = tasks.new(root, args.group, args.id, args.title)
         elif command == "idea":
             result = c.add_idea(root, args.group, args.id, args.title, args.question, args.source)
         elif command == "decide":
@@ -504,7 +504,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif command == "issue":
             result = c.issue(root, args.targets, args.reason, args.evidence, args.actor)
         elif command == "review":
-            result = c.review(
+            result = controls.review(
                 root,
                 args.experiment,
                 args.assessment,
@@ -516,11 +516,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 qualify_attempts=args.qualify_attempt,
             )
         elif command == "prepare":
-            result = w.prepare(
+            result = methods.prepare(
                 root, args.experiment, args.case, args.execute, input_root=args.input_root
             )
         elif command == "bundle":
-            result = w.bundle(
+            result = reproduction.bundle(
                 root,
                 args.experiment,
                 args.destination,
@@ -529,10 +529,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 include_flagged=args.include_flagged,
             )
         elif command == "evaluate":
-            method = method_for(root, c.lookup(root, args.experiment))
+            method = methods.method_for(root, c.lookup(root, args.experiment))
             result = method.evaluate(args.case, args.answer, args.python)
         elif command == "run":
-            result = w.run(
+            result = execute.run(
                 root,
                 args.experiment,
                 args.agent,
@@ -545,9 +545,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 preview=args.preview,
             )
         elif command == "collect":
-            result = w.collect(root, args.experiment, args.sources)
+            result = execute.collect(root, args.experiment, args.sources)
         elif command == "retain":
-            result = w.retain(root, args.attempts)
+            result = execute.retain(root, args.attempts)
         elif command == "hub":
             if args.hub_command == "scan":
                 result = hub.scan(root, purpose=args.purpose)
@@ -562,7 +562,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     executable=args.harbor,
                 )
         elif command in {"replay", "view"}:
-            method = method_for(root, c.lookup(root, args.experiment))
+            method = methods.method_for(root, c.lookup(root, args.experiment))
             result = (
                 method.replay(args.case, args.python)
                 if command == "replay"

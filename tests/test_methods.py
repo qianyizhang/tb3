@@ -9,9 +9,10 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from tb3_medical import cli, core, storage, task_package, workflow
+from tb3_medical import cli, core, storage, task_package
 from tb3_medical.errors import MedicalError
-from tb3_medical.methods import method_for
+from tb3_medical.experiments import methods, tasks
+from tb3_medical.experiments.methods import method_for
 
 
 class MethodTests(unittest.TestCase):
@@ -24,7 +25,7 @@ class MethodTests(unittest.TestCase):
             self.root / "groups/g/group.json",
             {"schema_version": 2, "kind": "group", "id": "g", "title": "Group"},
         )
-        self.experiment = workflow.new(self.root, "g", "study", "Study")
+        self.experiment = tasks.new(self.root, "g", "study", "Study")
         self.base = self.root / "groups/g/experiments/study"
 
     def configure(self, method, **fields):
@@ -151,10 +152,10 @@ class MethodTests(unittest.TestCase):
                 },
             )
         for name in ("a", "b"):
-            preview = workflow.prepare(self.root, "study", name)
+            preview = methods.prepare(self.root, "study", name)
             self.assertFalse(preview["executed"])
             self.assertFalse(Path(preview["destination"]).exists())
-            workflow.prepare(self.root, "study", name, execute=True)
+            methods.prepare(self.root, "study", name, execute=True)
 
     def test_package_dispatch_replays_all_cases_without_changing_original_outcome(self):
         self.prepare_packages()

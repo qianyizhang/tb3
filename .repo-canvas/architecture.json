@@ -35,12 +35,13 @@
       "parent": "repo",
       "name": "Workbench services",
       "kind": "package",
-      "summary": "The med CLI dispatches validated operations. Core derives current state; workflow coordinates execution and collection.",
+      "summary": "The med CLI dispatches validated operations. Core derives current state. The runs package owns execution and collection.",
       "sources": [
         "pyproject.toml",
         "src/tb3_medical/cli.py",
         "src/tb3_medical/core.py",
-        "src/tb3_medical/workflow.py"
+        "src/tb3_medical/experiments/tasks.py",
+        "src/tb3_medical/runs/execute.py"
       ],
       "x": 360,
       "y": 0
@@ -52,7 +53,7 @@
       "kind": "external",
       "summary": "Harbor, Docker and the requested model execute explicitly authorized tasks. Solver inputs and evaluator references have separate access; raw outputs stay local.",
       "sources": [
-        "src/tb3_medical/workflow.py",
+        "src/tb3_medical/runs/execute.py",
         "src/tb3_medical/harbor.py",
         "docs/workflow.md",
         "docs/research-design.md"
@@ -136,7 +137,7 @@
       "kind": "data",
       "summary": "Manifest and protocol identify the question, exact condition, task inputs and declared method/reproduction support.",
       "sources": [
-        "src/tb3_medical/workflow.py",
+        "src/tb3_medical/experiments/tasks.py",
         "docs/research-design.md"
       ],
       "x": 0,
@@ -178,7 +179,10 @@
       "kind": "module",
       "summary": "Task validation, freezes, controls, launch receipts, no automatic retry, append-only collection and reproduction orchestration.",
       "sources": [
-        "src/tb3_medical/workflow.py"
+        "src/tb3_medical/experiments/tasks.py",
+        "src/tb3_medical/experiments/controls.py",
+        "src/tb3_medical/experiments/reproduction.py",
+        "src/tb3_medical/runs/execute.py"
       ],
       "x": 360,
       "y": 0
@@ -190,9 +194,9 @@
       "kind": "module",
       "summary": "Explicit ExperimentMethod adapters for landmarks and task packages; group methods own task-specific science.",
       "sources": [
-        "src/tb3_medical/methods.py",
+        "src/tb3_medical/experiments/methods.py",
         "src/tb3_medical/scoring.py",
-        "src/tb3_medical/landmarks.py"
+        "src/tb3_medical/experiments/landmarks.py"
       ],
       "x": 0,
       "y": 230

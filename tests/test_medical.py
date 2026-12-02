@@ -14,8 +14,9 @@ from harbor_fixture import fake_harbor
 
 from tb3_medical import core as c
 from tb3_medical import packaging, presentation, storage
-from tb3_medical import workflow as w
 from tb3_medical.errors import MedicalError
+from tb3_medical.experiments import controls, tasks
+from tb3_medical.runs import execute
 
 
 class MedicalTests(unittest.TestCase):
@@ -34,17 +35,17 @@ class MedicalTests(unittest.TestCase):
                 "experiment_ids": [],
             },
         )
-        w.new(self.root, "g", "study", "Study")
+        tasks.new(self.root, "g", "study", "Study")
         (self.root / "proof.txt").write_text("review proof")
 
     def test_validated_task_names_resolved_inputs(self):
-        validated = w.task_validate(self.root, "study")
+        validated = tasks.task_validate(self.root, "study")
         self.assertEqual(validated.experiment["id"], "study")
         self.assertEqual(validated.case["id"], "default")
         self.assertEqual(
             validated.directory, (self.root / "groups/g/experiments/study/task").resolve()
         )
-        self.assertEqual(validated.file_hashes, w.task_files(validated.directory))
+        self.assertEqual(validated.file_hashes, tasks.task_files(validated.directory))
 
     def test_projection_uses_loaded_records_without_mutating_them(self):
         loaded = c.load(self.root)
@@ -134,7 +135,7 @@ class MedicalTests(unittest.TestCase):
         issue = c.issue(self.root, ["study"], "Scorer bug", ["proof.txt"], "assistant")
         for key in ("study", "g", "f", "export"):
             self.assertTrue(c.projection(self.root)[key]["current"]["attention"])
-        c.review(
+        controls.review(
             self.root,
             "study",
             "invalidated",
@@ -147,7 +148,7 @@ class MedicalTests(unittest.TestCase):
         state = c.projection(self.root)
         self.assertFalse(state["study"]["current"]["attention"])
         self.assertEqual(state["export"]["current"]["review_flags"][0]["assessment"], "invalidated")
-        c.review(
+        controls.review(
             self.root,
             "study",
             "usable",
@@ -160,7 +161,7 @@ class MedicalTests(unittest.TestCase):
         self.assertEqual(sum(r["kind"] == "review" for r in c.load(self.root).values()), 2)
 
     def test_issue_flags_comparison_reusing_an_earlier_attempt(self):
-        w.new(self.root, "g", "comparison", "Comparison")
+        tasks.new(self.root, "g", "comparison", "Comparison")
         storage.write_new(
             self.root / "groups/g/experiments/study/attempts/a.json",
             {
@@ -188,7 +189,7 @@ class MedicalTests(unittest.TestCase):
         self.assertTrue(c.projection(self.root)["comparison"]["current"]["attention"])
 
     def run_fake(self, agent="oracle", **kwargs):
-        return w.run(self.root, "study", agent, "fake-harbor", **kwargs)
+        return execute.run(self.root, "study", agent, "fake-harbor", **kwargs)
 
     def test_local_records_reappear_when_their_experiment_returns(self):
         row = {
@@ -213,8 +214,8 @@ class MedicalTests(unittest.TestCase):
 
     def test_run_records_stay_local_until_explicitly_retained(self):
         with (
-            patch.object(w, "harbor_checksum", return_value="a" * 64),
-            patch.object(w.subprocess, "run", side_effect=fake_harbor),
+            patch.object(execute, "harbor_checksum", return_value="a" * 64),
+            patch.object(execute.subprocess, "run", side_effect=fake_harbor),
         ):
             receipt = self.run_fake()
         attempt_id = receipt["attempt_id"]
@@ -230,12 +231,12 @@ class MedicalTests(unittest.TestCase):
         self.assertFalse((self.root / study / "attempts").exists())
         self.assertEqual(c.projection(self.root)[attempt_id]["current"]["outcome"], "pass")
 
-        retained = w.retain(self.root, [attempt_id])
+        retained = execute.retain(self.root, [attempt_id])
         self.assertEqual(
             set(retained["records"]),
             {str(study / path.relative_to(local)) for path in run_records.values()},
         )
-        self.assertEqual(w.retain(self.root, [attempt_id])["records"], [])
+        self.assertEqual(execute.retain(self.root, [attempt_id])["records"], [])
         for identity, path in run_records.items():
             target = self.root / c.lookup(self.root, identity)["record_path"]
             self.assertEqual(target.read_bytes(), (self.root / path).read_bytes())
@@ -252,19 +253,19 @@ class MedicalTests(unittest.TestCase):
 
     def test_diagnostic_then_controls_then_explicit_qualification(self):
         with (
-            patch.object(w, "harbor_checksum", return_value="a" * 64),
-            patch.object(w.subprocess, "run", side_effect=fake_harbor) as launch,
+            patch.object(execute, "harbor_checksum", return_value="a" * 64),
+            patch.object(execute.subprocess, "run", side_effect=fake_harbor) as launch,
         ):
             with self.assertRaises(MedicalError):
                 self.run_fake("codex", model="test/model")
             self.assertFalse(launch.called)
             diagnostic = self.run_fake("codex", model="test/model", diagnostic=True)
             with self.assertRaises(MedicalError):
-                w.qualify_attempt(self.root, "study", diagnostic["attempt_id"])
+                controls.qualify_attempt(self.root, "study", diagnostic["attempt_id"])
             self.run_fake("oracle")
             self.run_fake("nop")
-            qualified = w.qualify_attempt(self.root, "study", diagnostic["attempt_id"])
-            review = c.review(
+            qualified = controls.qualify_attempt(self.root, "study", diagnostic["attempt_id"])
+            review = controls.review(
                 self.root,
                 "study",
                 "usable",
@@ -285,8 +286,8 @@ class MedicalTests(unittest.TestCase):
             raise KeyboardInterrupt()
 
         with (
-            patch.object(w, "harbor_checksum", return_value="a" * 64),
-            patch.object(w.subprocess, "run", side_effect=interrupted),
+            patch.object(execute, "harbor_checksum", return_value="a" * 64),
+            patch.object(execute.subprocess, "run", side_effect=interrupted),
         ):
             with self.assertRaises(KeyboardInterrupt):
                 self.run_fake()
@@ -298,7 +299,7 @@ class MedicalTests(unittest.TestCase):
         storage.write_new(
             self.root / ".local/independent/trial/result.json", storage.read(self.root / managed)
         )
-        first, second = w.collect(
+        first, second = execute.collect(
             self.root, "study", [managed, ".local/independent/trial/result.json"]
         )
         self.assertEqual(first["attempt_id"], attempt["id"])
@@ -316,14 +317,14 @@ class MedicalTests(unittest.TestCase):
             raise KeyboardInterrupt()
 
         with (
-            patch.object(w, "harbor_checksum", return_value="a" * 64),
-            patch.object(w.subprocess, "run", side_effect=interrupted),
+            patch.object(execute, "harbor_checksum", return_value="a" * 64),
+            patch.object(execute.subprocess, "run", side_effect=interrupted),
         ):
             with self.assertRaises(KeyboardInterrupt):
                 self.run_fake()
         attempt = next(r for r in c.load(self.root).values() if r["kind"] == "attempt")
         path = Path(attempt["execution_path"]).parent / "job/trial/result.json"
-        result = w.collect(self.root, "study", [str(path)])[0]
+        result = execute.collect(self.root, "study", [str(path)])[0]
         self.assertTrue(result["partial"])
         self.assertEqual(result["outcome"], "no_verdict")
         self.assertEqual(
@@ -336,12 +337,12 @@ class MedicalTests(unittest.TestCase):
         def collect_running(argv, **kwargs):
             result = fake_harbor(argv, **kwargs)
             source = str((Path(argv[-1]).parent / "job/trial/result.json").relative_to(self.root))
-            early.extend(w.collect(self.root, "study", [source]))
+            early.extend(execute.collect(self.root, "study", [source]))
             return result
 
         with (
-            patch.object(w, "harbor_checksum", return_value="a" * 64),
-            patch.object(w.subprocess, "run", side_effect=collect_running),
+            patch.object(execute, "harbor_checksum", return_value="a" * 64),
+            patch.object(execute.subprocess, "run", side_effect=collect_running),
         ):
             receipt = self.run_fake()
         final = c.lookup(self.root, receipt["collected"][0])
@@ -359,36 +360,36 @@ class MedicalTests(unittest.TestCase):
             "finished_at": None,
         }
         storage.write_new(self.root / source, trial)
-        first = w.collect(self.root, "study", [source])[0]
+        first = execute.collect(self.root, "study", [source])[0]
         self.assertTrue(first["partial"])
         self.assertNotIn("never-retain", json.dumps(first))
         trial["finished_at"] = "2026-09-20T10:00:00Z"
         storage.atomic_write(self.root / source, trial)
-        second = w.collect(self.root, "study", [source])[0]
+        second = execute.collect(self.root, "study", [source])[0]
         self.assertEqual(first["attempt_id"], second["attempt_id"])
         self.assertNotEqual(first["id"], second["id"])
-        self.assertEqual(w.collect(self.root, "study", [source])[0]["id"], second["id"])
+        self.assertEqual(execute.collect(self.root, "study", [source])[0]["id"], second["id"])
 
     def test_return_to_prior_result_appends_observation_without_replacing_history(self):
         source = ".local/job/trial/result.json"
         partial = {"task_name": "demo", "config": {}, "finished_at": None}
         storage.write_new(self.root / source, partial)
         with patch.object(c, "now", return_value="2026-09-24T00:00:00Z"):
-            first = w.collect(self.root, "study", [source])[0]
+            first = execute.collect(self.root, "study", [source])[0]
         path = self.root / ".local/run-records/study/evaluations" / (first["id"] + ".json")
         original = path.read_bytes()
         storage.atomic_write(self.root / source, {**partial, "finished_at": "2026-09-24T00:00:01Z"})
         with patch.object(c, "now", return_value="2026-09-24T00:00:02Z"):
-            second = w.collect(self.root, "study", [source])[0]
+            second = execute.collect(self.root, "study", [source])[0]
         storage.atomic_write(self.root / source, partial)
         with patch.object(c, "now", return_value="2026-09-24T00:00:03Z"):
-            third = w.collect(self.root, "study", [source])[0]
+            third = execute.collect(self.root, "study", [source])[0]
         self.assertEqual(len({row["id"] for row in (first, second, third)}), 3)
         self.assertEqual(
             {row["attempt_id"] for row in (first, second, third)}, {first["attempt_id"]}
         )
         self.assertEqual(first["evidence_sha256"], third["evidence_sha256"])
-        self.assertEqual(w.collect(self.root, "study", [source])[0]["id"], third["id"])
+        self.assertEqual(execute.collect(self.root, "study", [source])[0]["id"], third["id"])
         self.assertEqual(path.read_bytes(), original)
         current = c.projection(self.root)[first["attempt_id"]]["current"]
         self.assertEqual(current["execution_state"], "planned")
@@ -397,21 +398,21 @@ class MedicalTests(unittest.TestCase):
     def test_selected_freeze_detects_change_and_restores_missing_snapshot(self):
         import shutil
 
-        frozen = w.freeze(self.root, "study")
+        frozen = tasks.freeze(self.root, "study")
         shutil.rmtree(self.root / frozen["snapshot_path"])
-        snapshot = w.restore_freeze(self.root, frozen)
-        self.assertEqual(w.task_files(snapshot), frozen["files"])
+        snapshot = tasks.restore_freeze(self.root, frozen)
+        self.assertEqual(tasks.task_files(snapshot), frozen["files"])
         (snapshot / "instruction.md").write_text("Changed task")
         with self.assertRaises(MedicalError):
-            w.restore_freeze(self.root, frozen)
+            tasks.restore_freeze(self.root, frozen)
 
     def test_freeze_rejects_added_public_files_without_rewriting_snapshot(self):
-        frozen = w.freeze(self.root, "study")
+        frozen = tasks.freeze(self.root, "study")
         snapshot = self.root / frozen["snapshot_path"]
-        before = w.task_files(snapshot)
+        before = tasks.task_files(snapshot)
         (snapshot / "patient-hint.txt").write_text("Unexpected extra solver input")
         with self.assertRaises(MedicalError):
-            w.restore_freeze(self.root, frozen)
+            tasks.restore_freeze(self.root, frozen)
         self.assertEqual(frozen["files"], before)
         self.assertTrue((snapshot / "patient-hint.txt").exists())
 

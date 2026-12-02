@@ -1461,8 +1461,8 @@
                   <tr>
                     <td>Study operations</td>
                     <td>
-                      <a href="../src/tb3_medical/workflow.py"><code>workflow.py</code></a> +
-                      <a href="../src/tb3_medical/methods.py"><code>methods.py</code></a>
+                      <a href="../src/tb3_medical/experiments/"><code>experiments/</code></a> +
+                      <a href="../src/tb3_medical/runs/execute.py"><code>runs/execute.py</code></a>
                     </td>
                     <td>Lifecycle services and explicit method adapters.</td>
                   </tr>
@@ -1898,8 +1898,8 @@
                 </li>
                 <li>
                   Extract shared scientific helpers only when maintained methods demonstrate reuse.
-                  Add an explicit adapter in <code>methods.py</code> when a common operation is
-                  needed.
+                  Add an explicit adapter in <code>experiments/methods.py</code> when a common
+                  operation is needed.
                 </li>
               </ol>
             </div>
@@ -1907,8 +1907,8 @@
               <h4>Preserve the boundary</h4>
               <p>
                 <code>ExperimentMethod</code> is an explicit interface, selected by
-                <code>method_for()</code>. Execution and evidence writes stay in workflow/core
-                services.
+                <code>method_for()</code>. Run execution and collection belong in
+                <code>runs.execute</code>.
               </p>
               <span class="mini-label">Avoid the trap</span>
               <p>
@@ -1919,7 +1919,7 @@
             <p class="sources">
               <a href="architecture.md">Method boundaries</a
               ><a href="coding-style.md">Reuse and validation</a
-              ><a href="../src/tb3_medical/methods.py">Method interface</a>
+              ><a href="../src/tb3_medical/experiments/methods.py">Method interface</a>
             </p>
           </div>
         </details>

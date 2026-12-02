@@ -16,7 +16,7 @@
     {"label": "Package responsibilities and developer checks", "path": "CONTRIBUTING.md"},
     {"label": "Architecture and component boundaries", "path": "docs/architecture.md"},
     {"label": "Repository layout and file placement", "path": "docs/repository-layout.md"},
-    {"label": "Maintained method interface and adapters", "path": "src/tb3_medical/methods.py"},
+    {"label": "Maintained method interface and adapters", "path": "src/tb3_medical/experiments/methods.py"},
     {"label": "Shared storage guarantees", "path": "src/tb3_medical/storage.py"}
   ],
   "followups": [
@@ -45,7 +45,7 @@
         "not_run": "Full make check, portable HTML build, browser UI checks and live GitHub Actions log verification."
       },
       "links": [
-        {"label": "Collection orchestration", "path": "src/tb3_medical/workflow.py"},
+        {"label": "Collection orchestration", "path": "src/tb3_medical/runs/execute.py"},
         {"label": "Portable overview policy", "path": "src/tb3_medical/task_briefs.py"},
         {"label": "WSI authored catalog", "path": "groups/lesion-localization/presentation/wsi-sample-catalog.json"},
         {"label": "Legacy and story playback owner", "path": "presentation/frontend/task-visuals/use-scene-player.ts"},

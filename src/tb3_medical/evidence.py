@@ -162,18 +162,15 @@ def _contracts(rows: Records, experiment_id: str) -> list[Document]:
 
 
 def _observations(rows: Records, executions: Records, experiment_id: str) -> list[Document]:
-    attempts = {
-        row["id"]: row
-        for row in rows.values()
-        if row["kind"] == "attempt" and row["experiment_id"] == experiment_id
-    }
     latest = sorted(
         (row for row in executions.values() if row["experiment_id"] == experiment_id),
         key=lambda item: (item.get("collected_at", ""), item["id"]),
     )
     result = []
     for row in latest:
-        attempt = attempts.get(row.get("attempt_id"), {})
+        attempt = rows[row["attempt_id"]]
+        if attempt["kind"] != "attempt":
+            attempt = {}
         result.append(
             {
                 "evaluation_id": row["id"],
@@ -211,7 +208,7 @@ def collect(root: Pathish, targets: Sequence[str]) -> Document:
         | {row["group_id"] for row in target_rows.values() if row.get("group_id")}
     )
     related = [row for row in rows.values() if _related(row, scope_ids, experiment_ids)]
-    projection = c.projection(root)
+    projection = c.project_records(rows)
     executions = c.execution_observations(rows)
     experiments = []
     task_digests: set[str] = set()

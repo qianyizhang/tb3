@@ -1,17 +1,16 @@
-"""The two maintained experiment methods behind the CLI and workflow services.
+"""Prepare, score, replay and view tasks with their declared experiment method."""
 
-Adapters own task-specific preparation, scoring and views. The workflow retains
-ownership of execution, provenance and review records. Selection is explicit;
-adding a method requires implementing this interface and adding one factory case.
-"""
-
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
-from . import core, landmarks, score_ct, score_mri, storage, task_package
-from .errors import MedicalError
-from .types import Document, Pathish
+from .. import core, score_ct, score_mri, storage, task_package
+from ..errors import MedicalError
+from ..types import Document, Pathish
+from . import landmarks
+from .reproduction import replay_package
+from .tasks import task_spec
 
 
 class ExperimentMethod(Protocol):
@@ -109,9 +108,6 @@ class PackageMethod:
         )
 
     def replay(self, case: str | None, python: str) -> Document:
-        # The workflow owns append-only replay observations, not this adapter.
-        from .workflow import replay_package
-
         cases = [case] if case else [task["id"] for task in self.experiment["tasks"]]
         outputs = []
         for name in cases:
@@ -148,3 +144,24 @@ def method_for(root: Pathish, experiment: Document) -> ExperimentMethod:
             return PackageMethod(Path(root), experiment)
         case _:
             raise MedicalError("No maintained method is declared for this experiment")
+
+
+def prepare(
+    root: Pathish,
+    experiment: str,
+    case: str | None = None,
+    execute: bool = False,
+    *,
+    input_root: Pathish | None = None,
+    output: Pathish | None = None,
+) -> Document:
+    exp = core.lookup(root, experiment)
+    spec = task_spec(exp, case)
+    if exp.get("method") in {"landmarks", "task_package"}:
+        return method_for(root, exp).prepare(spec, execute, input_root=input_root, output=output)
+    command = exp.get("prepare_command", [])
+    if execute:
+        if not command or not all(isinstance(x, str) for x in command):
+            raise MedicalError("No preparation command; author the task files directly")
+        subprocess.run(command, cwd=root, check=True)
+    return {"command": command, "executed": execute, "task_path": spec["task_path"]}

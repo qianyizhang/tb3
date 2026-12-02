@@ -13,7 +13,9 @@ from pydantic import ValidationError
 
 from tb3_medical import core as records
 from tb3_medical import harbor as core
-from tb3_medical import storage, workflow
+from tb3_medical import storage
+from tb3_medical.experiments import tasks
+from tb3_medical.runs import execute
 
 PHASE = {
     "started_at": "2026-09-12T00:00:00Z",
@@ -118,7 +120,7 @@ class HarborImportTests(unittest.TestCase):
             self.root / "groups/g/group.json",
             {"schema_version": 2, "kind": "group", "id": "g", "title": "Group"},
         )
-        workflow.new(self.root, "g", "study", "Study")
+        tasks.new(self.root, "g", "study", "Study")
         for scenario in baseline["scenarios"]:
             with self.subTest(name=scenario["name"]):
                 source = self.fixture(scenario["name"], **scenario["inputs"])
@@ -130,7 +132,7 @@ class HarborImportTests(unittest.TestCase):
                     json.dumps(imported.model_dump(mode="python"), sort_keys=True),
                     json.dumps(scenario["imported"], sort_keys=True),
                 )
-                state = workflow.result_state(imported)
+                state = execute.result_state(imported)
                 self.assertEqual([state.execution, state.outcome], scenario["state"])
                 self.assertIn(
                     state.execution, records.VOCABULARY["axes"]["execution_state"]["values"]
@@ -138,7 +140,7 @@ class HarborImportTests(unittest.TestCase):
                 self.assertIn(state.outcome, records.VOCABULARY["axes"]["outcome"]["values"])
                 relative = str(source.relative_to(self.root))
                 with patch.object(records, "now", return_value="2026-09-24T00:00:00Z"):
-                    evaluation = workflow.collect(self.root, "study", [relative])[0]
+                    evaluation = execute.collect(self.root, "study", [relative])[0]
                 self.assertEqual(evaluation, scenario["evaluation"])
                 persisted = (
                     self.root
@@ -149,7 +151,7 @@ class HarborImportTests(unittest.TestCase):
                     persisted.read_text(),
                     json.dumps(scenario["evaluation"], indent=2, allow_nan=False) + "\n",
                 )
-                repeated = workflow.collect(self.root, "study", [relative])[0]
+                repeated = execute.collect(self.root, "study", [relative])[0]
                 self.assertEqual(repeated["id"], evaluation["id"])
                 self.assertEqual(
                     {path: path.read_bytes() for path in self.runs.rglob("*") if path.is_file()},
@@ -161,11 +163,11 @@ class HarborImportTests(unittest.TestCase):
         complete = self.imported(self.fixture("complete", reward=1))
         for terminal in ("interrupted", "error", "completed"):
             with self.subTest(terminal=terminal):
-                state = workflow.resolve_observation_state(partial, terminal)
+                state = execute.resolve_observation_state(partial, terminal)
                 self.assertEqual(state.execution, terminal)
                 self.assertEqual(state.outcome, "no_verdict")
                 self.assertTrue(state.partial)
-                final = workflow.resolve_observation_state(complete, terminal)
+                final = execute.resolve_observation_state(complete, terminal)
                 self.assertEqual(final.execution, "completed")
                 self.assertEqual(final.outcome, "pass")
                 self.assertFalse(final.partial)
@@ -173,19 +175,19 @@ class HarborImportTests(unittest.TestCase):
     def test_binding_and_projection_preserve_source_and_wire_contract(self):
         trial = self.imported(self.fixture())
         before = trial.model_dump(mode="python")
-        binding = workflow.CollectionBinding("attempt-test", "digest", TASK_CHECKSUM)
+        binding = execute.CollectionBinding("attempt-test", "digest", TASK_CHECKSUM)
         verified = binding.verify(trial)
         self.assertEqual(verified.proof, "digest" + TASK_CHECKSUM)
         self.assertIsNone(
-            workflow.CollectionBinding("attempt-test", "digest", "wrong").verify(trial)
+            execute.CollectionBinding("attempt-test", "digest", "wrong").verify(trial)
         )
-        self.assertIsNone(workflow.CollectionBinding("attempt-test").verify(trial))
-        row = workflow.evaluation_from_trial(
+        self.assertIsNone(execute.CollectionBinding("attempt-test").verify(trial))
+        row = execute.evaluation_from_trial(
             trial,
             observation_id="observation-test",
             attempt_id="attempt-test",
             experiment={"id": "study", "group_id": "g"},
-            state=workflow.resolve_observation_state(trial),
+            state=execute.resolve_observation_state(trial),
             verified=verified,
             collected_at="fixed-time",
         )
@@ -265,7 +267,7 @@ class HarborImportTests(unittest.TestCase):
                 self.assertIsNone(imported.reward)
                 self.assertIsNone(imported.usage.n_input_tokens)
                 self.assertEqual(imported.usage.n_output_tokens, 11.0)
-                state = workflow.result_state(imported)
+                state = execute.result_state(imported)
                 self.assertEqual(state.outcome, "no_verdict")
                 json.dumps(imported.model_dump(), allow_nan=False)
 

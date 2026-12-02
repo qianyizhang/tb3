@@ -9,7 +9,9 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from tb3_medical import cli, core, harbor, storage, workflow
+from tb3_medical import cli, core, harbor, storage
+from tb3_medical.experiments import tasks
+from tb3_medical.runs import execute
 from tb3_medical.runs import prune as run_prune
 
 
@@ -20,7 +22,7 @@ class RunsTests(unittest.TestCase):
         (self.root / "workbench.toml").write_text("version = 1\n")
         self.write("groups/g/group.json", schema_version=2, kind="group", id="g", title="Group")
         for study in ("pilot", "mixed", "other"):
-            workflow.new(self.root, "g", study, study)
+            tasks.new(self.root, "g", study, study)
         self.write(
             "presentation/task-explorer/catalog.json",
             entries=[
@@ -232,8 +234,8 @@ class RunsTests(unittest.TestCase):
         self.text(trajectory, "[]\n")
         self.text(session, '{"event": "fixture"}\n')
         self.text(f"{trial}/artifacts/app/output.txt", "ignored by trace lookup")
-        observation = workflow.collect(self.root, "pilot", [source])[0]
-        self.assertEqual(workflow.collect(self.root, "pilot", [source])[0]["id"], observation["id"])
+        observation = execute.collect(self.root, "pilot", [source])[0]
+        self.assertEqual(execute.collect(self.root, "pilot", [source])[0]["id"], observation["id"])
         self.assertNotIn(session, [entry["path"] for entry in observation["evidence"]])
         attempt = observation["attempt_id"]
         self.assertEqual(self.data("list", "--task", "real-task")["matched"], 1)

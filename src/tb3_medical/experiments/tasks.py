@@ -1,0 +1,164 @@
+"""Create, validate and freeze an exact task tree."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+import tomllib
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+
+from .. import core as c
+from .. import storage
+from ..errors import MedicalError
+from ..types import Document, Pathish
+
+
+@dataclass(frozen=True, slots=True)
+class ValidatedTask:
+    """Resolved inputs for one operation; callers treat nested mappings as read-only."""
+
+    experiment: Document
+    case: Document
+    directory: Path
+    file_hashes: dict[str, str]
+
+
+def task_files(path: Pathish) -> dict[str, str]:
+    result = {}
+    for file in sorted(Path(path).rglob("*")):
+        if file.is_symlink():
+            raise MedicalError(f"Task contains a symlink: {file}")
+        if file.is_file() and "__pycache__" not in file.parts and file.suffix != ".pyc":
+            result[file.relative_to(path).as_posix()] = storage.sha(file)
+    return result
+
+
+def tree_digest(files: Mapping[str, str]) -> str:
+    """Hash task files with the established compact JSON encoding."""
+    return hashlib.sha256(
+        json.dumps(files, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+def new(root: Pathish, group: str, key: str, title: str) -> Document:
+    owner = c.lookup(root, group)
+    if owner["kind"] != "group" or key in c.load(root):
+        raise MedicalError("Select a group and an unused experiment ID")
+    c.identifier(key)
+    base = c.destination(root, owner, "experiments") / key
+    base.mkdir(parents=True, exist_ok=False)
+    row = {
+        "schema_version": 2,
+        "kind": "experiment",
+        "id": key,
+        "group_id": group,
+        "title": title,
+        "experiment_stage": "draft",
+        "assessment": "not_assessed",
+        "historical": False,
+        "protocol": "protocol.md",
+        "task_path": str((base / "task").relative_to(root)),
+    }
+    storage.write_new(base / "experiment.toml", row)
+    (base / "protocol.md").write_text(
+        f"# {title}\n\n## Question and method\n\n## Inputs and reference\n\n## Findings and limits\n"
+    )
+    task = base / "task"
+    for folder in ("environment", "tests", "solution"):
+        (task / folder).mkdir(parents=True)
+    (task / "instruction.md").write_text("# Task\n\nDescribe the requested deliverable.\n")
+    (task / "task.toml").write_text(
+        'version = "1.0"\n[agent]\ntimeout_sec = 600.0\n[verifier]\ntimeout_sec = 60.0\n[environment]\nbuild_timeout_sec = 600.0\ncpus = 1\nmemory_mb = 2048\nstorage_mb = 4096\n'
+    )
+    (task / "environment/Dockerfile").write_text("FROM python:3.12-slim\nWORKDIR /app\n")
+    for name in ("tests/test.sh", "solution/solve.sh"):
+        (task / name).write_text(
+            '#!/bin/sh\nset -eu\necho "Implement the verifier/oracle before qualification" >&2\nexit 1\n'
+        )
+    return row
+
+
+def task_spec(experiment: Document, case: str | None = None) -> Document:
+    tasks: list[Document] = experiment.get("tasks", [])
+    if tasks:
+        if case is None and len(tasks) == 1:
+            return tasks[0]
+        for task in tasks:
+            if task["id"] == case:
+                return task
+        raise MedicalError("Choose --case from: " + ", ".join(t["id"] for t in tasks))
+    if experiment.get("task_path"):
+        return {"id": "default", "task_path": experiment["task_path"]}
+    raise MedicalError("Historical evidence only; no maintained task recipe is declared")
+
+
+def task_validate(root: Pathish, experiment: str, case: str | None = None) -> ValidatedTask:
+    exp = c.lookup(root, experiment)
+    if exp["kind"] != "experiment":
+        raise MedicalError("Select an experiment")
+    spec = task_spec(exp, case)
+    task = storage.inside(root, spec["task_path"])
+    required = (
+        "instruction.md",
+        "task.toml",
+        "environment/Dockerfile",
+        "tests/test.sh",
+        "solution/solve.sh",
+    )
+    missing = [name for name in required if not (task / name).is_file()]
+    if missing:
+        raise MedicalError("Missing task inputs; prepare first: " + ", ".join(missing))
+    tomllib.loads((task / "task.toml").read_text())
+    return ValidatedTask(exp, spec, task, task_files(task))
+
+
+def freeze(root: Pathish, experiment: str, case: str | None = None) -> Document:
+    validated = task_validate(root, experiment, case)
+    digest = tree_digest(validated.file_hashes)
+    key = "freeze-" + hashlib.sha256((experiment + digest).encode()).hexdigest()[:24]
+    records = c.load(root)
+    if key in records:
+        restore_freeze(root, records[key])
+        return records[key]
+    snapshot = Path(root) / ".local/freezes" / digest / "task"
+    if not snapshot.exists():
+        snapshot.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(
+            validated.directory, snapshot, ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
+        )
+    if (
+        task_files(snapshot) != validated.file_hashes
+        or task_files(validated.directory) != validated.file_hashes
+    ):
+        raise MedicalError("Task changed while preparing its exact snapshot")
+    row = {
+        "schema_version": 2,
+        "kind": "freeze",
+        "id": key,
+        "experiment_id": experiment,
+        "group_id": validated.experiment["group_id"],
+        "case": validated.case["id"],
+        "created_at": c.now(),
+        "task_digest": digest,
+        "files": validated.file_hashes,
+        "source_path": validated.case["task_path"],
+        "snapshot_path": str(snapshot.relative_to(root)),
+    }
+    storage.write_new(c.local_run_path(root, row), row)
+    return row
+
+
+def restore_freeze(root: Pathish, frozen: Document) -> Path:
+    snapshot = storage.inside(root, frozen["snapshot_path"])
+    if not snapshot.exists():
+        source = storage.inside(root, frozen["source_path"])
+        if task_files(source) != frozen["files"]:
+            raise MedicalError("Restore the selected frozen inputs before replay or execution")
+        snapshot.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(source, snapshot, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    if task_files(snapshot) != frozen["files"]:
+        raise MedicalError("Frozen task bytes changed")
+    return snapshot
