@@ -122,26 +122,22 @@ class StoryBatchTests(unittest.TestCase):
 
     def test_new_batches_pin_the_renderer_chosen_by_packaging(self):
         self.use_scoped_batch()
-        selected = {"illustration": {"story_id": "first"}}
+        selected = {"id": "first", "illustration": {"story_id": "first"}}
+        storage.write_new(self.root / "catalog.json", {"entries": [selected]})
         plan = {
             "recipe": "native-trace-v1",
             "durationFrames": 120,
             "fps": 24,
             "dependencies": self.dependencies,
         }
-        with (
-            patch.object(
-                batches.story_authoring,
-                "entry_owner",
-                return_value=(self.root / "source.md", selected),
-            ),
-            patch.object(
-                batches.stories,
-                "compile_for_export",
-                return_value=CompiledStory(plan, {"family": "native-trace"}),
-            ),
+        with patch.object(
+            batches.stories,
+            "compile_for_export",
+            return_value=CompiledStory(plan, {"family": "native-trace"}),
         ):
-            batches.new(self.root, ["first"], Path("new-batch"), stills_only=True)
+            batches.new(
+                self.root, ["first"], Path("new-batch"), stills_only=True, catalog="catalog.json"
+            )
         saved = batches.load(self.root / "new-batch")
         self.assertEqual(saved.schema_version, 2)
         self.assertEqual(set(saved.frontend_entries), {"native-trace-export"})

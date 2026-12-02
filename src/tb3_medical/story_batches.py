@@ -22,7 +22,7 @@ from pydantic import (
 )
 
 from . import explanation_stories as stories
-from . import frontend, storage, story_authoring, task_catalog
+from . import frontend, storage, task_catalog
 from .errors import MedicalError
 from .explainers.packaging import export_entry
 from .types import Document
@@ -190,9 +190,11 @@ def new(
     entries = []
     frontend_entries = {}
     selected_stories: set[str] = set()
+    catalogue = task_catalog.TaskCatalog(root, catalog)
     for entry_id in entry_ids:
-        leaf, entry = story_authoring.entry_owner(root, entry_id, catalog)
-        story_id = entry.get("illustration", {}).get("story_id")
+        binding = catalogue.entry(entry_id)
+        leaf = binding.owner_path
+        story_id = binding.story_id
         if not story_id:
             raise MedicalError(f"Entry has no canonical story: {entry_id}")
         if story_id in selected_stories:
@@ -205,7 +207,7 @@ def new(
         renderer = export_entry(compiled.view)
         if renderer not in frontend_entries:
             frontend_entries[renderer] = frontend.identity(root, renderer)
-        dependencies[leaf.relative_to(root).as_posix()] = storage.sha(leaf)
+        dependencies[leaf.relative_to(root).as_posix()] = binding.owner_sha256
         dependencies.update(plan["dependencies"])
         entries.append(
             BatchEntry(

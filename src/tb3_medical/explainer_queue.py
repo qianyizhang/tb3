@@ -12,7 +12,7 @@ import uuid
 from datetime import date as Date
 from pathlib import Path
 
-from . import explanation_stories, storage, story_authoring
+from . import explanation_stories, storage, task_catalog
 from .errors import MedicalError
 from .types import Document, Pathish
 
@@ -314,11 +314,12 @@ def prepare(
             raise MedicalError(f"Missing {name} for {entry_id}: {relative}")
         paths[name] = {"path": relative, "sha256": storage.sha(path)}
         source_sha256[relative] = paths[name]["sha256"]
-    leaf, catalogue_entry = story_authoring.entry_owner(
-        root_path, entry_id, paths["catalogue"]["path"]
-    )
+    binding = task_catalog.TaskCatalog(root_path, paths["catalogue"]["path"]).entry(entry_id)
+    leaf, catalogue_entry = binding.owner_path, binding.data
     if leaf.relative_to(root_path).as_posix() != paths["catalogue"]["path"]:
         raise MedicalError(f"Catalogue ownership differs from ledger for {entry_id}")
+    if binding.owner_sha256 != paths["catalogue"]["sha256"]:
+        raise MedicalError(f"Catalogue changed while preparing packet for {entry_id}")
     if catalogue_entry.get("brief") != paths["brief"]["path"]:
         raise MedicalError(f"Catalogue brief differs from ledger for {entry_id}")
     illustration = catalogue_entry.get("illustration")
@@ -369,8 +370,6 @@ def prepare(
         story_path = storage.inside(root_path, story_relative)
         paths["story"] = {"path": story_relative, "sha256": storage.sha(story_path)}
         source_sha256[story_relative] = paths["story"]["sha256"]
-        paths["catalogue"]["sha256"] = storage.sha(leaf)
-        source_sha256[paths["catalogue"]["path"]] = paths["catalogue"]["sha256"]
     source_review = ledger_row.get("source_review")
     pinned_receipt = _source_review_receipt(root_path, entry_id, source_review)
     if pinned_receipt is not None:

@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from . import core as c
-from . import storage
+from . import storage, task_catalog
 from .errors import MedicalError
 from .types import Document, Pathish
 
@@ -256,9 +256,12 @@ def main() -> int:
     )
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    from . import task_briefs
-
-    data = task_briefs.load(args.root)["datasets"]
+    catalog = task_catalog.TaskCatalog(args.root).compose()
+    data = load(
+        args.root,
+        catalog["entries"],
+        require_coverage=catalog.get("require_dataset_coverage", False),
+    )
     result = audit(args.root, data) if args.verify_local else data["coverage"]
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

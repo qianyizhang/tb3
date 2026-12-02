@@ -1,5 +1,9 @@
 """Compose group-owned task navigation without changing experiment evidence."""
 
+from collections import defaultdict
+from collections.abc import Iterator
+from copy import deepcopy
+from dataclasses import dataclass
 from pathlib import Path
 
 from . import storage
@@ -9,42 +13,94 @@ from .types import Document, Pathish
 DEFAULT_CATALOG = "presentation/task-explorer/catalog.json"
 
 
-def collection(root: Pathish, catalog: Pathish, parents: tuple[Path, ...] = ()) -> Document:
-    path = storage.inside(root, str(catalog))
+@dataclass(frozen=True, slots=True)
+class CatalogEntry:
+    owner_path: Path
+    owner_sha256: str
+    data: Document
+
+    @property
+    def brief_path(self) -> str:
+        relative: str = self.data["brief"]
+        return relative
+
+    @property
+    def story_id(self) -> str | None:
+        illustration = self.data.get("illustration")
+        return illustration.get("story_id") if isinstance(illustration, dict) else None
+
+
+def _collections(
+    root: Pathish, name: Pathish, parents: tuple[Path, ...]
+) -> Iterator[tuple[Path, Document, str]]:
+    path = storage.inside(root, name)
     if path in parents:
-        raise MedicalError("Task collection cycle: " + str(catalog))
-    data = storage.read(path)
-    entries = list(data.get("entries", []))
-    inventories = []
-    if data.get("inventory"):
-        for repo in storage.read(storage.inside(root, data["inventory"]))["repositories"]:
-            inventories.append(
-                {**repo, "require_brief_coverage": data.get("require_brief_coverage")}
-            )
-    families = dict(data.get("task_families", {}))
-    contexts = dict(data.get("repository_contexts", {}))
+        raise MedicalError(f"Task collection cycle: {name}")
+    data, digest = storage.read_pinned_object(path)
+    yield path, data, digest
     for child in data.get("collections", []):
-        nested = collection(root, child, (*parents, path))
-        entries.extend(nested["entries"])
-        inventories.extend(nested["inventory"]["repositories"])
-        for target, key in ((families, "task_families"), (contexts, "repository_contexts")):
-            for name, value in nested[key].items():
-                if name in target and target[name] != value:
-                    raise MedicalError(f"Conflicting catalogue {key}: {name}")
-                target[name] = value
-    repo_ids = [repo["id"] for repo in inventories]
-    if len(repo_ids) != len(set(repo_ids)):
-        raise MedicalError("Duplicate inventory repository")
-    return {
-        **data,
-        "entries": entries,
-        "inventory": {"repositories": inventories},
-        "task_families": families,
-        "repository_contexts": contexts,
-        "taxonomy": storage.read(storage.inside(root, data["taxonomy"]))
-        if data.get("taxonomy")
-        else {},
-    }
+        yield from _collections(root, child, (*parents, path))
+
+
+class TaskCatalog:
+    """Retain declaring files in catalogue order. Only composition reads ancillary metadata."""
+
+    def __init__(self, root: Pathish, catalog: Pathish = DEFAULT_CATALOG):
+        self._root = Path(root).resolve()
+        self._collections = list(_collections(root, catalog, ()))
+        self._entries: dict[str, list[CatalogEntry]] = defaultdict(list)
+        for path, data, digest in self._collections:
+            for row in data.get("entries", []):
+                self._entries[row["id"]].append(CatalogEntry(path, digest, row))
+
+    def entry(self, entry_id: str) -> CatalogEntry:
+        matches = self._entries.get(entry_id, [])
+        if len(matches) != 1:
+            raise MedicalError(f"Expected one catalogue entry for {entry_id}; found {len(matches)}")
+        return matches[0]
+
+    def compose(self) -> Document:
+        entries: list[Document] = []
+        inventories: list[Document] = []
+        families: Document = {}
+        contexts: Document = {}
+        top = self._collections[0][1]
+        taxonomy = {}
+        for key, matches in self._entries.items():
+            if len(matches) != 1:
+                raise MedicalError(f"Duplicate task brief ID: {key}")
+        for _, data, _ in self._collections:
+            entries.extend(deepcopy(data.get("entries", [])))
+            if data.get("inventory"):
+                inventory = storage.read_object(storage.inside(self._root, data["inventory"]))
+                inventories.extend(
+                    {**repo, "require_brief_coverage": data.get("require_brief_coverage")}
+                    for repo in inventory["repositories"]
+                )
+            for target, key in ((families, "task_families"), (contexts, "repository_contexts")):
+                for name, value in data.get(key, {}).items():
+                    if name in target and target[name] != value:
+                        raise MedicalError(f"Conflicting catalogue {key}: {name}")
+                    target[name] = deepcopy(value)
+            if data.get("taxonomy"):
+                declared = storage.read(storage.inside(self._root, data["taxonomy"]))
+                if data is top:
+                    taxonomy = declared
+        repo_ids = [repo["id"] for repo in inventories]
+        if len(repo_ids) != len(set(repo_ids)):
+            raise MedicalError("Duplicate inventory repository")
+        return {
+            **deepcopy(top),
+            "entries": entries,
+            "inventory": {"repositories": inventories},
+            "task_families": families,
+            "repository_contexts": contexts,
+            "taxonomy": taxonomy,
+        }
+
+
+def collection(root: Pathish, catalog: Pathish) -> Document:
+    return TaskCatalog(root, catalog).compose()
 
 
 def classify(root: Pathish, data: Document) -> int:

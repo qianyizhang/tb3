@@ -238,11 +238,7 @@ def load(root: Pathish, catalog: Pathish = DEFAULT_CATALOG) -> Document:
     data["explainer_views"] = compile_views(root, data["explanation_stories"])
     experiment_count = task_catalog.classify(root, data)
     out = []
-    ids = set()
     for meta in data["entries"]:
-        if meta["id"] in ids:
-            raise MedicalError("Duplicate task brief ID: " + meta["id"])
-        ids.add(meta["id"])
         source = storage.inside(root, meta["brief"])
         english = source.with_name(source.stem + ".en.md")
         primary = english if english.is_file() else source
@@ -281,7 +277,7 @@ def load(root: Pathish, catalog: Pathish = DEFAULT_CATALOG) -> Document:
         for item in repo["items"]:
             if repo.get("require_brief_coverage") and not item.get("brief_id"):
                 raise MedicalError("Inventory entry lacks a task brief: " + item["id"])
-            if item.get("brief_id") and item["brief_id"] not in ids:
+            if item.get("brief_id") and item["brief_id"] not in by_id:
                 raise MedicalError("Unknown inventory brief: " + item["brief_id"])
             if item.get("brief_id"):
                 entry = by_id[item["brief_id"]]

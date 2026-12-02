@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tb3_medical import task_briefs, task_catalog
+from tb3_medical import storage, task_briefs, task_catalog
 from tb3_medical.errors import MedicalError
 
 
@@ -64,6 +64,22 @@ class TaskCatalogTests(unittest.TestCase):
         data = task_catalog.collection(self.root, "catalog.json")
         task_catalog.classify(self.root, data)
         return data
+
+    def test_nested_owners_and_composition_use_the_same_loaded_entries(self):
+        self.fixture()
+        self.write("branch.json", {"collections": ["leaf.json"]})
+        self.write("catalog.json", {"collections": ["branch.json"]})
+        digest = storage.sha(self.root / "leaf.json")
+        catalog = task_catalog.TaskCatalog(self.root, "catalog.json")
+        self.write("leaf.json", {"entries": []})
+        binding = catalog.entry("segment")
+        self.assertEqual(binding.owner_path, self.root.resolve() / "leaf.json")
+        self.assertEqual(binding.brief_path, "brief.md")
+        self.assertEqual(binding.owner_sha256, digest)
+        self.assertNotEqual(binding.owner_sha256, storage.sha(binding.owner_path))
+        self.assertEqual(catalog.compose()["entries"], [self.entry])
+        with self.assertRaisesRegex(MedicalError, "found 0"):
+            task_catalog.TaskCatalog(self.root, "catalog.json").entry("segment")
 
     def test_composition_resolves_experiments_without_mutating_them(self):
         folder = self.fixture()

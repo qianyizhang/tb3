@@ -45,27 +45,6 @@ def recipes() -> tuple[Recipe, ...]:
     return tuple(result)
 
 
-def entry_owner(
-    root: Path, entry_id: str, catalog: str = task_catalog.DEFAULT_CATALOG
-) -> tuple[Path, Document]:
-    """Retain leaf ownership when resolving nested catalogue collections."""
-    matches: list[tuple[Path, Document]] = []
-
-    def visit(name: str, parents: tuple[Path, ...]) -> None:
-        path = storage.inside(root, name)
-        if path in parents:
-            raise MedicalError(f"Task collection cycle: {name}")
-        data = storage.read_object(path)
-        matches.extend((path, row) for row in data.get("entries", []) if row["id"] == entry_id)
-        for child in data.get("collections", []):
-            visit(child, (*parents, path))
-
-    visit(catalog, ())
-    if len(matches) != 1:
-        raise MedicalError(f"Expected one catalogue entry for {entry_id}; found {len(matches)}")
-    return matches[0]
-
-
 def new(
     root: Path,
     entry_id: str,
@@ -92,8 +71,9 @@ def new(
         not spec.operations and operation is not None
     ):
         raise MedicalError(f"Recipe operation must be one of {spec.operations or (None,)}")
-    leaf, entry = entry_owner(root, entry_id, catalog)
-    brief = storage.inside(root, entry["brief"])
+    binding = task_catalog.TaskCatalog(root, catalog).entry(entry_id)
+    leaf, entry = binding.owner_path, binding.data
+    brief = storage.inside(root, binding.brief_path)
     if not brief.is_file():
         raise MedicalError(f"Missing source brief: {entry['brief']}")
     title = task_briefs.sections(brief.read_text()).get("title")

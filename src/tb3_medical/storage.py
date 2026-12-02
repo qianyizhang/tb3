@@ -40,7 +40,10 @@ def inside(root: Pathish, relative: Pathish) -> Path:
 def read(path: Pathish) -> Any:
     """Decode arbitrary document payloads; callers validate their own schema."""
     path = Path(path)
-    text = path.read_text()
+    return _decode(path, path.read_text())
+
+
+def _decode(path: Path, text: str) -> Any:
     if path.suffix == ".toml":
         return tomllib.loads(text)
     if path.suffix == ".md":
@@ -53,7 +56,17 @@ def read(path: Pathish) -> Any:
 
 def read_object(path: Pathish) -> Document:
     """Read an object-shaped document before applying a domain validator."""
-    value = read(path)
+    return _object(path, read(path))
+
+
+def read_pinned_object(path: Path) -> tuple[Document, str]:
+    """Decode the same bytes used for the source fingerprint."""
+    raw = path.read_bytes()
+    text = raw.decode().replace("\r\n", "\n").replace("\r", "\n")
+    return _object(path, _decode(path, text)), hashlib.sha256(raw).hexdigest()
+
+
+def _object(path: Pathish, value: object) -> Document:
     if not isinstance(value, dict):
         raise MedicalError(f"Expected a document object: {path}")
     return value

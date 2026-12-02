@@ -1,9 +1,11 @@
 """Dataset provenance, coverage and availability are separate contracts."""
 
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from tb3_medical import datasets, storage
 from tb3_medical.errors import MedicalError
@@ -44,6 +46,20 @@ class DatasetTests(unittest.TestCase):
 
     def save(self):
         (self.root / "datasets/example.json").write_text(json.dumps(self.row))
+
+    def test_coverage_command_uses_catalogue_membership_without_reading_briefs(self):
+        catalog = self.root / "presentation/task-explorer/catalog.json"
+        catalog.parent.mkdir(parents=True)
+        storage.write_new(catalog, {"entries": [{"id": "draft", "brief": "unfinished.md"}]})
+        output = self.root / "coverage.json"
+        with (
+            patch.object(
+                sys, "argv", ["datasets", "--root", str(self.root), "--output", str(output)]
+            ),
+            patch("builtins.print"),
+        ):
+            self.assertEqual(datasets.main(), 0)
+        self.assertEqual(storage.read_object(output), datasets.load(self.root)["coverage"])
 
     def test_missing_payload_does_not_block_portable_metadata_but_is_an_audit_gap(self):
         data = datasets.load(self.root, require_coverage=True)
