@@ -10,9 +10,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from frontend_fixture import install_explorer
 from pydantic import ValidationError
 
+from tb3_medical import explanation_stories as stories
 from tb3_medical.errors import MedicalError
+from tb3_medical.explainers import manuscript, native_trace, packaging
 from tb3_medical.explainers.native_trace import (
     Manifest,
     compile_components,
@@ -188,36 +191,92 @@ class NativeTraceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Changed native asset"):
             compile_trace(self.root, Path("trace.story.md"))
 
+    def install_compiler(self):
+        for name in (*stories.COMPILER_SOURCES, "src/tb3_medical/explainers/native_trace.py"):
+            target = self.root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("test compiler")
+
+    def test_fresh_export_compiles_once_and_matches_saved_plan_export(self):
+        self.fixture()
+        bound = self.root / "groups/g/presentation/stories/tiny.story.md"
+        bound.parent.mkdir(parents=True)
+        self.story.rename(bound)
+        self.install_compiler()
+        install_explorer(self.root)
+        fresh, saved = self.root / "fresh", self.root / "saved"
+        with (
+            patch.object(manuscript, "parse_document", wraps=manuscript.parse_document) as parse,
+            patch.object(native_trace, "project_payload", wraps=project_payload) as project,
+        ):
+            plan = stories.build_export(self.root, "tiny", fresh)
+        parse.assert_called_once()
+        project.assert_called_once()
+        self.assertEqual(plan, stories.compile_story(self.root, bound))
+        stories.write_export(self.root, plan, saved)
+        self.assertEqual(
+            {p.name: p.read_bytes() for p in fresh.iterdir()},
+            {p.name: p.read_bytes() for p in saved.iterdir()},
+        )
+
+    def test_recovered_asset_invalidates_compiled_export_before_writing(self):
+        self.fixture()
+        bound = self.root / "groups/g/presentation/stories/tiny.story.md"
+        bound.parent.mkdir(parents=True)
+        self.story.rename(bound)
+        self.install_compiler()
+        license_path = self.root / "LICENSE.txt"
+        license_bytes = license_path.read_bytes()
+        license_path.unlink()
+        compiled = stories.compile_for_export(self.root, "tiny")
+        license_path.write_bytes(license_bytes)
+        output = self.root / "recovered"
+        with self.assertRaisesRegex(ValueError, "availability changed"):
+            packaging.write_compiled_export(self.root, compiled, output)
+        self.assertFalse(output.exists())
+
+    def test_saved_export_rejects_recovered_or_changed_inputs_before_writing(self):
+        self.fixture()
+        self.install_compiler()
+        data = self.root / "data.json"
+        raw = data.read_bytes()
+        data.unlink()
+        missing = stories.compile_story(self.root, self.story)
+        data.write_bytes(raw)
+        out = self.root / "stale"
+        with self.assertRaisesRegex(ValueError, "availability changed"):
+            stories.write_export(self.root, missing, out)
+        self.assertFalse(out.exists())
+        available = stories.compile_story(self.root, self.story)
+        data.write_text("{}")
+        with self.assertRaisesRegex(ValueError, "dependency changed"):
+            stories.write_export(self.root, available, out)
+        self.assertFalse(out.exists())
+
     def test_canonical_reader_view_rejects_stale_asset_availability(self):
         self.fixture()
-        compiler = self.root / "src/tb3_medical/explainers/native_trace.py"
-        compiler.parent.mkdir(parents=True)
-        compiler.write_text("test compiler")
-        with patch("tb3_medical.explanation_stories.compiler_hashes", return_value={}):
-            plan, view = compile_components(self.root, self.story)
-            self.assertEqual(view["family"], "native-trace")
-            self.assertEqual(view["availability"], "available")
-            self.assertEqual(plan["asset_pack"], "tiny")
-            self.assertEqual(compile_view(self.root, plan), view)
-            self.assertNotIn("reference", view["payload"]["observed"])
-            (self.root / "data.json").unlink()
-            with self.assertRaisesRegex(ValueError, "availability changed"):
-                compile_view(self.root, plan)
-            missing_plan, missing_view = compile_components(self.root, self.story)
-            self.assertEqual(missing_view["availability"], "missing-local-assets")
-            self.assertIsNone(missing_view["payload"])
-            self.assertEqual(missing_view["missing"], ["data.json"])
-            self.assertEqual(missing_plan["beats"], plan["beats"])
+        self.install_compiler()
+        plan, view = compile_components(self.root, self.story)
+        self.assertEqual(view["family"], "native-trace")
+        self.assertEqual(view["availability"], "available")
+        self.assertEqual(plan["asset_pack"], "tiny")
+        self.assertEqual(compile_view(self.root, plan), view)
+        self.assertNotIn("reference", view["payload"]["observed"])
+        (self.root / "data.json").unlink()
+        with self.assertRaisesRegex(ValueError, "availability changed"):
+            compile_view(self.root, plan)
+        missing_plan, missing_view = compile_components(self.root, self.story)
+        self.assertEqual(missing_view["availability"], "missing-local-assets")
+        self.assertIsNone(missing_view["payload"])
+        self.assertEqual(missing_view["missing"], ["data.json"])
+        self.assertEqual(missing_plan["beats"], plan["beats"])
 
     def test_reader_contract_rejects_malformed_trace_action(self):
         from tb3_medical.presentation_contracts import validate_native_trace_view
 
         self.fixture()
-        compiler = self.root / "src/tb3_medical/explainers/native_trace.py"
-        compiler.parent.mkdir(parents=True)
-        compiler.write_text("test compiler")
-        with patch("tb3_medical.explanation_stories.compiler_hashes", return_value={}):
-            _, view = compile_components(self.root, self.story)
+        self.install_compiler()
+        _, view = compile_components(self.root, self.story)
         view["payload"]["observed"]["trace"][0]["step"] = "not a step"
         with self.assertRaises(ValueError):
             validate_native_trace_view(view)

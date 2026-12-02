@@ -8,7 +8,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal, Self, cast
 
-import yaml  # type: ignore[import-untyped]
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -22,26 +21,17 @@ from pydantic import (
 
 from . import storage
 from .errors import MedicalError
+from .explainers.assets import COMPILER_SOURCES as COMPILER_SOURCES
 from .explainers.assets import check_dependencies as _check_dependencies
-from .presentation_contracts import StoryBeat, StoryPlan
+from .explainers.assets import compiler_hashes
+from .explainers.compiler import CompiledStory, compile_view
+from .explainers.manuscript import StoryDocument, StorySource, parse_document
+from .explainers.native_trace import compile_native_story
+from .explainers.packaging import write_compiled_export
+from .explainers.packaging import write_export as write_export
+from .explainers.packaging import write_projections as write_projections
+from .presentation_contracts import NativeTraceView, StoryBeat, StoryPlan
 from .types import Document
-
-# Explicit compiler identity stays with selected plans, not renderer bundle freshness.
-COMPILER_SOURCES = (
-    "src/tb3_medical/explanation_stories.py",
-    "src/tb3_medical/explainers/assets.py",
-    "src/tb3_medical/presentation_contracts.py",
-    "src/tb3_medical/storage.py",
-    "src/tb3_medical/errors.py",
-    "src/tb3_medical/types.py",
-    "pyproject.toml",
-    "uv.lock",
-)
-
-
-def compiler_hashes(root: Path) -> dict[str, str]:
-    return {name: storage.sha(storage.inside(root, name)) for name in COMPILER_SOURCES}
-
 
 CHANNELS = ("context", "route", "ribbon", "cursor", "unfold", "output")
 RECIPE_PACKS = {
@@ -2186,24 +2176,6 @@ def recipe_policy(recipe: str) -> RecipePolicy:
             "reader-reference-reveal" if pack in SOURCE_REFERENCE_PACKS else "no-reference-assets"
         ),
     )
-
-
-class UniqueLoader(yaml.SafeLoader):  # type: ignore[misc]
-    # PyYAML is confined to the untyped parse boundary; Pydantic checks its output.
-    """Reject duplicate keys instead of silently keeping the last occurrence."""
-
-
-def _mapping(loader: UniqueLoader, node: yaml.MappingNode) -> dict[str, object]:
-    result: dict[str, object] = {}
-    for key_node, value_node in node.value:
-        key = loader.construct_object(key_node)
-        if not isinstance(key, str) or key in result:
-            raise ValueError(f"Duplicate or non-string YAML key: {key}")
-        result[key] = loader.construct_object(value_node)
-    return result
-
-
-UniqueLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _mapping)
 
 
 class Closed(BaseModel):
@@ -6544,64 +6516,6 @@ class Beat(Closed):
         return self
 
 
-@dataclass(frozen=True)
-class StoryDocument:
-    """Parsed authoring syntax; recipe models validate its values without reading files."""
-
-    header: dict[str, object]
-    beats: tuple[dict[str, object], ...]
-
-    @property
-    def schema(self) -> int:
-        version = self.header.get("schema")
-        if type(version) is not int or version not in (1, 2):
-            raise ValueError("Story schema must be the integer 1 or 2")
-        return version
-
-
-def parse_document(raw: str) -> StoryDocument:
-    # Normalize line endings for syntax only. Compilation hashes and copies original bytes.
-    raw = raw.replace("\r\n", "\n")
-    match = re.match(r"\A---\n(.*?)\n---\n", raw, re.S)
-    if not match:
-        raise ValueError("Expected YAML frontmatter")
-
-    def mapping(text: str, context: str) -> dict[str, object]:
-        value = yaml.load(text, Loader=UniqueLoader)
-        if not isinstance(value, dict):
-            raise ValueError(f"Expected {context} mapping")
-        return cast(dict[str, object], value)
-
-    header = mapping(match[1], "frontmatter")
-    if "beats" in header:
-        raise ValueError("Beats belong in fenced blocks")
-    # A small fence scanner keeps examples inside other code fences out of the story.
-    beats = []
-    fence: str | None = None
-    block: list[str] | None = None
-    for line in raw[match.end() :].splitlines():
-        if fence is not None:
-            if re.fullmatch(re.escape(fence) + r"\s*", line):
-                if block is not None:
-                    beats.append(mapping("\n".join(block), "beat"))
-                fence, block = None, None
-            elif block is not None:
-                block.append(line)
-        elif opening := re.match(r"^(`{3,}|~{3,})(.*)$", line):
-            fence, info = opening.groups()
-            if info.strip() == "beat":
-                if fence != "```" or info != "beat":
-                    raise ValueError("Unclosed or malformed beat block")
-                block = []
-            elif info.strip().startswith("beat"):
-                raise ValueError("Unclosed or malformed beat block")
-    if block is not None:
-        raise ValueError("Unclosed or malformed beat block")
-    document = StoryDocument(header, tuple(beats))
-    _ = document.schema  # Validate before dispatch, including direct parse callers.
-    return document
-
-
 def parse_story(raw: str | StoryDocument) -> tuple[Header, tuple[Beat, ...]]:
     document = parse_document(raw) if isinstance(raw, str) else raw
     header = Header.model_validate(document.header)
@@ -8002,20 +7916,20 @@ def resolve_assets(root: Path, pack_id: str) -> tuple[str, dict[str, str]]:
 
 
 def compile_story(root: Path, path: Path) -> StoryPlan:
-    relative = path.relative_to(root) if path.is_absolute() else path
-    root = root.resolve()
-    path = storage.inside(root, relative)
-    source = path.relative_to(root).as_posix()
-    source_sha = storage.sha(path)
-    raw = path.read_text()
-    if "[[AUTHOR:" in raw:
-        raise ValueError("Unfinished story draft: replace every [[AUTHOR:...]] field")
-    compiler = compiler_hashes(root)
-    document = parse_document(raw)
-    if document.header.get("recipe") == "native-trace-v1":
-        from .explainers.native_trace import compile_components
+    return _compile_story(root, path)[0]
 
-        return compile_components(root, path)[0]
+
+def _compile_story(root: Path, path: Path) -> tuple[StoryPlan, NativeTraceView | None]:
+    manuscript = StorySource.read(root, path)
+    root = root.resolve()
+    if manuscript.document.header.get("recipe") == "native-trace-v1":
+        return compile_native_story(root, manuscript)
+    return _compile_authored_plan(root, manuscript), None
+
+
+def _compile_authored_plan(root: Path, manuscript: StorySource) -> StoryPlan:
+    document, source, source_sha = manuscript.document, manuscript.path, manuscript.sha256
+    compiler = compiler_hashes(root)
     if document.schema == 2:
         story = parse_expansion(_legacy_semantics(document, source, source_sha))
         policy = recipe_policy(story.recipe)
@@ -8030,7 +7944,7 @@ def compile_story(root: Path, path: Path) -> StoryPlan:
             _, route_dependencies = resolve_assets(root, "tb3-route-kit-v1")
             dependencies.update(route_dependencies)
         dependencies.update(compiler)
-        dependencies[path.relative_to(root).as_posix()] = source_sha
+        dependencies[source] = source_sha
         for locator in story.source_locators:
             source_path = storage.inside(root, locator)
             if not source_path.is_file():
@@ -8053,7 +7967,7 @@ def compile_story(root: Path, path: Path) -> StoryPlan:
     header, beats = parse_story(document)
     manifest_hash, dependencies = resolve_assets(root, header.asset_pack)
     dependencies.update(compiler)
-    dependencies[path.relative_to(root).as_posix()] = source_sha
+    dependencies[source] = source_sha
     at = 0
     projected: list[StoryBeat] = []
     for beat in beats:
@@ -8084,59 +7998,33 @@ def resolve_stories(root: Path, entries: list[Document]) -> dict[str, StoryPlan]
         story_id = illustration.get("story_id")
         if story_id is None:
             continue
-        if not isinstance(story_id, str) or not re.fullmatch(r"[a-z0-9-]+", story_id):
-            raise MedicalError("Invalid explanation story ID")
-        matches = list(root.glob(f"groups/*/presentation/stories/{story_id}.story.md")) + list(
-            root.glob(f"presentation/external-tasks/stories/{story_id}.story.md")
-        )
-        if len(matches) != 1:
-            raise MedicalError(f"Unknown or ambiguous explanation story: {story_id}")
-        plan = compile_story(root, matches[0])
-        if plan["id"] != story_id:
-            raise MedicalError("Story binding and script ID differ")
-        plans[story_id] = plan
+        plans[story_id] = _bound_story(root, story_id)[0]
     return plans
 
 
-def write_projections(plan: StoryPlan, output: Path) -> None:
-    output.mkdir(parents=True, exist_ok=True)
-    (output / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
-
-    def stamp(frame: int, sep: str) -> str:
-        ms = round(frame / plan["fps"] * 1000)
-        return f"{ms // 3600000:02}:{ms // 60000 % 60:02}:{ms // 1000 % 60:02}{sep}{ms % 1000:03}"
-
-    for ext, sep in (("vtt", "."), ("srt", ",")):
-        text = "WEBVTT\n\n" if ext == "vtt" else ""
-        for i, beat in enumerate(plan["beats"]):
-            text += (
-                f"{i + 1}\n{stamp(beat['startFrame'], sep)} --> "
-                f"{stamp(beat['endFrame'], sep)}\n{beat['caption']}\n\n"
-            )
-        (output / f"captions.{ext}").write_text(text)
-    (output / "transcript.md").write_text(
-        "# "
-        + plan["title"]
-        + "\n\n"
-        + plan["scope"]
-        + "\n\n"
-        + "\n\n".join(
-            f"## {beat['id']} · {beat['caption']}\n\n{beat['narration']}" for beat in plan["beats"]
-        )
-        + "\n"
+def _bound_story(root: Path, story_id: str) -> tuple[StoryPlan, NativeTraceView | None]:
+    root = root.resolve()
+    if not isinstance(story_id, str) or not re.fullmatch(r"[a-z0-9-]+", story_id):
+        raise MedicalError("Invalid explanation story ID")
+    matches = list(root.glob(f"groups/*/presentation/stories/{story_id}.story.md")) + list(
+        root.glob(f"presentation/external-tasks/stories/{story_id}.story.md")
     )
+    if len(matches) != 1:
+        raise MedicalError(f"Unknown or ambiguous explanation story: {story_id}")
+    plan, view = _compile_story(root, matches[0])
+    if plan["id"] != story_id:
+        raise MedicalError("Story binding and script ID differ")
+    return plan, view
+
+
+def compile_for_export(root: Path, story_id: str) -> CompiledStory:
+    """Resolve one binding and compile its plan and selected offline view together."""
+    root = root.resolve()
+    plan, native_view = _bound_story(root, story_id)
+    return CompiledStory(plan, native_view if native_view is not None else compile_view(root, plan))
 
 
 def build_export(root: Path, story_id: str, output: Path) -> StoryPlan:
-    """Assemble a standalone composed view from the same plan and checked frontend."""
-    plans = resolve_stories(root, [{"illustration": {"story_id": story_id}}])
-    plan = plans[story_id]
-    write_export(root, plan, output)
-    return plan
-
-
-def write_export(root: Path, plan: StoryPlan, output: Path) -> None:
-    """Public assembly facade; selected packaging is owned by explainers."""
-    from .explainers.packaging import write_export as package_export
-
-    package_export(root, plan, output)
+    compiled = compile_for_export(root, story_id)
+    write_compiled_export(root, compiled, output)
+    return compiled.plan

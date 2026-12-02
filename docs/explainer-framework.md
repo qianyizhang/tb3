@@ -135,6 +135,13 @@ migrate. Keep CLI dispatch, batch execution and review services in their current
 owners. The first extraction preserves accepted inputs and emitted plans byte
 for byte; splitting files alone must not introduce schema 3.
 
+A fresh offline export and batch renderer selection use `compile_for_export()`.
+For a native trace, it parses one manuscript and projects the selected payload once
+to produce the plan and reader view together. `compile_story()` still returns
+just the plan. Exporting a saved plan rebuilds its view against current inputs
+and checks asset availability before writing. Compiler source hashes identify the
+implementation used for each newly compiled plan.
+
 Replace parallel pack-name sets and repeated policy branches with one explicit
 family definition containing its content model, allowed scenes/channels,
 asset-role requirements and validator. Keep medical constraints in named

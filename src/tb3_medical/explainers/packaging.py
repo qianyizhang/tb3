@@ -12,7 +12,7 @@ from .. import frontend
 from ..presentation_contracts import ExplainerView, StoryPlan
 from ..types import Document
 from .assets import check_dependencies
-from .compiler import compile_view
+from .compiler import CompiledStory, compile_view
 
 
 def json_script(value: object) -> str:
@@ -27,11 +27,16 @@ def export_entry(view: ExplainerView | None) -> frontend.Entry:
 
 
 def write_export(root: Path, plan: StoryPlan, output: Path) -> None:
-    from ..explanation_stories import write_projections
-
+    """Revalidate a saved plan against current inputs before publishing."""
     root = root.resolve()
     check_dependencies(root, plan["dependencies"])
-    view = compile_view(root, plan)
+    write_compiled_export(root, CompiledStory(plan, compile_view(root, plan)), output)
+
+
+def write_compiled_export(root: Path, compiled: CompiledStory, output: Path) -> None:
+    root = root.resolve()
+    compiled.check_inputs(root)
+    plan, view = compiled.plan, compiled.view
     entry = export_entry(view)
     build = frontend.identity(root, entry)
     script, css = frontend.assets(root, entry)
@@ -71,9 +76,38 @@ def write_export(root: Path, plan: StoryPlan, output: Path) -> None:
         )
         + "\n"
     )
-    check_dependencies(root, view["dependencies"] if view else plan["dependencies"])
+    compiled.check_inputs(root)
     if frontend.identity(root, entry) != build:
         raise ValueError("Frontend changed during story packaging")
+
+
+def write_projections(plan: StoryPlan, output: Path) -> None:
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
+
+    def stamp(frame: int, sep: str) -> str:
+        ms = round(frame / plan["fps"] * 1000)
+        return f"{ms // 3600000:02}:{ms // 60000 % 60:02}:{ms // 1000 % 60:02}{sep}{ms % 1000:03}"
+
+    for ext, sep in (("vtt", "."), ("srt", ",")):
+        text = "WEBVTT\n\n" if ext == "vtt" else ""
+        for i, beat in enumerate(plan["beats"]):
+            text += (
+                f"{i + 1}\n{stamp(beat['startFrame'], sep)} --> "
+                f"{stamp(beat['endFrame'], sep)}\n{beat['caption']}\n\n"
+            )
+        (output / f"captions.{ext}").write_text(text)
+    (output / "transcript.md").write_text(
+        "# "
+        + plan["title"]
+        + "\n\n"
+        + plan["scope"]
+        + "\n\n"
+        + "\n\n".join(
+            f"## {beat['id']} · {beat['caption']}\n\n{beat['narration']}" for beat in plan["beats"]
+        )
+        + "\n"
+    )
 
 
 def prepare_served(root: Path, output: Path, data: Document) -> tuple[Document, str]:

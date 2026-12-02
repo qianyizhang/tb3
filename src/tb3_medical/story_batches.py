@@ -24,7 +24,6 @@ from pydantic import (
 from . import explanation_stories as stories
 from . import frontend, storage, story_authoring, task_catalog
 from .errors import MedicalError
-from .explainers.compiler import compile_view
 from .explainers.packaging import export_entry
 from .types import Document
 
@@ -201,8 +200,9 @@ def new(
                 "Select one representative per story; shared bindings need own review"
             )
         selected_stories.add(story_id)
-        plan = stories.resolve_stories(root, [entry])[story_id]
-        renderer = export_entry(compile_view(root, plan))
+        compiled = stories.compile_for_export(root, story_id)
+        plan = compiled.plan
+        renderer = export_entry(compiled.view)
         if renderer not in frontend_entries:
             frontend_entries[renderer] = frontend.identity(root, renderer)
         dependencies[leaf.relative_to(root).as_posix()] = storage.sha(leaf)

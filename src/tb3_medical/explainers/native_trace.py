@@ -26,9 +26,10 @@ from ..presentation_contracts import (
     validate_native_trace_view,
 )
 from ..types import Document
-from .assets import check_dependencies
+from .assets import check_dependencies, compiler_hashes
 from .coronary_trace import project_coronary
 from .landmark_trace import project_landmark
+from .manuscript import StorySource
 from .mri_trace import project_mri
 from .wsi_trace import project_wsi, validate_wsi_deliveries
 
@@ -342,15 +343,13 @@ def project_payload(data: Document, manifest: Manifest) -> Document:
 
 
 def compile_trace(root: Path, path: Path, *, allow_missing: bool = False) -> Document:
-    from .. import explanation_stories
-
     root = root.resolve()
-    path = storage.inside(root, path)
-    story_bytes = path.read_bytes()
-    raw = story_bytes.decode()
-    if "[[AUTHOR:" in raw:
-        raise ValueError("Unfinished native-trace manuscript")
-    document = explanation_stories.parse_document(raw)
+    source = StorySource.read(root, storage.inside(root, path))
+    return _compile_trace(root, source, allow_missing=allow_missing)
+
+
+def _compile_trace(root: Path, source: StorySource, *, allow_missing: bool) -> Document:
+    document = source.document
     story = Manuscript.model_validate({**document.header, "beats": list(document.beats)})
     manifest_path = storage.inside(root, story.manifest)
     manifest_bytes = manifest_path.read_bytes()
@@ -358,19 +357,18 @@ def compile_trace(root: Path, path: Path, *, allow_missing: bool = False) -> Doc
     if manifest.id != story.id:
         raise ValueError("Story and native manifest identity differ")
     dependencies = {
-        path.relative_to(root).as_posix(): hashlib.sha256(story_bytes).hexdigest(),
+        source.path: source.sha256,
         story.manifest: hashlib.sha256(manifest_bytes).hexdigest(),
     }
     for locator in story.source_locators:
-        source = storage.inside(root, locator)
-        dependencies[locator] = storage.sha(source)
+        dependencies[locator] = storage.sha(storage.inside(root, locator))
     missing = []
     for asset in manifest.assets:
-        source = storage.inside(root, asset.path)
-        if not source.is_file():
+        asset_path = storage.inside(root, asset.path)
+        if not asset_path.is_file():
             missing.append(asset.path)
             continue
-        if source.stat().st_size != asset.bytes or storage.sha(source) != asset.sha256:
+        if asset_path.stat().st_size != asset.bytes or storage.sha(asset_path) != asset.sha256:
             raise ValueError(f"Changed native asset: {asset.path}")
         dependencies[asset.path] = asset.sha256
     if missing and not allow_missing:
@@ -453,6 +451,7 @@ def compile_trace(root: Path, path: Path, *, allow_missing: bool = False) -> Doc
         "payload": payload,
         "dependencies": dependencies,
         "compiler": {
+            "manuscript.py": storage.sha(Path(__file__).with_name("manuscript.py")),
             "native_trace.py": storage.sha(Path(__file__)),
             **(
                 {"mri_trace.py": storage.sha(Path(__file__).with_name("mri_trace.py"))}
@@ -469,7 +468,9 @@ def compile_trace(root: Path, path: Path, *, allow_missing: bool = False) -> Doc
                 if manifest.adapter == "whole-slide-search"
                 else {}
             ),
-            "explanation_stories.py": storage.sha(Path(explanation_stories.__file__)),
+            "explanation_stories.py": storage.sha(
+                Path(__file__).parents[1] / "explanation_stories.py"
+            ),
             **(
                 {"landmark_trace.py": storage.sha(Path(__file__).with_name("landmark_trace.py"))}
                 if manifest.adapter in {"ct-landmarks", "longitudinal-mri", "coronary-cpr"}
@@ -482,11 +483,13 @@ def compile_trace(root: Path, path: Path, *, allow_missing: bool = False) -> Doc
 
 def compile_components(root: Path, path: Path) -> tuple[NativeTracePlan, NativeTraceView]:
     """Canonical projection; absent local arrays remain an explicit missing-data view."""
-    from ..explanation_stories import compiler_hashes
+    return compile_native_story(root, StorySource.read(root.resolve(), path))
 
-    root = root.resolve()
-    relative = path.relative_to(root) if path.is_absolute() else path
-    compiled = compile_trace(root, relative, allow_missing=True)
+
+def compile_native_story(
+    root: Path, source: StorySource
+) -> tuple[NativeTracePlan, NativeTraceView]:
+    compiled = _compile_trace(root, source, allow_missing=True)
     manifest = compiled["manifest"]
     dependencies = {**compiled["dependencies"], **compiler_hashes(root)}
     dependencies["src/tb3_medical/explainers/native_trace.py"] = storage.sha(
@@ -513,7 +516,7 @@ def compile_components(root: Path, path: Path) -> tuple[NativeTracePlan, NativeT
         {
             **compiled["plan"],
             "asset_pack": manifest["id"],
-            "source_sha256": dependencies[relative.as_posix()],
+            "source_sha256": dependencies[source.path],
             "asset_manifest_sha256": dependencies[compiled["plan"]["manifest"]],
             "dependencies": dependencies,
         },

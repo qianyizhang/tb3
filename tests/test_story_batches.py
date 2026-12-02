@@ -13,6 +13,7 @@ from frontend_fixture import install_frontend
 from tb3_medical import frontend, storage
 from tb3_medical import story_batches as batches
 from tb3_medical.errors import MedicalError
+from tb3_medical.explainers.compiler import CompiledStory
 
 
 class StoryBatchTests(unittest.TestCase):
@@ -134,8 +135,11 @@ class StoryBatchTests(unittest.TestCase):
                 "entry_owner",
                 return_value=(self.root / "source.md", selected),
             ),
-            patch.object(batches.stories, "resolve_stories", return_value={"first": plan}),
-            patch.object(batches, "compile_view", return_value={"family": "native-trace"}),
+            patch.object(
+                batches.stories,
+                "compile_for_export",
+                return_value=CompiledStory(plan, {"family": "native-trace"}),
+            ),
         ):
             batches.new(self.root, ["first"], Path("new-batch"), stills_only=True)
         saved = batches.load(self.root / "new-batch")
