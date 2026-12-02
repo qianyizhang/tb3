@@ -15,8 +15,15 @@ from typing import Literal
 from .. import core as c
 from .. import harbor, storage
 from ..errors import MedicalError
-from ..experiments.controls import check_controls
-from ..experiments.tasks import freeze, restore_freeze, task_files, task_validate, tree_digest
+from ..experiments.controls import ExperimentAssessment
+from ..experiments.tasks import (
+    FrozenTask,
+    ValidatedTask,
+    freeze_exact,
+    task_files,
+    task_validate,
+    tree_digest,
+)
 from ..types import Document, Pathish, Records
 
 
@@ -309,6 +316,15 @@ def agent_environment(root: Pathish, path: Pathish | None) -> dict[str, str]:
     return result
 
 
+def _prepare_launch(
+    root: Pathish, validated: ValidatedTask, agent: str, *, diagnostic: bool
+) -> FrozenTask:
+    if not diagnostic and agent == "codex":
+        assessment = ExperimentAssessment(root, c.load(root))
+        assessment.require_launch(validated.experiment["id"], tree_digest(validated.file_hashes))
+    return freeze_exact(root, validated)
+
+
 def run(
     root: Pathish,
     experiment: str,
@@ -339,14 +355,8 @@ def run(
             "executes": False,
             "agent_env_keys": sorted(agent_env),
         }
-    if not diagnostic and agent == "codex":
-        state = c.projection(root)[experiment]["current"]
-        if state.get("assessment") in {"needs_review", "invalidated"}:
-            raise MedicalError("Resolve the experiment issue or use an explicitly diagnostic run")
-        check_controls(root, tree_digest(validated.file_hashes))
-    frozen = freeze(root, experiment, case)
-    snapshot = restore_freeze(root, frozen)
-    checksum = harbor_checksum(executable, snapshot)
+    frozen = _prepare_launch(root, validated, agent, diagnostic=diagnostic)
+    checksum = harbor_checksum(executable, frozen.snapshot_path)
     identity = c.uid("attempt")
     out = Path(root) / ".local/attempts" / identity
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
@@ -356,8 +366,8 @@ def run(
         "id": identity,
         "experiment_id": experiment,
         "group_id": validated.experiment["group_id"],
-        "freeze_id": frozen["id"],
-        "task_digest": frozen["task_digest"],
+        "freeze_id": frozen.id,
+        "task_digest": frozen.digest,
         "case": validated.case["id"],
         "agent": agent,
         "model": model,
@@ -382,7 +392,7 @@ def run(
         "retry": {"max_retries": 0},
         "environment": {"type": "docker"},
         "agents": [config_agent],
-        "tasks": [{"path": str(snapshot)}],
+        "tasks": [{"path": str(frozen.snapshot_path)}],
         "artifacts": ["/app"],
     }
     storage.write_new(out / "config.json", config)
@@ -414,7 +424,7 @@ def run(
         raise
     finally:
         receipt["finished_at"] = c.now()
-        receipt["frozen_payload_unchanged"] = task_files(snapshot) == frozen["files"]
+        receipt["frozen_payload_unchanged"] = frozen.unchanged()
         storage.atomic_write(out / "execution.json", receipt)
         key = c.uid("execution")
         evaluation = {

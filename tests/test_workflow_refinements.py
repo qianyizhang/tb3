@@ -79,6 +79,75 @@ class WorkflowRefinementTests(unittest.TestCase):
             status = cli.main(["--root", str(self.root), *args])
         return status, output.getvalue(), error.getvalue()
 
+    def test_launch_uses_the_controlled_snapshot_after_working_task_changes(self):
+        oracle, _ = self.controls()
+        require_launch = controls.ExperimentAssessment.require_launch
+        working = self.root / "groups/g/experiments/study/task/instruction.md"
+
+        def edit_after_controls(assessment, experiment, digest):
+            require_launch(assessment, experiment, digest)
+            working.write_text("new unverified task")
+
+        with patch.object(controls.ExperimentAssessment, "require_launch", edit_after_controls):
+            receipt = self.run_fake("codex")
+
+        attempt = c.lookup(self.root, receipt["attempt_id"])
+        config = storage.read((self.root / attempt["execution_path"]).with_name("config.json"))
+        launched = Path(config["tasks"][0]["path"])
+        self.assertEqual((launched / "instruction.md").read_text(), "Task\n")
+        self.assertEqual(tasks.tree_digest(tasks.task_files(launched)), oracle["task_digest"])
+        self.assertEqual(attempt["task_digest"], oracle["task_digest"])
+        self.assertFalse(attempt["diagnostic"])
+
+    def test_failed_freeze_copy_leaves_its_digest_reusable(self):
+        selected = tasks.task_validate(self.root, "study")
+        source = selected.directory / "instruction.md"
+        before = source.read_bytes()
+        source.write_text("changed after selection")
+        with self.assertRaisesRegex(MedicalError, "Task changed"):
+            tasks.freeze_exact(self.root, selected)
+        self.assertFalse(any(row["kind"] == "freeze" for row in c.load(self.root).values()))
+        source.write_bytes(before)
+        self.assertTrue(tasks.freeze_exact(self.root, selected).unchanged())
+
+    def test_simultaneous_freezes_share_one_complete_snapshot_and_record(self):
+        selected = tasks.task_validate(self.root, "study")
+        both = Barrier(2)
+        publish = storage.write_new
+
+        def publish_together(target, row):
+            both.wait(timeout=5)
+            publish(target, row)
+
+        with (
+            patch.object(storage, "write_new", side_effect=publish_together),
+            ThreadPoolExecutor(2) as pool,
+        ):
+            results = [pool.submit(tasks.freeze_exact, self.root, selected) for _ in range(2)]
+            first, second = [result.result(timeout=10) for result in results]
+        self.assertEqual(first.record, second.record)
+        self.assertEqual(first.snapshot_path, second.snapshot_path)
+        self.assertTrue(first.unchanged())
+
+    def test_review_qualifies_two_attempts_from_one_record_state_or_publishes_nothing(self):
+        self.controls()
+        attempts = [self.run_fake("codex", diagnostic=True)["attempt_id"] for _ in range(2)]
+        issue = c.issue(self.root, ["study"], "Pending reassessment", [], "assistant")
+        reviews = self.root / "groups/g/reviews"
+        before = sorted(reviews.glob("*.json"))
+        with self.assertRaisesRegex(MedicalError, "Unknown ID"):
+            self.review(resolves=[issue["id"]], qualify_attempts=[attempts[0], "missing"])
+        self.assertEqual(sorted(reviews.glob("*.json")), before)
+        self.assertIn(issue["id"], c.projection(self.root)["study"]["current"]["issue_ids"])
+        with (
+            patch.object(c, "load", wraps=c.load) as load,
+            patch.object(c, "execution_observations", wraps=c.execution_observations) as latest,
+        ):
+            review = self.review(resolves=[issue["id"]], qualify_attempts=attempts)
+        load.assert_called_once()
+        latest.assert_called_once()
+        self.assertEqual([proof["attempt_id"] for proof in review["eligible_attempts"]], attempts)
+
     def test_agent_environment_reaches_harbor_without_entering_public_records(self):
         env = {
             "CODEX_FORCE_AUTH_JSON": "1",

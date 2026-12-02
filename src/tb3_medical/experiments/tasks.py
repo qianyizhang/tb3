@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import shutil
+import tempfile
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -24,6 +26,26 @@ class ValidatedTask:
     case: Document
     directory: Path
     file_hashes: dict[str, str]
+
+
+@dataclass(frozen=True, slots=True)
+class FrozenTask:
+    record: Document
+    snapshot_path: Path
+
+    @property
+    def id(self) -> str:
+        identity: str = self.record["id"]
+        return identity
+
+    @property
+    def digest(self) -> str:
+        digest: str = self.record["task_digest"]
+        return digest
+
+    def unchanged(self) -> bool:
+        expected: dict[str, str] = self.record["files"]
+        return task_files(self.snapshot_path) == expected
 
 
 def task_files(path: Pathish) -> dict[str, str]:
@@ -116,24 +138,56 @@ def task_validate(root: Pathish, experiment: str, case: str | None = None) -> Va
 
 
 def freeze(root: Pathish, experiment: str, case: str | None = None) -> Document:
-    validated = task_validate(root, experiment, case)
+    return freeze_exact(root, task_validate(root, experiment, case)).record
+
+
+def _copy_snapshot(source: Path, snapshot: Path, expected: Mapping[str, str]) -> None:
+    """Publish a complete matching tree. A failed copy leaves the digest path reusable."""
+    snapshot.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=snapshot.parent) as scratch:
+        staged = Path(scratch) / "task"
+        shutil.copytree(
+            source, staged, symlinks=True, ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
+        )
+        if task_files(staged) != expected or task_files(source) != expected:
+            raise MedicalError("Task changed while preparing its exact snapshot")
+        try:
+            staged.rename(snapshot)
+        except OSError as exc:
+            if exc.errno not in {errno.EEXIST, errno.ENOTEMPTY}:
+                raise
+            # Another writer published the shared digest. Verify its bytes below.
+    if task_files(snapshot) != expected:
+        raise MedicalError("Frozen task bytes changed")
+
+
+def freeze_exact(root: Pathish, validated: ValidatedTask) -> FrozenTask:
+    """Bind the snapshot to the hashes already selected by the caller."""
+    root = Path(root).resolve()
+    experiment = validated.experiment["id"]
     digest = tree_digest(validated.file_hashes)
     key = "freeze-" + hashlib.sha256((experiment + digest).encode()).hexdigest()[:24]
     records = c.load(root)
+
+    def existing(record: Document) -> FrozenTask:
+        if (
+            record.get("kind") != "freeze"
+            or record.get("id") != key
+            or record.get("experiment_id") != experiment
+            or record.get("task_digest") != digest
+            or record.get("files") != validated.file_hashes
+        ):
+            raise MedicalError(f"Conflicting freeze record: {key}")
+        return FrozenTask(record, restore_freeze(root, record))
+
     if key in records:
-        restore_freeze(root, records[key])
-        return records[key]
-    snapshot = Path(root) / ".local/freezes" / digest / "task"
-    if not snapshot.exists():
-        snapshot.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(
-            validated.directory, snapshot, ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
-        )
-    if (
-        task_files(snapshot) != validated.file_hashes
-        or task_files(validated.directory) != validated.file_hashes
-    ):
-        raise MedicalError("Task changed while preparing its exact snapshot")
+        return existing(records[key])
+    snapshot = storage.inside(root, Path(".local/freezes") / digest / "task")
+    if snapshot.exists():
+        if task_files(snapshot) != validated.file_hashes:
+            raise MedicalError("Frozen task bytes changed")
+    else:
+        _copy_snapshot(validated.directory, snapshot, validated.file_hashes)
     row = {
         "schema_version": 2,
         "kind": "freeze",
@@ -147,8 +201,12 @@ def freeze(root: Pathish, experiment: str, case: str | None = None) -> Document:
         "source_path": validated.case["task_path"],
         "snapshot_path": str(snapshot.relative_to(root)),
     }
-    storage.write_new(c.local_run_path(root, row), row)
-    return row
+    target = c.local_run_path(root, row)
+    try:
+        storage.write_new(target, row)
+    except FileExistsError:
+        return existing(storage.read_object(target))
+    return FrozenTask(row, snapshot)
 
 
 def restore_freeze(root: Pathish, frozen: Document) -> Path:
@@ -157,8 +215,8 @@ def restore_freeze(root: Pathish, frozen: Document) -> Path:
         source = storage.inside(root, frozen["source_path"])
         if task_files(source) != frozen["files"]:
             raise MedicalError("Restore the selected frozen inputs before replay or execution")
-        snapshot.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(source, snapshot, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        _copy_snapshot(source, snapshot, frozen["files"])
+        return snapshot
     if task_files(snapshot) != frozen["files"]:
         raise MedicalError("Frozen task bytes changed")
     return snapshot

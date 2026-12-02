@@ -208,14 +208,13 @@ def collect(root: Pathish, targets: Sequence[str]) -> Document:
         | {row["group_id"] for row in target_rows.values() if row.get("group_id")}
     )
     related = [row for row in rows.values() if _related(row, scope_ids, experiment_ids)]
-    projection = c.project_records(rows)
-    executions = c.execution_observations(rows)
+    state = c.record_state(rows)
     experiments = []
     task_digests: set[str] = set()
     for experiment_id in sorted(experiment_ids):
         experiment = rows[experiment_id]
         contracts = _contracts(rows, experiment_id)
-        observations = _observations(rows, executions, experiment_id)
+        observations = _observations(rows, state.executions, experiment_id)
         task_digests.update(
             item["task_digest"] for item in [*contracts, *observations] if item.get("task_digest")
         )
@@ -225,7 +224,7 @@ def collect(root: Pathish, targets: Sequence[str]) -> Document:
                 "group_id": experiment["group_id"],
                 "title": experiment.get("title"),
                 "method": experiment.get("method"),
-                "current": projection[experiment_id]["current"],
+                "current": state.rows[experiment_id]["current"],
                 "contracts": contracts,
                 "observations": observations,
             }
@@ -236,7 +235,7 @@ def collect(root: Pathish, targets: Sequence[str]) -> Document:
             "analysis_kind": row.get("analysis_kind", "unclassified_legacy"),
             "claim": row.get("claim"),
             "limitations": row.get("limitations", []),
-            "review_flags": projection[row["id"]]["current"].get("review_flags", []),
+            "review_flags": state.rows[row["id"]]["current"].get("review_flags", []),
         }
         for row in related
         if row["kind"] == "finding"

@@ -10,6 +10,7 @@ import json
 import re
 import uuid
 from collections.abc import Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
@@ -187,8 +188,12 @@ def load(root: Pathish) -> Records:
 
 
 def lookup(root: Pathish, key: str) -> Document:
+    return record_by_id(load(root), key)
+
+
+def record_by_id(rows: Records, key: str) -> Document:
     try:
-        return load(root)[key]
+        return rows[key]
     except KeyError:
         raise errors.MedicalError(
             f"Unknown ID: {key}; use med list to find its stable ID"
@@ -248,6 +253,18 @@ def project_records(
     loaded: Mapping[str, Document], *, pending_review: Document | None = None
 ) -> Records:
     """Derive current state from already-loaded records without changing the input."""
+    return record_state(loaded, pending_review=pending_review).rows
+
+
+@dataclass(frozen=True, slots=True)
+class RecordState:
+    rows: Records
+    executions: Records
+
+
+def record_state(
+    loaded: Mapping[str, Document], *, pending_review: Document | None = None
+) -> RecordState:
     rows = dict(loaded)
     if pending_review is not None:
         rows[pending_review["id"]] = pending_review
@@ -324,7 +341,7 @@ def project_records(
         states[row["id"]]["attention"] = any(
             f["attention"] for f in states[row["id"]]["review_flags"]
         )
-    return {
+    projected = {
         key: {
             **row,
             **({"experiment_ids": experiment_ids(row, rows)} if row["kind"] == "group" else {}),
@@ -332,6 +349,7 @@ def project_records(
         }
         for key, row in rows.items()
     }
+    return RecordState(projected, latest_observations)
 
 
 def validate(root: Pathish) -> Document:
@@ -370,11 +388,13 @@ def validate(root: Pathish) -> Document:
     }
 
 
-def destination(root: Pathish, row: Document, folder: str) -> Path:
+def destination(
+    root: Pathish, row: Document, folder: str, *, records: Records | None = None
+) -> Path:
     group = row["id"] if row["kind"] == "group" else row.get("group_id")
     if not isinstance(group, str):
         raise errors.MedicalError("Select a group owner")
-    group_row = lookup(root, group)
+    group_row = lookup(root, group) if records is None else record_by_id(records, group)
     if group_row["kind"] != "group":
         raise errors.MedicalError("Select a group owner")
     return Path(root) / Path(group_row["record_path"]).parent / folder

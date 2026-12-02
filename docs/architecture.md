@@ -85,8 +85,8 @@ The installed entry point is `med = tb3_medical.cli:main` in
 | [cli.py](../src/tb3_medical/cli.py) | Argument parsing, service dispatch, printed results and exit status. `build_parser()` does not execute commands. |
 | [core.py](../src/tb3_medical/core.py) | Record validation, relationships, current-state projection and idea, decision and issue writes. |
 | [storage.py](../src/tb3_medical/storage.py) | Workspace path containment, serialization, SHA-256, atomic exclusive publication and explicit replacement writes. It knows nothing about experiments or runtimes. |
-| [tasks.py](../src/tb3_medical/experiments/tasks.py) | Experiment scaffolding, validation and exact task snapshots. |
-| [controls.py](../src/tb3_medical/experiments/controls.py) | Exact-task controls, attempt qualification and scoped review writes. |
+| [tasks.py](../src/tb3_medical/experiments/tasks.py) | Experiment scaffolding, validation and exact task snapshots. Launch preparation freezes the selected file hashes and uses that snapshot for Harbor and the attempt record. |
+| [controls.py](../src/tb3_medical/experiments/controls.py) | Exact-task controls and scoped review writes. All attempts in a proposed review are qualified against one record projection, with evidence files verified at use. |
 | [reproduction.py](../src/tb3_medical/experiments/reproduction.py) | Bundle lineage and saved-output replay records for portable task packages. |
 | [methods.py](../src/tb3_medical/experiments/methods.py) | `ExperimentMethod` and explicit `landmarks` / `task_package` adapters for prepare, evaluate, replay and view. |
 | [harbor.py](../src/tb3_medical/harbor.py) | Read external Harbor results and classify execution/result evidence for collection. |
