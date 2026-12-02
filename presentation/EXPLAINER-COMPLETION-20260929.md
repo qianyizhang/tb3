@@ -4,7 +4,7 @@
 
 Final entry commit: `b633db241f8ffedb041d97bc096308947da63782`. Staged `make check PYTHON=python3.12` passed477 tests and all required gates. The [main closeout proof](../.local/explainers/goal-20260930/closeout-final-154/main-closeout-proof.json) maps all56 new receipts to their commits. The [retained-output audit](../.local/explainers/goal-20260930/closeout-final-154/retained/report-154.json) verifies154 export receipts and **2,761 output fingerprints**, including154 videos, against the final committed ledger/scope:12,494,948,433 B streamed,0 issues and0 deferred hashes. It preserves legacy receipt forms;157 historical witness paths lack documented hashes and received existence checks. This file audit does not claim new decoding or retrospective visual inspection of the original98.
 
-The [live dependency register](EXPLAINER-DEPENDENCIES.md) has0 ready/resolution/deferred core entries. The [resumable checkpoint](../.local/explainers/goal-20260930/checkpoint.json) retains commits, receipt locations, ownership and final stage. Generated media and failed/draft attempts stay local; no model trials, runtime installation or publication occurred.
+The [closeout dependency snapshot](EXPLAINER-DEPENDENCIES.md) records zero ready, unresolved or deferred core entries. Use `med explainer dependencies` for current status. The [campaign checkpoint](../.local/explainers/goal-20260930/checkpoint.json) retains commits, receipt locations, ownership and final stage. Generated media and failed/draft attempts stay local; no model trials, runtime installation or publication occurred.
 
 ## Earlier checkpoints and per-entry evidence
 

@@ -105,13 +105,13 @@ scope with no tracked files or evidence references. Prune checks workbench
 records, working-tree and staged files, and local metadata under both `.local/`
 and `.artifacts/` (JSON, JSONL, TOML, Markdown, YAML and TXT). Each search
 covers all selected candidates together. A reference inside one selected job
-can protect another selected job. Unknown writer state
-and unsafe file types protect the job. Stop any external writer that uses the
-job before applying a plan.
+can protect another selected job. Unsafe file types also block apply. Terminal
+Harbor receipts establish recorded completion. Check for live processes separately
+and stop any external writer using the job before applying a plan.
 
 After reviewing an eligible plan, repeat its exact selectors and add
 `--apply PLAN_SHA256` using the digest shown in the preview. Apply checks
-registration, writer closure, references, file identities and bytes again.
+registration, terminal Harbor receipts, references, file identities and bytes again.
 Select eligible smoke jobs individually if a larger plan includes protected
 entries. Registry entries remain in place. A missing directory selected only
 through the registry is reported as `absent` and skipped. Applying a reviewed

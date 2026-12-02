@@ -4,20 +4,19 @@
 48 reviewed, 106 deferred, 0 ready out of 154.** This is tooling regression evidence, not new explainer
 completion, a medical/model trial or a production-throughput benchmark.
 
-The later user clarification supersedes blanket deferral: all **106** unfinished
-entries now enter source resolution first, with symbolic fallback authorized when
-actual data remains unavailable. The earlier pilot results below remain unchanged;
-read the current [workflow](EXPLAINER-WORKFLOW.md) for selection and acceptance.
+After the pilot, the user directed source resolution first for the **106** entries
+then unfinished, with symbolic fallback when actual data remained unavailable.
+Use the [scoped workflow](EXPLAINER-WORKFLOW.md) for current selection and acceptance.
 
 ## Delivered workflow
 
 - [Scope](EXPLAINER-SCOPE.json) owns eligibility and priority; the live
   [review ledger](EXPLAINER-LEDGER.json) owns statuses and dependency records.
-- All 106 blocked core rows now have an explicit `dependency_deferral`: original
-  reason, reopening action, user actor, decision source and date. Every pre-existing
+- The pilot recorded a `dependency_deferral` for each of the 106 then-blocked core
+  entries, including its reason, reopening action, actor, decision source and date. Every pre-existing
   ledger field and all historical acceptance receipts were preserved.
-- The [dependency register](EXPLAINER-DEPENDENCIES.md) lists every deferred entry.
-  It is a generated view, not a separate authority.
+- Use `med explainer dependencies` for current dependency state. The
+  [dependency register](EXPLAINER-DEPENDENCIES.md) records the later closeout.
 - [Workflow commands](EXPLAINER-WORKFLOW.md) cover queue selection, pinned task
   packets, idempotent deferral, export review collection, browser witnesses and
   attributed sign-off. The pilot used the now-retired `complete-explainers`

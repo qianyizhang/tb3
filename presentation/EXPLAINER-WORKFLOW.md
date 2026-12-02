@@ -2,15 +2,17 @@
 
 The [scope ledger](EXPLAINER-SCOPE.json) selects core entries and group priority.
 The [review ledger](EXPLAINER-LEDGER.json) owns live status, exact dependency reasons,
-reopening actions and acceptance receipts. The [selection guide](EXPLAINER-CANDIDATES.md)
-links current scope and separate campaigns. Generated queues and dependency registers
-are projections; historical snapshots retain their original acceptance meaning.
+reopening actions and acceptance receipts. The [scope guide](EXPLAINER-SCOPE.md)
+explains eligibility and reopening. The [October closeout](EXPLAINER-COMPLETION-20260929.md)
+retains the original campaign evidence. The [native-context plan](ANATOMY-TRACE-PLAN.md)
+sets separate enhancement criteria.
 
 Start with `med explainer queue`, then read the selected scope/ledger rows and
-referenced audits. Whole-ledger rendered contract snapshots are needed only to
-audit past acceptance. Ready production entries use a fresh packet; unresolved
-source work uses its queue row and sources. Keep the [lifecycle boundary](../docs/governance.md#lifecycles)
-between research sources, immutable review evidence and maintenance output.
+referenced audits. The command compares some current files with the dated scope
+audit and reports drift separately from current queue status. Prepare a fresh
+packet for a ready entry. For unresolved source work, use the queue row and cited
+sources. Follow the [retention rules](../docs/governance.md#lifecycles) for research
+sources, review evidence and maintenance output.
 
 ## Resolve sources before deferring
 

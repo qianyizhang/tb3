@@ -35,6 +35,9 @@ local; static figures remain in Git. The old interview is recoverable through
 The [Task Brief rulebook](task-explorer/RULEBOOK.md) defines compact explanations
 with explicit assistance and input-first visuals. The source survey lives under
 `presentation/external-tasks/`; internal briefs stay with groups.
+The [sample-render receipt](external-tasks/samples.json) identifies the renderer
+used for the retained survey samples. Use the [maintained render script](external-tasks/render_samples.py)
+for new renders.
 The [task taxonomy](../docs/task-taxonomy.md) separates capabilities, research
 roles and ownership. The root catalogue composes group catalogues and the survey;
 it offers capability and repository views plus a supporting-research filter.
@@ -48,10 +51,5 @@ back to the tasks. Dataset pages are included in standalone and integrated build
 
 ## Explainer completion scope
 
-Use the [selection guide](EXPLAINER-CANDIDATES.md) and `med explainer queue` before
-selecting work. The [scope guide](EXPLAINER-SCOPE.md) explains eligibility; inspect
-selected review rows and source audits as needed. The ledger preserves acceptance
-history, while the [native-context plan](ANATOMY-TRACE-PLAN.md) tracks a separate
-enhancement pass. Historical queues and acceptance counts do not select new work.
-Use the [scoped workflow](EXPLAINER-WORKFLOW.md) for queue commands, dependency
-deferral, worker ownership and reusable review collection.
+Start with `med explainer queue` and the [scoped workflow](EXPLAINER-WORKFLOW.md)
+for selection, dependency resolution, worker ownership and review collection.

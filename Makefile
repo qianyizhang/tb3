@@ -108,7 +108,7 @@ site-dev:
 # Inventory only: never delete ignored runs, caches, or frozen inputs.
 artifacts:
 	git status --short
-	du -sh .cache .venv* runs probes docs/evidence 2>/dev/null || true
+	du -sh .artifacts .local .cache .venv* runs probes docs/evidence 2>/dev/null || true
 
 hooks:
 	@existing="$$(git config --local --get core.hooksPath || true)"; \
