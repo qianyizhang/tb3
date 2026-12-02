@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BR-041 · Coronary CTA replay</title><style>/* STYLE */</style></head>
+<body>
+<header class="mast"><div class="brand"><span class="logo" aria-hidden="true">≋</span> TB3 <i>/</i> Case replay</div><span id="run-label"></span></header>
+<main id="app" hidden>
+<div class="intro"><div><div class="eyebrow" id="case-label"></div><h1 id="case-title"></h1><p id="task"></p></div><button id="show-sources" class="soft">Run sources ↗</button></div>
+<div class="workbench">
+<nav class="rail" aria-label="Chapters"><h2>Chapters</h2><div id="chapters"></div></nav>
+<section class="viewer" aria-label="Case images">
+ <div class="viewhead"><div class="modes"><button id="recorded">Agent view</button><button id="native">Source CTA</button></div><button id="expand" title="Open original image at full size">Full image ↗</button></div>
+ <div class="screen" id="screen"><img id="photo" alt=""><svg id="map" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Native CTA with selected layers" hidden></svg></div>
+ <div class="imagefoot"><div><strong id="frame-name"></strong><span id="frame-meta"></span></div><label id="sheets"><span>Image sheet</span><select id="sheet"></select></label></div>
+ <div class="maptools" id="maptools" hidden>
+  <label>Region <select id="region"></select></label><label>Display <select id="plane"><option value="slab">Slab projection</option><option value="slice">Native slice</option></select></label>
+  <label id="passcontrol" hidden>Path samples <select id="pass"><option value="first">First pass</option><option value="revised" selected>Revised pass</option></select></label>
+  <label id="slicecontrol" hidden>Axial slice <output id="zvalue"></output><input type="range" id="z"></label>
+  <div class="layers" id="layers" hidden><label><input id="pred" type="checkbox" checked><b class="sample pred"></b> Submission</label><label><input id="gt" type="checkbox" checked><b class="sample gt"></b> Ground truth</label></div>
+ </div>
+ <p class="caption" id="caption"></p>
+ <div class="transport"><button id="play" class="soft">▶ Play tour</button><span id="count" role="status"></span><button id="prev" aria-label="Previous chapter">←</button><button id="next" aria-label="Next chapter">→</button></div>
+</section>
+<aside class="notes"><div class="eyebrow" id="phase"></div><h2 id="heading"></h2><p id="commentary"></p>
+ <div class="rule"></div><h3>Pseudocode</h3><ol id="code"></ol><div class="rule"></div><h3 id="result-label">What changed</h3><p id="result"></p><div id="scores"></div>
+ <details id="trace"><summary>Recorded code &amp; sources</summary><p id="trace-ref"></p><label id="command-control">Trace step <select id="command"></select></label><pre id="source-code"></pre></details>
+</aside></div>
+</main>
+<dialog id="zoom" aria-labelledby="zoom-title"><div class="dialoghead"><h2 id="zoom-title">Recorded image</h2><button data-close>Close ×</button></div><div class="zoom-body"><img id="original" alt=""></div></dialog>
+<dialog id="provenance" aria-labelledby="sources-title"><div class="dialoghead"><h2 id="sources-title">Run sources</h2><button data-close>Close ×</button></div><div class="sourcebody" id="provenance-text"></div></dialog>
+<noscript><article class="static"><h1>Coronary CTA replay</h1><!-- STATIC --></article></noscript>
+<script type="application/json" id="case">/* PAYLOAD */</script><script>/* PLAYER */</script>
+</body></html>

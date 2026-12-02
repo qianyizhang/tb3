@@ -1,0 +1,65 @@
+[
+  {
+    "title": "Survey the scan",
+    "heading": "Find the artery’s starting point",
+    "body": "The only image supplied was a coronary CT angiogram. To look for the opening of the right coronary artery at the aorta, the agent stacked neighboring slices and kept the brightest voxel at each position. Contrast-filled vessels stand out in these projections.",
+    "code": ["Read the CTA and its voxel-to-world transform", "Group axial slices into slabs of 20", "Project the brightest voxel in each slab", "Repeat along the other two axes"],
+    "result": "Four image sheets cover three viewing directions. The first tile spans axial slices 120–139, including the height of the artery’s origin.",
+    "legend": "White pixels have higher CT intensity. Green numbers are zero-based voxel indices.",
+    "sources": [7, 8, 9, 10], "views": [10], "map": "origin", "focus": [0, 0, 405, 351]
+  },
+  {
+    "title": "Test connectivity",
+    "heading": "Separate bright, connected structures",
+    "body": "Farther down the heart, vessels run close together. The agent restricted the search region, varied the brightness threshold and reduced connected structures to thin skeletons. Changing the threshold changed which structures stayed connected.",
+    "code": ["Smooth the lower 61 slices", "Keep voxels above each trial threshold", "Group neighboring voxels in 3D", "Thin each large component to a skeleton"],
+    "result": "The agent opened skeleton maps at 220, 180 and 140 HU, then inspected thinner slabs around the junction. A colored component is a candidate structure, without an assigned vessel name.",
+    "legend": "Colored dots mark skeleton voxels. Each color identifies a component within that map. HU means Hounsfield units, the CT intensity scale.",
+    "sources": [11,12,13,15,16,17], "views": [12,15,17], "featured": "seg220.png", "map": "junction", "focus": [0, 0, 739, 462]
+  },
+  {
+    "title": "Resolve the branch",
+    "heading": "Follow the smaller descending branch",
+    "body": "The requested route turns into the right posterior descending artery (R-PDA). To distinguish nearby branches, the agent enhanced tube-shaped signal at seven widths. It inspected that signal alongside the original CT intensities across the junction.",
+    "code": ["Measure tube-like curvature at 0.42–2.07 mm scales", "Keep the strongest response at each voxel", "Project short slabs around the junction", "Compare the enhanced ridge with the original CTA"],
+    "result": "The agent’s method describes selecting the narrower ridge heading toward the apex. The image sheets preserve the alternatives it inspected.",
+    "legend": "In the color projection, hue encodes depth within each slab. Brightness encodes the tube-filter response. The grayscale filter views show response alone.",
+    "sources": [18,19,21,22,24,25,26,27,28,29], "views": [19,22,26,28,29], "featured": "cv2.png", "map": "junction", "focus": [0, 432, 397, 432]
+  },
+  {
+    "title": "Trace the main RCA",
+    "heading": "Keep the path inside the lumen",
+    "body": "For the main artery, the agent gave interior voxels a lower travel cost. A shortest-path search could then follow bends while favoring the middle of the bright lumen. After viewing the first pass, the agent changed the seed and added a check that it landed inside a foreground component.",
+    "code": ["Select a connected component above 225 HU", "Measure each voxel’s distance from its edge", "Set travel cost to 1 / (distance + 0.3)²", "Trace from the proximal seed to the junction"],
+    "result": "These are the first-pass ostium images. The corrected search used seed (53, 233, 50). Switch to Source CTA to compare the two sets of path samples printed at steps 30 and 32.",
+    "legend": "Green rings mark first-pass path samples where they intersect the displayed slab. Each tile gives its native coordinate range.",
+    "sources": [30,31,32], "views": [31], "map": "course", "overlay": "passes"
+  },
+  {
+    "title": "Choose the endpoint",
+    "heading": "Decide where the faint ridge ends",
+    "body": "Beyond the fork, the agent sampled nearby intensity and tube-filter peaks around a hand-seeded course. It magnified the distal region in three directions before choosing where to stop. Its method records uncertainty where the vessel tapered near a vein.",
+    "code": ["Interpolate a guide through image-picked points", "List nearby peaks and their CT intensities", "Inspect the distal crop in three planes", "Place the final seed at (237.45, 168.3, 34.55)"],
+    "result": "The selected tip fixes the end of the submitted curve. The agent had no annotation to consult when it made this choice.",
+    "legend": "end_u images show CTA intensity. end_v shows tube-filter response on its cropped grid. The source view locates the chosen tip in the original CTA.",
+    "sources": [33,34,35,36], "views": [35], "featured": "end_u2.png", "map": "tip", "overlay": "tip"
+  },
+  {
+    "title": "Check the centerline",
+    "heading": "Inspect the vessel in cross-section",
+    "body": "The agent joined the opening, main artery and descending branch. It refined the curve on planes perpendicular to its direction, then smoothed it and converted voxel coordinates into physical millimeters.",
+    "code": ["Center the main path using lumen intensity", "Adjust distal seeds within a 0.55 mm radius", "Smooth and resample at about 0.5 mm", "Apply the NIfTI affine and save 359 RAS points"],
+    "result": "The agent inspected every fourth point in this sheet, then checked the array shape, spacing and image bounds. The submitted path was 178.79 mm long.",
+    "legend": "Each tile shows a 5 mm cross-section. Its green square marks the sampled center. Labels give the point index and center intensity in HU.",
+    "sources": [36,37,38], "views": [37], "map": "course", "overlay": "saved"
+  },
+  {
+    "title": "Compare with GT",
+    "heading": "The trace continues past the reference",
+    "body": "The saved line passes close to almost every annotated point, then extends beyond the reference tip. Coverage asks whether the submission reaches the annotation. Distance also checks where the submission goes afterward.",
+    "code": ["For each reference point, find the closest saved point", "For each saved point, find the closest reference point", "Compare the two distal endpoints in 3D"],
+    "result": "The verifier returned 0. Distance and endpoint checks failed. Format, spacing, coverage and length passed. The annotation defines the scored extent. The anatomical endpoint remains uncertain.",
+    "legend": "The solid line and circle show the submission. The dashed line and diamond show the private reference. Both are transformed from RAS millimeters into the frozen input grid.",
+    "sources": [], "views": [], "map": "distal"
+  }
+]

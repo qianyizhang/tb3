@@ -13,6 +13,8 @@ whole-network context, recorded threshold alternatives, local contacts and the s
 
 [Data sources](sources.json) · [Retained examples](examples/README.md) · [Methods](methods/README.md)
 
+[BR-041 guided agent replay](presentation/br041-replay/README.md) — follow a single named artery from the agent’s first CTA projections to its submitted centerline and the private endpoint comparison.
+
 [BR-042 final technical report and interactive showcase](presentation/br042/README.md) — native CTA, all saved model/settings, methods, failure mechanisms and reference limits.
 
 [Route-resampling pilot handoff](history/2026-09-25-route-resampling-pilot.md) — committed teaching explainer, local HTML/MP4, acceptance evidence and next-session boundary.
