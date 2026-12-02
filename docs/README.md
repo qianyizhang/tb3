@@ -32,6 +32,7 @@ It works offline; source links use this checkout.
 | Choose and construct concise conceptual, quantitative and source-derived visuals | [Visual explanation rulebook](visual-explanations.md) |
 | Add LiteMedSAM / a SAM segmentation tool to an experiment | [Segmentation tool rulebook](segmentation-tools.md) |
 | Interpret badges, assessments and the attention queue | [Status vocabulary](status-vocabulary.md) |
+| Look up canonical domain terms and examples | [Domain glossary](glossary.md) |
 
 [Contribution rules](../CONTRIBUTING.md) cover setup and checks. Use `med --help`
 and `med COMMAND --help` for arguments. [doc-links.json](../configs/doc-links.json)

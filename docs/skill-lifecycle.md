@@ -78,8 +78,9 @@ its lock and update procedure live in the sibling checkout at
 The medical skills described above remain canonical here and keep their separate
 versions, evidence boundaries and installation mirrors.
 
-Resolve `GLOSSARY.md` to the relevant group contracts and domain terminology;
-resolve ADRs to consequential decisions in the owning group or architecture docs.
+Resolve `GLOSSARY.md` to the [domain glossary](glossary.md) and relevant group
+contracts; resolve ADRs to consequential decisions in the owning group or
+architecture docs.
 `CODING_STANDARDS.md` maps to [coding style](coding-style.md),
 [CONTRIBUTING.md](../CONTRIBUTING.md) and the existing checks. `next-slice` reads
 the relevant group's goals and findings. Use `show-me` for visual explanation and
