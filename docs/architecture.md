@@ -82,7 +82,7 @@ The installed entry point is `med = tb3_medical.cli:main` in
 
 | Component | Owns |
 | --- | --- |
-| [cli.py](../src/tb3_medical/cli.py) | Argument parsing, service dispatch, printed results and exit status. `build_parser()` does not execute commands. |
+| [cli.py](../src/tb3_medical/cli.py) | Root parser, shared output and exit status. [Explainer CLI](../src/tb3_medical/explainers/cli.py) owns the `story` and `explainer` parsers and dispatch. `build_parser()` does not execute commands. |
 | [core.py](../src/tb3_medical/core.py) | Record validation, relationships, current-state projection and idea, decision and issue writes. |
 | [storage.py](../src/tb3_medical/storage.py) | Workspace path containment, serialization, SHA-256, atomic exclusive publication and explicit replacement writes. It knows nothing about experiments or runtimes. |
 | [tasks.py](../src/tb3_medical/experiments/tasks.py) | Experiment scaffolding, validation and exact task snapshots. Launch preparation freezes the selected file hashes and uses that snapshot for Harbor and the attempt record. |

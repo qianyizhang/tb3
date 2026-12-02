@@ -38,6 +38,7 @@ EXPORT_SOURCES = (
     "presentation/tooling/browser.mts",
     "presentation/tooling/python.mts",
     "src/tb3_medical/cli.py",
+    "src/tb3_medical/explainers/cli.py",
     "src/tb3_medical/story_batches.py",
     "tsconfig.tooling.json",
     "presentation/ui.css",
