@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from .. import core as c
-from .. import storage
+from .. import harbor, storage
 from ..errors import MedicalError
 from ..explainer_queue import LEDGER, SCOPE, _index, _load
 from ..types import Document, Pathish
@@ -86,15 +86,11 @@ def _attempt(root: Path, record: Document, observation: Document) -> Document:
     verifier: Document = artifact(root, None)
     if result["status"] == "present":
         trial = (root / result["path"]).parent
-        trajectory = trial / "agent/trajectory.json"
-        # These are Harbor's retained trace layouts, not guessed neighbouring runs.
-        trajectories.append(artifact(root, trajectory.relative_to(root).as_posix()))
-        sessions = trial / "agent/sessions"
-        if sessions.is_dir():
-            trajectories.extend(
-                artifact(root, item.relative_to(root).as_posix())
-                for item in sorted(sessions.rglob("*.jsonl"))
-            )
+        traces = harbor.trace_locations(root, trial)
+        trajectories.extend(
+            artifact(root, path.relative_to(root).as_posix())
+            for path in (traces.trajectory, *traces.sessions)
+        )
         submitted = trial / "artifacts/app"
         if submitted.is_dir():
             outputs.extend(

@@ -14,6 +14,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from . import storage
+from .errors import MedicalError
 from .storage import sha as sha256
 from .types import Document
 
@@ -26,6 +28,59 @@ type TrialClassification = Literal[
     "model_pass",
     "model_failure_candidate",
 ]
+SMOKE_JOBS = ".local/smoke-jobs.json"
+
+
+def smoke_job_paths(root: Path) -> set[Path]:
+    """Registered workspace-relative job paths, including unavailable jobs."""
+    registry = storage.inside(root, SMOKE_JOBS)
+    if not registry.is_file():
+        return set()
+    jobs = storage.read_object(registry).get("jobs")
+    if not isinstance(jobs, list) or any(not isinstance(job, str) or not job for job in jobs):
+        raise MedicalError(f"{SMOKE_JOBS} needs a jobs list of workspace-relative directories")
+    return {storage.inside(root, job).relative_to(root) for job in jobs}
+
+
+@dataclass(frozen=True, slots=True)
+class TraceLocations:
+    trajectory: Path
+    sessions: tuple[Path, ...]
+
+
+def safe_trial_file(root: Path, path: Path) -> bool:
+    try:
+        return storage.inside(root, path.relative_to(root)).is_file()
+    except MedicalError:
+        return False
+
+
+def trace_locations(root: Path, trial: Path) -> TraceLocations:
+    """Locate traces without opening result, verifier, or submitted output files."""
+    trajectory = trial / "agent/trajectory.json"
+    try:
+        sessions = storage.inside(root, (trial / "agent/sessions").relative_to(root))
+    except MedicalError:
+        return TraceLocations(trajectory, ())
+    return TraceLocations(
+        trajectory,
+        tuple(sorted(sessions.rglob("*.jsonl"))),
+    )
+
+
+def candidate_trials(root: Path, job: Path) -> list[Path]:
+    """Find direct Harbor trial directories, including partial trials with no result."""
+    markers = ("result.json", "config.json", "trial.log", "agent", "verifier")
+    if not job.is_dir():
+        return []
+    return [
+        trial
+        for trial in sorted(job.iterdir())
+        if not trial.is_symlink()
+        and trial.is_dir()
+        and any((trial / name).exists() for name in markers)
+        and storage.inside(root, trial.relative_to(root)) == trial
+    ]
 
 
 class HarborError(ValueError):

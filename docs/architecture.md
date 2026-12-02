@@ -88,6 +88,7 @@ The installed entry point is `med = tb3_medical.cli:main` in
 | [workflow.py](../src/tb3_medical/workflow.py) | Scaffolding, preparation dispatch, task snapshots, controls, execution, collection, qualification and replay provenance. |
 | [methods.py](../src/tb3_medical/methods.py) | `ExperimentMethod` and explicit `landmarks` / `task_package` adapters for prepare, evaluate, replay and view. |
 | [harbor.py](../src/tb3_medical/harbor.py) | Read external Harbor results and classify execution/result evidence for collection. |
+| [runs.py](../src/tb3_medical/runs.py) | Indexed attempt summaries, execution history and targeted local trace lookup. |
 | [hub.py](../src/tb3_medical/hub.py) | Inventory Harbor upload payloads and gate explicit, reviewed Hub job uploads. |
 | [landmarks.py](../src/tb3_medical/landmarks.py), [scoring.py](../src/tb3_medical/scoring.py), [score_ct.py](../src/tb3_medical/score_ct.py), [score_mri.py](../src/tb3_medical/score_mri.py) | Native landmark inputs and views, answer contracts and scoring. |
 | [task_package.py](../src/tb3_medical/task_package.py), [packaging.py](../src/tb3_medical/packaging.py) | Portable task recovery/evaluation and selected-input exports with manifests and hashes. |
@@ -131,6 +132,7 @@ scientific or visual acceptance.
 
 1. **Inspect:** `med list` and `med show` use the record projection. `med check`
    validates records and presentation contracts without launching a model.
+   [`med runs`](runs.md) inspects indexed attempts and locates their local traces.
 2. **Execute an authorized study:** `med run` validates the selected task, checks
    controls for a nondiagnostic model run, freezes exact task bytes and launches
    the declared Harbor executable. A fresh attempt is recorded before execution;
