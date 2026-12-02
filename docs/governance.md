@@ -52,6 +52,7 @@ Attempts identify executions. Evaluations identify observations or replays.
 Reviews assess experiment conclusions; they do not alter original scores. Groups,
 findings and exports cite experiments directly. An unresolved issue flags that
 experiment and its summaries for review, retaining the affected run list.
+New execution records stay local until explicitly [retained](workflow.md#collect-and-inspect).
 Acknowledged withdrawal and narrower reassessment remain explicit historical
 events. Missing local inputs are an operation-specific availability issue, not a
 scientific verdict. Reads use stored state and timestamps, never a live audit.

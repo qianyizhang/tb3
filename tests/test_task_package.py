@@ -147,7 +147,7 @@ class TaskPackageTests(unittest.TestCase):
                 "example",
                 sys.executable,
             )
-        files = list((self.root / "groups/g/experiments/study/evaluations").glob("*.json"))
+        files = list((self.root / ".local/run-records/study/evaluations").glob("*.json"))
         self.assertEqual(len(files), 1)
         row = package.read(files[0])
         self.assertEqual(row["evaluation_kind"], "saved_output_replay")

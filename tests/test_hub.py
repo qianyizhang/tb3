@@ -55,6 +55,14 @@ class HubTest(unittest.TestCase):
                 )
             run.assert_not_called()
 
+    def test_scan_links_a_local_receipt_and_skips_unreadable_receipts(self):
+        receipts = self.root / ".local/run-records/study/attempts"
+        receipts.mkdir(parents=True)
+        (receipts / "attempt-example.json").write_text('{"experiment_id":"study"}')
+        (receipts / "attempt-other.json").write_text("{unfinished")
+        (row,) = hub.scan(self.root)["rows"]
+        self.assertEqual(row["experiment_id"], "study")
+
     def test_upload_requires_review_and_passes_explicit_visibility(self):
         executable = self.root / "harbor"
         executable.write_text("#!/bin/sh\n")

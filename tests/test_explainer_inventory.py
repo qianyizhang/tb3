@@ -69,21 +69,27 @@ class InventoryTests(unittest.TestCase):
         self.write("groups/demo/presentation/stories/real-story.story.md", "retained story")
         self.write(
             "groups/demo/experiments/a/experiment.toml",
-            'id = "experiment-a"\nprotocol = "protocol.md"\n',
+            'schema_version = 2\nkind = "experiment"\nid = "experiment-a"\n'
+            'group_id = "demo"\ntitle = "Experiment A"\nprotocol = "protocol.md"\n',
         )
         self.write("groups/demo/experiments/a/protocol.md", "condition-one")
-        self.write(
-            "groups/demo/experiments/a/attempts/model.json",
-            {"id": "model", "source_result": "runs/model/result.json"},
-        )
-        self.write(
-            "groups/demo/experiments/a/attempts/oracle.json",
-            {"id": "oracle", "source_result": "runs/oracle/result.json"},
-        )
-        self.write(
-            "groups/demo/experiments/a/attempts/missing.json",
-            {"id": "missing", "source_result": "runs/missing/result.json"},
-        )
+        for attempt in ("model", "oracle", "missing"):
+            directory = (
+                ".local/run-records/experiment-a"
+                if attempt == "model"
+                else "groups/demo/experiments/a"
+            )
+            self.write(
+                f"{directory}/attempts/{attempt}.json",
+                {
+                    "schema_version": 2,
+                    "kind": "attempt",
+                    "id": attempt,
+                    "group_id": "demo",
+                    "experiment_id": "experiment-a",
+                    "source_result": f"runs/{attempt}/result.json",
+                },
+            )
         for agent in ("model", "oracle"):
             self.write(
                 f"runs/{agent}/result.json",

@@ -238,6 +238,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("collect")
     p.add_argument("experiment")
     p.add_argument("sources", nargs="+")
+    p = sub.add_parser("retain", help="Copy selected attempt receipts into the research record")
+    p.add_argument("attempts", metavar="ATTEMPT", nargs="+")
     p = sub.add_parser("hub", help="Inspect or upload existing Harbor jobs to Harbor Hub")
     hub_sub = p.add_subparsers(dest="hub_command", required=True)
     hub_sub.add_parser("scan", help="Inventory local jobs and upload blockers")
@@ -535,6 +537,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         elif command == "collect":
             result = w.collect(root, args.experiment, args.sources)
+        elif command == "retain":
+            result = w.retain(root, args.attempts)
         elif command == "hub":
             from . import hub
 

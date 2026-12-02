@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from . import core as c
 from .errors import MedicalError
 from .types import Document
 
@@ -149,7 +150,9 @@ def inspect(root: Path, target: str, *, include_files: bool = True) -> Document:
 def scan(root: Path) -> Document:
     root = root.resolve()
     attempts = {}
-    for path in (root / "groups").glob("*/experiments/*/attempts/attempt-*.json"):
+    for path in c.run_record_paths(root, "attempt"):
+        if not path.name.startswith("attempt-"):
+            continue
         try:
             record = _json(path)
         except MedicalError:

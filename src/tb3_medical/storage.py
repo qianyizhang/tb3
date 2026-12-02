@@ -69,18 +69,22 @@ def encode(path: Pathish, value: Document) -> str:
     return json.dumps(value, indent=2, allow_nan=False) + "\n"
 
 
-def publish(path: Pathish, value: Document, *, replace: bool = False) -> None:
+def publish_bytes(path: Pathish, payload: bytes, *, replace: bool = False) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name("." + path.name + "." + uuid.uuid4().hex + ".tmp")
     try:
-        tmp.write_text(encode(path, value))
+        tmp.write_bytes(payload)
         if replace:
             os.replace(tmp, path)
         else:
             os.link(tmp, path)  # Atomic, exclusive publication; readers never see partial JSON.
     finally:
         tmp.unlink(missing_ok=True)
+
+
+def publish(path: Pathish, value: Document, *, replace: bool = False) -> None:
+    publish_bytes(path, encode(path, value).encode("utf-8"), replace=replace)
 
 
 def write_new(path: Pathish, value: Document) -> None:

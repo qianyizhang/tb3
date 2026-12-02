@@ -142,7 +142,7 @@ class HarborImportTests(unittest.TestCase):
                 self.assertEqual(evaluation, scenario["evaluation"])
                 persisted = (
                     self.root
-                    / "groups/g/experiments/study/evaluations"
+                    / ".local/run-records/study/evaluations"
                     / (evaluation["id"] + ".json")
                 )
                 self.assertEqual(

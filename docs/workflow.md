@@ -57,8 +57,8 @@ uv run med run my-study --agent nop --harbor /path/to/harbor
 ```
 
 Preview checks the selected task without launching. A launch snapshots its task,
-assigns a fresh attempt and records the condition. Runtime config, logs and payloads
-live under `.local/`; concise receipts live with the experiment. Each launch uses
+assigns a fresh attempt and records the condition. Run records go under
+`.local/run-records/` and appear in `med list` and `med show`. Each launch uses
 one attempt with no automatic retry. Harbor, Docker and provider routing are
 separately managed optional runtimes; maintenance and inspection never install them.
 Keep secrets out of authored records.
@@ -184,6 +184,13 @@ remain distinct from scorer failure.
 Collecting the unchanged latest result is a no-op. If the result changes and later
 returns to earlier bytes, collection appends that return as a new observation;
 the older observation remains intact.
+
+When an attempt belongs in the durable research history, run
+`med retain ATTEMPT [ATTEMPT ...]` with the chosen model and control attempts.
+This copies their freeze, attempt and evaluation records into their owning
+experiments for review before staging. Local copies and raw evidence keep their
+original paths. To retain additional observations collected later, repeat the
+same command.
 
 ### Harbor Hub job sharing
 

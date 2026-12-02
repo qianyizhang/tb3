@@ -173,8 +173,7 @@ def freeze(root: Pathish, experiment: str, case: str | None = None) -> Document:
         "source_path": validated.case["task_path"],
         "snapshot_path": str(snapshot.relative_to(root)),
     }
-    base = Path(root) / Path(validated.experiment["record_path"]).parent
-    storage.write_new(base / "freezes" / (key + ".json"), row)
+    storage.write_new(c.local_run_path(root, row), row)
     return row
 
 
@@ -323,7 +322,6 @@ def collect(root: Pathish, experiment: str, sources: Sequence[str]) -> list[Docu
     exp = c.lookup(root, experiment)
     if exp["kind"] != "experiment":
         raise MedicalError("Collect into an experiment")
-    base = root / Path(exp["record_path"]).parent
     results = []
     for source in sources:
         source_path = storage.inside(root, source)
@@ -347,18 +345,16 @@ def collect(root: Pathish, experiment: str, sources: Sequence[str]) -> list[Docu
         if identity in rows and rows[identity]["experiment_id"] != experiment:
             raise MedicalError("The attempt already belongs to another experiment")
         if identity not in rows:
-            storage.write_new(
-                base / "attempts" / (identity + ".json"),
-                {
-                    "schema_version": 2,
-                    "kind": "attempt",
-                    "id": identity,
-                    "group_id": exp["group_id"],
-                    "experiment_id": experiment,
-                    "source_result": imported.source_result,
-                    "diagnostic": True,
-                },
-            )
+            attempt = {
+                "schema_version": 2,
+                "kind": "attempt",
+                "id": identity,
+                "group_id": exp["group_id"],
+                "experiment_id": experiment,
+                "source_result": imported.source_result,
+                "diagnostic": True,
+            }
+            storage.write_new(c.local_run_path(root, attempt), attempt)
         verified = current_binding.verify(imported)
         state = resolve_observation_state(imported, current_binding.launcher_execution)
         proof = verified.proof if verified else ""
@@ -395,9 +391,48 @@ def collect(root: Pathish, experiment: str, sources: Sequence[str]) -> list[Docu
             verified=verified,
             collected_at=c.now(),
         )
-        storage.write_new(base / "evaluations" / (key + ".json"), row)
+        storage.write_new(c.local_run_path(root, row), row)
         results.append(row)
     return results
+
+
+def retain(root: Pathish, identities: Sequence[str]) -> Document:
+    """Copy selected run records to their experiment without moving local evidence."""
+    root = Path(root).resolve()
+    rows = c.projection(root)
+    selected = {}
+    for identity in identities:
+        attempt = rows.get(identity)
+        if not attempt or attempt["kind"] != "attempt":
+            raise MedicalError(f"Select a known attempt: {identity}")
+        if attempt["current"].get("execution_state") == "running":
+            raise MedicalError(f"Wait for the attempt to stop before retaining it: {identity}")
+        if frozen := attempt.get("freeze_id"):
+            selected[frozen] = rows[frozen]
+        selected[identity] = attempt
+        selected.update(
+            (row["id"], row)
+            for row in rows.values()
+            if row["kind"] == "evaluation" and row["attempt_id"] == identity
+        )
+
+    copies = {}
+    for row in selected.values():
+        source = storage.inside(root, row["record_path"])
+        if source.is_relative_to(root / c.LOCAL_RUN_RECORDS):
+            experiment = rows[row["experiment_id"]]
+            destination = Path(experiment["record_path"]).parent / c.run_record_filename(row)
+            copies[storage.inside(root, destination)] = source.read_bytes()
+    for target, payload in copies.items():
+        try:
+            storage.publish_bytes(target, payload)
+        except FileExistsError:
+            if target.read_bytes() != payload:
+                raise MedicalError(f"Conflicting retained record: {target}") from None
+    return {
+        "attempts": list(identities),
+        "records": [str(path.relative_to(root)) for path in copies],
+    }
 
 
 def check_controls(root: Pathish, digest: str, *, pending_review: Document | None = None) -> None:
@@ -522,7 +557,6 @@ def run(
     identity = c.uid("attempt")
     out = Path(root) / ".local/attempts" / identity
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
-    base = Path(root) / Path(validated.experiment["record_path"]).parent
     attempt = {
         "schema_version": 2,
         "kind": "attempt",
@@ -541,7 +575,7 @@ def run(
         "observed_at": c.now(),
         "execution_path": str((out / "execution.json").relative_to(root)),
     }
-    storage.write_new(base / "attempts" / (identity + ".json"), attempt)
+    storage.write_new(c.local_run_path(root, attempt), attempt)
     config_agent: Document = {"name": agent, "env": agent_env, "kwargs": {}}
     if model:
         config_agent["model_name"] = model
@@ -590,23 +624,21 @@ def run(
         receipt["frozen_payload_unchanged"] = task_files(snapshot) == frozen["files"]
         storage.atomic_write(out / "execution.json", receipt)
         key = c.uid("execution")
-        storage.write_new(
-            base / "evaluations" / (key + ".json"),
-            {
-                "schema_version": 2,
-                "kind": "evaluation",
-                "evaluation_kind": "execution",
-                "id": key,
-                "attempt_id": identity,
-                "experiment_id": experiment,
-                "group_id": validated.experiment["group_id"],
-                "execution_state": receipt["execution_state"],
-                "outcome": "no_verdict",
-                "collected_at": receipt["finished_at"],
-                "partial": True,
-                "evidence": [c.evidence(root, attempt["execution_path"])],
-            },
-        )
+        evaluation = {
+            "schema_version": 2,
+            "kind": "evaluation",
+            "evaluation_kind": "execution",
+            "id": key,
+            "attempt_id": identity,
+            "experiment_id": experiment,
+            "group_id": validated.experiment["group_id"],
+            "execution_state": receipt["execution_state"],
+            "outcome": "no_verdict",
+            "collected_at": receipt["finished_at"],
+            "partial": True,
+            "evidence": [c.evidence(root, attempt["execution_path"])],
+        }
+        storage.write_new(c.local_run_path(root, evaluation), evaluation)
     sources = [str(p.relative_to(root)) for p in sorted((out / "job").glob("*/result.json"))]
     receipt["collected"] = [r["id"] for r in collect(root, experiment, sources)]
     return receipt
@@ -735,10 +767,8 @@ def replay_package(
             "package_manifest_sha256": storage.sha(Path(package_root) / "manifest.json"),
             "scope": result["scope"] + "; same attempt, no new model execution or qualification.",
         }
-        target = (
-            Path(root) / Path(experiment["record_path"]).parent / "evaluations" / (key + ".json")
-        )
-        if not target.exists():
-            storage.write_new(target, row)
+        if key not in records:
+            storage.write_new(c.local_run_path(root, row), row)
+            records[key] = row
         item["id"] = key
     return result

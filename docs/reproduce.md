@@ -44,8 +44,8 @@ uv run med verify-package /path/to/NEW-bundle
 
 `prepare` previews unless `--execute` is supplied. `replay` rescores a saved answer
 and appends an observation for the same attempt. `evaluate` scores an explicit new
-answer; use `med collect` to retain an actual trial. `view` supports only the
-inspection declared by that experiment.
+answer. Use `med collect` to record an actual trial in the local workbench.
+`view` supports only the inspection declared by that experiment.
 
 Flagged experiments require `--include-flagged` for a labeled research handoff.
 That does not resolve the review. Complete bundles include large prepared inputs;

@@ -59,8 +59,11 @@ write research decisions back from the browser.
 | Issue and review | A problem affecting named evidence and a scoped assessment of what conclusions remain supported. |
 | Finding and export | A claim or package with explicit links to the experiments it depends on. |
 
-[core.py](../src/tb3_medical/core.py) discovers records through `RECORD_GLOBS`,
-validates their declared kind and required fields, and rejects duplicate IDs.
+[core.py](../src/tb3_medical/core.py) discovers local and retained records
+through `RECORD_GLOBS` and validates their kinds and required fields. A
+byte-identical retained copy and its local original resolve to one record.
+Other duplicate IDs are rejected. Local run records are visible when their
+owning experiment is present in the checkout.
 `projection()` combines stored decisions, evaluations and reviews into `current`
 state for the CLI and presentation. [vocabulary.json](../src/tb3_medical/vocabulary.json)
 defines shared status axes; the [status guide](status-vocabulary.md) explains them.

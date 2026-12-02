@@ -190,6 +190,66 @@ class MedicalTests(unittest.TestCase):
     def run_fake(self, agent="oracle", **kwargs):
         return w.run(self.root, "study", agent, "fake-harbor", **kwargs)
 
+    def test_local_records_reappear_when_their_experiment_returns(self):
+        row = {
+            "schema_version": 2,
+            "kind": "attempt",
+            "id": "attempt-local",
+            "group_id": "g",
+            "experiment_id": "study",
+        }
+        local = c.local_run_path(self.root, row)
+        storage.write_new(local, row)
+        original = local.read_bytes()
+        self.assertIn(row["id"], c.load(self.root))
+
+        experiment = self.root / "groups/g/experiments/study/experiment.toml"
+        saved = experiment.rename(self.root / "study.toml")
+        self.assertNotIn(row["id"], c.load(self.root))
+        c.validate(self.root)
+        self.assertEqual(local.read_bytes(), original)
+        saved.rename(experiment)
+        self.assertIn(row["id"], c.load(self.root))
+
+    def test_run_records_stay_local_until_explicitly_retained(self):
+        with (
+            patch.object(w, "harbor_checksum", return_value="a" * 64),
+            patch.object(w.subprocess, "run", side_effect=fake_harbor),
+        ):
+            receipt = self.run_fake()
+        attempt_id = receipt["attempt_id"]
+        run_records = {
+            identity: Path(row["record_path"])
+            for identity, row in c.load(self.root).items()
+            if row["kind"] in {"attempt", "evaluation", "freeze"}
+        }
+        local = Path(".local/run-records/study")
+        study = Path("groups/g/experiments/study")
+        self.assertEqual(len(run_records), 4)
+        self.assertTrue(all(path.is_relative_to(local) for path in run_records.values()))
+        self.assertFalse((self.root / study / "attempts").exists())
+        self.assertEqual(c.projection(self.root)[attempt_id]["current"]["outcome"], "pass")
+
+        retained = w.retain(self.root, [attempt_id])
+        self.assertEqual(
+            set(retained["records"]),
+            {str(study / path.relative_to(local)) for path in run_records.values()},
+        )
+        self.assertEqual(w.retain(self.root, [attempt_id])["records"], [])
+        for identity, path in run_records.items():
+            target = self.root / c.lookup(self.root, identity)["record_path"]
+            self.assertEqual(target.read_bytes(), (self.root / path).read_bytes())
+
+        attempt_path = self.root / c.lookup(self.root, attempt_id)["record_path"]
+        saved = attempt_path.read_bytes()
+        attempt_path.write_bytes(saved + b"\n")
+        with self.assertRaisesRegex(MedicalError, "Duplicate record ID"):
+            c.load(self.root)
+        attempt_path.write_bytes(saved)
+        (self.root / local).rename(self.root / "saved-local-records")
+        self.assertEqual(c.projection(self.root)[attempt_id]["current"]["outcome"], "pass")
+        c.validate(self.root)
+
     def test_diagnostic_then_controls_then_explicit_qualification(self):
         with (
             patch.object(w, "harbor_checksum", return_value="a" * 64),
@@ -315,7 +375,7 @@ class MedicalTests(unittest.TestCase):
         storage.write_new(self.root / source, partial)
         with patch.object(c, "now", return_value="2026-09-24T00:00:00Z"):
             first = w.collect(self.root, "study", [source])[0]
-        path = self.root / "groups/g/experiments/study/evaluations" / (first["id"] + ".json")
+        path = self.root / ".local/run-records/study/evaluations" / (first["id"] + ".json")
         original = path.read_bytes()
         storage.atomic_write(self.root / source, {**partial, "finished_at": "2026-09-24T00:00:01Z"})
         with patch.object(c, "now", return_value="2026-09-24T00:00:02Z"):

@@ -165,7 +165,8 @@ class MethodTests(unittest.TestCase):
         self.assertTrue(result["all_match"])
         self.assertEqual(len(result["cases"]), 2)
         self.assertEqual(original.read_bytes(), before)
-        self.assertEqual(len(list((self.base / "evaluations").glob("replay-*.json"))), 2)
+        local_evaluations = self.root / ".local/run-records/study/evaluations"
+        self.assertEqual(len(list(local_evaluations.glob("replay-*.json"))), 2)
         status, result, error = self.invoke(
             "evaluate",
             "study",

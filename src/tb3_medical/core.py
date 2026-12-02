@@ -41,6 +41,15 @@ ANALYSIS_KINDS = {
     "synthesis",
 }
 VOCABULARY = json.loads(files("tb3_medical").joinpath("vocabulary.json").read_text())
+LOCAL_RUN_RECORDS = Path(".local/run-records")
+RUN_RECORD_DIRS = {"attempt": "attempts", "evaluation": "evaluations", "freeze": "freezes"}
+RUN_RECORD_GLOBS = {
+    kind: (
+        f"groups/*/experiments/*/{folder}/*.json",
+        f"{LOCAL_RUN_RECORDS}/*/{folder}/*.json",
+    )
+    for kind, folder in RUN_RECORD_DIRS.items()
+}
 RECORD_GLOBS = (
     "groups/*/group.json",
     "groups/*/ideas/*.md",
@@ -48,14 +57,13 @@ RECORD_GLOBS = (
     "groups/*/findings/*.json",
     "groups/*/reviews/*.json",
     "groups/*/experiments/*/experiment.toml",
-    "groups/*/experiments/*/attempts/*.json",
-    "groups/*/experiments/*/evaluations/*.json",
-    "groups/*/experiments/*/freezes/*.json",
+    *(retained for retained, _ in RUN_RECORD_GLOBS.values()),
     "groups/*/experiments/*/plans/*.json",
     "groups/*/experiments/*/reviews/*.json",
     "datasets/*.json",
     "discussions/records/*.json",
     "exports/records/*.json",
+    *(local for _, local in RUN_RECORD_GLOBS.values()),
 )
 REQUIRED = {
     "group": ("title",),
@@ -129,6 +137,22 @@ def validate_record(row: Document, path: Pathish) -> None:
         raise errors.MedicalError(f"{key}: unknown analysis_kind: {row['analysis_kind']}")
 
 
+def local_run_path(root: Pathish, row: Document) -> Path:
+    return storage.inside(
+        root,
+        LOCAL_RUN_RECORDS / identifier(row["experiment_id"]) / run_record_filename(row),
+    )
+
+
+def run_record_filename(row: Document) -> Path:
+    return Path(RUN_RECORD_DIRS[row["kind"]]) / (identifier(row["id"]) + ".json")
+
+
+def run_record_paths(root: Pathish, kind: str) -> Iterator[Path]:
+    for pattern in RUN_RECORD_GLOBS[kind]:
+        yield from sorted(Path(root).glob(pattern))
+
+
 def record_paths(root: Pathish) -> Iterator[tuple[Path, Document]]:
     for pattern in RECORD_GLOBS:
         for path in sorted(Path(root).glob(pattern)):
@@ -138,11 +162,27 @@ def record_paths(root: Pathish) -> Iterator[tuple[Path, Document]]:
 
 
 def load(root: Pathish) -> Records:
-    rows = {}
+    rows: Records = {}
     for path, row in record_paths(root):
+        relative = path.relative_to(root)
+        experiment = None
+        if relative.is_relative_to(LOCAL_RUN_RECORDS):
+            if row["kind"] not in RUN_RECORD_DIRS or path.resolve() != local_run_path(root, row):
+                raise errors.MedicalError(f"Invalid local run record path: {relative}")
+            experiment = rows.get(row["experiment_id"])
+            if experiment is None:
+                continue  # The experiment can be absent after switching branches.
         if row["id"] in rows:
+            previous = Path(rows[row["id"]]["record_path"])
+            if (
+                experiment
+                and experiment["kind"] == "experiment"
+                and previous == Path(experiment["record_path"]).parent / run_record_filename(row)
+                and storage.inside(root, previous).read_bytes() == path.read_bytes()
+            ):
+                continue  # Retention copies the original receipt without invalidating its path.
             raise errors.MedicalError(f"Duplicate record ID: {row['id']}")
-        rows[row["id"]] = {**row, "record_path": str(path.relative_to(root))}
+        rows[row["id"]] = {**row, "record_path": str(relative)}
     return rows
 
 

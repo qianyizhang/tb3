@@ -8,9 +8,10 @@ from __future__ import annotations
 
 import argparse
 import json
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
+from .. import core as c
 from .. import storage
 from ..errors import MedicalError
 from ..explainer_queue import LEDGER, SCOPE, _index, _load
@@ -70,14 +71,13 @@ def _story(root: Path, story_id: object) -> Document:
     )
 
 
-def _attempt(root: Path, path: Path) -> Document:
-    record = storage.read_object(path)
-    result = artifact(root, record.get("source_result"))
+def _attempt(root: Path, record: Document, observation: Document) -> Document:
+    result = artifact(root, observation.get("source_result") or record.get("source_result"))
     raw = _read_present(root, result)
     config = raw.get("config", {})
     agent = config.get("agent", {}) if isinstance(config, dict) else {}
-    name = agent.get("name") if isinstance(agent, dict) else None
-    model = agent.get("model_name") if isinstance(agent, dict) else None
+    name = agent.get("name", record.get("agent")) if isinstance(agent, dict) else None
+    model = agent.get("model_name", record.get("model")) if isinstance(agent, dict) else None
     task = config.get("task", {}) if isinstance(config, dict) else {}
     task_path = task.get("path") if isinstance(task, dict) else None
     task_artifact = artifact(root, task_path)
@@ -107,7 +107,7 @@ def _attempt(root: Path, path: Path) -> Document:
     trace_present = model_attempt and any(row["status"] == "present" for row in trajectories)
     return {
         "attempt_id": record.get("id"),
-        "record": artifact(root, path.relative_to(root).as_posix()),
+        "record": artifact(root, record["record_path"]),
         "source_result": result,
         "agent_name": name,
         "model_name": model,
@@ -137,13 +137,12 @@ def build_inventory(root: Pathish) -> Document:
     scope, _, scope_rows, ledger_rows = _load(root)
     ledger = _index(ledger_rows, "ledger", "entry_id")
     groups = _index(scope["groups"], "scope group", "group_id")
-    experiments: dict[str, tuple[Path, Document]] = {}
-    for path in sorted(root.glob("groups/*/experiments/*/experiment.toml")):
-        record = storage.read_object(path)
-        identity = record["id"]
-        if identity in experiments:
-            raise MedicalError(f"Duplicate experiment: {identity}")
-        experiments[identity] = (path, record)
+    records = c.load(root)
+    observations = c.execution_observations(records)
+    attempts_by_experiment: dict[str, list[Document]] = defaultdict(list)
+    for attempt in records.values():
+        if attempt["kind"] == "attempt":
+            attempts_by_experiment[attempt["experiment_id"]].append(attempt)
     catalogs: dict[str, Document] = {}
     rows: list[Document] = []
     for selected in scope_rows:
@@ -175,8 +174,8 @@ def build_inventory(root: Pathish) -> Document:
         studies: list[Document] = []
         for link in entry.get("experiments", []):
             experiment_id = link["id"]
-            found = experiments.get(experiment_id)
-            if found is None:
+            record = records.get(experiment_id)
+            if record is None or record["kind"] != "experiment":
                 studies.append(
                     {
                         "experiment_id": experiment_id,
@@ -186,16 +185,14 @@ def build_inventory(root: Pathish) -> Document:
                     }
                 )
                 continue
-            path, record = found
+            path = Path(record["record_path"])
             studies.append(
                 {
                     "experiment_id": experiment_id,
                     "scope": link.get("scope"),
                     "status": "present",
-                    "record": artifact(root, path.relative_to(root).as_posix()),
-                    "protocol": artifact(
-                        root, (path.parent / record["protocol"]).relative_to(root).as_posix()
-                    )
+                    "record": artifact(root, path.as_posix()),
+                    "protocol": artifact(root, (path.parent / record["protocol"]).as_posix())
                     if record.get("protocol")
                     else artifact(root, None),
                     "evidence": [
@@ -203,8 +200,8 @@ def build_inventory(root: Pathish) -> Document:
                         for item in record.get("evidence", [])
                     ],
                     "attempts": [
-                        _attempt(root, attempt)
-                        for attempt in sorted((path.parent / "attempts").glob("*.json"))
+                        _attempt(root, attempt, observations.get(attempt["id"], {}))
+                        for attempt in attempts_by_experiment[experiment_id]
                     ],
                 }
             )

@@ -65,6 +65,7 @@ the layout used for new work.
 | A reusable authoring/explanation skill | `skills/<name>/`; packaged solver skills live in `src/tb3_medical/skills/`. Follow [skill lifecycle](skill-lifecycle.md); installed copies are mirrors. |
 | A TB3-only operations skill | `.codex/skills/<name>/` for project discovery. Follow the [skill lifecycle](skill-lifecycle.md). |
 | Research inputs, raw answers or exact review witnesses | The experiment/export's declared local location; retain source roles, hashes, licenses and recovery links with its records. |
+| New attempt, freeze or evaluation records | `.local/run-records/<experiment-id>/`. Use [`med retain`](workflow.md#collect-and-inspect) to copy selected records into the owning experiment. |
 | Rebuildable frontend assets | `.local/frontend/`, owned by the frontend builder; keep development previews in their declared location. |
 | Routine maintenance logs, generated test sites and QA captures | `.artifacts/<outcome>/`; keep `site/` and `qa/` separate. Apply the [lifecycle and retention rules](governance.md#lifecycles). |
 | Runtime environments or credentials | Their existing runtime-owned locations; keep them outside tracked sources and maintenance bundles. |
