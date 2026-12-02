@@ -271,3 +271,108 @@ class RunsTests(unittest.TestCase):
         (self.root / second).symlink_to(self.root / first)
         self.assertEqual([row["path"] for row in self.data("trace", identity)["files"]], [first])
         self.assertIn("not a listed choice", self.invoke("trace", identity, "--file", second)[2])
+
+    def test_stats_keeps_scores_inside_comparable_executions(self):
+        for name, study, case, digest, model, effort, reward, state in (
+            ("first", "pilot", "default", "a", "m", "high", 0.75, "completed"),
+            ("error", "pilot", "default", "a", "m", "high", 0, "error"),
+            ("valid-zero", "pilot", "default", "a", "m", "high", 0, "completed"),
+            ("new-case", "pilot", "other-case", "a", "m", "high", 1, "completed"),
+            ("new-digest", "pilot", "default", "b", "m", "high", 1, "completed"),
+            ("new-effort", "pilot", "default", "a", "m", "medium", 1, "completed"),
+            ("new-model", "pilot", "default", "a", "n", "high", 1, "completed"),
+            ("unrelated", "other", "default", "a", "m", "high", 1, "completed"),
+        ):
+            self.attempt(
+                f"attempt-{name}",
+                study,
+                agent="codex",
+                case=case,
+                model=model,
+                reasoning_effort=effort,
+            )
+            self.observation(
+                f"eval-{name}",
+                f"attempt-{name}",
+                study,
+                task_id="abdomen-f01",
+                reward=reward,
+                execution_state=state,
+                task_digest=digest * 64,
+                timing={"total": 10},
+                usage={"n_input_tokens": 100, "n_cache_tokens": 90, "n_output_tokens": 10},
+            )
+        self.attempt("attempt-control", agent="nop", case="default")
+        self.observation("eval-control", "attempt-control", task_id="abdomen-f01", reward=0)
+        top = self.data("stats")
+        self.assertEqual(top["attempts"], 8)
+        self.assertEqual(top["tokens"]["complete_usage"], 8)
+        self.assertEqual(top["tokens"]["input_plus_output"]["mean"], 110)
+        self.assertEqual(top["timing_seconds"]["total"]["reported"], 8)
+        self.assertEqual(top["execution_errors"], 1)
+        self.assertNotIn("reward", top)
+        self.assertEqual(top["groups"], [])
+        self.assertEqual([r["task_id"] for r in top["task_rankings"]], ["organ-task", "other"])
+        drill = self.data("stats", "--task", "abdomen-f01", "--all")
+        self.assertEqual(drill["by_purpose"], {"control": 1, "research": 8})
+        self.assertEqual(len(drill["groups"]), 7)
+        peer_group = next(group for group in drill["groups"] if group["attempts"] == 3)
+        self.assertEqual(peer_group["execution_errors"], 1)
+        self.assertEqual(peer_group["reward"]["reported"], 2)
+        self.assertEqual(peer_group["reward"]["excluded"], 1)
+        self.assertEqual(peer_group["reward"]["mean"], 0.375)
+        self.assertIn("attempt-first", self.invoke("stats", "--experiment", "pilot")[1])
+        self.assertIn("Median tokens", self.invoke("stats")[1])
+
+    def test_opt_in_cost_checks_selected_result_bytes_and_keeps_zero(self):
+        paths = {}
+        for name, cost, status in (
+            ("zero", 0, "reported"),
+            ("paid", 0.125, "reported"),
+            ("changed", 1, "changed"),
+            ("missing", 1, "missing"),
+            ("unverified", 1, "unverified"),
+            ("unreported", None, "unreported"),
+        ):
+            source = f"runs/{name}/trial/result.json"
+            self.write(source, agent_result={} if cost is None else {"cost_usd": cost})
+            digest = storage.sha(self.root / source)
+            if status == "missing":
+                (self.root / source).unlink()
+            if status == "changed":
+                self.write(source, agent_result={"cost_usd": 100})
+            self.attempt(f"attempt-{name}", agent="codex")
+            self.observation(
+                f"eval-{name}",
+                f"attempt-{name}",
+                source_result=source,
+                source_sha256=digest if status != "unverified" else None,
+            )
+            paths[name] = self.root / source
+        self.attempt("attempt-unmatched", "other", agent="codex")
+        self.observation(
+            "eval-unmatched",
+            "attempt-unmatched",
+            "other",
+            source_result="runs/other/trial/result.json",
+            source_sha256="a" * 64,
+        )
+        with patch.object(harbor, "reported_cost", wraps=harbor.reported_cost) as reader:
+            self.assertNotIn("cost_usd", self.data("stats", "--experiment", "pilot"))
+            reader.assert_not_called()
+            report = self.data("stats", "--experiment", "pilot", "--with-cost")
+            self.assertEqual(
+                {call.args[0] for call in reader.call_args_list},
+                {paths[name] for name in ("zero", "paid", "changed", "unreported")},
+            )
+        cost = report["cost_usd"]
+        self.assertEqual(cost["reported"], 2)
+        self.assertEqual(cost["missing"], 4)
+        self.assertEqual(cost["sum"], 0.125)
+        self.assertEqual(
+            cost["by_status"],
+            {"changed": 1, "missing": 1, "reported": 2, "unreported": 1, "unverified": 1},
+        )
+        members = {run["attempt_id"]: run for group in report["groups"] for run in group["runs"]}
+        self.assertEqual(members["attempt-zero"]["cost_usd"], 0)
+        self.assertIsNone(members["attempt-changed"]["cost_usd"])

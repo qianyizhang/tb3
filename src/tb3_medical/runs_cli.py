@@ -9,7 +9,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from . import core, runs, storage
+from . import core, run_stats, runs, storage
 from .types import Document
 
 
@@ -41,6 +41,13 @@ def add_parser(subcommands: argparse._SubParsersAction[Any]) -> None:
     )
     listing.add_argument("--limit", type=_limit)
     _filters(listing)
+    stats = sub.add_parser("stats", help="Rank tasks and summarize comparable indexed attempts")
+    stats.add_argument(
+        "--with-cost",
+        action="store_true",
+        help="Read verified Harbor-reported costs for matched attempts",
+    )
+    _filters(stats)
     show = sub.add_parser("show", help="Read one indexed attempt and its observation history")
     show.add_argument("attempt")
     trace = sub.add_parser("trace", help="Locate available traces for an indexed attempt")
@@ -49,7 +56,7 @@ def add_parser(subcommands: argparse._SubParsersAction[Any]) -> None:
     trace.add_argument(
         "--file", help="Print this exact workspace-relative trace path from the listing"
     )
-    for command in (listing, show, trace):
+    for command in (listing, show, trace, stats):
         command.add_argument("--json", action="store_true", help="Emit structured JSON")
 
 
@@ -212,6 +219,92 @@ def _trace(root: Path, run: runs.RunSummary, args: argparse.Namespace) -> None:
             print(f"  {file.kind:<12} {file.path}")
 
 
+def _metric(metric: Document) -> str:
+    return f"{_display(metric['median'])} ({metric['reported']}/{metric['attempts']})"
+
+
+def _counts(counts: dict[str, int]) -> str:
+    return ", ".join(f"{name} {count}" for name, count in counts.items()) or "none"
+
+
+def _stats_metrics(row: Document) -> None:
+    print(f"  Attempts  {row['attempts']}  ({_counts(row['by_purpose'])})")
+    print(f"  States  {_counts(row['execution_states'])}")
+    print(
+        f"  Outcomes  {_counts(row['outcomes'])}  |  verdicts {row['verdicts']}/{row['attempts']}"
+    )
+    print(f"  Execution errors  {row['execution_errors']}")
+    print(f"  Median total seconds  {_metric(row['timing_seconds']['total'])}")
+    tokens = row["tokens"]
+    print(
+        f"  Median tokens  input {_metric(tokens['input'])}  "
+        f"cached input {_metric(tokens['cached_input'])}  output {_metric(tokens['output'])}"
+    )
+    if "cost_usd" in row:
+        costs = row["cost_usd"]
+        print(
+            f"  Harbor-reported USD  {_display(costs['sum'])}  ({costs['reported']}/{costs['attempts']})"
+        )
+
+
+def _stats(report: Document) -> None:
+    _stats_metrics(report)
+    print("Tasks ranked by model research attempts")
+    _table(
+        ("TASK", "IDENTITY", "MODEL", "ALL MATCHED", "PURPOSES", "MEDIAN SECONDS", "MEDIAN TOKENS"),
+        [
+            (
+                row["task_id"],
+                row["identity_kind"],
+                row["model_attempts"],
+                row["attempts"],
+                _counts(row["by_purpose"]),
+                _metric(row["timing_seconds"]["total"]),
+                _metric(row["tokens"]["input_plus_output"]),
+            )
+            for row in report["task_rankings"]
+        ],
+    )
+    for group in report["groups"]:
+        print()
+        dimensions = (
+            "experiment_id",
+            "case",
+            "condition",
+            "harbor_task_id",
+            "purpose",
+            "agent",
+            "model",
+            "reasoning_effort",
+            "task_digest",
+            "harbor_task_checksum",
+        )
+        print(
+            "  ".join(
+                f"{name}={_display(group[name])}" for name in dimensions if group[name] is not None
+            )
+        )
+        _stats_metrics(group)
+        reward = group["reward"]
+        print(
+            f"  Scored rewards  {reward['reported']}/{reward['eligible']} eligible  "
+            f"({reward['excluded']} excluded)  mean {_display(reward['mean'])}  median {_display(reward['median'])}"
+        )
+        _table(
+            ("ATTEMPT", "EVALUATION", "STATE", "OUTCOME", "REWARD"),
+            [
+                (
+                    row["attempt_id"],
+                    row["evaluation_id"],
+                    row["execution_state"],
+                    row["outcome"],
+                    row["reward"],
+                )
+                for row in group["runs"]
+            ],
+        )
+
+
 def _json(result: Document) -> None:
     print(json.dumps(result, indent=2, allow_nan=False))
 
@@ -227,6 +320,17 @@ def dispatch(root: Path, args: argparse.Namespace) -> None:
             _list_rows(displayed, args.sort)
         else:
             print(f"No attempts to display ({len(rows)} matched)")
+    elif args.runs_command == "stats":
+        report = run_stats.report(
+            index,
+            index.select(_selection(args)),
+            drill_down=bool(args.task or args.experiment),
+            with_cost=args.with_cost,
+        )
+        if args.json:
+            _json(report)
+        else:
+            _stats(report)
     elif args.runs_command == "show":
         detail = index.detail(args.attempt)
         if args.json:

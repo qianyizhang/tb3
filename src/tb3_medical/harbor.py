@@ -183,6 +183,18 @@ def read_json(path: Path) -> object:
         raise HarborError(f"cannot read JSON: {path.name} ({type(exc).__name__})") from exc
 
 
+def reported_cost(path: Path, digest: str) -> tuple[str, float | None]:
+    """Read the cost field from the same result bytes validated by the digest."""
+    payload = path.read_bytes()
+    if hashlib.sha256(payload).hexdigest() != digest:
+        return "changed", None
+    result = obj(json.loads(payload))
+    cost = number(obj(result.get("agent_result")).get("cost_usd"))
+    if cost is None or cost < 0:
+        return "unreported", None
+    return "reported", cost
+
+
 def obj(value: object) -> Document:
     return value if isinstance(value, dict) else {}
 
