@@ -1,6 +1,6 @@
 # Feedback ledger: author-task-story
 
-- Current skill version: `1.0.1`
+- Current skill version: `1.0.3`
 - Canonical source: `skills/author-task-story/`
 
 ## Active lessons

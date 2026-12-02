@@ -23,6 +23,7 @@ tb3/
 ├── src/tb3_medical/            Shared Python services and CLI
 ├── presentation/              Shared browser assets and external task briefs
 ├── skills/                    Repository-owned authoring/explanation skills
+├── .codex/skills/             Codex skills discovered only in this checkout
 ├── scripts/                   Browser/media harnesses and explicit utilities
 ├── tests/                     Python regressions and JavaScript/browser checks
 ├── configs/                   Artifact/link policy and runtime lock records
@@ -62,6 +63,7 @@ the layout used for new work.
 | A repository-wide design discussion | `discussions/` as local scratch by default. A durable record in `discussions/records/` needs a stable ID, source-task link, reopening conditions and an exact ignore exception. |
 | An export recipe or lineage record | `exports/recipes/` or `exports/records/`; generated packages go to fresh, explicitly owned destinations. |
 | A reusable authoring/explanation skill | `skills/<name>/`; packaged solver skills live in `src/tb3_medical/skills/`. Follow [skill lifecycle](skill-lifecycle.md); installed copies are mirrors. |
+| A TB3-only operations skill | `.codex/skills/<name>/` for project discovery. Follow the [skill lifecycle](skill-lifecycle.md). |
 | Research inputs, raw answers or exact review witnesses | The experiment/export's declared local location; retain source roles, hashes, licenses and recovery links with its records. |
 | Rebuildable frontend assets | `.local/frontend/`, owned by the frontend builder; keep development previews in their declared location. |
 | Routine maintenance logs, generated test sites and QA captures | `.artifacts/<outcome>/`; keep `site/` and `qa/` separate. Apply the [lifecycle and retention rules](governance.md#lifecycles). |

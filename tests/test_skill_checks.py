@@ -42,6 +42,17 @@ class SkillChecksTests(unittest.TestCase):
             file.write("[Workspace contract](../../docs/guide.md)\n")
         self.assertTrue(any("escapes" in issue for issue in check_skill(self.skill).issues))
 
+    def test_project_skill_is_checked_without_a_user_installation(self):
+        project_skill = self.root / ".codex/skills/example"
+        project_skill.parent.mkdir(parents=True)
+        shutil.move(self.skill, project_skill)
+        result = check(self.root, installed_root=self.root / "installed", names=["example"])
+        self.assertEqual(len(result), 1)
+        self.assertFalse(result[0].issues)
+        (project_skill / "references/feedback-ledger.md").unlink()
+        result = check(self.root, installed_root=self.root / "installed", names=["example"])
+        self.assertIn("Missing canonical feedback ledger", result[0].issues)
+
     def test_missing_anchor_unclosed_fence_and_unknown_selection_fail(self):
         (self.skill / "references/feedback-ledger.md").write_text("## Renamed\n\n```\n")
         issues = check_skill(self.skill).issues

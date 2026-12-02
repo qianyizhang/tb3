@@ -1,12 +1,14 @@
 # Skill lifecycle
 
 Repository-owned skills use semantic versions in `metadata.version` and keep a
-local `references/feedback-ledger.md`. The repository copy is canonical; copies
-under `~/.codex/skills` are installation mirrors, not independent histories.
+local `references/feedback-ledger.md`. TB3 operations skills in `.codex/skills/`
+are discovered directly in this checkout. Authoring skills in `skills/` and
+packaged solver skills may have installation mirrors under `~/.codex/skills`.
+The repository copy owns the instructions and feedback.
 
-`make skills-check` validates canonical metadata and portable resources. Workspace
-contracts resolve from `workbench.toml`; links outside an installed skill break.
-Compare full installed trees without changing them:
+`make skills-check` validates all canonical skills. Workspace contracts resolve
+from `workbench.toml`; keep relative resource links inside the skill. Compare
+mirrored skills without changing them:
 
 ```sh
 .venv/bin/python -m tb3_medical.skill_checks --installed-root ~/.codex/skills
@@ -19,13 +21,19 @@ independent feedback before mirroring. CI needs only canonical sources.
 The authoring workflow has separate owners: `design-medical-study` prepares a
 question and protocol; `author-task-brief` explains the task;
 `explain-medical-evidence` interprets retained results; `author-task-story` creates
-canonical interactive explanations; `video-explainer` exports established sources;
-`govern-artifacts` manages bounded retention, deduplication, verified recovery and
-authorized retirement.
+canonical interactive explanations. [Babysit](../.codex/skills/babysit/SKILL.md)
+handles authorized pickup, monitoring and resumption of an existing TB3 job.
 
-Evidence and video skills have maintenance review cases. Packaging checks or case
-definitions do not prove agent behavior; new evaluations need their own execution
-scope and receipts.
+The evidence skill has maintenance review cases. Packaging checks and case
+definitions alone establish packaging and documented expectations. New agent
+evaluations need their own execution scope and receipts.
+
+The retired `complete-explainers`, `govern-artifacts` and `video-explainer` skill
+trees and their feedback ledgers are recoverable from Git at `6286327f`. Use the
+[explainer workflow](../presentation/EXPLAINER-WORKFLOW.md),
+[artifact retention guide](artifact-retention.md), or
+[video guide](../presentation/tours/TOOL.md#video-from-an-established-explanation)
+for current operations.
 
 Version changes describe instruction behavior:
 
@@ -74,8 +82,8 @@ Resolve `GLOSSARY.md` to the relevant group contracts and domain terminology;
 resolve ADRs to consequential decisions in the owning group or architecture docs.
 `CODING_STANDARDS.md` maps to [coding style](coding-style.md),
 [CONTRIBUTING.md](../CONTRIBUTING.md) and the existing checks. `next-slice` reads
-the relevant group's goals and findings. `show-me` may explain engineering;
-medical interpretation uses the evidence skill and its pinned sources.
+the relevant group's goals and findings. Use `show-me` for visual explanation and
+the evidence skill for medical interpretation from pinned sources.
 Accepted decisions and launch authorizations retain their original scope.
 
 For completed slices, `finish-work` uses [governance](governance.md), the owning

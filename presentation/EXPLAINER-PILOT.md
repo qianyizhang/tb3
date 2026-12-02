@@ -20,8 +20,8 @@ read the current [workflow](EXPLAINER-WORKFLOW.md) for selection and acceptance.
   It is a generated view, not a separate authority.
 - [Workflow commands](EXPLAINER-WORKFLOW.md) cover queue selection, pinned task
   packets, idempotent deferral, export review collection, browser witnesses and
-  attributed sign-off. The repository skill is
-  [complete-explainers](../skills/complete-explainers/SKILL.md).
+  attributed sign-off. The pilot used the now-retired `complete-explainers`
+  skill. Its versioned instructions are [recoverable from Git](../docs/skill-lifecycle.md).
 
 ## Exercised pilots
 

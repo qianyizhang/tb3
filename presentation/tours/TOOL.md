@@ -114,3 +114,23 @@ supported; legacy `--only` remains a tour selector. See [the explainer contract]
 `med story build ID --output FRESH-DIR` assembles the standalone HTML and plan
 without launching a browser or encoder. The exporter invokes that operation using
 `TB3_PYTHON` when set, otherwise the existing uv environment.
+
+## Video from an established explanation
+
+For a bound story, use its canonical manuscript and timing. Export one story as
+above, or use [a selected batch](../EXPLAINERS.md#review-a-selected-batch). Make
+wording or timing changes in the manuscript so that the Explorer and video agree.
+
+For a standalone video based on a brief or finding, keep a small local
+`STORYBOARD.md`. Name the audience, main point and intended length. For each
+scene, record its duration, visual and evidence role, exact caption or narration,
+and a locator for the claim and source asset. Carry over denominators, comparison
+limits and reference visibility. Mark illustrative or unavailable material at
+the scene where it matters. Use the storyboard alone for plan requests.
+
+Export to a fresh local directory. Inspect the opening, decisive result or
+reference reveal, and ending at delivery size. Watch the encoded video at normal
+speed, verify decode and seeking, and check caption or audio timing when present.
+Recheck scenes affected by repairs. Deliver the video with its story or storyboard
+and representative frames. Keep source imagery and generated media local unless
+the requested delivery authorizes sharing.

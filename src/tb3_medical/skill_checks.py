@@ -106,9 +106,10 @@ def check_skill(folder: Path, installed_root: Path | None = None) -> SkillCheck:
 def check(
     root: Path, *, installed_root: Path | None = None, names: Sequence[str] = ()
 ) -> tuple[SkillCheck, ...]:
+    project_skills = root / ".codex/skills"
     folders = sorted(
         path.parent
-        for base in (root / "skills", root / "src/tb3_medical/skills")
+        for base in (project_skills, root / "skills", root / "src/tb3_medical/skills")
         for path in base.glob("*/SKILL.md")
     )
     available = {folder.name for folder in folders}
@@ -117,7 +118,7 @@ def check(
     if not folders or set(names) - available:
         raise ValueError("No canonical skills or unknown selected skill")
     return tuple(
-        check_skill(folder, installed_root)
+        check_skill(folder, None if folder.parent == project_skills else installed_root)
         for folder in folders
         if not names or folder.name in names
     )

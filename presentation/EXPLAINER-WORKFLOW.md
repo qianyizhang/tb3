@@ -121,11 +121,18 @@ The packet pins scope, live ledger and entry sources. Refresh it after relevant
 changes. With `--regression`, preparation permits reviewed core entries solely for
 tooling pilots; existing acceptance stays unchanged.
 
-Use the repository-owned `skills/complete-explainers/SKILL.md` for orchestration.
-Two Sol workers may prepare disjoint source/implementation work while the main agent
-owns shared registries, catalogue bindings, integration, review and commits. Supply
-each worker its entry packet, allowed paths, deliverables and stopping condition.
-Workers do not accept their own work. Use an isolated checkout when ownership overlaps.
+When delegation applies to an authorized batch, two Sol workers may prepare
+disjoint entries. The previous campaign default was GPT-6.1 Sol at medium effort.
+Preserve the user's chosen model and effort. Give each worker its entry packet,
+allowed paths, evidence requirements and stopping condition. The main agent owns
+shared registries, catalogue bindings, integration, review and commits.
+
+Start with one browser/render job. Freeze the export snapshot after copy, assets
+and shared code are ready. Integrate and accept one entry at a time. Use an
+isolated checkout if workers need overlapping source paths. Use
+`author-task-brief` for unresolved task contracts, `author-task-story` for
+canonical stories, and the [video guide](tours/TOOL.md#video-from-an-established-explanation)
+for export.
 
 ## Export and collect review evidence
 

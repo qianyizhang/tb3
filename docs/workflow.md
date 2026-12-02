@@ -172,6 +172,10 @@ an operational command failure.
 
 ## Collect and inspect
 
+For authorized pickup, monitoring or recovery of an existing job, use
+[babysit](../.codex/skills/babysit/SKILL.md). Start from its attempt or handoff
+and reconcile live ownership before dispatching more work.
+
 `med collect EXPERIMENT RESULT.json ...` imports externally launched Harbor
 outputs or collects after interruption. Repeated collection preserves attempt
 identity and appends changed observations. Partial results and execution errors

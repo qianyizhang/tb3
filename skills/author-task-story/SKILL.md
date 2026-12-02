@@ -1,8 +1,8 @@
 ---
 name: author-task-story
-description: Create or revise canonical TB3 stories for integrated task explainers and catalogue expansion. Use video-explainer to export an established story.
+description: Create or revise canonical TB3 stories for integrated task explainers and catalogue expansion.
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # Author a Task Story
@@ -47,6 +47,8 @@ first/decisive/ending frames, motion, output, legends, captions, narrow layout a
 no-GPU behavior; visibly separate references from solver inputs.
 Canonical `review.html` reuses exact exported endpoints and frame metadata.
 Explorer chapter-start captures are separate UX witnesses; preserve their labels.
+For an export-only request, follow the workspace video guide in
+`presentation/tours/TOOL.md`.
 
 Retain reviewer, source snapshot, inspected entries and limits. Compilation,
 binding and verified export do not assign visual acceptance. Update the ledger

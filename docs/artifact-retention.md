@@ -4,9 +4,8 @@ Preserve provenance for every occurrence; store identical bytes once. A task's
 identity, role, original location and review history remain separate from the
 content hash of its payload.
 
-This guide defines the workflow implemented by `med artifacts` and the
-[govern-artifacts skill](../skills/govern-artifacts/SKILL.md). General ownership and
-retirement boundaries remain in [governance](governance.md).
+This guide defines the workflow implemented by `med artifacts`. General
+ownership and retirement boundaries remain in [governance](governance.md).
 
 First apply [the lifecycle rules](governance.md#lifecycles). This workflow serves
 material with an exact-recovery obligation. Spent routine logs, reproducible test
@@ -20,6 +19,10 @@ consumer references, roles, licenses and original receipt/source hashes. Retain
 failed/rejected attempts' identities and decisive evidence separately from later
 successes. Copied workspaces need their baseline commit, dirty bytes, tool/lock
 identity and a tested restore route. Active or unclassified scopes stay in place.
+For accepted explainers, trace the ledger through the receipt and packet or batch
+to its outputs, inspection witnesses and source pins. Treat direct references as
+the starting point for checking consumers of the whole bundle. Report duplicate
+logical bytes separately from measured disk space reclaimed.
 
 `keep`, `archive`, `rebuild` and `unknown` are retention intentions in a job;
 `active`/`closed` describe writer ownership. These fields do not change original

@@ -48,6 +48,8 @@ Use [architecture](docs/architecture.md) for component boundaries and the
 
 ## Model launches
 
+- When asked to take over or monitor an existing TB3 job, use
+  [babysit](.codex/skills/babysit/SKILL.md) for pickup and authorized recovery.
 - Read the [launch rulebook](docs/workflow.md#local-codex-launch-rulebook) before
   execution. Use `med run --agent-env-file PATH` for explicit local auth settings.
 - Preserve the requested model/effort and the task's declared proxy, networks and
