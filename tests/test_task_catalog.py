@@ -4,6 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from tb3_medical import storage, task_briefs, task_catalog
 from tb3_medical.errors import MedicalError
@@ -64,6 +65,27 @@ class TaskCatalogTests(unittest.TestCase):
         data = task_catalog.collection(self.root, "catalog.json")
         task_catalog.classify(self.root, data)
         return data
+
+    def test_compose_reads_each_taxonomy_once_and_validates_child_declarations(self):
+        self.write("shared.json", {"categories": {"root": "Root"}})
+        self.write("child.json", {"categories": {"child": "Child"}})
+        self.write("top.json", {"taxonomy": "shared.json", "collections": ["a.json", "b.json"]})
+        self.write("a.json", {"taxonomy": "./shared.json"})
+        self.write("b.json", {"taxonomy": "child.json"})
+
+        catalog = task_catalog.TaskCatalog(self.root, "top.json")
+        with patch.object(storage, "read", wraps=storage.read) as read:
+            self.assertEqual(catalog.compose()["taxonomy"]["categories"], {"root": "Root"})
+        self.assertEqual(
+            [call.args[0].name for call in read.call_args_list], ["shared.json", "child.json"]
+        )
+        self.assertEqual(
+            task_catalog.collection(self.root, "b.json")["taxonomy"]["categories"],
+            {"child": "Child"},
+        )
+        (self.root / "child.json").unlink()
+        with self.assertRaises(FileNotFoundError):
+            catalog.compose()
 
     def test_nested_owners_and_composition_use_the_same_loaded_entries(self):
         self.fixture()

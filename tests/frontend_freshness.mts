@@ -51,6 +51,7 @@ test('real build scopes freshness, preserves evidence, and rejects incomplete pu
       'presentation/tooling/python.mts',
       'presentation/tooling/frontend-build.mts',
       'src/tb3_medical/frontend.py',
+      'src/tb3_medical/frontend_assets.py',
       'src/tb3_medical/presentation_contracts.py',
     ])
       write(name, fs.readFileSync(path.join(repository, name), 'utf8'));

@@ -65,6 +65,7 @@ class TaskCatalog:
         families: Document = {}
         contexts: Document = {}
         top = self._collections[0][1]
+        taxonomies: dict[Path, Document] = {}
         taxonomy = {}
         for key, matches in self._entries.items():
             if len(matches) != 1:
@@ -83,9 +84,11 @@ class TaskCatalog:
                         raise MedicalError(f"Conflicting catalogue {key}: {name}")
                     target[name] = deepcopy(value)
             if data.get("taxonomy"):
-                declared = storage.read(storage.inside(self._root, data["taxonomy"]))
+                path = storage.inside(self._root, data["taxonomy"])
+                if path not in taxonomies:
+                    taxonomies[path] = storage.read(path)
                 if data is top:
-                    taxonomy = declared
+                    taxonomy = taxonomies[path]
         repo_ids = [repo["id"] for repo in inventories]
         if len(repo_ids) != len(set(repo_ids)):
             raise MedicalError("Duplicate inventory repository")

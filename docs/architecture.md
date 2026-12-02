@@ -97,7 +97,7 @@ The installed entry point is `med = tb3_medical.cli:main` in
 | [evidence.py](../src/tb3_medical/evidence.py) | Pinned evidence inventories and explanation artifacts. |
 | [artifact_retention.py](../src/tb3_medical/artifact_retention.py) | Bounded artifact inventories, deduplicated recovery stores and explicitly authorized retirement. |
 | [presentation.py](../src/tb3_medical/presentation.py), [task_catalog.py](../src/tb3_medical/task_catalog.py), [task_briefs.py](../src/tb3_medical/task_briefs.py) | Workbench build, catalogue composition, validated briefs and the Task Explorer. The catalogue retains each entry’s declaring file for authoring and batch lookup. |
-| [presentation_contracts.py](../src/tb3_medical/presentation_contracts.py), [frontend.py](../src/tb3_medical/frontend.py) | Canonical typed browser payloads, runtime validation, generated TypeScript and verified frontend build assets. |
+| [presentation_contracts.py](../src/tb3_medical/presentation_contracts.py), [frontend.py](../src/tb3_medical/frontend.py) | Canonical browser payloads, runtime validation, generated TypeScript and the frontend build command. Packaging reads verified renderer bytes from [frontend_assets.py](../src/tb3_medical/frontend_assets.py). |
 | [explanation_stories.py](../src/tb3_medical/explanation_stories.py), [story_authoring.py](../src/tb3_medical/story_authoring.py), [story_batches.py](../src/tb3_medical/story_batches.py) | Parse-once story compilation, explicit recipe semantics, unbound drafts, selected dependency snapshots and typed export-receipt verification. |
 | [explainer_queue.py](../src/tb3_medical/explainer_queue.py), [explainer_reviews.py](../src/tb3_medical/explainer_reviews.py) | Scope-filtered live queue, explicit per-entry dependency deferral, pinned production/regression packets and evidence-checked reviewer sign-off. |
 | [datasets.py](../src/tb3_medical/datasets.py), [dataset_previews.py](../src/tb3_medical/dataset_previews.py), [media.py](../src/tb3_medical/media.py) | Dataset source/receipt contracts, pinned previews and explicit local media operations. |
@@ -115,6 +115,8 @@ evaluation. Collection resolves candidate ownership into a verified task binding
 and a final observation state before `evaluation_from_trial()` projects the
 persisted record. Task validation and imported result-state mapping return named
 dataclass values.
+Static imports across `tb3_medical` must remain acyclic, including imports inside functions.
+The [package import check](../tests/test_package_imports.py) reports a dependency chain on failure.
 Import storage operations from `storage` and `MedicalError` from `errors`.
 Collection derives attempt ownership from retained execution receipts; callers
 do not supply a binding override. The `py.typed` marker ships package annotations;

@@ -8,7 +8,7 @@ import re
 from html import escape
 from pathlib import Path
 
-from .. import frontend, storage
+from .. import frontend_assets, storage
 from ..presentation_contracts import ExplainerView, StoryPlan
 from ..types import Document
 from .assets import check_dependencies
@@ -19,7 +19,7 @@ def json_script(value: object) -> str:
     return json.dumps(value, ensure_ascii=False).replace("<", "\\u003c").replace("&", "\\u0026")
 
 
-def export_entry(view: ExplainerView | None) -> frontend.Entry:
+def export_entry(view: ExplainerView | None) -> frontend_assets.Entry:
     """One renderer choice shared by packaging and selected batch snapshots."""
     if view is None:
         return "explainer-export"
@@ -38,7 +38,7 @@ def write_compiled_export(root: Path, compiled: CompiledStory, output: Path) -> 
     compiled.check_inputs(root)
     plan, view = compiled.plan, compiled.view
     entry = export_entry(view)
-    build, outputs = frontend.load_entry(root, entry)
+    build, outputs = frontend_assets.load_entry(root, entry)
     script = outputs[entry + ".js"].decode("utf-8")
     css = outputs.get(entry + ".css", b"").decode("utf-8")
     write_projections(plan, output)
@@ -57,7 +57,7 @@ def write_compiled_export(root: Path, compiled: CompiledStory, output: Path) -> 
     )
     (output / "index.html").write_text(document)
     raw = document.encode()
-    receipt = json.loads((root / frontend.BUILD_DIR / "manifest.json").read_text())
+    receipt = json.loads((root / frontend_assets.BUILD_DIR / "manifest.json").read_text())
     (output / "package.json").write_text(
         json.dumps(
             {
@@ -78,7 +78,7 @@ def write_compiled_export(root: Path, compiled: CompiledStory, output: Path) -> 
         + "\n"
     )
     compiled.check_inputs(root)
-    if frontend.identity(root, entry) != build:
+    if frontend_assets.identity(root, entry) != build:
         raise ValueError("Frontend changed during story packaging")
 
 
@@ -113,7 +113,7 @@ def write_projections(plan: StoryPlan, output: Path) -> None:
 
 def prepare_served(root: Path, output: Path, data: Document) -> tuple[Document, str]:
     """Write only the served JS closure and deduplicated browser images/selected plans."""
-    _, outputs = frontend.load_entry(root, "explorer-served")
+    _, outputs = frontend_assets.load_entry(root, "explorer-served")
     css = outputs.get("explorer-served.css", b"").decode("utf-8")
     assets = output.parent / "assets"
     assets.mkdir(parents=True, exist_ok=True)

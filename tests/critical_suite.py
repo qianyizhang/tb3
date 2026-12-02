@@ -7,6 +7,7 @@ make presentation-check). Keep this list explicit so CI scope changes are review
 import unittest
 
 MODULES = [
+    "test_package_imports",
     "test_storage",
     "test_tb3_hygiene",
     "test_doc_links",
