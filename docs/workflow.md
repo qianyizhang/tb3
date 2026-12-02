@@ -202,9 +202,21 @@ upload format and inspect one job before using Harbor Hub's trace viewer:
 
 ```sh
 uv run med hub scan
+uv run med hub scan --purpose smoke
+uv run med hub scan --purpose research
 uv run med hub inspect ATTEMPT_ID
 uv run med hub inspect runs/EXISTING-JOB
 ```
+
+The scan reports job purpose separately from upload readiness. It uses recorded
+attempts and their latest execution observations to identify model research jobs
+and oracle or no-op controls. For historical imports it matches the trial result
+path to a unique attempt. Unlinked trials or conflicting purposes leave the
+job purpose `unknown`. A smoke registration takes precedence and preserves
+any known experiment link. To label known
+runtime smoke checks, put their workspace-relative job directories in the
+`jobs` array in the local file `.local/smoke-jobs.json`. The scan includes those
+jobs even when they live outside the usual Harbor directories.
 
 `inspect` lists the files in Harbor 0.14's job/trial upload archives, their total
 size and any structural blockers. `ready_for_content_review` means the job is

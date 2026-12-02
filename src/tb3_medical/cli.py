@@ -9,7 +9,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from . import core as c
-from . import frontend, packaging, storage, task_catalog
+from . import frontend, hub, packaging, storage, task_catalog
 from . import workflow as w
 from .errors import MedicalError
 from .methods import method_for
@@ -245,7 +245,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("attempts", metavar="ATTEMPT", nargs="+")
     p = sub.add_parser("hub", help="Inspect or upload existing Harbor jobs to Harbor Hub")
     hub_sub = p.add_subparsers(dest="hub_command", required=True)
-    hub_sub.add_parser("scan", help="Inventory local jobs and upload blockers")
+    h = hub_sub.add_parser("scan", help="Inventory local jobs, their purpose, and upload blockers")
+    h.add_argument("--purpose", choices=hub.PURPOSES)
     h = hub_sub.add_parser("inspect", help="List the exact files Harbor would upload")
     h.add_argument("target", help="Attempt ID or local job directory")
     h = hub_sub.add_parser("upload", help="Upload a reviewed job to Harbor Hub")
@@ -548,10 +549,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif command == "retain":
             result = w.retain(root, args.attempts)
         elif command == "hub":
-            from . import hub
-
             if args.hub_command == "scan":
-                result = hub.scan(root)
+                result = hub.scan(root, purpose=args.purpose)
             elif args.hub_command == "inspect":
                 result = hub.inspect(root, args.target)
             else:

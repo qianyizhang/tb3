@@ -6,10 +6,12 @@ import json
 import re
 import shutil
 import subprocess
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 from . import core as c
+from . import harbor, storage
 from .errors import MedicalError
 from .types import Document
 
@@ -25,6 +27,7 @@ TRIAL_FILES = (
     "exception.txt",
 )
 STEP_FILES = ("agent", "verifier", "artifacts")
+PURPOSES = ("smoke", "research", "control", "unknown")
 
 
 def _json(path: Path) -> Any:
@@ -147,36 +150,126 @@ def inspect(root: Path, target: str, *, include_files: bool = True) -> Document:
     return row
 
 
-def scan(root: Path) -> Document:
-    root = root.resolve()
-    attempts = {}
-    for path in c.run_record_paths(root, "attempt"):
-        if not path.name.startswith("attempt-"):
-            continue
+def _receipts(root: Path, kind: str) -> Iterator[tuple[str, Document]]:
+    for path in c.run_record_paths(root, kind):
         try:
-            record = _json(path)
+            row = _json(storage.inside(root, path.relative_to(root)))
         except MedicalError:
             continue
-        if isinstance(record, dict):
-            attempts[path.stem] = record.get("experiment_id")
-    candidates = sorted((root / ".local/attempts").glob("attempt-*/job"))
-    candidates += sorted(
-        path.parent
-        for path in (root / "runs").glob("*/result.json")
-        if (path.parent / "config.json").is_file()
+        if (
+            isinstance(row, dict)
+            and isinstance(row.get("experiment_id"), str)
+            and isinstance(row.get("collected_at", ""), str)
+        ):
+            yield path.stem, row
+
+
+def _attempts(root: Path) -> dict[str, Document]:
+    # Older Hub receipts carry the attempt identity in the filename.
+    attempts = {
+        key: {**row, "id": key, "kind": "attempt"}
+        for key, row in _receipts(root, "attempt")
+        if (row.get("kind") == "attempt" and row.get("id") == key) or key.startswith("attempt-")
+    }
+    records = dict(attempts)
+    for key, row in _receipts(root, "evaluation"):
+        if row.get("kind") != "evaluation" or row.get("id") != key or key in attempts:
+            continue
+        if not isinstance(row.get("attempt_id"), str) or row["attempt_id"] not in attempts:
+            continue
+        if row.get("evaluation_kind") is not None and not isinstance(row["evaluation_kind"], str):
+            continue
+        evidence = row.get("evidence", [])
+        if isinstance(evidence, list) and all(isinstance(item, dict) for item in evidence):
+            records[key] = row
+    for key, observation in c.execution_observations(records).items():
+        attempts[key].update(
+            {
+                field: value
+                for field in ("agent", "model", "source_result")
+                if isinstance(value := observation.get(field), str) and value
+            }
+        )
+    return attempts
+
+
+def _smoke_jobs(root: Path) -> set[Path]:
+    paths = {storage.inside(root, job) for job in harbor.smoke_job_paths(root)}
+    return {path for path in paths if path.is_dir()}
+
+
+def _trial_purpose(root: Path, path: Path, attempt: Document) -> str:
+    recorded = harbor.classify_purpose(attempt.get("agent"), attempt.get("model"))
+    if recorded != "unknown":
+        return recorded
+    if not harbor.safe_trial_file(root, path):
+        return "unknown"
+    try:
+        trial = _json(path)
+    except MedicalError:
+        return "unknown"
+    if not isinstance(trial, dict):
+        return "unknown"
+    agent = harbor.obj(harbor.obj(trial.get("config")).get("agent"))
+    name = (
+        agent.get("name") or harbor.obj(trial.get("agent_info")).get("name") or attempt.get("agent")
     )
-    candidates += sorted(
-        path.parent
-        for path in (root / "jobs").glob("*/result.json")
-        if (path.parent / "config.json").is_file()
+    return harbor.classify_purpose(name, agent.get("model_name") or attempt.get("model"))
+
+
+def _job_purpose(
+    root: Path,
+    job: Path,
+    attempt: Document | None,
+    by_source: dict[str, Document | None],
+) -> tuple[str, str | None]:
+    if attempt:
+        recorded = harbor.classify_purpose(attempt.get("agent"), attempt.get("model"))
+        if recorded != "unknown":
+            return recorded, attempt["experiment_id"]
+    purposes: set[str] = set()
+    experiments: set[str | None] = set()
+    for trial in harbor.candidate_trials(root, job):
+        result = trial / "result.json"
+        linked = attempt or by_source.get(result.relative_to(root).as_posix())
+        purposes.add(_trial_purpose(root, result, linked) if linked else "unknown")
+        experiments.add(linked["experiment_id"] if linked else None)
+    experiment = next(iter(experiments)) if len(experiments) == 1 else None
+    return next(iter(purposes)) if len(purposes) == 1 else "unknown", (
+        attempt["experiment_id"] if attempt else experiment
     )
-    rows = [inspect(root, str(path.relative_to(root)), include_files=False) for path in candidates]
-    for row in rows:
-        path = Path(row["job"])
-        if path.parts[:2] == (".local", "attempts") and len(path.parts) > 2:
-            row["experiment_id"] = attempts.get(path.parts[2])
+
+
+def scan(root: Path, *, purpose: str | None = None) -> Document:
+    root = root.resolve()
+    attempts = _attempts(root)
+    by_source: dict[str, Document | None] = {}
+    for attempt in attempts.values():
+        source = attempt.get("source_result")
+        if isinstance(source, str):
+            by_source[source] = None if source in by_source else attempt
+    smoke_jobs = _smoke_jobs(root)
+    managed = set((root / ".local/attempts").glob("attempt-*/job"))
+    legacy = {
+        path.parent
+        for folder in ("runs", "jobs")
+        for path in (root / folder).glob("*/result.json")
+        if (path.parent / "config.json").is_file()
+    }
+    rows = []
+    for job in sorted(managed | legacy | smoke_jobs):
+        label, experiment = _job_purpose(
+            root, job, attempts.get(job.parent.name) if job in managed else None, by_source
+        )
+        if job in smoke_jobs:
+            label = "smoke"
+        if purpose is not None and label != purpose:
+            continue
+        row = inspect(root, str(job.relative_to(root)), include_files=False)
+        rows.append({**row, "purpose": label, "experiment_id": experiment})
     return {
         "jobs": len(rows),
+        "by_purpose": {label: sum(row["purpose"] == label for row in rows) for label in PURPOSES},
         "ready_for_content_review": sum(r["status"] == "ready_for_content_review" for r in rows),
         "blocked": sum(r["status"] == "blocked" for r in rows),
         "with_trajectories": sum(bool(r.get("trajectories")) for r in rows),
