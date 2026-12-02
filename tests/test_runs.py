@@ -552,6 +552,121 @@ class RunsTests(unittest.TestCase):
         with patch.object(run_prune.shutil, "which", return_value=None):
             self.assertEqual(self.data("prune", "--job", other)["candidates"][0], covered)
 
+    def test_prune_batches_mixed_consumers_including_other_selected_jobs(self):
+        self.init_git()
+        a, b, c = (f".local/campaign/jobs/{name}" for name in ("smoke", "smoke2", "third"))
+        for job in (a, b, c):
+            self.smoke(job)
+        self.write(harbor.SMOKE_JOBS, jobs=[a, b, c])
+        # The staged and working versions of this filename protect different jobs.
+        self.text("receipt.md", b.upper())
+        subprocess.run(["git", "-C", str(self.root), "add", "receipt.md"], check=True)
+        self.text("receipt.md", c)
+        self.text(f"{a}/links.txt", f"{b}/trial {c} {a}")
+        self.write(".local/inputs/pin.json", source_path=f"{self.root}/.local/campaign/jobs/")
+        selector = ("prune", "--registered-smoke")
+        with patch.object(run_prune, "_text_references", wraps=run_prune._text_references) as scan:
+            report = self.data(*selector)
+            scan.assert_called_once()
+            self.assertCountEqual(scan.call_args.args[1], [Path(a), Path(b), Path(c)])
+        refs = {row["job"]: row["protected_reasons"] for row in report["candidates"]}
+        parent_pin = "evidence reference in .local/inputs/pin.json"
+        self.assertEqual(refs[a], [parent_pin])
+        for job in (b, c):
+            self.assertCountEqual(
+                refs[job],
+                [
+                    parent_pin,
+                    "evidence reference in receipt.md",
+                    f"evidence reference in {a}/links.txt",
+                ],
+            )
+        with patch.object(run_prune.shutil, "which", return_value=None):
+            self.assertEqual(self.data(*selector), report)
+
+    def test_prune_absent_registration_is_a_noop_but_explicit_or_unsafe_paths_block(self):
+        self.init_git()
+        job, absent = ".local/campaign/jobs/current", ".local/campaign/jobs/previous"
+        self.smoke(job)
+        self.write(harbor.SMOKE_JOBS, jobs=[job, absent])
+        selector = ("prune", "--registered-smoke")
+        plan = self.data(*selector)
+        self.assertTrue(next(row["absent"] for row in plan["candidates"] if row["job"] == absent))
+        explicit = (*selector, "--job", absent)
+        blocked = self.data(*explicit)
+        self.assertIn("only eligible", self.invoke(*explicit, "--apply", blocked["plan_sha256"])[2])
+        (self.root / absent).symlink_to(self.root / "missing")
+        unsafe = self.data(*selector)
+        self.assertIn("only eligible", self.invoke(*selector, "--apply", unsafe["plan_sha256"])[2])
+        (self.root / absent).unlink()
+        # Parent directory metadata can change, so review a fresh plan.
+        done = self.data(*selector, "--apply", self.data(*selector)["plan_sha256"])
+        self.assertEqual(done["removed_jobs"], 1)
+        empty = self.data(*selector)
+        self.assertTrue(all(row["absent"] for row in empty["candidates"]))
+        self.assertEqual(self.data(*selector, "--apply", empty["plan_sha256"])["removed_jobs"], 0)
+
+    def test_prune_case_variant_source_uses_filesystem_identity(self):
+        self.init_git()
+        job = ".local/campaign/jobs/smoke"
+        variant = ".local/CAMPAIGN/jobs/smoke"
+        self.smoke(job)
+        if (self.root / variant).exists():
+            self.write(harbor.SMOKE_JOBS, jobs=[variant])
+            self.text(f"{job}/own.txt", variant)
+            plan = self.data("prune", "--registered-smoke")
+            self.assertFalse(plan["candidates"][0]["protected_reasons"])
+        else:
+            self.write(harbor.SMOKE_JOBS, jobs=[job])
+            self.text(f"{variant}/sibling.txt", job)
+            plan = self.data("prune", "--registered-smoke")
+            self.assertIn(
+                f"evidence reference in {variant}/sibling.txt",
+                plan["candidates"][0]["protected_reasons"],
+            )
+
+    def test_prune_incomplete_reference_scan_blocks_apply(self):
+        self.init_git()
+        job = ".local/campaign/jobs/smoke"
+        self.smoke(job)
+        self.write(harbor.SMOKE_JOBS, jobs=[job])
+        with patch.object(run_prune.shutil, "which", return_value="/usr/bin/false-missing"):
+            selector = ("prune", "--registered-smoke")
+            plan = self.data(*selector)
+            self.assertTrue(plan["candidates"][0]["protected_reasons"])
+            self.assertIn(
+                "only eligible", self.invoke(*selector, "--apply", plan["plan_sha256"])[2]
+            )
+        self.assertTrue((self.root / job).is_dir())
+
+    def test_display_filters_rankings_and_declared_trace(self):
+        self.attempt("control", agent="oracle", model="ignored")
+        self.attempt("research", agent="custom", model="test/model")
+        self.observation(
+            "ev",
+            "research",
+            finished_at="2026-09-14T12:34:56.987+02:00",
+            usage={"n_input_tokens": 3820000, "n_output_tokens": 7},
+            evidence=[{"path": "jobs/old/trial/agent/trajectory.json"}],
+        )
+        for command in ("list", "stats"):
+            self.assertIn("--all --agent oracle", self.invoke(command, "--agent", "oracle")[2])
+            self.assertEqual(self.invoke(command, "--agent", "absent")[2], "")
+            self.assertEqual(self.invoke(command, "--agent", "oracle", "--json")[2], "")
+        listing = self.invoke("list")[1]
+        self.assertIn("DECLARED", listing)
+        self.assertIn("yes", listing)
+        self.assertIn("2026-09-14 10:34:56", listing)
+        self.assertIn("3,820,007", self.invoke("list", "--sort", "tokens")[1])
+        self.assertIn("3,820,000", self.invoke("stats")[1])
+        self.assertNotIn("Tasks ranked", self.invoke("stats", "--task", "organ-task")[1])
+        full = self.data("stats", "--task", "organ-task")
+        self.assertEqual(
+            self.data("stats", "--task", "organ-task", "--limit", "0"),
+            {**full, "task_rankings": []},
+        )
+        self.assertEqual(full["attempts"], 1)
+
     def test_prune_interruption_restores_untouched_jobs(self):
         self.init_git()
         first, second = ".local/smokes/first", ".local/smokes/second"

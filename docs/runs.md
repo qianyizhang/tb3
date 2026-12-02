@@ -14,7 +14,9 @@ uv run med runs trace ATTEMPT_ID
 
 List defaults to model research attempts, including diagnostic, interrupted
 and errored attempts. Use `--all` to include indexed controls, smoke jobs and
-unknown purposes. An explicit attempt ID works with any purpose. Smoke status
+unknown purposes. An agent filter keeps this default. If only other purposes
+match, the human-readable output suggests the matching `--all --agent` command.
+An explicit attempt ID works with any purpose. Smoke status
 comes from the local Harbor job registry. Use `med hub scan` to discover
 unindexed jobs.
 
@@ -24,7 +26,9 @@ show displays their roles and scopes. Case (including a recorded `default`),
 experiment, group and Harbor task name are independent fields. List sorts newest
 first, with ties ordered by attempt ID. Other sorts include `oldest`,
 `duration` (total seconds), `reward` and `tokens` (input plus output).
-Missing sort values go last.
+Missing sort values go last. The displayed UTC time uses the same timestamp as
+the date sort. `DECLARED` shows whether the selected evaluation names a trace.
+Use `med runs trace` to check whether the files are available.
 
 List and show read the record index even when the raw job is missing. Show
 includes the selected execution evaluation and its observation history. Replay
@@ -54,7 +58,9 @@ uv run med runs stats --experiment EXPERIMENT_ID --with-cost --json
 Stats shares the list filters and population. The ranking counts model
 research attempts by unique catalogue task ID. When a catalogue identity is
 ambiguous or absent, the ranking uses the experiment ID. `--all` includes
-counts for each purpose alongside the model count.
+counts for each purpose alongside the model count. `--limit N` caps the ranking
+rows in text and JSON. Totals and drill-down groups cover the full selection.
+A single-task drill-down omits the one-row ranking from the terminal output.
 
 A task or experiment filter adds per-attempt IDs and summaries within each
 recorded experiment, case, condition, Harbor task, purpose, agent, model and
@@ -94,7 +100,10 @@ roots, shared freezes, inputs and record folders are protected scopes.
 Apply eligibility requires a registered smoke job in `.local/` or `.artifacts/`,
 a terminal Harbor job result with the expected terminal trials, and a disjoint
 scope with no tracked files or evidence references. Prune checks workbench
-records, tracked and staged files, and local text metadata. Unknown writer state
+records, working-tree and staged files, and local metadata under both `.local/`
+and `.artifacts/` (JSON, JSONL, TOML, Markdown, YAML and TXT). Each search
+covers all selected candidates together. A reference inside one selected job
+can protect another selected job. Unknown writer state
 and unsafe file types protect the job. Stop any external writer that uses the
 job before applying a plan.
 
@@ -102,7 +111,9 @@ After reviewing an eligible plan, repeat its exact selectors and add
 `--apply PLAN_SHA256` using the digest shown in the preview. Apply checks
 registration, writer closure, references, file identities and bytes again.
 Select eligible smoke jobs individually if a larger plan includes protected
-entries. Registry entries remain in place. If removal is interrupted, a reported
+entries. Registry entries remain in place. A missing directory selected only
+through the registry is reported as `absent` and skipped. An explicit missing
+`--job`, an inaccessible path or a symlink blocks apply. If removal is interrupted, a reported
 `.med-prune-*` holding directory may contain the remaining files.
 
 Use [artifact retention](artifact-retention.md) for payloads with exact recovery

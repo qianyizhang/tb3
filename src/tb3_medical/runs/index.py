@@ -12,7 +12,6 @@ from .. import core, harbor, storage, task_catalog
 from ..errors import MedicalError
 from ..types import Document
 
-type Purpose = Literal["research", "control", "smoke", "unknown"]
 type Sort = Literal["newest", "oldest", "duration", "reward", "tokens"]
 
 TIMING_FIELDS = ("total", "setup", "agent", "verifier")
@@ -55,7 +54,7 @@ class RunSummary:
     agent: str | None
     model: str | None
     reasoning_effort: str | None
-    purpose: Purpose
+    purpose: harbor.Purpose
     diagnostic: bool | None
     execution_state: str | None
     outcome: str | None
@@ -154,16 +153,6 @@ def recorded_job(source_result: str | None) -> Path | None:
     return None
 
 
-def _purpose(agent: str | None, model: str | None, smoke: bool) -> Purpose:
-    if smoke:
-        return "smoke"
-    if agent in {"oracle", "nop"}:
-        return "control"
-    if agent == "codex" or (model and agent not in {"none", "unknown"}):
-        return "research"
-    return "unknown"
-
-
 def _boolean(value: object) -> bool | None:
     return value if isinstance(value, bool) else None
 
@@ -228,7 +217,7 @@ class RunIndex:
             model=model,
             reasoning_effort=label(observation.get("reasoning_effort"))
             or label(attempt.get("reasoning_effort")),
-            purpose=_purpose(agent, model, job in self.smoke_jobs),
+            purpose=harbor.classify_purpose(agent, model, smoke=job in self.smoke_jobs),
             diagnostic=_boolean(attempt.get("diagnostic")),
             execution_state=label(
                 observation.get("execution_state") or attempt.get("execution_state")

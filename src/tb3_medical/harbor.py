@@ -31,6 +31,19 @@ type TrialClassification = Literal[
 SMOKE_JOBS = ".local/smoke-jobs.json"
 
 
+type Purpose = Literal["research", "control", "smoke", "unknown"]
+
+
+def classify_purpose(agent: object, model: object, *, smoke: bool = False) -> Purpose:
+    if smoke:
+        return "smoke"
+    if agent in ("oracle", "nop"):
+        return "control"
+    if agent == "codex" or (isinstance(model, str) and model and agent not in ("none", "unknown")):
+        return "research"
+    return "unknown"
+
+
 def smoke_job_paths(root: Path) -> set[Path]:
     """Registered workspace-relative job paths, including unavailable jobs."""
     registry = storage.inside(root, SMOKE_JOBS)

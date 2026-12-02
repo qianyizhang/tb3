@@ -5,8 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from dataclasses import asdict
+from dataclasses import asdict, replace
+from datetime import UTC, datetime
 from pathlib import Path
+from shlex import quote
 from typing import Any
 
 from .. import core, storage
@@ -48,6 +50,9 @@ def add_parser(subcommands: argparse._SubParsersAction[Any]) -> None:
         "--with-cost",
         action="store_true",
         help="Read verified Harbor-reported costs for matched attempts",
+    )
+    stats.add_argument(
+        "--limit", type=_limit, help="Maximum task ranking rows (totals cover all matches)"
     )
     _filters(stats)
     show = sub.add_parser("show", help="Read one indexed attempt and its observation history")
@@ -106,6 +111,12 @@ def _display(value: object) -> str:
     return str(value)
 
 
+def _tokens(value: float | None) -> str:
+    if value is None:
+        return "-"
+    return f"{value:,f}".rstrip("0").rstrip(".")
+
+
 def _table(headers: tuple[str, ...], rows: list[tuple[object, ...]]) -> None:
     data = [headers, *(tuple(_display(value) for value in row) for row in rows)]
     widths = [max(map(len, column)) for column in zip(*data, strict=True)]
@@ -120,11 +131,16 @@ def _list_rows(rows: list[runs.RunSummary], sort: runs.Sort) -> None:
     if sort == "duration":
         header, values = "SECONDS", [run.timing["total"] for run in rows]
     elif sort == "tokens":
-        header, values = "TOKENS", [run.total_tokens for run in rows]
+        header, values = "TOKENS", [_tokens(run.total_tokens) for run in rows]
     else:
         header, values = (
-            "TIME",
-            [run.started_at or run.observed_at or run.collected_at for run in rows],
+            "TIME (UTC)",
+            [
+                datetime.fromtimestamp(date, UTC).strftime("%Y-%m-%d %H:%M:%S")
+                if (date := run.date) is not None
+                else None
+                for run in rows
+            ],
         )
     _table(
         (
@@ -137,6 +153,7 @@ def _list_rows(rows: list[runs.RunSummary], sort: runs.Sort) -> None:
             "STATE",
             "OUTCOME",
             "REWARD",
+            "DECLARED",
             header,
         ),
         [
@@ -150,6 +167,7 @@ def _list_rows(rows: list[runs.RunSummary], sort: runs.Sort) -> None:
                 run.execution_state,
                 run.outcome,
                 run.reward,
+                "yes" if run.trace_declared else "no",
                 value,
             )
             for run, value in zip(rows, values, strict=True)
@@ -190,7 +208,7 @@ def _show(detail: runs.RunDetail) -> None:
         ("Attempt record", run.record_path),
         ("Attempt record retained", run.retained),
         *((f"{phase} seconds", value) for phase, value in run.timing.items()),
-        *((field, value) for field, value in run.usage.items()),
+        *((field, _tokens(value)) for field, value in run.usage.items()),
     )
     for name, value in fields:
         print(f"  {name:<25} {_display(value)}")
@@ -244,8 +262,9 @@ def _trace(root: Path, run: runs.RunSummary, args: argparse.Namespace) -> None:
             print(f"  {file.kind:<12} {file.path}")
 
 
-def _metric(metric: Document) -> str:
-    return f"{_display(metric['median'])} ({metric['reported']}/{metric['attempts']})"
+def _metric(metric: Document, *, tokens: bool = False) -> str:
+    value = _tokens(metric["median"]) if tokens else _display(metric["median"])
+    return f"{value} ({metric['reported']}/{metric['attempts']})"
 
 
 def _counts(counts: dict[str, int]) -> str:
@@ -262,8 +281,8 @@ def _stats_metrics(row: Document) -> None:
     print(f"  Median total seconds  {_metric(row['timing_seconds']['total'])}")
     tokens = row["tokens"]
     print(
-        f"  Median tokens  input {_metric(tokens['input'])}  "
-        f"cached input {_metric(tokens['cached_input'])}  output {_metric(tokens['output'])}"
+        f"  Median tokens  input {_metric(tokens['input'], tokens=True)}  "
+        f"cached input {_metric(tokens['cached_input'], tokens=True)}  output {_metric(tokens['output'], tokens=True)}"
     )
     if "cost_usd" in row:
         costs = row["cost_usd"]
@@ -272,8 +291,7 @@ def _stats_metrics(row: Document) -> None:
         )
 
 
-def _stats(report: Document) -> None:
-    _stats_metrics(report)
+def _ranking(report: Document) -> None:
     print("Tasks ranked by model research attempts")
     _table(
         ("TASK", "IDENTITY", "MODEL", "ALL MATCHED", "PURPOSES", "MEDIAN SECONDS", "MEDIAN TOKENS"),
@@ -285,11 +303,17 @@ def _stats(report: Document) -> None:
                 row["attempts"],
                 _counts(row["by_purpose"]),
                 _metric(row["timing_seconds"]["total"]),
-                _metric(row["tokens"]["input_plus_output"]),
+                _metric(row["tokens"]["input_plus_output"], tokens=True),
             )
             for row in report["task_rankings"]
         ],
     )
+
+
+def _stats(report: Document, *, show_ranking: bool) -> None:
+    _stats_metrics(report)
+    if show_ranking and report["task_rankings"]:
+        _ranking(report)
     for group in report["groups"]:
         print()
         dimensions = (
@@ -352,6 +376,9 @@ def _prune(index: runs.RunIndex, args: argparse.Namespace) -> None:
         print("No job candidates")
     for row in result["candidates"]:
         scope = row["job"] or ", ".join(row["attempts"])
+        if row["absent"]:
+            print(f"  {scope}  absent")
+            continue
         size = (
             f"{row['logical_bytes']} logical bytes, {row['file_count']} files"
             if row["logical_bytes"] is not None
@@ -369,8 +396,17 @@ def _json(result: Document) -> None:
 
 def dispatch(root: Path, args: argparse.Namespace) -> None:
     index = runs.RunIndex(root)
+    if args.runs_command in ("list", "stats"):
+        filters = _selection(args)
+        rows = index.select(filters)
+        if not rows and filters.agent and not filters.include_all and not args.json:
+            if index.select(replace(filters, include_all=True)):
+                print(
+                    f"Other purposes match. Include them with --all --agent {quote(filters.agent)}.",
+                    file=sys.stderr,
+                )
     if args.runs_command == "list":
-        rows = runs.order_runs(index.select(_selection(args)), args.sort)
+        rows = runs.order_runs(rows, args.sort)
         displayed = rows[: args.limit]
         if args.json:
             _json({"matched": len(rows), "rows": [asdict(row) for row in displayed]})
@@ -381,14 +417,16 @@ def dispatch(root: Path, args: argparse.Namespace) -> None:
     elif args.runs_command == "stats":
         report = stats.report(
             index,
-            index.select(_selection(args)),
+            rows,
             drill_down=bool(args.task or args.experiment),
             with_cost=args.with_cost,
         )
+        show_ranking = not (args.task and len(report["task_rankings"]) == 1)
+        report["task_rankings"] = report["task_rankings"][: args.limit]
         if args.json:
             _json(report)
         else:
-            _stats(report)
+            _stats(report, show_ranking=show_ranking)
     elif args.runs_command == "prune":
         _prune(index, args)
     elif args.runs_command == "show":

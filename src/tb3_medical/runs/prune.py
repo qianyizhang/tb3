@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 from collections import defaultdict
 from collections.abc import Iterator
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 from .. import artifact_retention, harbor, storage
@@ -60,6 +60,7 @@ class Candidate:
     file_count: int | None
     protected_reasons: tuple[str, ...]
     entries: tuple[Entry, ...] = ()
+    absent: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,10 +115,12 @@ def _tree(job: Path, *, hash_files: bool) -> tuple[tuple[Entry, ...], int, int]:
     return tuple(entries), total_bytes, file_count
 
 
-def _git_paths(root: Path, *args: str, no_matches_ok: bool = False) -> set[Path]:
-    result = subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=False)
-    if result.returncode != 0 and not (no_matches_ok and result.returncode == 1):
-        raise MedicalError(f"Could not verify workspace references via git {args[0]}")
+def _tracked_paths(root: Path) -> set[Path]:
+    result = subprocess.run(
+        ["git", "ls-files", "--cached", "-z"], cwd=root, capture_output=True, check=False
+    )
+    if result.returncode:
+        raise MedicalError("Could not verify tracked workspace paths")
     return {Path(os.fsdecode(path)) for path in result.stdout.split(b"\0") if path}
 
 
@@ -148,72 +151,106 @@ def _record_references(index: RunIndex, job: Path) -> set[Path]:
     return refs
 
 
-def _text_references(root: Path, job: Path) -> set[Path]:
-    # Match both workspace-relative and absolute references, including descendants.
-    job_pattern = re.escape(job.as_posix())
-    pattern = f"{job_pattern}([^[:alnum:]_.+-]|$)"
-    source = (".", f":(exclude,literal){harbor.SMOKE_JOBS}", f":(exclude,literal){job}")
-    # A structured path to a parent may pin the entire scope for recovery.
-    parents = "|".join(
-        re.escape(parent.as_posix()) for parent in job.parents if len(parent.parts) > 1
-    )
-    absolute = re.escape(root.as_posix())
-    scope_ref = rf'["]?((snapshot_|source_)?path|scope)["]?[[:space:]]*[:=][[:space:]]*"({absolute}/)?({parents})/?"'
-    common = ("grep", "-l", "-z", "-I", "-i", "-E", "-e", pattern, "-e", scope_ref)
-    matches = _git_paths(root, *common, "--untracked", "--", *source, no_matches_ok=True)
-    matches |= _git_paths(root, *common, "--cached", "--", *source, no_matches_ok=True)
-    # Recovery manifests and local records may exist outside the index. Check
-    # metadata extensions here without interpreting raw binary trial outputs.
-    if scanner := shutil.which("rg"):
-        roots = [
-            folder for folder in sorted(SCRATCH_ROOTS) if storage.inside(root, folder).is_dir()
-        ]
-        if roots:
-            result = subprocess.run(
+def _reference_pattern(root: Path, job: Path) -> re.Pattern[str]:
+    parents = "|".join(re.escape(p.as_posix()) for p in job.parents if len(p.parts) > 1)
+    scope = rf'"?((snapshot_|source_)?path|scope)"?\s*[:=]\s*"({re.escape(root.as_posix())}/)?({parents})/?"'
+    return re.compile(rf"{re.escape(job.as_posix())}([^a-zA-Z0-9_.+-]|$)|{scope}", re.I)
+
+
+def _self_reference(root: Path, path: Path, job: Path, *, cached: bool) -> bool:
+    registry = Path(harbor.SMOKE_JOBS)
+    if path == registry or path.is_relative_to(job):
+        return True
+    # The index can contain distinct entries even on a case-insensitive volume.
+    if cached:
+        return False
+    for ancestor in (path, *path.parents):
+        for owner in (registry, job):
+            if ancestor.as_posix().casefold() == owner.as_posix().casefold():
+                if (root / ancestor).samefile(root / owner):
+                    return True
+    return False
+
+
+def _text_references(root: Path, jobs: list[Path]) -> dict[Path, set[Path]]:
+    """Search each source once. Attribute each matching line to every job it pins."""
+    refs: dict[Path, set[Path]] = defaultdict(set)
+    if not jobs:
+        return refs
+    matchers = {job: _reference_pattern(root, job) for job in jobs}
+    # Every direct reference or structured parent pin contains the first two
+    # components. A literal prefilter keeps the full-tree search inexpensive.
+    prefixes = sorted({Path(*job.parts[:2]).as_posix() for job in jobs})
+    expressions = [arg for prefix in prefixes for arg in ("-e", prefix)]
+    git = [
+        "git",
+        "grep",
+        "--no-color",
+        "--no-line-number",
+        "--no-column",
+        "--no-heading",
+        "--no-break",
+        "-H",
+        "-z",
+        "-I",
+        "-i",
+        "-F",
+        *expressions,
+    ]
+    scans = [[*git, source, "--", "."] for source in ("--untracked", "--cached")]
+    roots = [name for name in sorted(SCRATCH_ROOTS) if storage.inside(root, name).is_dir()]
+    if roots:
+        if scanner := shutil.which("rg"):
+            globs = [arg for ext in METADATA_SUFFIXES for arg in ("--glob", f"*.{ext}")]
+            scans.append(
                 [
                     scanner,
                     "--no-config",
-                    "--files-with-matches",
+                    "--color=never",
+                    "--no-heading",
+                    "--no-line-number",
+                    "-H",
                     "--null",
+                    "--text",
                     "--hidden",
                     "--no-ignore",
                     "-i",
-                    "-e",
-                    pattern,
-                    "-e",
-                    scope_ref,
-                    *(flag for suffix in METADATA_SUFFIXES for flag in ("--glob", f"*.{suffix}")),
+                    "-F",
+                    *expressions,
+                    *globs,
                     "--",
                     *roots,
-                ],
-                cwd=root,
-                capture_output=True,
-                check=False,
+                ]
             )
-            if result.returncode not in (0, 1):
-                raise MedicalError("Could not verify local metadata references")
-            for name in result.stdout.split(b"\0"):
-                if name:
-                    path = Path(os.fsdecode(name))
-                    if path != Path(harbor.SMOKE_JOBS) and not path.is_relative_to(job):
-                        matches.add(path)
-        return matches
-    metadata = tuple(
-        f":(glob){folder}/**/*.{suffix}"
-        for folder in sorted(SCRATCH_ROOTS)
-        for suffix in METADATA_SUFFIXES
-    )
-    matches |= _git_paths(
-        root,
-        *common,
-        "--no-index",
-        "--no-exclude-standard",
-        "--",
-        *metadata,
-        *source[1:],
-        no_matches_ok=True,
-    )
-    return matches
+        else:
+            paths = [f":(glob){name}/**/*.{ext}" for name in roots for ext in METADATA_SUFFIXES]
+            scans.append([*git, "--text", "--no-index", "--no-exclude-standard", "--", *paths])
+
+    for args in scans:
+        with (
+            tempfile.TemporaryFile() as errors,
+            subprocess.Popen(args, cwd=root, stdout=subprocess.PIPE, stderr=errors) as process,
+        ):
+            assert process.stdout is not None
+            # Both tools delimit the filename with NUL and the matching line with LF.
+            # Consume filenames containing LF without splitting a match across paths.
+            pending = b""
+            for line in process.stdout:
+                name, separator, content = (pending + line).partition(b"\0")
+                if not separator:
+                    pending = name
+                    continue
+                pending = b""
+                path = Path(os.fsdecode(name))
+                matched = os.fsdecode(content)
+                for job, matcher in matchers.items():
+                    if matcher.search(matched) and not _self_reference(
+                        root, path, job, cached="--cached" in args
+                    ):
+                        refs[job].add(path)
+            if pending or process.wait() not in (0, 1) or errors.tell():
+                raise MedicalError("Could not verify workspace and local metadata references")
+    return refs
 
 
 def _candidate(
@@ -222,6 +259,8 @@ def _candidate(
     owners: tuple[str, ...],
     overlaps: set[Path],
     tracked: set[Path],
+    *,
+    registry_only: bool,
 ) -> Candidate:
     reasons = []
     if owners:
@@ -237,33 +276,36 @@ def _candidate(
         reasons.append("scope overlaps tracked files")
     try:
         job = storage.inside(index.root, relative)
-    except MedicalError:
-        return Candidate(
-            relative.as_posix(), owners, None, None, (*reasons, "scope crosses a symlink")
-        )
-    if not job.is_dir():
+        directory = stat.S_ISDIR(job.lstat().st_mode)
+    except FileNotFoundError:
+        if registry_only and not reasons:
+            return Candidate(relative.as_posix(), owners, None, None, (), absent=True)
+        directory = False
+    except (MedicalError, OSError) as exc:
+        return Candidate(relative.as_posix(), owners, None, None, (*reasons, str(exc)))
+    if not directory:
         return Candidate(
             relative.as_posix(), owners, None, None, (*reasons, "job directory unavailable")
         )
     if not (job / "config.json").is_file() and not owners and relative not in index.smoke_jobs:
-        return Candidate(
-            relative.as_posix(), owners, None, None, (*reasons, "scope is not a Harbor job")
-        )
+        reasons.append("scope is not a Harbor job")
+    candidate = Candidate(relative.as_posix(), owners, None, None, tuple(reasons))
+    return _inventory(index.root, relative, candidate) if reasons else candidate
 
-    entries: tuple[Entry, ...] = ()
-    if not reasons:
-        if not harbor.closed_job(index.root, job):
-            reasons.append("writer closure is unknown or Harbor trials are unfinished")
-        try:
-            refs = _record_references(index, relative) | _text_references(index.root, relative)
-            reasons.extend(f"evidence reference in {ref.as_posix()}" for ref in sorted(refs))
-        except MedicalError as exc:
-            reasons.append(str(exc))
+
+def _inventory(root: Path, job: Path, scope: Candidate) -> Candidate:
     try:
-        entries, size, count = _tree(job, hash_files=not reasons)
+        entries, size, count = _tree(
+            storage.inside(root, job), hash_files=not scope.protected_reasons
+        )
     except (MedicalError, OSError) as exc:
-        return Candidate(relative.as_posix(), owners, None, None, (*reasons, str(exc)))
-    return Candidate(relative.as_posix(), owners, size, count, tuple(reasons), entries)
+        return replace(scope, protected_reasons=(*scope.protected_reasons, str(exc)))
+    return replace(
+        scope,
+        logical_bytes=size,
+        file_count=count,
+        entries=entries,
+    )
 
 
 def plan(index: RunIndex, selection: Selection) -> Plan:
@@ -272,6 +314,7 @@ def plan(index: RunIndex, selection: Selection) -> Plan:
             "Choose an explicit prune scope with --job, --attempt or --registered-smoke"
         )
     selected = {Path(artifact_retention.relative_path(job)) for job in selection.jobs}
+    explicit_jobs = selected.copy()
     if selection.registered_smoke:
         selected.update(index.smoke_jobs)
     for identity in selection.attempts:
@@ -297,12 +340,41 @@ def plan(index: RunIndex, selection: Selection) -> Plan:
                         ("indexed attempt has no recorded job scope",),
                     )
                 )
-    tracked = _git_paths(index.root, "ls-files", "--cached", "-z") if selected else set()
+    tracked = _tracked_paths(index.root) if selected else set()
     overlaps = selected | index.smoke_jobs | owners.keys()
-    candidates = [
-        _candidate(index, job, tuple(sorted(owners.get(job, ()))), overlaps, tracked)
+    scopes = [
+        _candidate(
+            index,
+            job,
+            tuple(sorted(owners.get(job, ()))),
+            overlaps,
+            tracked,
+            registry_only=selection.registered_smoke and job not in explicit_jobs,
+        )
         for job in sorted(selected)
     ]
+    searchable = [
+        Path(scope.job)
+        for scope in scopes
+        if scope.job and not scope.absent and not scope.protected_reasons
+    ]
+    scan_error = None
+    try:
+        refs = _text_references(index.root, searchable)
+    except (MedicalError, OSError) as exc:
+        refs, scan_error = {}, str(exc)
+    candidates = []
+    for scope in scopes:
+        if scope.job and not scope.absent and not scope.protected_reasons:
+            job = Path(scope.job)
+            references = refs.get(job, set()) | _record_references(index, job)
+            reasons = [f"evidence reference in {ref.as_posix()}" for ref in sorted(references)]
+            if not harbor.closed_job(index.root, index.root / job):
+                reasons.append("writer closure is unknown or Harbor trials are unfinished")
+            if scan_error:
+                reasons.append(scan_error)
+            scope = _inventory(index.root, job, replace(scope, protected_reasons=tuple(reasons)))
+        candidates.append(scope)
     return Plan(str(index.root), selection, (*candidates, *without_jobs))
 
 
@@ -335,14 +407,15 @@ def apply(index: RunIndex, selection: Selection, expected_sha256: str) -> Docume
     reviewed = plan(index, selection)
     if reviewed.document()["plan_sha256"] != expected_sha256:
         raise MedicalError("Prune plan changed or hash differs. Review a fresh dry-run plan.")
-    if not reviewed.candidates or any(row.protected_reasons for row in reviewed.candidates):
+    present = [row for row in reviewed.candidates if not row.absent]
+    if not reviewed.candidates or any(row.protected_reasons for row in present):
         raise MedicalError(
             "Prune apply requires a reviewed plan containing only eligible smoke jobs"
         )
     root = index.root
     held: list[tuple[Path, Path, tuple[Entry, ...]]] = []
     try:
-        for candidate in reviewed.candidates:
+        for candidate in present:
             assert candidate.job is not None
             original = storage.inside(root, candidate.job)
             holding = Path(tempfile.mkdtemp(prefix=".med-prune-", dir=original.parent))
