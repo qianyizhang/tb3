@@ -59,8 +59,10 @@ Stats shares the list filters and population. The ranking counts model
 research attempts by unique catalogue task ID. When a catalogue identity is
 ambiguous or absent, the ranking uses the experiment ID. `--all` includes
 counts for each purpose alongside the model count. `--limit N` caps the ranking
-rows in text and JSON. Totals and drill-down groups cover the full selection.
-A single-task drill-down omits the one-row ranking from the terminal output.
+rows in text and JSON. When the limit truncates the ranking, the terminal shows
+how many rows are displayed. JSON includes the full count in `task_rankings_total`.
+Totals and drill-down groups cover the full selection. Task and experiment
+drill-downs omit the terminal ranking table when only one task matches.
 
 A task or experiment filter adds per-attempt IDs and summaries within each
 recorded experiment, case, condition, Harbor task, purpose, agent, model and
@@ -112,7 +114,8 @@ After reviewing an eligible plan, repeat its exact selectors and add
 registration, writer closure, references, file identities and bytes again.
 Select eligible smoke jobs individually if a larger plan includes protected
 entries. Registry entries remain in place. A missing directory selected only
-through the registry is reported as `absent` and skipped. An explicit missing
+through the registry is reported as `absent` and skipped. Applying a reviewed
+plan containing only absent entries succeeds with zero removals. An explicit missing
 `--job`, an inaccessible path or a symlink blocks apply. If removal is interrupted, a reported
 `.med-prune-*` holding directory may contain the remaining files.
 

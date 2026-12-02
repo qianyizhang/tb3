@@ -319,6 +319,16 @@ class RunsTests(unittest.TestCase):
         self.assertNotIn("reward", top)
         self.assertEqual(top["groups"], [])
         self.assertEqual([r["task_id"] for r in top["task_rankings"]], ["organ-task", "other"])
+        self.assertEqual(top["task_rankings_total"], 2)
+        for limit in (0, 1, 2, 3):
+            limited = self.data("stats", "--limit", str(limit))
+            self.assertEqual(limited, {**top, "task_rankings": top["task_rankings"][:limit]})
+            output = self.invoke("stats", "--limit", str(limit))[1]
+            self.assertEqual(f"Showing {limit} of 2 task rankings." in output, limit < 2)
+        self.assertNotIn("Tasks ranked", self.invoke("stats", "--experiment", "pilot")[1])
+        multi = self.invoke("stats", "--task", "abdomen-f01", "--limit", "1")[1]
+        self.assertIn("Tasks ranked", multi)
+        self.assertIn("Showing 1 of 2 task rankings.", multi)
         drill = self.data("stats", "--task", "abdomen-f01", "--all")
         self.assertEqual(drill["by_purpose"], {"control": 1, "research": 8})
         self.assertEqual(len(drill["groups"]), 7)

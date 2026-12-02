@@ -132,7 +132,12 @@ def _member(run: RunSummary, costs: dict[str, tuple[str, float | None]] | None) 
 
 
 def report(
-    index: RunIndex, rows: list[RunSummary], *, drill_down: bool, with_cost: bool
+    index: RunIndex,
+    rows: list[RunSummary],
+    *,
+    drill_down: bool,
+    with_cost: bool,
+    limit: int | None = None,
 ) -> Document:
     costs = (
         {
@@ -175,7 +180,8 @@ def report(
     )
     return {
         **_activity(_aggregate(rows, costs)),
-        "task_rankings": ranking,
+        "task_rankings_total": len(ranking),
+        "task_rankings": ranking[:limit],
         "groups": [
             {
                 **dict(zip(columns, key, strict=True)),

@@ -310,10 +310,14 @@ def _ranking(report: Document) -> None:
     )
 
 
-def _stats(report: Document, *, show_ranking: bool) -> None:
+def _stats(report: Document) -> None:
     _stats_metrics(report)
-    if show_ranking and report["task_rankings"]:
+    shown = len(report["task_rankings"])
+    total = report["task_rankings_total"]
+    if shown and not (report["groups"] and total == 1):
         _ranking(report)
+    if shown < total:
+        print(f"Showing {shown} of {total} task rankings.")
     for group in report["groups"]:
         print()
         dimensions = (
@@ -420,13 +424,12 @@ def dispatch(root: Path, args: argparse.Namespace) -> None:
             rows,
             drill_down=bool(args.task or args.experiment),
             with_cost=args.with_cost,
+            limit=args.limit,
         )
-        show_ranking = not (args.task and len(report["task_rankings"]) == 1)
-        report["task_rankings"] = report["task_rankings"][: args.limit]
         if args.json:
             _json(report)
         else:
-            _stats(report, show_ranking=show_ranking)
+            _stats(report)
     elif args.runs_command == "prune":
         _prune(index, args)
     elif args.runs_command == "show":
