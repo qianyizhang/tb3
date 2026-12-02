@@ -58,6 +58,7 @@ The local object store uses:
 ```text
 store.json                      Store format marker
 objects/ab/<sha256>.gz           One compressed exact-byte object
+recipes/ab/<sha256>.json.gz      Optional recipe for the exact same object bytes
 manifests/<manifest-sha256>.json Portable occurrence/provenance manifest
 ```
 
@@ -68,6 +69,14 @@ roles and review outcomes. Restoration writes separate regular files with their
 original contents, permissions and modification times; it does not create shared
 writable hard links. Store objects are read-only against accidental edits, not a
 security or immutability guarantee against the filesystem owner.
+
+A recipe takes precedence when both representations exist. A splice combines
+literal bytes with whole, verified gzip objects. A Zstandard delta reconstructs
+an object from one verified gzip basis and requires the `zstd` executable.
+Recipes use plain gzip dependencies and never chain. The reconstructed bytes
+must match the size and digest in the original occurrence manifest. Keep recipes
+and their dependencies together when copying a store. Referenced stored bytes in
+pack receipts include each recipe and its dependency files once.
 
 Use a shared store within one access/licensing boundary to deduplicate across
 jobs. Do not merge private and public publication stores merely because bytes
@@ -222,7 +231,8 @@ remain in the [archive overview](../archive/README.md#consolidated-explainer-art
   complete manifest-root set, a grace period, recovery validation and explicit
   retirement authority. Absence from one ledger does not make an object disposable.
 
-Packing is an additive step. The current implementation provides exact-file
-deduplication and gzip compression; it does not deduplicate substrings in changing
-HTML bundles, automatically migrate receipt readers, or reduce existing storage
-until a separately reviewed retirement is performed.
+Packing is additive and writes ordinary gzip objects. Representation migrations
+publish and verify replacement recipes before retiring enumerated gzip blobs.
+Include recipe dependencies in any reachability review and preserve the tools
+needed to decode the formats in use. See the [storage cleanup ledger](../archive/README.md#storage-cleanup-ledger)
+for applied scopes and verification.

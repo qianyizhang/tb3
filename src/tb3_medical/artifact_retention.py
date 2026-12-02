@@ -20,7 +20,9 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from . import storage
+from . import artifact_objects, storage
+from .artifact_objects import check_gzip as _check_object
+from .artifact_objects import plain_path as _object
 from .errors import MedicalError
 from .types import Document
 
@@ -258,30 +260,12 @@ def _load(path: Path) -> tuple[Plan, str]:
     return Plan.model_validate_json(raw), hashlib.sha256(raw).hexdigest()
 
 
-def _object(store: Path, digest: str) -> Path:
-    return storage.inside(store, f"objects/{digest[:2]}/{digest}.gz")
-
-
-def _check_object(path: Path, digest: str, size: int, output: Path | None = None) -> None:
-    hasher = hashlib.sha256()
-    total = 0
-    destination = output.open("xb") if output else None
-    try:
-        with gzip.open(path, "rb") as stream:
-            while chunk := stream.read(1024 * 1024):
-                total += len(chunk)
-                if total > size:
-                    raise MedicalError(f"Object length exceeds manifest: {path}")
-                hasher.update(chunk)
-                if destination:
-                    destination.write(chunk)
-        if total != size or hasher.hexdigest() != digest:
-            raise MedicalError(f"Object fingerprint differs: {path}")
-    except EOFError as exc:
-        raise MedicalError(f"Truncated compressed object: {path}") from exc
-    finally:
-        if destination:
-            destination.close()
+def _check_stored(store: Path, digest: str, size: int, output: Path | None = None) -> None:
+    recipe = artifact_objects.recipe_path(store, digest)
+    if recipe.exists():
+        artifact_objects.check_recipe(store, recipe, digest, size, output)
+    else:
+        _check_object(_object(store, digest), digest, size, output)
 
 
 def _check_sources(root: Path, manifest: Plan) -> dict[str, tuple[int, ...]]:
@@ -352,8 +336,8 @@ def pack(root: Path, plan_path: Path, store: Path, output: Path) -> Document:
     added = 0
     for digest, item in objects.items():
         target = _object(store, digest)
-        if target.exists():
-            _check_object(target, digest, item.bytes)
+        if target.exists() or artifact_objects.recipe_path(store, digest).exists():
+            _check_stored(store, digest, item.bytes)
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         temporary = target.with_name("." + uuid.uuid4().hex + ".tmp")
@@ -406,6 +390,7 @@ def pack(root: Path, plan_path: Path, store: Path, output: Path) -> Document:
                 raise MedicalError("Stored manifest differs") from None
     finally:
         temporary.unlink(missing_ok=True)
+    stored_paths = {p for digest in objects for p in artifact_objects.storage_paths(store, digest)}
     result = {
         **summary(manifest),
         "kind": "artifact-pack-receipt",
@@ -413,7 +398,7 @@ def pack(root: Path, plan_path: Path, store: Path, output: Path) -> Document:
         "manifest": str(target_manifest),
         "store": str(store),
         "added_stored_bytes": added,
-        "referenced_stored_bytes": sum(_object(store, d).stat().st_size for d in objects),
+        "referenced_stored_bytes": sum(p.stat().st_size for p in stored_paths),
         "source_files_retained": True,
         "independent_backup_verified": False,
     }
@@ -425,7 +410,7 @@ def verify(plan_path: Path, store: Path) -> Document:
     manifest, plan_digest = _load(plan_path)
     store = _store(store)
     for digest, size in {f.sha256: f.bytes for f in manifest.files}.items():
-        _check_object(_object(store, digest), digest, size)
+        _check_stored(store, digest, size)
     return {**summary(manifest), "verified": True, "manifest_sha256": plan_digest}
 
 
@@ -438,14 +423,14 @@ def restore(plan_path: Path, store: Path, output: Path) -> Document:
     if output.is_relative_to(store) or store.is_relative_to(output):
         raise MedicalError("Restore destination must be separate from the object store")
     for digest, size in {f.sha256: f.bytes for f in manifest.files}.items():
-        _check_object(_object(store, digest), digest, size)
+        _check_stored(store, digest, size)
     output.mkdir(parents=True, exist_ok=False)
     marker = output / ".artifact-restore-incomplete"
     marker.write_text(plan_digest + "\n")
     for item in manifest.files:
         destination = storage.inside(output, item.path)
         destination.parent.mkdir(parents=True, exist_ok=True)
-        _check_object(_object(store, item.sha256), item.sha256, item.bytes, destination)
+        _check_stored(store, item.sha256, item.bytes, destination)
         destination.chmod(item.mode)
         os.utime(destination, ns=(item.mtime_ns, item.mtime_ns))
     marker.unlink()

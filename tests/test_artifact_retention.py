@@ -1,9 +1,12 @@
 """Recovery preserves occurrences while storing identical bytes once."""
 
+import base64
 import contextlib
+import gzip
 import io
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -12,8 +15,8 @@ from unittest import mock
 
 from pydantic import ValidationError
 
+from tb3_medical import artifact_objects, cli, storage
 from tb3_medical import artifact_retention as a
-from tb3_medical import cli, storage
 from tb3_medical.errors import MedicalError
 
 
@@ -92,6 +95,75 @@ class ArtifactRetentionTests(unittest.TestCase):
             (self.root / "recovery/evidence/accepted.html").read_bytes(),
             b"exact shared bytes\n" * 100,
         )
+
+    def replace_object(self, source: Path, recipe: dict) -> None:
+        digest = storage.sha(source)
+        destination = artifact_objects.recipe_path(self.store, digest)
+        destination.parent.mkdir(parents=True)
+        destination.write_bytes(gzip.compress(json.dumps(recipe).encode()))
+        a._object(self.store, digest).unlink()
+
+    def test_splice_recovery_and_repack_reuse_verified_gzip_dependencies(self):
+        part = self.source / "part"
+        part.write_bytes(b"shared bytes\n")
+        self.make_plan()
+        self.pack()
+        original = self.source / "accepted.html"
+        digest = storage.sha(part)
+        self.replace_object(
+            original,
+            {
+                "version": 1,
+                "codec": "splice",
+                "literals": base64.b64encode(b"exact " * 100).decode(),
+                "parts": [{"prefix": 6, "sha256": digest, "bytes": part.stat().st_size}] * 100,
+            },
+        )
+        self.assertTrue(a.verify(self.plan, self.store)["verified"])
+        target = self.root / "restored"
+        a.restore(self.plan, self.store, target)
+        for name in ("accepted.html", "failed.html"):
+            recovered, retained = target / "evidence" / name, self.source / name
+            self.assertEqual(recovered.read_bytes(), retained.read_bytes())
+            self.assertEqual(recovered.stat().st_mode, retained.stat().st_mode)
+            self.assertEqual(recovered.stat().st_mtime_ns, retained.stat().st_mtime_ns)
+        result = a.pack(self.root, self.plan, self.store, self.root / "repack.json")
+        self.assertEqual(result["added_stored_bytes"], 0)
+        dependency = a._object(self.store, digest)
+        dependency.chmod(0o644)
+        dependency.write_bytes(gzip.compress(b"wrong bytes!\n"))
+        with self.assertRaisesRegex(MedicalError, "fingerprint differs"):
+            a.verify(self.plan, self.store)
+
+    @unittest.skipUnless(shutil.which("zstd"), "zstd is optional for ordinary object stores")
+    def test_delta_restore_requires_and_verifies_its_basis(self):
+        basis = self.source / "basis.html"
+        target = self.source / "accepted.html"
+        basis.write_bytes(target.read_bytes() + b"earlier draft")
+        self.make_plan()
+        self.pack()
+        patch = subprocess.check_output(["zstd", "-q", f"--patch-from={basis}", "-c", str(target)])
+        digest = storage.sha(basis)
+        self.replace_object(
+            target,
+            {
+                "version": 1,
+                "codec": "zstd-delta",
+                "basis": {"sha256": digest, "bytes": basis.stat().st_size},
+                "patch": base64.b64encode(patch).decode(),
+            },
+        )
+        restored = self.root / "recovered"
+        a.restore(self.plan, self.store, restored)
+        self.assertEqual((restored / "evidence/accepted.html").read_bytes(), target.read_bytes())
+        with (
+            mock.patch.object(artifact_objects.shutil, "which", return_value=None),
+            self.assertRaisesRegex(MedicalError, "zstd is required"),
+        ):
+            a.verify(self.plan, self.store)
+        a._object(self.store, digest).unlink()
+        with self.assertRaises(FileNotFoundError):
+            a.verify(self.plan, self.store)
 
     def test_sources_changed_after_plan_block_packing(self):
         self.make_plan()
@@ -209,8 +281,6 @@ class ArtifactRetentionTests(unittest.TestCase):
         self.assertEqual([f["scope"] for f in manifest["files"]], [0, 1])
 
     def test_truncated_or_overlong_object_is_rejected(self):
-        import gzip
-
         self.make_plan()
         self.pack()
         item = storage.read_object(self.plan)["files"][0]

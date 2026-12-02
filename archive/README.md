@@ -142,3 +142,22 @@ place. Hash-pinned sidecars retain extended filesystem metadata; automatic
 restoration covers regular-file bytes, modes and modification times. The Git
 bundle chain was checked in an empty repository. Recovery material remains on
 the same disk; independent backup has not been established.
+
+## Storage cleanup ledger
+
+The 2026-12-02 recovery-store pass removed **3.53 GB of stored payloads** after
+restoring all replaced occurrences. The original manifests still identify the
+same paths, bytes and hashes. The [local result](../.local/artifact-representation-20261202/result.json)
+records the exact scope and checks. Use the recipe-aware `med artifacts` reader.
+The [saved reader patch](../.local/artifact-representation-20261202/reader.patch)
+applies to `c8d7f8f0` if recovering from that checkout. The HTML pilot requires
+`zstd`.
+
+| Finding | Solution and evidence |
+| --- | --- |
+| Retired tour outputs duplicated the active tree | Compared all 2,078 files by SHA-256, then retired the 92 MB legacy tree. |
+| Older QA bundles and September handoffs shared exact payloads | Replaced four QA bundles with APFS clones. The later handoff pass replaced 128 large files and eliminated 10.1 GiB of private file allocation. All 11 handoff packages verified. Creation timestamps were preserved for the handoffs. |
+| Baseline tars repeated worker checkout files already in the recovery store | Replaced 18 compressed objects with 7.6 MB of recipes recording original tar headers, padding and references to existing file objects. All 36 original paths restored with matching hashes, modes and modification times. |
+| Superseded HTML often differed by small changes to a large shared bundle | Replaced five blobs covering six paths with verified deltas against three retained gzip basis objects. Both original HTML manifests passed verification. All six paths restored exactly. |
+| Browser packages loaded image and code from unrelated legacy stories | The GRAPPA split matched three captured frames, and the selected CT-ORG package loaded in 319 KB. Use selected dependencies for new packages. Lossless WebP reduced the DENTEX display image from 2.42 MB to 0.78 MB, with matching decoded pixels and five matching browser frames. |
+| The TIGER 114S input and reference preview repeated the same thumbnail | For new builds, share the reference-free image and draw source ROI marks in a coordinate-matched SVG overlay. Reveal the overlay only with the reference. Keep the original archived raster bytes. See the [preview recipe](../datasets/previews/recipes.json). |
