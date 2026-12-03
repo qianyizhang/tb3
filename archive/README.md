@@ -1,5 +1,9 @@
 # Historical sources and recovery
 
+Use the [archive index](../docs/archive-index.md) to find a collection by name
+or original path, see how to open or rebuild it, and decide when its last copy
+could be released.
+
 Current work uses the [workbench guides](../docs/README.md). Historical status,
 commands and proposed next actions describe their capture date. Restoring a
 source does not authorize executing it or establish reproducibility.
@@ -136,6 +140,9 @@ The [retention guide](../docs/artifact-retention.md#cli-scaffold) gives command
 syntax and path requirements. Materialize archived source before using a
 historical rebuild command; a retained target directory alone is incomplete.
 Keep active checkout paths and original evidence intact during reconstruction.
+On macOS, use a fresh directory under `/private/tmp` in place of the `/tmp`
+alias in the two October `RECOVERY.md` examples. The reader rejects paths
+through symlinks.
 
 Accepted/live references, local evidence and original acquisitions remain in
 place. Hash-pinned sidecars retain extended filesystem metadata; automatic
@@ -145,7 +152,27 @@ the same disk; independent backup has not been established.
 
 ## Storage cleanup ledger
 
-The 2026-12-02 recovery-store pass removed **3.53 GB of stored payloads** after
+The archive-wide HTML compaction saved **36.66 GB**. Store payloads fell from
+39.83 GB to 3.17 GB. The 266 original manifests occupy a further 468 MB.
+All 673 selected HTML objects now restore from deltas against 32 retained gzip
+bases. The [rollout receipt](../.local/artifact-representation-20261202/html-rollout/result.json)
+has SHA-256 `3e1767c45caf05951ba37902a287d5ae6313faa0233d9e855ad6d40c411adb54`.
+
+Each of the 33 affected manifests restored into a fresh directory using only its
+portable file list. All 814 paths (68.95 GB) matched their original contents,
+sizes, modes and modification times. The live store then passed verification
+for all 33 manifests with the old gzip objects in a rollback hold. The hold was
+released after verification.
+
+To copy one of these manifests, take `store.json`, the original
+`manifests/<manifest-sha256>.json`, and every `required_store_files` entry in its
+[verified file list](../.local/artifact-representation-20261202/html-rollout/verified).
+Preserve their paths relative to the store. Thirty manifests need extra gzip
+dependencies outside their occurrence lists. Restore with the recipe-aware
+reader from `653f2c46` or later and `zstd`. The portable restores used local
+disk. An independent backup remains unverified.
+
+The earlier 2026-12-02 recovery-store pass removed **3.53 GB of stored payloads** after
 restoring all replaced occurrences. The original manifests still identify the
 same paths, bytes and hashes. The [local result](../.local/artifact-representation-20261202/result.json)
 records the exact scope and checks. Use the recipe-aware `med artifacts` reader.
@@ -161,3 +188,54 @@ applies to `c8d7f8f0` if recovering from that checkout. The HTML pilot requires
 | Superseded HTML often differed by small changes to a large shared bundle | Replaced five blobs covering six paths with verified deltas against three retained gzip basis objects. Both original HTML manifests passed verification. All six paths restored exactly. |
 | Browser packages loaded image and code from unrelated legacy stories | The GRAPPA split matched three captured frames, and the selected CT-ORG package loaded in 319 KB. Use selected dependencies for new packages. Lossless WebP reduced the DENTEX display image from 2.42 MB to 0.78 MB, with matching decoded pixels and five matching browser frames. |
 | The TIGER 114S input and reference preview repeated the same thumbnail | For new builds, share the reference-free image and draw source ROI marks in a coordinate-matched SVG overlay. Reveal the overlay only with the reference. Keep the original archived raster bytes. See the [preview recipe](../datasets/previews/recipes.json). |
+
+### Archive-wide sweep
+
+Before the rollout, the read-only sweep reconciled all 266 store manifests. All
+10,478 object identities were reachable, including existing recipe dependencies.
+The [local census](../.local/artifact-representation-20261202/sweep/census.json)
+also inventories loose archive containers under `archive/legacy`, `.local`,
+`.cache`, `.artifacts` and the top level of `runs/`.
+
+| Slice | Finding and decision |
+| --- | --- |
+| Shared store HTML | All 771 identities classified. The existing delta format reconstructed 673 candidates exactly against 32 retained gzip bases. Measured potential is **36.66 GB** across the September 30 campaign (14.58 GB), September 29 core builds (11.76 GB), September 27 completion builds (9.31 GB) and smaller slices (1.01 GB). Keep the over-limit and marginal candidates as gzip. |
+| Rest of shared store | 289 MB of payloads, including the already compacted worker baselines. Keep their current representations and the plain gzip objects used by recipes. Keep manifest lookups on plain JSON. Gzip could save 404 MB on manifests and would require changing readers and locators. |
+| Loose checkout and source archives | Eleven recorded package pins match and the pre-pivot Git bundle passes `git bundle verify`. Keep these recovery packages and their locators. The 247 MB IU X-Ray worker baseline was later [retired after exact restoration](#december-3-live-path-pruning). |
+| Legacy source copies and packaged inputs | All 1,852 manifest-listed legacy copies match their Git sources. Keep the convenient copies given the 62 MB at stake. The 184 loose containers include 15 exact duplicate groups, many tied to research inputs or staged workspaces. Keep those paths and resolve ownership before considering same-volume clones. Keep the 15 tracked probe archives as fixtures. |
+
+The first test used `site-v11` through `site-v18`, sharing the preserved
+`site-v10` gzip basis. An isolated CLI restore reproduced all 25 occurrences
+of the unchanged original manifest with the eight target gzip objects absent. The batch accounts
+for **624 MB** of the measured total. Astra High audited the accounting and
+recovery plan. Its review identified cross-manifest dependencies, a grouping
+error in framework and review builds, and a conflicting catalogue basis. The
+corrected sweep retains `site-v10` and includes 218 candidates worth 12.83 GB whose
+bases are already in every manifest naming them. The other 455 candidates need
+an explicit basis copy for at least one manifest. A second isolated CLI restore
+rejected a missing external basis and passed after that gzip object was copied.
+An extra basis can offset the savings in a standalone recovery package.
+Recompressing three HTML samples with stronger gzip saved under 0.2% per object.
+
+[Measured portfolio](../.local/artifact-representation-20261202/sweep/html-portfolio.json),
+[first restore](../.local/artifact-representation-20261202/sweep/full-restore.json),
+[cross-manifest restore](../.local/artifact-representation-20261202/sweep/cross-restore.json),
+and [recovery pins](../.local/artifact-representation-20261202/sweep/pinned-containers.json).
+
+
+### December 3 live-path pruning
+
+The December 3 pass released about **41.6 GB of APFS file allocation**. Catalogue
+records, recovery plans, handoff payloads and clinical arrays retain their direct
+paths. Exact duplicates share blocks. Zero-filled array regions use sparse
+storage. All 30 frozen task digests and 11 handoff packages verified. The
+[pruning receipt](../.artifacts/archive-pruning-apply-20261203/README.md) records
+the allocation method, verification and remaining holds.
+
+Five September verification workspaces rebuilt from the checkout history and
+a small local overlay. Their original gate logs and scientific results remain
+with their owners. The [workspace recovery guide](../.local/artifact-representation-20261202/gate-workspaces-20261203/README.md)
+gives the rebuild command. The model-route WSI fixtures remain at their existing
+paths. The [IU X-Ray worker recovery guide](../.local/artifact-representation-20261202/loose-worker-baseline/README.md)
+locates the additional occurrence manifest. The existing archive payloads
+reconstruct the original tar without storing another copy.

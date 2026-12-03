@@ -1,0 +1,65 @@
+# TB3 archive index
+
+If you remember a **filename**, search the file list below. If you remember a **study, checkout or handoff**, use the tables to find its owner, recovery route and reason to keep it. This index covers the TB3 checkout and its ignored local archives as of **2026-12-03**. Local payloads and recovery packages require the machine or backup that holds them. Independent backup of the shared store remains unverified.
+
+## Find one file
+
+| What you remember | Where to look |
+| --- | --- |
+| A loose archive, data package or manifest that exists on disk | The [searchable local file list](../.local/artifact-representation-20261202/archive-files-20261203.tsv.gz) gives the workspace-relative path, collection, payload kind and logical bytes. It includes ignored files, array containers, archive-named fixtures and shared-store objects. |
+| A source path that disappeared during repository cleanup | Search `original_path` in the [retired-file manifest](../archive/manifest.json). Its entry gives the source commit, hash, retirement reason and local copy. |
+| A path inside an archived worker checkout or old HTML build | Search the occurrence manifests in `.local/artifact-store/manifests/`. The matching JSON filename gives the manifest digest. Use the owning campaign index to confirm the pin before restoring. [Recovery procedure](../archive/README.md#recover-consolidated-explainer-files) |
+| An original execution, result, trace or review | Start with the experiment or attempt ID. Follow its recorded paths into `runs/` or `.local/attempts/`. The owning group links the protocol, findings and review history. [Run inspection](runs.md) · [Research history](../archive/README.md#retained-research) |
+
+For example, from the checkout root these searches find the physical BR-042 showcase ZIP and the manifest for the retired IU X-Ray worker tar:
+
+```sh
+gzip -dc .local/artifact-representation-20261202/archive-files-20261203.tsv.gz | rg -F 'BR-042-research-showcase.zip'
+rg -l -F 'committed-baseline.tar' .local/artifact-store/manifests
+```
+
+The file list contains 23,726 entries. It reconciles the December signature census with regular files still present, adds current archive-named files and all 267 store manifests, and omits retired originals. Newly found entries labeled `filename:` are classified by suffix only. Nested members are looked up in their owning archive. Logical size includes bytes shared by clones. Before a drop decision, recheck the path, its consumers and its private allocation. The [archive rulebook](artifact-retention.md#archive-rulebook) gives the decision criteria.
+
+## Source history and rollback packages
+
+| Archive and location | What you can recover | Before dropping it |
+| --- | --- | --- |
+| **Pre-medical snapshot.** `.cache/migration/pre-tb3-medical.bundle` and `archive/legacy/pre-medical/` | The repository before the medical pivot. Use the entry-specific commit for a later retirement. [Retired-file manifest](../archive/manifest.json) | A verified repository must retain the required history. Check the local-copy field before removing a convenience copy. |
+| **September 21–22 document and session retirements.** The dated `docs-audit`, `session-reports`, `docs-cleanup` and `docs-prune` directories under `archive/legacy/` | Earlier guides, session reports and discussion material. The rollback files are `.cache/docs-cleanup-20260922/pre-cleanup.bundle` and `pre-discussions.bundle`, `pre-prune.bundle`, `retired-docs.tar.gz` under `.cache/docs-prune-20260922/`. [Rollback records](../archive/README.md#recover-retired-files) | Identify the exact retirement and check its source commit or archive hash. The similarly named bundles capture different states. |
+| **September 26 repository cleanup.** `archive/legacy/docs-prune-2026-09-26/` and `.local/repository-cleanup-20260926-01a0db21/docs-prune/pre-prune.bundle` | The later pre-cleanup state and its retired documents. [Source-package quality record](../discussions/records/source-package-quality.json) | Check the original file against this retirement’s bundle or commit. Preserve any unique local patch still needed for recovery. |
+| **October 2 worktrees.** `archive/legacy/worktree-consolidation-20261002/` | `23dd.tar.gz`, `explainer-commits.tar.gz` and `typed-harbor-collection.tar.gz` restore the three checkout trees, including ignored outputs and symlinks. `history.bundle` supplies Git history. Each tar has a per-file manifest. [Heads, hashes and contents](../archive/worktree-consolidation-20261002.json) | Merged commits recover tracked source. Review ignored files, environment contents and symlink targets separately before releasing a checkout tar. |
+| **October source-history chain.** `.local/artifact-migration-20261002/source.bundle` and `.local/artifact-reference-consolidation-20261002/source-increment.bundle` | The baseline and subsequent source history used by the explainer migrations. Fetch the baseline before the increment in a fresh repository. [Chain and verification](../.local/artifact-reference-consolidation-20261002/RECOVERY.md) | The increment requires its base. Test recovery of both historical revisions from the proposed replacement. |
+
+## Shared store and retired working copies
+
+The store at `.local/artifact-store/` serves three sets of occurrence manifests. Each occurrence preserves a path and original file identity. A payload may serve many occurrences. As of December 3, all **267 manifests** were pinned and all **10,478 payload files** were reachable. [Storage cleanup ledger](../archive/README.md#storage-cleanup-ledger)
+
+| Collection | How to reuse it | Before dropping it |
+| --- | --- | --- |
+| **Initial explainer migration.** 219 manifests for 36 worker baseline tar paths, 185 copied workspaces and 814 superseded HTML paths | Find the scope in `.local/artifact-migration-20261002/index.json`, then restore its manifest into a fresh directory. [Index pin and provenance](../archive/artifact-migration-20261002.json) | Preserve the occurrence index, shared payloads, filesystem metadata sidecars and separately retained files required for a full reconstruction. |
+| **Referenced-workspace follow-up.** 47 manifests for copied source | Use `.local/artifact-reference-consolidation-20261002/index.json`. Combine restored source with the retained task assets, reports and evidence at their recorded paths. [Recovery record](../archive/referenced-workspace-consolidation-20261002.json) | Check the owner’s retained-file list and original rebuild references. One RadAgent copy has exact bytes but no recorded historical HEAD. |
+| **IU X-Ray committed worker baseline.** One additional manifest | The loose `committed-baseline.tar` was retired. Restore its original path from the shared store. [Manifest, command and expected tar hash](../.local/artifact-representation-20261202/loose-worker-baseline/README.md) | Its recipe reuses objects held for other manifests. Review every dependent manifest before dropping shared bytes. |
+| **Compacted HTML and baseline recipes.** Representations of payloads in the store above | For a portable HTML restore, take the [verified copy list for that manifest](../.local/artifact-representation-20261202/html-rollout/verified), the manifest itself, the store marker and the recipe-aware reader. Delta pages also require `zstd`. | Keep every required gzip base, including bases outside the occurrence list. Count the complete portable package when judging a replacement. |
+| **Five September gate workspaces.** `task-anatomy`, `task-3d`, `task-3d-polish`, `sam-lite-bench-20260921`, `model-route-smoke-20260923` | The disposable source trees were retired. Rebuild one by name from main repository history and the local overlay. Four rebuild their Git indexes. [Rebuild command and dependencies](../.local/artifact-representation-20261202/gate-workspaces-20261203/README.md) | Preserve the reachable Git blobs, manifests and ten overlay blobs while rebuilds matter. The smoke workspace’s WSI fixtures and the owners’ original gate logs remain live. |
+
+## Research evidence, handoffs and working collections
+
+**Run traces live in the checkout.** Use `med runs trace ATTEMPT_ID` to locate
+the native Codex session log and Harbor's `agent/trajectory.json`. On December 3,
+155 trial directories held both files. None of the 310 trace files matched a
+payload in the shared recovery store. An independent trace backup remains
+unverified. Preserve the live trial directories while this is their only
+verified location. [Run inspection](runs.md)
+
+| Collection and locator | What it is for | Before dropping it |
+| --- | --- | --- |
+| **Research history and attribution.** `groups/*/history/`, group findings, `docs/research-rounds/`, `docs/evidence/` | Recover why a study or claim was accepted, limited or withdrawn. [History entry points](../archive/README.md#retained-research) · [Retired report figure and license](../archive/report-figure.json) | Check claim, source, license and review references. Preserve original outcomes and append any reassessment with its scope. |
+| **Original runs, attempts and replay workspaces.** `runs/` and `.local/attempts/` | Inspect original execution evidence, predictions, logs and work arrays. [Run inspection](runs.md) | Replay users require direct array paths. Keep failed and superseded observations addressable. Clones and verified sparse files can preserve the reader contract. |
+| **Inputs, freezes, local studies and repository fixtures.** `.local/inputs/`, `.local/freezes/`, `.local/tasks/`, study-specific `.local/` directories and tracked probe packages | Locate acquisitions, task bytes, labels, predictions and test inputs. Use the owning experiment’s freeze record or package manifest to verify identity. [Reproduction guide](reproduce.md) | Recheck access rights, source notices, frozen-tree digests and test consumers. Identical decoded data can have different pinned file bytes. |
+| **September reproduction handoffs.** `runs/support-backfill-20260921/` | The [handoff register](../runs/support-backfill-20260921/HANDOFF.md) names all 11 current packages and their manifest pins. Use `final-corrected/anatomical-landmarks-br040` for BR-040. | Preserve standalone verification, the corrected package and its historical predecessor. Some large files already share APFS blocks. |
+| **Other authored archives and exports.** `runs/archive-closeout/before-authored.tar.gz`, `runs/submission-three-case-clean.tar`, `runs/BR-042-research-showcase.zip` | Recover a pre-closeout authored snapshot, a historical three-case package or the BR-042 showcase. Use the adjacent closeout or package record for context. [Submission ownership](submission.md) | Check the rollback, receiving owner or presentation that needs that specific delivery. The maintained independent submission has separate ownership. |
+| **Explainer builds, visual witnesses and maintenance snapshots.** `.local/explainers/`, `.local/explainer-review-20261002/` and dated QA directories | Open historical pages, inspect the same assets as a reviewer or reproduce a build. | Follow the acceptance receipt, browser witness and pinned preservation list. All 52 previously reviewed loose pages still need their original paths. A stored copy can coexist with a live-path obligation. |
+| **Verification bundles and pruning records.** `.artifacts/<outcome>/` and `.local/artifact-representation-20261202/` | Use the [sweep](../.artifacts/archive-pruning-sweep-20261203/README.md) for pre-pruning measurements and the [applied receipt](../.artifacts/archive-pruning-apply-20261203/README.md) for readbacks, net savings and metadata holds. | Review spent diagnostics after their conclusion is recorded. Keep the indexes, dependency lists and recovery overlays that a restore still uses. |
+| **Tool installs, caches, source mirrors and Git databases.** `.venv*`, `.cache/`, `.git/` and nested checkouts | These can hold wheels, compiler archives, downloaded sources and Git packs. The file list identifies their physical locations. | Check offline or pinned toolchain requirements. Use the owning tool for cleanup. Some historical rollback bundles also live under `.cache/`; their entries are listed above. |
+
+When a collection is created, retired, moved or handed off, update its entry here with the consumer, locator, recovery dependency and condition for release. Keep hashes and file-level details in the owning manifests. The dated file list can then be refreshed independently of the historical records.

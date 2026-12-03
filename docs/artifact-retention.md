@@ -7,10 +7,58 @@ content hash of its payload.
 This guide defines the workflow implemented by `med artifacts`. General
 ownership and retirement boundaries remain in [governance](governance.md).
 
-First apply [the lifecycle rules](governance.md#lifecycles). This workflow serves
-material with an exact-recovery obligation. Spent routine logs, reproducible test
-sites and maintenance captures follow [verification bundles](governance.md#verification-bundles)
-without creating another archive or receipt hierarchy.
+## Archive rulebook
+
+At closeout or during a pruning review, ask what a future consumer must still
+be able to do. First check the owner, active writers, access and licensing
+boundary, and [retention obligations](governance.md#lifecycles). Hold an active
+or unresolved scope in place and record the question its owner needs to settle.
+For closed material, choose the simplest action that meets every known need.
+
+| Future need | Action |
+| --- | --- |
+| The work is finished and the output has served its last consumer. | **Prune.** Once the useful conclusion is recorded and evidence and recovery dependencies are checked, retire authorized scratch restores, spent logs or disposable builds under the [verification-bundle rules](governance.md#verification-bundles). |
+| An equivalent build will suffice. | **Rebuild on demand.** Retain the inputs, tool versions and build instructions. Check that they can reproduce what the consumer needs before retiring the generated copy. A cited witness has an exact-byte obligation. |
+| A tool, receipt or person needs the original path to open directly. | **Keep live.** On APFS, use copy-on-write clones for byte-identical files when their private disk allocation justifies the work. Verify the live path, content hash, required metadata and independent editability. |
+| The exact original is needed later and the consumer can restore it first. | **Archive.** Use one gzip object per distinct content hash within the same access and licensing boundary. Record each occurrence's path, role and metadata in its manifest. Follow [verification and retirement](#verification-and-retirement) before releasing the original. |
+
+Use a supported single-level recipe only when measured savings justify its
+extra recovery dependency. Count the base, recipe and manifest, including any
+extra base a standalone handoff must carry. Prefer ordinary gzip when the
+difference is small. Preserve required metadata beyond the reader's coverage
+separately, or keep the original live.
+
+Label an estimate **measured candidate** until the change is applied and
+verified. Report the storage actually reduced and its unit. Count overlapping
+clone, compression and retirement candidates once. For new builds and workers,
+[avoid making the repeated copy in the first place](#prevent-the-next-accumulation).
+
+### Keeping large files directly readable
+
+- **Sparse arrays.** When a replay opens or memory-maps an array at its original
+  path, long runs of zero bytes can be stored as filesystem holes. Reads still
+  return zeros. On a closed file, verify that each aligned range is entirely
+  zero, keep a rollback copy through readback, and check the full hash, inode
+  and required metadata. Exercise the original reader. A dense array or a
+  volume without sparse-file support may offer little saving.
+- **Choose the clone source by metadata.** Two byte-identical files can carry
+  different provenance or group metadata. When a replacement cannot preserve
+  one occurrence, keep that file as the source and try cloning the other
+  occurrence. Verify its extended attribute values, ACL, ownership, flags and
+  timestamps before releasing the original. Hold the pair if neither direction
+  works. For already-shared files, measure the old blocks as the last reference
+  releases them.
+- **Rebuild disposable checkouts from history and a small overlay.** A gate
+  checkout can contain staged source that never landed in a commit. Record the
+  file inventory, modes and index entries, reference reachable Git blobs, and
+  keep the few missing blobs locally. Rebuild into a fresh directory and compare
+  the result before retiring the checkout. Preserve its check results and any
+  local fixtures a future check still opens.
+
+In the [December pruning pass](../archive/README.md#december-3-live-path-pruning),
+verified zero ranges released 7.69 GB with the research files still directly
+readable. The [archive index](archive-index.md) identifies which consumers need
+live paths and which collections can be restored or rebuilt.
 
 ## Retention decisions
 
@@ -21,8 +69,7 @@ successes. Copied workspaces need their baseline commit, dirty bytes, tool/lock
 identity and a tested restore route. Active or unclassified scopes stay in place.
 For accepted explainers, trace the ledger through the receipt and packet or batch
 to its outputs, inspection witnesses and source pins. Treat direct references as
-the starting point for checking consumers of the whole bundle. Report duplicate
-logical bytes separately from measured disk space reclaimed.
+the starting point for checking consumers of the whole bundle.
 
 `keep`, `archive`, `rebuild` and `unknown` are retention intentions in a job;
 `active`/`closed` describe writer ownership. These fields do not change original
@@ -153,8 +200,10 @@ existing archive indexes and checkpoint-specific instructions.
 The tool aborts on changed source content/membership, unknown or active packing
 scopes, escaping paths, symlinks, special files, unsupported permissions, corrupt
 objects or non-fresh outputs. Failed packing can leave verified unreferenced
-objects; it does not publish a successful pack receipt. Failed restoration keeps
-an `.artifact-restore-incomplete` marker and its partial destination for diagnosis.
+objects without publishing a successful pack receipt. Restore verifies every
+distinct object before creating the destination. A failure after materialization
+starts leaves the partial destination and its `.artifact-restore-incomplete`
+marker for diagnosis.
 There is no automatic garbage collection or age-based prune. Explicit retirement
 requires a pinned plan, a verified store and a complete restored copy.
 
@@ -219,7 +268,10 @@ remain in the [archive overview](../archive/README.md#consolidated-explainer-art
 ## Prevent the next accumulation
 
 - **Production:** one immutable catalogue build per identical source/build hash;
-  selected asset exports for individual tasks; fresh builds when those pins change.
+  export only the dependencies of a selected task. Share identical images by
+  content hash across served pages. Use lossless WebP for display previews when
+  it saves bytes and the decoded pixels and rendered view have been checked.
+  Keep original acquisitions and hash-pinned historical outputs byte-exact.
 - **Workers:** recoverable baseline plus a focused patch and unique inputs; reuse
   shared objects across jobs instead of repeated full `baseline.tar` and extracted
   snapshots. Keep each worker's handoff and failures independently addressable.
@@ -231,8 +283,10 @@ remain in the [archive overview](../archive/README.md#consolidated-explainer-art
   complete manifest-root set, a grace period, recovery validation and explicit
   retirement authority. Absence from one ledger does not make an object disposable.
 
-Packing is additive and writes ordinary gzip objects. Representation migrations
-publish and verify replacement recipes before retiring enumerated gzip blobs.
-Include recipe dependencies in any reachability review and preserve the tools
-needed to decode the formats in use. See the [storage cleanup ledger](../archive/README.md#storage-cleanup-ledger)
-for applied scopes and verification.
+Packing is additive and writes ordinary gzip objects. When changing their
+representation, pin the targets and reserve every plain gzip base needed by a
+recipe. Restore each affected manifest from its portable file list with the
+target gzip files absent. Compare paths, hashes, modes and modification times.
+Keep the originals in a rollback hold until the published store verifies.
+The [storage cleanup ledger](../archive/README.md#storage-cleanup-ledger)
+records the applied scope, portable copy lists and recovery tools.
