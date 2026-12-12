@@ -652,6 +652,14 @@ wheels = [
 ]
 
 [[package]]
+name = "repo-kit"
+version = "0.1.0"
+source = { path = "tools/vendor/repo_kit-0.1.0-py3-none-any.whl" }
+wheels = [
+    { filename = "repo_kit-0.1.0-py3-none-any.whl", hash = "sha256:dcadc3b488ada3bc5c056e4b5d5d56398e9d3cca6a4151be08e89559a144fbbe" },
+]
+
+[[package]]
 name = "ruff"
 version = "0.17.0"
 source = { registry = "https://pypi.org/simple" }
@@ -697,6 +705,7 @@ dev = [
     { name = "actionlint-py" },
     { name = "mypy" },
     { name = "pre-commit" },
+    { name = "repo-kit" },
     { name = "ruff" },
 ]
 
@@ -715,6 +724,7 @@ dev = [
     { name = "actionlint-py", specifier = ">=1.7.12.24,<2" },
     { name = "mypy", specifier = ">=2.3.1,<3" },
     { name = "pre-commit", specifier = ">=4.3,<5" },
+    { name = "repo-kit", path = "tools/vendor/repo_kit-0.1.0-py3-none-any.whl" },
     { name = "ruff", specifier = ">=0.16.8,<0.18" },
 ]
 
