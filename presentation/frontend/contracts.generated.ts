@@ -6624,6 +6624,7 @@ export interface PresentationContext {
   home_url?: string;
   home_label?: string;
   story_urls?: Record<string, string>;
+  source_base_url?: string;
 }
 export interface DatasetCoverage {
   experiments?: number;
@@ -6690,5 +6691,6 @@ export interface OverviewData {
   records: Array<ResearchRecord>;
   vocabulary: OverviewVocabulary;
   task_explorer_url?: string | null;
+  include_record_browser?: boolean;
   local_media: boolean;
 }

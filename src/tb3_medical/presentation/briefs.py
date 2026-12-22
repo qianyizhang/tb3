@@ -5,7 +5,7 @@ import hashlib
 import json
 import mimetypes
 import re
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from fnmatch import fnmatch
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -121,7 +121,7 @@ def render_text(root: Path, source: Path, body: str, missing: list[str]) -> str:
     return markdown(body, link)
 
 
-def source_bundle(root: Pathish, entries: Sequence[Document]) -> Records:
+def source_bundle(root: Pathish, entries: Sequence[Document], *, embed: bool = True) -> Records:
     """Package only directly cited small text files, never their dependencies."""
     root = Path(root).resolve()
     policy_path = root / "configs/artifact-policy.json"
@@ -145,6 +145,9 @@ def source_bundle(root: Pathish, entries: Sequence[Document]) -> Records:
                 reason = "Local runtime material is not included."
             elif not path.is_file():
                 reason = "Directories are not included."
+            elif not embed:
+                # Tracked repository files resolve via presentation_context.source_base_url.
+                continue
             elif path.suffix.lower() not in {".md", ".json", ".txt"}:
                 reason = "Only Markdown, JSON and plain-text sources are included."
             elif path.stat().st_size > SOURCE_MAX_BYTES:
@@ -227,9 +230,15 @@ def _brief_projection(root: Path, source: Path) -> Document:
     return row
 
 
-def load(root: Pathish, catalog: Pathish = DEFAULT_CATALOG) -> Document:
+def load(
+    root: Pathish,
+    catalog: Pathish = DEFAULT_CATALOG,
+    *,
+    exclude_collections: Collection[Pathish] = (),
+    embed_sources: bool = True,
+) -> Document:
     root = Path(root).resolve()
-    data = task_catalog.collection(root, catalog)
+    data = task_catalog.collection(root, catalog, exclude_collections=exclude_collections)
     data["explanation_stories"] = explanation_stories.resolve_stories(root, data["entries"])
     from ..explainers.compiler import compile_views
 
@@ -286,8 +295,9 @@ def load(root: Pathish, catalog: Pathish = DEFAULT_CATALOG) -> Document:
                 index = item.get("condition_index", 0)
                 if type(index) is not int or not 0 <= index < len(entry["variants"]):
                     raise MedicalError("Invalid inventory condition: " + item["id"])
+    scoped = bool(exclude_collections)
     dataset_data = datasets.load(
-        root, out, require_coverage=data.get("require_dataset_coverage", False)
+        root, out, require_coverage=False if scoped else data.get("require_dataset_coverage", False)
     )
     dataset_data["previews"] = dataset_previews.load(
         root,
@@ -296,7 +306,7 @@ def load(root: Pathish, catalog: Pathish = DEFAULT_CATALOG) -> Document:
     )
     translation_coverage = (
         presentation_i18n.check(root, out, dataset_data)
-        if data.get("require_translation_coverage")
+        if (not scoped and data.get("require_translation_coverage"))
         else {}
     )
     return validate_payload(
@@ -305,7 +315,7 @@ def load(root: Pathish, catalog: Pathish = DEFAULT_CATALOG) -> Document:
             "schema_version": 1,
             "entries": out,
             "inventory": inventory,
-            "local_sources": source_bundle(root, out),
+            "local_sources": source_bundle(root, out, embed=embed_sources),
             "datasets": dataset_data,
             "experiment_count": experiment_count,
             "translation_coverage": translation_coverage,
@@ -359,10 +369,19 @@ def build(
     *,
     presentation_context: Document | None = None,
     served: bool = False,
+    exclude_collections: Collection[Pathish] = (),
+    embed_sources: bool = True,
+    extract_js_images: bool = False,
+    compress_images: bool = False,
 ) -> Document:
     root = Path(root).resolve()
     output = Path(output).resolve()
-    data = load(root, catalog)
+    data = load(
+        root,
+        catalog,
+        exclude_collections=exclude_collections,
+        embed_sources=embed_sources,
+    )
     if presentation_context:
         data["presentation_context"] = presentation_context
     base = root / "presentation/task-explorer"
@@ -372,7 +391,13 @@ def build(
     if served:
         from ..explainers.packaging import prepare_served
 
-        data, app_css = prepare_served(root, output, data)
+        data, app_css = prepare_served(
+            root,
+            output,
+            data,
+            extract_js_images=extract_js_images,
+            compress_images=compress_images,
+        )
         document = document.replace(
             '<script id="explorer-app">__APP__</script>',
             '<script type="module" src="./assets/explorer-served.js"></script>',

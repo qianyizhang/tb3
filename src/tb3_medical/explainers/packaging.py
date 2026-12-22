@@ -3,6 +3,7 @@
 import base64
 import gzip
 import hashlib
+import io
 import json
 import re
 from html import escape
@@ -112,16 +113,53 @@ def write_projections(plan: StoryPlan, output: Path) -> None:
     )
 
 
-def prepare_served(root: Path, output: Path, data: Document) -> tuple[Document, str]:
+_DATA_IMAGE_RE = re.compile(r"data:image/(png|jpeg|webp|gif);base64,([A-Za-z0-9+/=]+)")
+
+
+def _webp_available() -> bool:
+    try:
+        from PIL import features
+
+        return bool(features.check("webp"))
+    except ImportError:
+        return False
+
+
+def _optimize_image(raw: bytes, extension: str, *, compress: bool) -> tuple[bytes, str]:
+    """Transcode heavy raster assets to WebP in disposable hosted outputs when strictly smaller."""
+    if not compress or extension not in {".png", ".jpg"}:
+        return raw, extension
+    try:
+        from PIL import Image
+    except ImportError:
+        return raw, extension
+    try:
+        with Image.open(io.BytesIO(raw)) as img:
+            mode = "RGBA" if "A" in img.getbands() or img.mode == "P" else "RGB"
+            converted = img.convert(mode)
+            buffer = io.BytesIO()
+            converted.save(buffer, format="WEBP", quality=82, method=4)
+            webp = buffer.getvalue()
+    except OSError:
+        return raw, extension
+    return (webp, ".webp") if len(webp) < len(raw) else (raw, extension)
+
+
+def prepare_served(
+    root: Path,
+    output: Path,
+    data: Document,
+    *,
+    extract_js_images: bool = False,
+    compress_images: bool = False,
+) -> tuple[Document, str]:
     """Write only the served JS closure and deduplicated browser images/selected plans."""
     _, outputs = frontend_assets.load_entry(root, "explorer-served")
     css = outputs.get("explorer-served.css", b"").decode("utf-8")
     assets = output.parent / "assets"
     assets.mkdir(parents=True, exist_ok=True)
-    for name, raw in outputs.items():
-        target = storage.inside(assets, name)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(raw)
+    use_webp = compress_images and _webp_available()
+    image_cache: dict[tuple[str, str], str] = {}
 
     def write(raw: bytes, extension: str) -> str:
         name = hashlib.sha256(raw).hexdigest() + extension
@@ -130,11 +168,20 @@ def prepare_served(root: Path, output: Path, data: Document) -> tuple[Document, 
 
     def image(match: re.Match[str]) -> str:
         extension = {"png": ".png", "jpeg": ".jpg", "webp": ".webp", "gif": ".gif"}[match[1]]
-        return write(base64.b64decode(match[2], validate=True), extension)
+        b64 = match[2]
+        cache_key = (extension, hashlib.sha256(b64.encode("ascii")).hexdigest())
+        cached = image_cache.get(cache_key)
+        if cached is not None:
+            return cached
+        raw = base64.b64decode(b64, validate=True)
+        optimized, final_ext = _optimize_image(raw, extension, compress=use_webp)
+        url = write(optimized, final_ext)
+        image_cache[cache_key] = url
+        return url
 
     def externalize(value: object) -> object:
         if isinstance(value, str):
-            return re.sub(r"data:image/(png|jpeg|webp|gif);base64,([A-Za-z0-9+/=]+)", image, value)
+            return _DATA_IMAGE_RE.sub(image, value) if "data:image/" in value else value
         if isinstance(value, list):
             return [externalize(item) for item in value]
         if isinstance(value, dict):
@@ -147,11 +194,30 @@ def prepare_served(root: Path, output: Path, data: Document) -> tuple[Document, 
             }
         return value
 
+    for name, raw in outputs.items():
+        target = storage.inside(assets, name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if extract_js_images and target.suffix in {".js", ".mjs"} and b"data:image/" in raw:
+            text = _DATA_IMAGE_RE.sub(image, raw.decode("utf-8"))
+            target.write_bytes(text.encode("utf-8"))
+        else:
+            target.write_bytes(raw)
+
     result = dict(data)
     plans = result.pop("explanation_stories", {})
     views = result.pop("explainer_views", {})
     result["explainer_resources"] = {
-        key: write(json.dumps({"plan": plan, "view": views.get(key)}).encode(), ".json")
+        key: write(
+            json.dumps(
+                {
+                    "plan": plan,
+                    "view": externalize(views.get(key))
+                    if (extract_js_images or compress_images) and views.get(key) is not None
+                    else views.get(key),
+                }
+            ).encode(),
+            ".json",
+        )
         for key, plan in plans.items()
     }
     result["explanation_stories"] = {}

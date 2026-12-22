@@ -196,6 +196,11 @@ function Snapshot({
     </section>
   );
 }
+function usageLabel(count: number, locale: string, t: (text: string) => string): string {
+  if (!count) return t('Documented only');
+  if (locale === 'zh-CN') return `用于 ${count} 个任务`;
+  return count === 1 ? 'Used in 1 task' : `Used in ${count} tasks`;
+}
 function DatasetDetail({ dataset, model }: { dataset: DatasetRecord; model: ExplorerModel }) {
   const { locale, t } = useLocale();
   const sourceLanguage = locale === 'zh-CN' && !dataset.locales?.['zh-CN'] ? 'en' : undefined;
@@ -226,8 +231,16 @@ function DatasetDetail({ dataset, model }: { dataset: DatasetRecord; model: Expl
     ) + '\n';
   return (
     <article className="dataset-detail" data-dataset={dataset.id}>
-      <div className="eyebrow">
-        {t('Dataset')} · {dataset.modality}
+      <div className="dataset-detail-meta">
+        <div className="eyebrow">
+          {t('Dataset')} · {dataset.modality}
+        </div>
+        <span
+          className={'dataset-usage-badge ' + (tasks.length ? 'used' : 'documented')}
+          data-dataset-usage={tasks.length ? 'used' : 'documented'}
+        >
+          {usageLabel(tasks.length, locale, t)}
+        </span>
       </div>
       <h1 lang={sourceLanguage}>{dataset.title}</h1>
       <p className="dataset-lead" lang={sourceLanguage}>
@@ -364,23 +377,37 @@ export function Datasets({
 }) {
   const { locale, t } = useLocale();
   const [search, setSearch] = useState(''),
+    [usageFilter, setUsageFilter] = useState<'all' | 'used' | 'documented'>('all'),
     searchInput = useRef<HTMLInputElement>(null);
-  const records = model.data.datasets?.records || [],
+  const rawRecords = model.data.datasets?.records || [];
+  const taskCount = (record: DatasetRecord) =>
+    record.task_ids.filter((taskId) => model.byId.has(taskId)).length;
+  const records = [...rawRecords].sort((a, b) => {
+    const aUsed = taskCount(a) > 0 ? 0 : 1,
+      bUsed = taskCount(b) > 0 ? 0 : 1;
+    return aUsed - bUsed;
+  });
+  const usedTotal = records.filter((record) => taskCount(record) > 0).length,
+    documentedTotal = records.length - usedTotal,
     dataset = records.find((record) => record.id === id),
     query = search.trim().toLowerCase();
-  const matches = records.filter((record) =>
-      JSON.stringify([
+  const matches = records.filter((record) => {
+      const used = taskCount(record) > 0;
+      if (usageFilter === 'used' && !used) return false;
+      if (usageFilter === 'documented' && used) return false;
+      return JSON.stringify([
         record.title,
         record.modality,
         record.summary,
         record.sample_sets.map((sample) => sample.sample_ids),
       ])
         .toLowerCase()
-        .includes(query),
-    ),
+        .includes(query);
+    }),
     ids = new Set(matches.map((record) => record.id));
   const clear = () => {
     setSearch('');
+    setUsageFilter('all');
     searchInput.current?.focus();
   };
   return (
@@ -393,7 +420,12 @@ export function Datasets({
         <aside className="dataset-sidebar" aria-label={t('Find a dataset')}>
           <div className="browser-heading">
             <span className="eyebrow">{t('Source library')}</span>
-            <button className="text-button" id="dataset-reset" hidden={!query} onClick={clear}>
+            <button
+              className="text-button"
+              id="dataset-reset"
+              hidden={!query && usageFilter === 'all'}
+              onClick={clear}
+            >
               {t('Reset')}
             </button>
           </div>
@@ -407,21 +439,56 @@ export function Datasets({
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
+          {documentedTotal > 0 && (
+            <div
+              className="dataset-usage-filters"
+              role="group"
+              aria-label={t('Filter by task use')}
+            >
+              {(
+                [
+                  ['all', `${t('All')} (${records.length})`],
+                  ['used', `${t('Used in tasks')} (${usedTotal})`],
+                  ['documented', `${t('Documented only')} (${documentedTotal})`],
+                ] as const
+              ).map(([mode, label]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className="dataset-filter-pill"
+                  data-dataset-filter={mode}
+                  aria-pressed={usageFilter === mode}
+                  onClick={() => setUsageFilter(mode)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
           <p id="dataset-count" className="search-count" role="status" aria-live="polite">
             {matches.length} {t(matches.length === 1 ? 'source' : 'sources')}
-            {query ? t(' match your search') : t(' in this collection')}
+            {query || usageFilter !== 'all' ? t(' match your search') : t(' in this collection')}
           </p>
           <nav id="dataset-nav" aria-label={t('Datasets')}>
-            {matches.map((record) => (
-              <a
-                key={record.id}
-                href={'#datasets/' + encodeURIComponent(record.id)}
-                aria-current={record.id === id ? 'page' : undefined}
-              >
-                {record.title}
-                <small>{record.modality}</small>
-              </a>
-            ))}
+            {matches.map((record) => {
+              const count = taskCount(record);
+              return (
+                <a
+                  key={record.id}
+                  href={'#datasets/' + encodeURIComponent(record.id)}
+                  data-dataset-usage={count ? 'used' : 'documented'}
+                  aria-current={record.id === id ? 'page' : undefined}
+                >
+                  {record.title}
+                  <small>
+                    {record.modality} ·{' '}
+                    <span className={'dataset-nav-usage ' + (count ? 'used' : 'documented')}>
+                      {usageLabel(count, locale, t)}
+                    </span>
+                  </small>
+                </a>
+              );
+            })}
             {!matches.length && (
               <p className="empty">{t('No matching dataset or sample. Try a broader term.')}</p>
             )}
@@ -452,7 +519,9 @@ export function Datasets({
                 </p>
               )}
               <p className="dataset-collection-count">
-                {records.length} {t('sources')} · {model.data.datasets?.coverage.experiments || 0}{' '}
+                {records.length} {t('sources')} · {usedTotal} {t('used in tasks')}
+                {documentedTotal > 0 ? ` · ${documentedTotal} ${t('documented only')}` : ''} ·{' '}
+                {model.data.datasets?.coverage.experiments || 0}{' '}
                 {t('linked medical experiment records')}
               </p>
               <div className="dataset-cards">
@@ -460,10 +529,13 @@ export function Datasets({
                   const preview = model.data.datasets?.previews?.[record.id]?.panels.find(
                     (panel) => panel.role === 'input' && panel.image_url,
                   );
+                  const count = taskCount(record);
                   return (
                     <a
                       href={'#datasets/' + encodeURIComponent(record.id)}
                       data-dataset-card={record.id}
+                      data-dataset-usage={count ? 'used' : 'documented'}
+                      className={count ? 'dataset-card-used' : 'dataset-card-documented'}
                       key={record.id}
                       hidden={!ids.has(record.id)}
                     >
@@ -483,7 +555,14 @@ export function Datasets({
                         </div>
                       )}
                       <div className="dataset-card-copy">
-                        <span>{record.modality}</span>
+                        <div className="dataset-card-meta">
+                          <span>{record.modality}</span>
+                          <span
+                            className={'dataset-usage-badge ' + (count ? 'used' : 'documented')}
+                          >
+                            {usageLabel(count, locale, t)}
+                          </span>
+                        </div>
                         <h2>{record.title}</h2>
                         <p>{record.summary}</p>
                         <div className="dataset-card-action">

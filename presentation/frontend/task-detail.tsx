@@ -12,6 +12,12 @@ interface DetailProps {
   state: ExplorerState;
   dispatch: Dispatch;
 }
+function remoteSourceUrl(model: ExplorerModel, path: string): string | undefined {
+  const base = model.data.presentation_context?.source_base_url;
+  const reference = model.data.local_sources[path];
+  if (!base || reference?.unavailable || /^https?:/.test(path)) return undefined;
+  return base.replace(/\/+$/, '') + '/' + path.replace(/^\/+/, '');
+}
 function ImageNotice({
   model,
   entry,
@@ -23,7 +29,8 @@ function ImageNotice({
 }) {
   const { t } = useLocale();
   const notice = entry.sources.find(([label]) => label === 'Preview image notices'),
-    source = notice && model.data.local_sources[notice[1]];
+    source = notice && model.data.local_sources[notice[1]],
+    remote = notice && remoteSourceUrl(model, notice[1]);
   return source?.sha256 ? (
     <p className="fine">
       <button
@@ -33,6 +40,10 @@ function ImageNotice({
       >
         {t('Image attribution, terms and derivation')}
       </button>
+    </p>
+  ) : remote ? (
+    <p className="fine">
+      <SourceLink url={remote}>{t('Image attribution, terms and derivation')} ↗</SourceLink>
     </p>
   ) : null;
 }
@@ -170,7 +181,8 @@ function StudyIndex({ model, state, dispatch }: DetailProps) {
         )}
       </p>
       {entry.studies.map((study) => {
-        const source = model.data.local_sources[study.protocol];
+        const source = model.data.local_sources[study.protocol],
+          remote = remoteSourceUrl(model, study.protocol);
         return (
           <details className="study" data-experiment={study.id} key={study.id}>
             <summary lang={locale === 'zh-CN' ? 'en' : undefined}>{study.title}</summary>
@@ -198,6 +210,8 @@ function StudyIndex({ model, state, dispatch }: DetailProps) {
                 >
                   {t('Read exact protocol')}
                 </button>
+              ) : remote ? (
+                <SourceLink url={remote}>{t('View protocol on GitHub ↗')}</SourceLink>
               ) : (
                 t('Protocol not embedded in this copy.')
               )}
@@ -424,7 +438,8 @@ function Sources({ model, state, dispatch }: DetailProps) {
       <h3>{t('Definition references')}</h3>
       {entry.sources.map(([label, path], index) => {
         const reference = model.data.local_sources[path],
-          story = model.data.presentation_context?.story_urls?.[path];
+          story = model.data.presentation_context?.story_urls?.[path],
+          remote = remoteSourceUrl(model, path);
         return (
           <div className="source" key={index}>
             {/^https?:/.test(path) ? (
@@ -441,6 +456,8 @@ function Sources({ model, state, dispatch }: DetailProps) {
                   >
                     {label}
                   </button>
+                ) : remote ? (
+                  <SourceLink url={remote}>{label} ↗</SourceLink>
                 ) : (
                   label
                 )}
@@ -450,7 +467,7 @@ function Sources({ model, state, dispatch }: DetailProps) {
                     · <a href={story}>{t('Read illustrated story →')}</a>
                   </>
                 )}
-                {!reference?.sha256 && (
+                {!reference?.sha256 && !remote && (
                   <small>
                     {t('Unavailable in this copy:')}{' '}
                     {reference?.unavailable || 'This source is not included.'}

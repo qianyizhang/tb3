@@ -209,6 +209,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--serve", action="store_true")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--local-media", action="store_true")
+    p.add_argument("--profile", choices=("full", "pages"), default="full")
     p = sub.add_parser("media")
     p.add_argument("operation", choices=["prepare", "check", "optimize"])
     p = sub.add_parser("export")
@@ -453,7 +454,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             from .presentation.site import present, serve
 
             output = args.output if args.output.is_absolute() else root / args.output
-            result = present(root, output, args.local_media, served=args.serve)
+            result = present(
+                root, output, args.local_media, served=args.serve, profile=args.profile
+            )
             if args.serve:
                 print(f"Open http://127.0.0.1:{args.port}/", flush=True)
                 serve(output, args.port)

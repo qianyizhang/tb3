@@ -208,7 +208,15 @@ const zh: Record<string, string> = {
   Example: '示例',
   'Explore samples and reference availability': '查看样本与参考标注的可用情况',
   'Explore source': '查看来源',
+  'Explore research areas': '浏览研究领域',
   'Explore tasks': '探索任务',
+  'Filter by task use': '按任务使用筛选',
+  All: '全部',
+  'Used in tasks': '已用于任务',
+  'used in tasks': '个已用于任务',
+  'Documented only': '仅来源记录',
+  'documented only': '个仅来源记录',
+  'View protocol on GitHub ↗': '在 GitHub 查看实验方案 ↗',
   'Explore the images, annotations and selected samples behind the work.':
     '查看研究所依据的图像、标注与所选样本。',
   'Explore the tasks, follow the research and trace each conclusion back to its evidence.':

@@ -4043,6 +4043,7 @@ class PresentationContext(TypedDict, total=False):
     home_url: str
     home_label: str
     story_urls: dict[str, str]
+    source_base_url: str
 
 
 class DatasetCoverage(TypedDict, total=False):
@@ -4119,6 +4120,7 @@ class OverviewData(TypedDict):
     records: list[ResearchRecord]
     vocabulary: OverviewVocabulary
     task_explorer_url: NotRequired[str | None]
+    include_record_browser: NotRequired[bool]
     local_media: bool
 
 

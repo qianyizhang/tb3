@@ -196,12 +196,17 @@ function ResearchAreas({ data }: { data: OverviewData | undefined }) {
       />
       <div id="groups" className="groups" aria-busy={!data}>
         {groups.map((group, index) => {
-          const experiments = data?.records.filter(
-            (row) => row.kind === 'experiment' && row.group_id === group.id,
-          ).length;
-          const ideas = data?.records.filter(
-            (row) => row.kind === 'idea' && row.group_id === group.id,
-          ).length;
+          const experiments =
+            typeof group.experiment_count === 'number'
+              ? group.experiment_count
+              : data?.records.filter(
+                  (row) => row.kind === 'experiment' && row.group_id === group.id,
+                ).length;
+          const ideas =
+            typeof group.idea_count === 'number'
+              ? group.idea_count
+              : data?.records.filter((row) => row.kind === 'idea' && row.group_id === group.id)
+                  .length;
           return (
             <a
               className="group-card"
@@ -451,6 +456,7 @@ function Overview() {
   const [guideOpen, setGuideOpen] = useState(location.hash === '#status-guide');
   const main = useRef<HTMLElement>(null);
   const taskUrl = data?.task_explorer_url ?? undefined;
+  const showRecordBrowser = data?.include_record_browser !== false;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -533,9 +539,15 @@ function Overview() {
                   {t('Explore tasks')} <span aria-hidden="true">→</span>
                 </a>
               </span>
-              <a className="button button-secondary" href="#research-record">
-                {t('Browse evidence')}
-              </a>
+              {showRecordBrowser ? (
+                <a className="button button-secondary" href="#research-record">
+                  {t('Browse evidence')}
+                </a>
+              ) : (
+                <a className="button button-secondary" href="#research-areas">
+                  {t('Explore research areas')}
+                </a>
+              )}
             </div>
             <p className="intro-note">
               {t('Successes, partial attempts and corrections stay in the same record.')}
@@ -543,19 +555,29 @@ function Overview() {
           </div>
           <aside className="wayfinding" aria-label={t('Explore the workbench')}>
             <p className="eyebrow">{t('Find your way')}</p>
-            {[
-              [
-                'research-areas',
-                'Follow a research question',
-                'Read the story across experiments.',
-              ],
-              [
-                'research-record',
-                'Inspect the evidence',
-                'Find results, decisions and open issues.',
-              ],
-              ['status-guide', 'Understand the status', 'See what each assessment means.'],
-            ].map(([id, title, description], index) => (
+            {(showRecordBrowser
+              ? ([
+                  [
+                    'research-areas',
+                    'Follow a research question',
+                    'Read the story across experiments.',
+                  ],
+                  [
+                    'research-record',
+                    'Inspect the evidence',
+                    'Find results, decisions and open issues.',
+                  ],
+                  ['status-guide', 'Understand the status', 'See what each assessment means.'],
+                ] as const)
+              : ([
+                  [
+                    'research-areas',
+                    'Follow a research question',
+                    'Read the story across experiments.',
+                  ],
+                  ['status-guide', 'Understand the status', 'See what each assessment means.'],
+                ] as const)
+            ).map(([id, title, description], index) => (
               <a
                 href={`#${id}`}
                 key={id}
@@ -577,11 +599,13 @@ function Overview() {
         </section>
         {locale === 'zh-CN' && (
           <p className="translation-notice" lang="zh-CN">
-            研究记录仍以英文原文呈现；WSI 任务与数据集已有中文译文。
+            {showRecordBrowser
+              ? '研究记录仍以英文原文呈现；WSI 任务与数据集已有中文译文。'
+              : '七篇研究故事、WSI 任务与数据集说明均已提供中文译文。'}
           </p>
         )}
         <ResearchAreas data={data} />
-        <RecordBrowser data={data} failed={failed} />
+        {showRecordBrowser && <RecordBrowser data={data} failed={failed} />}
         <details
           id="status-guide"
           className="status-guide"

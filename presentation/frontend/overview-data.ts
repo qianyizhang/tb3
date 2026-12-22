@@ -121,6 +121,12 @@ export function parseOverviewData(value: unknown): OverviewData {
   if (value.task_explorer_url != null && typeof value.task_explorer_url !== 'string') {
     throw new Error('Invalid Task Explorer link');
   }
+  if (
+    value.include_record_browser !== undefined &&
+    typeof value.include_record_browser !== 'boolean'
+  ) {
+    throw new Error('Invalid record browser setting');
+  }
   return value as unknown as OverviewData;
 }
 

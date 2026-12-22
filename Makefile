@@ -3,7 +3,7 @@ PRESENTATION_OUTPUT ?= .artifacts/presentation-check/site
 PRESENTATION_REPORTS ?= .artifacts/presentation-check/qa
 
 .PHONY: ci-check test-critical presentation-smoke actionlint artifacts build-check check contracts-check docs-check format format-check \
-	frontend-build hooks hygiene js-check lint med-check presentation-check pre-commit-check \
+	frontend-build hooks hygiene js-check lint med-check pages-check presentation-check pre-commit-check \
 	site site-dev skills-check style test type-check
 # Full local gate; GitHub uses the bounded ci-check target.
 check: hygiene test med-check docs-check skills-check type-check contracts-check style actionlint
@@ -96,6 +96,11 @@ presentation-smoke: frontend-build
 presentation-check: frontend-build js-check
 	$(PYTHON) -m tb3_medical.cli present --output "$(PRESENTATION_OUTPUT)"
 	node tests/presentation.cjs "$(PRESENTATION_OUTPUT)" "$(PRESENTATION_REPORTS)"
+
+# Hosted GitHub Pages build and smoke verification (TB3 tasks, 5 native traces, all datasets).
+pages-check: frontend-build js-check
+	$(PYTHON) -m tb3_medical.cli present --profile pages --output "$(PRESENTATION_OUTPUT)"
+	node tests/presentation_pages.cjs "$(PRESENTATION_OUTPUT)"
 
 # Serve the built read-only site with available local tours.
 site: frontend-build

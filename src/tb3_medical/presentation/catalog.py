@@ -1,7 +1,7 @@
 """Compose group-owned task navigation without changing experiment evidence."""
 
 from collections import defaultdict
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
@@ -31,23 +31,35 @@ class CatalogEntry:
 
 
 def _collections(
-    root: Pathish, name: Pathish, parents: tuple[Path, ...]
+    root: Pathish,
+    name: Pathish,
+    parents: tuple[Path, ...],
+    excluded: Collection[Path] = (),
 ) -> Iterator[tuple[Path, Document, str]]:
     path = storage.inside(root, name)
+    if path in excluded:
+        return
     if path in parents:
         raise MedicalError(f"Task collection cycle: {name}")
     data, digest = storage.read_pinned_object(path)
     yield path, data, digest
     for child in data.get("collections", []):
-        yield from _collections(root, child, (*parents, path))
+        yield from _collections(root, child, (*parents, path), excluded)
 
 
 class TaskCatalog:
     """Retain declaring files in catalogue order. Only composition reads ancillary metadata."""
 
-    def __init__(self, root: Pathish, catalog: Pathish = DEFAULT_CATALOG):
+    def __init__(
+        self,
+        root: Pathish,
+        catalog: Pathish = DEFAULT_CATALOG,
+        *,
+        exclude_collections: Collection[Pathish] = (),
+    ):
         self._root = Path(root).resolve()
-        self._collections = list(_collections(root, catalog, ()))
+        excluded = {storage.inside(self._root, item) for item in exclude_collections}
+        self._collections = list(_collections(root, catalog, (), excluded))
         self._entries: dict[str, list[CatalogEntry]] = defaultdict(list)
         for path, data, digest in self._collections:
             for row in data.get("entries", []):
@@ -102,8 +114,13 @@ class TaskCatalog:
         }
 
 
-def collection(root: Pathish, catalog: Pathish) -> Document:
-    return TaskCatalog(root, catalog).compose()
+def collection(
+    root: Pathish,
+    catalog: Pathish,
+    *,
+    exclude_collections: Collection[Pathish] = (),
+) -> Document:
+    return TaskCatalog(root, catalog, exclude_collections=exclude_collections).compose()
 
 
 def classify(root: Pathish, data: Document) -> int:
