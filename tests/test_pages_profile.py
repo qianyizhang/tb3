@@ -13,7 +13,7 @@ from tb3_medical import storage
 from tb3_medical.explainers import packaging
 from tb3_medical.presentation import briefs as task_briefs
 from tb3_medical.presentation import catalog as task_catalog
-from tb3_medical.presentation import frontend, site
+from tb3_medical.presentation import frontend, frontend_assets, site
 from tests.frontend_fixture import install_explorer
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -83,7 +83,7 @@ class PagesProfileTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "pages"
             with patch.object(
-                frontend,
+                frontend_assets,
                 "load_entry",
                 side_effect=lambda _r, entry: (
                     None,
