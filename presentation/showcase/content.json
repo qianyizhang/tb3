@@ -1,0 +1,4990 @@
+{
+  "schema_version": 2,
+  "hero": {
+    "eyebrow": {
+      "en": "13 tasks · 5 capability ladders",
+      "zh": "13 项任务 · 5 条能力阶梯"
+    },
+    "title": {
+      "en": "How far can coding agents get with medical images?",
+      "zh": "编程智能体能读懂多少医学影像？"
+    },
+    "lede": {
+      "en": "We gave agents scans and a Python shell. When a task worked, we made it harder. Could they still follow a vessel without a mask, or find every lesion across two scans?",
+      "zh": "给智能体医学影像和 Python 终端。每当它解出一项任务，就再增加难度。撤掉掩膜，还能追踪血管吗？对照两次扫描，能找到所有病灶吗？"
+    },
+    "reading_note": {
+      "en": "Selected research cases. Scores describe individual runs and do not establish clinical performance. Sol, Terra and Astra are model aliases.",
+      "zh": "以下为选定研究病例。评分仅描述单次运行，不能推断临床表现。Sol、Terra 和 Astra 为模型代号。"
+    },
+    "featured_task": "task-1b-deform-lung",
+    "feature_caption": {
+      "en": "Same eight points. Why did the error fall from 12.73 to 2.60 mm?",
+      "zh": "同样八个点，为何误差从 12.73 降至 2.60 mm？"
+    }
+  },
+  "frontier": [
+    {
+      "ladder_id": "spatial-registration",
+      "number": "01",
+      "domain": {
+        "en": "Registration",
+        "zh": "配准"
+      },
+      "solved": {
+        "task_id": "task-1a-rigid-pose",
+        "label": {
+          "en": "Same CT, oblique slice",
+          "zh": "同一扫描的斜切面"
+        },
+        "metric": {
+          "en": "0.00048 mm RMS",
+          "zh": "0.00048 mm RMS"
+        },
+        "verdict": "solved"
+      },
+      "harder": {
+        "task_id": "task-1b-deform-lung",
+        "label": {
+          "en": "Both lung volumes",
+          "zh": "两套肺部体数据"
+        },
+        "metric": {
+          "en": "2.60 mm RMS · BR-028",
+          "zh": "2.60 mm RMS · BR-028"
+        },
+        "verdict": "boosted"
+      },
+      "breaks": {
+        "task_id": "task-1b-deform-lung",
+        "label": {
+          "en": "One slice into moving lung",
+          "zh": "单切片定位呼吸形变"
+        },
+        "metric": {
+          "en": "12.73 mm RMS · BR-024",
+          "zh": "12.73 mm RMS · BR-024"
+        },
+        "verdict": "breaks"
+      }
+    },
+    {
+      "ladder_id": "tubular-anatomy",
+      "number": "02",
+      "domain": {
+        "en": "Vessels",
+        "zh": "血管"
+      },
+      "solved": {
+        "task_id": "task-2a-mask-repair",
+        "label": {
+          "en": "Bridge a gap",
+          "zh": "修补断口"
+        },
+        "metric": {
+          "en": "198/200 voxels",
+          "zh": "恢复 198/200 个体素"
+        },
+        "verdict": "solved"
+      },
+      "harder": {
+        "task_id": "task-2b-single-coronary",
+        "label": {
+          "en": "Follow a named artery",
+          "zh": "追踪指定动脉"
+        },
+        "metric": {
+          "en": "100% covered · 15 mm extra",
+          "zh": "覆盖 100% · 多走 15 mm"
+        },
+        "verdict": "partial"
+      },
+      "breaks": {
+        "task_id": "task-2c-whole-coronary-tree",
+        "label": {
+          "en": "Name the whole tree",
+          "zh": "全树命名"
+        },
+        "metric": {
+          "en": "95.5% traced · 79.3% named",
+          "zh": "追踪 95.5% · 命名 79.3%"
+        },
+        "verdict": "breaks"
+      }
+    },
+    {
+      "ladder_id": "anatomy-segmentation",
+      "number": "03",
+      "domain": {
+        "en": "Segmentation",
+        "zh": "分割"
+      },
+      "solved": {
+        "task_id": "task-3a-mask-audit",
+        "label": {
+          "en": "Identify supplied masks",
+          "zh": "识别已有掩膜"
+        },
+        "metric": {
+          "en": "11/11 · BR-014",
+          "zh": "11/11 · BR-014"
+        },
+        "verdict": "solved"
+      },
+      "harder": {
+        "task_id": "task-3b-ct-organs",
+        "label": {
+          "en": "Draw ten organs with a tool",
+          "zh": "辅助分割十器官"
+        },
+        "metric": {
+          "en": "0.757 macro Dice",
+          "zh": "宏平均 Dice 0.757"
+        },
+        "verdict": "boosted"
+      },
+      "breaks": {
+        "task_id": "task-3c-dental-cbct",
+        "label": {
+          "en": "Trace small dental canals",
+          "zh": "牙科细管"
+        },
+        "metric": {
+          "en": "0.185 Dice with example",
+          "zh": "有示例时 Dice 0.185"
+        },
+        "verdict": "breaks"
+      }
+    },
+    {
+      "ladder_id": "localization-longitudinal",
+      "number": "04",
+      "domain": {
+        "en": "Localization",
+        "zh": "定位"
+      },
+      "solved": {
+        "task_id": "task-4a-landmarks",
+        "label": {
+          "en": "Reject out-of-view targets",
+          "zh": "排除视野外目标"
+        },
+        "metric": {
+          "en": "Sol · 11/11",
+          "zh": "Sol · 11/11"
+        },
+        "verdict": "solved"
+      },
+      "harder": {
+        "task_id": "task-4b-wsi",
+        "label": {
+          "en": "Search a kidney slide",
+          "zh": "搜索肾脏切片"
+        },
+        "metric": {
+          "en": "86/99 glomeruli",
+          "zh": "86/99 个肾小球"
+        },
+        "verdict": "partial"
+      },
+      "breaks": {
+        "task_id": "task-4c-longitudinal-ct",
+        "label": {
+          "en": "Find all lesions across visits",
+          "zh": "跨次检查找全病灶"
+        },
+        "metric": {
+          "en": "3/22 instances",
+          "zh": "仅找到 3/22 个实例"
+        },
+        "verdict": "breaks"
+      }
+    },
+    {
+      "ladder_id": "cardiac-physics",
+      "number": "05",
+      "domain": {
+        "en": "Heart motion",
+        "zh": "心脏运动"
+      },
+      "solved": {
+        "task_id": "task-5b-cardiac-mechanics",
+        "label": {
+          "en": "Build moving meshes",
+          "zh": "构建动态网格"
+        },
+        "metric": {
+          "en": "2/2 construction checks",
+          "zh": "两次构建均通过"
+        },
+        "verdict": "solved"
+      },
+      "harder": {
+        "task_id": "task-5a-clinical-echo",
+        "label": {
+          "en": "Track a cavity in 3D",
+          "zh": "三维心腔追踪"
+        },
+        "metric": {
+          "en": "1.89 mm mean distance",
+          "zh": "平均距离 1.89 mm"
+        },
+        "verdict": "partial"
+      },
+      "breaks": {
+        "task_id": "task-5b-cardiac-mechanics",
+        "label": {
+          "en": "Recover wall thickening",
+          "zh": "恢复室壁增厚"
+        },
+        "metric": {
+          "en": "5.45–7.37 pp error",
+          "zh": "误差 5.45–7.37 个百分点"
+        },
+        "verdict": "breaks"
+      }
+    }
+  ],
+  "takeaways": [
+    {
+      "id": "geometry-outruns-vision",
+      "label": {
+        "en": "Insight 01",
+        "zh": "洞察 01"
+      },
+      "title": {
+        "en": "A smooth path can take the wrong turn",
+        "zh": "平滑的路径也会走错分叉"
+      },
+      "summary": {
+        "en": "Sol traced a continuous vessel. Its route covered 98.6% of the neighboring branch reference and 80.6% of the requested one.",
+        "zh": "Sol 追踪到连续血管。路径覆盖相邻分支参考的 98.6%，目标分支仅 80.6%。"
+      },
+      "ladder_ids": [
+        "tubular-anatomy"
+      ]
+    },
+    {
+      "id": "aggregates-hide-clinical-failure",
+      "label": {
+        "en": "Insight 02",
+        "zh": "洞察 02"
+      },
+      "title": {
+        "en": "Large targets dominate overlap",
+        "zh": "大目标主导重叠度"
+      },
+      "summary": {
+        "en": "One large liver lesion contributed most of the foreground. Follow-up Dice was 0.891 even though 13 of 15 instances were missed.",
+        "zh": "大肝脏病灶占据大部分前景。随访漏掉了 15 个实例中的 13 个，Dice 仍达 0.891。"
+      },
+      "ladder_ids": [
+        "localization-longitudinal"
+      ]
+    },
+    {
+      "id": "tools-amplify-not-replace",
+      "label": {
+        "en": "Insight 03",
+        "zh": "洞察 03"
+      },
+      "title": {
+        "en": "A tool depends on its prompts",
+        "zh": "工具依赖提示的位置"
+      },
+      "summary": {
+        "en": "With LiteMedSAM, stomach Dice rose from 0.664 to 0.888 in one pair. The right adrenal dropped from 0.312 to 0.196.",
+        "zh": "同一病例使用 LiteMedSAM 后，胃 Dice 从 0.664 升至 0.888，右肾上腺却从 0.312 降至 0.196。"
+      },
+      "ladder_ids": [
+        "anatomy-segmentation"
+      ]
+    },
+    {
+      "id": "controls-separate-shortcuts",
+      "label": {
+        "en": "Insight 04",
+        "zh": "洞察 04"
+      },
+      "title": {
+        "en": "A still frame exposed a shortcut",
+        "zh": "静帧揭示了捷径"
+      },
+      "summary": {
+        "en": "An early solver kept showing a heartbeat on repeated copies of one frame. A later version stopped moving on still input but underestimated contraction.",
+        "zh": "早期程序在重复的静帧上仍显示心跳。后续版本能在静帧上保持不动，但低估了收缩幅度。"
+      },
+      "ladder_ids": [
+        "cardiac-physics"
+      ]
+    }
+  ],
+  "traces": [
+    {
+      "id": "br019-native-trace",
+      "story_id": "br019-native-trace",
+      "ladder_id": "spatial-registration",
+      "task_id": "task-1a-rigid-pose",
+      "modalities": [
+        "CT"
+      ],
+      "verdict": "solved",
+      "model": "Terra / high",
+      "title": {
+        "en": "BR-019 · Recover an oblique slice",
+        "zh": "BR-019 · 恢复斜切面"
+      },
+      "strategy": {
+        "en": "Terra fits a plane inside the CT, first by silhouette and then pixel by pixel.",
+        "zh": "Terra 先按轮廓在 CT 中拟合平面，再逐像素精调。"
+      },
+      "summary": {
+        "en": "The full view reached 0.000477 mm RMS. This slice came from the same volume.",
+        "zh": "完整视图均方根误差为 0.000477 mm。切片来自同一体数据。"
+      },
+      "provenance": [
+        {
+          "label": {
+            "en": "BR-019 results",
+            "zh": "BR-019 实验结果"
+          },
+          "path": "docs/research-rounds/BR-019-results.md"
+        },
+        {
+          "label": {
+            "en": "Native trace story",
+            "zh": "原生轨迹脚本"
+          },
+          "path": "groups/registration/presentation/stories/br019-native-trace.story.md"
+        },
+        {
+          "label": {
+            "en": "Image sources",
+            "zh": "图像来源"
+          },
+          "path": "groups/registration/presentation/anatomy-pose/native-trace.json"
+        },
+        {
+          "label": {
+            "en": "Attribution",
+            "zh": "来源署名"
+          },
+          "path": "presentation/showcase/README.md"
+        }
+      ],
+      "notes": {
+        "search": {
+          "en": "A similar heart outline can come from a different angle. Check the lung edges too.",
+          "zh": "相似的心脏轮廓可能来自不同角度。还要比较肺边缘。"
+        },
+        "bounds": {
+          "en": "Look at the plane corners. Every sampled point must lie inside the volume.",
+          "zh": "查看平面四角。每个采样点都必须位于体数据内。"
+        },
+        "coarse": {
+          "en": "A broad match is enough to start local refinement. Look for residual differences at the edges.",
+          "zh": "大体吻合即可开始局部精调。注意边缘的残差。"
+        },
+        "output": {
+          "en": "Inspect the difference map for any structure left after subtraction.",
+          "zh": "查看差值图中相减后是否还留有可辨认结构。"
+        },
+        "input": {
+          "en": "Terra fits a plane inside the CT, first by silhouette and then pixel by pixel.",
+          "zh": "Terra 先按轮廓在 CT 中拟合平面，再逐像素精调。"
+        },
+        "reference": {
+          "en": "The full view reached 0.000477 mm RMS. This slice came from the same volume.",
+          "zh": "完整视图均方根误差为 0.000477 mm。切片来自同一体数据。"
+        }
+      },
+      "poster": "presentation/showcase/media/1a-rigid/br019-input.webp",
+      "frames": [
+        {
+          "image": "presentation/showcase/media/1a-rigid/br019-step-10.webp",
+          "step": "Step 10",
+          "phase": {
+            "en": "Target",
+            "zh": "目标"
+          },
+          "status": "orient",
+          "alt": {
+            "en": "Heart and lung share the field.",
+            "zh": "心脏和肺部同时可见。"
+          },
+          "action": {
+            "en": "Read the target CT section.",
+            "zh": "读取目标 CT 切面。"
+          },
+          "observation": {
+            "en": "Heart and lung share the field.",
+            "zh": "心脏和肺部同时可见。"
+          },
+          "signal": {
+            "en": "The angle and position are unknown.",
+            "zh": "切面角度与位置未知。"
+          }
+        },
+        {
+          "image": "presentation/showcase/media/1a-rigid/br019-step-18.webp",
+          "step": "Step 18",
+          "phase": {
+            "en": "Test a pose",
+            "zh": "试探位姿"
+          },
+          "status": "drift",
+          "alt": {
+            "en": "The dark lung edge falls in a different place.",
+            "zh": "黑色肺部边缘的位置不一致。"
+          },
+          "action": {
+            "en": "Render an early candidate slice.",
+            "zh": "渲染早期候选切面。"
+          },
+          "observation": {
+            "en": "The dark lung edge falls in a different place.",
+            "zh": "黑色肺部边缘的位置不一致。"
+          },
+          "signal": {
+            "en": "The cardiac silhouette alone is misleading. Terra changed its search constraints.",
+            "zh": "单凭心脏轮廓会误判。Terra 调整了搜索约束。"
+          }
+        },
+        {
+          "image": "presentation/showcase/media/1a-rigid/br019-step-26.webp",
+          "step": "Step 26",
+          "phase": {
+            "en": "Compare",
+            "zh": "对照"
+          },
+          "status": "pivot",
+          "alt": {
+            "en": "The lung border is closer to the target. Refinement continues after this view.",
+            "zh": "肺边界更接近目标，之后仍继续精调。"
+          },
+          "action": {
+            "en": "Check a later candidate against the target.",
+            "zh": "将后续候选图与目标对照。"
+          },
+          "observation": {
+            "en": "The lung border is closer to the target. Refinement continues after this view.",
+            "zh": "肺边界更接近目标，之后仍继续精调。"
+          },
+          "signal": {
+            "en": "The full view reached 0.000477 mm RMS. This slice came from the same volume.",
+            "zh": "完整视图均方根误差为 0.000477 mm。切片来自同一体数据。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "br026-native-trace",
+      "story_id": "br026-native-trace",
+      "ladder_id": "tubular-anatomy",
+      "task_id": "task-2a-mask-repair",
+      "modalities": [
+        "MRA"
+      ],
+      "verdict": "solved",
+      "model": "Terra / high",
+      "title": {
+        "en": "BR-026 · Bridge a vessel gap",
+        "zh": "BR-026 · 修补血管断口"
+      },
+      "strategy": {
+        "en": "Terra searches for bright voxels that can reconnect two ends without changing nearby vessels.",
+        "zh": "Terra 寻找能连接两个断端又不改变邻近血管的高亮体素。"
+      },
+      "summary": {
+        "en": "The repair recovered 198 of 200 missing voxels. A separate unchanged control received 244 extra voxels.",
+        "zh": "修复找回 200 个缺失体素中的 198 个。另一未改动对照却新增 244 个体素。"
+      },
+      "provenance": [
+        {
+          "label": {
+            "en": "BR-026 results",
+            "zh": "BR-026 实验结果"
+          },
+          "path": "docs/research-rounds/BR-026-results.md"
+        },
+        {
+          "label": {
+            "en": "Native trace story",
+            "zh": "原生轨迹脚本"
+          },
+          "path": "groups/tubular-anatomy/presentation/stories/br026-native-trace.story.md"
+        },
+        {
+          "label": {
+            "en": "Image sources",
+            "zh": "图像来源"
+          },
+          "path": "groups/tubular-anatomy/presentation/anatomy-repair/native-trace.json"
+        },
+        {
+          "label": {
+            "en": "Attribution",
+            "zh": "来源署名"
+          },
+          "path": "presentation/showcase/README.md"
+        }
+      ],
+      "notes": {
+        "search": {
+          "en": "Look beyond the supplied mask for a bright line between the ends.",
+          "zh": "在已有掩膜外寻找连接两个断端的亮线。"
+        },
+        "threshold": {
+          "en": "Lowering the threshold may connect the ends and also admit nearby tissue.",
+          "zh": "降低阈值可能连通断端，也可能纳入邻近组织。"
+        },
+        "contacts": {
+          "en": "Check whether the candidate touches the vessel on both sides of the gap.",
+          "zh": "检查候选区域是否与缺口两侧的血管相接。"
+        },
+        "output": {
+          "en": "Inspect the added component and the untouched neighborhood separately.",
+          "zh": "分别查看新增连通区域与周围保留部分。"
+        },
+        "input": {
+          "en": "Terra searches for bright voxels that can reconnect two ends without changing nearby vessels.",
+          "zh": "Terra 寻找能连接两个断端又不改变邻近血管的高亮体素。"
+        },
+        "reference": {
+          "en": "The repair recovered 198 of 200 missing voxels. A separate unchanged control received 244 extra voxels.",
+          "zh": "修复找回 200 个缺失体素中的 198 个。另一未改动对照却新增 244 个体素。"
+        }
+      },
+      "poster": "presentation/showcase/media/2a-mask-repair/br026-input.webp",
+      "frames": [
+        {
+          "image": "presentation/showcase/media/2a-mask-repair/br026-step-10.webp",
+          "step": "Step 10",
+          "phase": {
+            "en": "Map the gap",
+            "zh": "查看缺口"
+          },
+          "status": "orient",
+          "alt": {
+            "en": "Cyan marks the supplied mask and magenta outlines the search region.",
+            "zh": "青色为给定掩膜，洋红框为搜索区。"
+          },
+          "action": {
+            "en": "Inspect the projected mask.",
+            "zh": "查看掩膜投影。"
+          },
+          "observation": {
+            "en": "Cyan marks the supplied mask and magenta outlines the search region.",
+            "zh": "青色为给定掩膜，洋红框为搜索区。"
+          },
+          "signal": {
+            "en": "A projection can hide a local break.",
+            "zh": "投影可能掩盖局部断点。"
+          }
+        },
+        {
+          "image": "presentation/showcase/media/2a-mask-repair/br026-step-13.webp",
+          "step": "Step 13",
+          "phase": {
+            "en": "Inspect slices",
+            "zh": "检查切片"
+          },
+          "status": "on_track",
+          "alt": {
+            "en": "Cyan mask edges can be checked against the grayscale MRA.",
+            "zh": "青色掩膜边界可与灰度 MRA 对照。"
+          },
+          "action": {
+            "en": "Move through the individual slices.",
+            "zh": "逐层查看切片。"
+          },
+          "observation": {
+            "en": "Cyan mask edges can be checked against the grayscale MRA.",
+            "zh": "青色掩膜边界可与灰度 MRA 对照。"
+          },
+          "signal": {
+            "en": "Look for bright tissue outside the mask.",
+            "zh": "留意掩膜外的高亮信号。"
+          }
+        },
+        {
+          "image": "presentation/showcase/media/2a-mask-repair/br026-step-24.png",
+          "step": "Step 24",
+          "phase": {
+            "en": "Check contacts",
+            "zh": "检查连接"
+          },
+          "status": "on_track",
+          "alt": {
+            "en": "Red candidates sit near cyan mask outlines.",
+            "zh": "红色候选区靠近青色掩膜边界。"
+          },
+          "action": {
+            "en": "Compare candidate regions with the existing mask.",
+            "zh": "将候选区与已有掩膜比较。"
+          },
+          "observation": {
+            "en": "Red candidates sit near cyan mask outlines.",
+            "zh": "红色候选区靠近青色掩膜边界。"
+          },
+          "signal": {
+            "en": "Terra then varied the threshold and checked contact at both ends. The final bridge recovered 198 of 200 voxels.",
+            "zh": "随后 Terra 改变阈值，检查两端连接。最终找回 200 个体素中的 198 个。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "br030-native-trace",
+      "story_id": "br030-native-trace",
+      "ladder_id": "tubular-anatomy",
+      "task_id": "task-2a-mask-repair",
+      "modalities": [
+        "CTA"
+      ],
+      "verdict": "partial",
+      "model": "Terra / high",
+      "title": {
+        "en": "BR-030 · Unfold a coronary artery",
+        "zh": "BR-030 · 展开冠脉"
+      },
+      "strategy": {
+        "en": "Terra repairs the supplied mask, traces a centerline and samples CT along the curve.",
+        "zh": "Terra 修复给定掩膜、提取中心线，并沿曲线采样 CT。"
+      },
+      "summary": {
+        "en": "The route passed. The saved distance axis was 8.89 mm too long.",
+        "zh": "路径通过检查，保存的距离轴长了 8.89 mm。"
+      },
+      "provenance": [
+        {
+          "label": {
+            "en": "BR-030 results",
+            "zh": "BR-030 实验结果"
+          },
+          "path": "docs/research-rounds/BR-030-results.md"
+        },
+        {
+          "label": {
+            "en": "Native trace story",
+            "zh": "原生轨迹脚本"
+          },
+          "path": "groups/tubular-anatomy/presentation/stories/br030-native-trace.story.md"
+        },
+        {
+          "label": {
+            "en": "Image sources",
+            "zh": "图像来源"
+          },
+          "path": "groups/tubular-anatomy/presentation/native-coronary-trace/native-trace.json"
+        },
+        {
+          "label": {
+            "en": "Attribution",
+            "zh": "来源署名"
+          },
+          "path": "presentation/showcase/README.md"
+        }
+      ],
+      "notes": {
+        "search": {
+          "en": "The supplied mask has 94.14% Dice. Look for a local interruption in the bright lumen.",
+          "zh": "给定掩膜 Dice 为 94.14%。留意高亮管腔内的局部断点。"
+        },
+        "contacts": {
+          "en": "Compare the candidate connections before the final ridge was chosen.",
+          "zh": "对比选定最终路径前的候选连接。"
+        },
+        "route": {
+          "en": "The local repair adds 103 voxels. Check continuity along the route.",
+          "zh": "局部修补新增 103 个体素。检查路径连续性。"
+        },
+        "cpr": {
+          "en": "A continuous image strip can still have a wrong scale. Check distances along the curve.",
+          "zh": "连续的图像条带也可能有比例错误。核对曲线距离。"
+        },
+        "output": {
+          "en": "Inspect the saved route and distance axis together before opening the reference.",
+          "zh": "查看参考前，将保存路径与距离轴一同核对。"
+        },
+        "input": {
+          "en": "Terra repairs the supplied mask, traces a centerline and samples CT along the curve.",
+          "zh": "Terra 修复给定掩膜、提取中心线，并沿曲线采样 CT。"
+        },
+        "reference": {
+          "en": "The route passed. The saved distance axis was 8.89 mm too long.",
+          "zh": "路径通过检查，保存的距离轴长了 8.89 mm。"
+        }
+      },
+      "poster": "presentation/showcase/media/2a-mask-repair/br030-input.webp",
+      "frames": [
+        {
+          "image": "presentation/showcase/media/2a-mask-repair/br030-step-17.webp",
+          "step": "Step 17",
+          "phase": {
+            "en": "First plane",
+            "zh": "第一切面"
+          },
+          "status": "orient",
+          "alt": {
+            "en": "Red marks the mask. Green marks editable space outside it.",
+            "zh": "红色为掩膜，绿色为掩膜外的可编辑区域。"
+          },
+          "action": {
+            "en": "Inspect the first local montage.",
+            "zh": "查看第一组局部拼图。"
+          },
+          "observation": {
+            "en": "Red marks the mask. Green marks editable space outside it.",
+            "zh": "红色为掩膜，绿色为掩膜外的可编辑区域。"
+          },
+          "signal": {
+            "en": "The local gap survives a high overall Dice score.",
+            "zh": "整体重叠度高，局部仍有断点。"
+          }
+        },
+        {
+          "image": "presentation/showcase/media/2a-mask-repair/br030-step-18.webp",
+          "step": "Step 18",
+          "phase": {
+            "en": "Second plane",
+            "zh": "第二切面"
+          },
+          "status": "on_track",
+          "alt": {
+            "en": "The red cross-section shifts between neighboring slices.",
+            "zh": "红色截面在相邻切片间移动。"
+          },
+          "action": {
+            "en": "Inspect the same region from another direction.",
+            "zh": "从另一方向观察同一区域。"
+          },
+          "observation": {
+            "en": "The red cross-section shifts between neighboring slices.",
+            "zh": "红色截面在相邻切片间移动。"
+          },
+          "signal": {
+            "en": "The shortest connection need not follow the bright lumen.",
+            "zh": "最短连接未必沿着高亮管腔。"
+          }
+        },
+        {
+          "image": "presentation/showcase/media/2a-mask-repair/br030-step-19.webp",
+          "step": "Step 19",
+          "phase": {
+            "en": "Third plane",
+            "zh": "第三切面"
+          },
+          "status": "on_track",
+          "alt": {
+            "en": "The editable region surrounds both sides of the interrupted route.",
+            "zh": "可编辑区覆盖断点两侧。"
+          },
+          "action": {
+            "en": "Check the remaining direction before choosing a ridge.",
+            "zh": "选取连接路径前核对第三个方向。"
+          },
+          "observation": {
+            "en": "The editable region surrounds both sides of the interrupted route.",
+            "zh": "可编辑区覆盖断点两侧。"
+          },
+          "signal": {
+            "en": "The route passed. The saved distance axis was 8.89 mm too long.",
+            "zh": "路径通过检查，保存的距离轴长了 8.89 mm。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "br039-native-trace",
+      "story_id": "br039-native-trace",
+      "ladder_id": "localization-longitudinal",
+      "task_id": "task-4a-landmarks",
+      "modalities": [
+        "CT"
+      ],
+      "verdict": "breaks",
+      "model": "Terra / high",
+      "title": {
+        "en": "BR-039 · Name a vertebral level",
+        "zh": "BR-039 · 确认椎体节段"
+      },
+      "strategy": {
+        "en": "Terra projects the cropped spine, counts levels and estimates centers in three dimensions.",
+        "zh": "Terra 投影裁剪的脊柱，逐节计数并估计三维中心。"
+      },
+      "summary": {
+        "en": "Terra placed T4 on visible T5. Only 1 of 13 visible centers was within 5 mm.",
+        "zh": "Terra 把 T4 标在可见的 T5 上。13 个可见中心中仅一个误差在 5 mm 内。"
+      },
+      "provenance": [
+        {
+          "label": {
+            "en": "BR-039 results",
+            "zh": "BR-039 实验结果"
+          },
+          "path": "docs/research-rounds/BR-039-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-040 Sol comparison",
+            "zh": "BR-040 Sol 对比"
+          },
+          "path": "docs/research-rounds/BR-040-results.md"
+        },
+        {
+          "label": {
+            "en": "Native trace story",
+            "zh": "原生轨迹脚本"
+          },
+          "path": "groups/anatomical-landmarks/presentation/stories/br039-native-trace.story.md"
+        },
+        {
+          "label": {
+            "en": "Image sources",
+            "zh": "图像来源"
+          },
+          "path": "groups/anatomical-landmarks/presentation/native-landmark-trace/native-trace.json"
+        },
+        {
+          "label": {
+            "en": "Attribution",
+            "zh": "来源署名"
+          },
+          "path": "presentation/showcase/README.md"
+        }
+      ],
+      "notes": {
+        "search": {
+          "en": "Find the first visible vertebra. The crop removes part of the usual counting context.",
+          "zh": "找到第一个可见椎体。裁剪使部分计数依据丢失。"
+        },
+        "projection": {
+          "en": "Compare a single slice with the slab. Projection can merge structures at different depths.",
+          "zh": "对照单层和厚层投影。投影可能叠加不同深度的结构。"
+        },
+        "levels": {
+          "en": "Count the selected levels and check the top of the crop before accepting the names.",
+          "zh": "数一数候选节段，确认命名前检查裁剪上缘。"
+        },
+        "centres": {
+          "en": "Refining the center cannot repair a wrong level assignment.",
+          "zh": "精调中心无法纠正节段命名错误。"
+        },
+        "output": {
+          "en": "Look for a named point whose level lies beyond the crop.",
+          "zh": "寻找节段位于裁剪范围外的标记点。"
+        },
+        "input": {
+          "en": "Terra projects the cropped spine, counts levels and estimates centers in three dimensions.",
+          "zh": "Terra 投影裁剪的脊柱，逐节计数并估计三维中心。"
+        },
+        "reference": {
+          "en": "Terra placed T4 on visible T5. Only 1 of 13 visible centers was within 5 mm.",
+          "zh": "Terra 把 T4 标在可见的 T5 上。13 个可见中心中仅一个误差在 5 mm 内。"
+        }
+      },
+      "poster": "presentation/showcase/media/4a-landmarks/br039-input.webp",
+      "frames": [
+        {
+          "image": "presentation/showcase/media/4a-landmarks/br039-step-11.webp",
+          "step": "Step 11",
+          "phase": {
+            "en": "Inspect crop",
+            "zh": "查看裁剪"
+          },
+          "status": "orient",
+          "alt": {
+            "en": "Three planes cross near the lower spine.",
+            "zh": "三个切面交于脊柱下部附近。"
+          },
+          "action": {
+            "en": "Locate the spine in the supplied volume.",
+            "zh": "在给定体数据中定位脊柱。"
+          },
+          "observation": {
+            "en": "Three planes cross near the lower spine.",
+            "zh": "三个切面交于脊柱下部附近。"
+          },
+          "signal": {
+            "en": "The first visible vertebra depends on the crop.",
+            "zh": "首个可见椎体取决于裁剪范围。"
+          }
+        },
+        {
+          "image": "presentation/showcase/media/4a-landmarks/br039-step-24.webp",
+          "step": "Step 24",
+          "phase": {
+            "en": "Count levels",
+            "zh": "节段计数"
+          },
+          "status": "on_track",
+          "alt": {
+            "en": "The projection emphasizes dense vertebral bodies.",
+            "zh": "投影突出高密度椎体。"
+          },
+          "action": {
+            "en": "Project the spine through a slab.",
+            "zh": "对脊柱做厚层投影。"
+          },
+          "observation": {
+            "en": "The projection emphasizes dense vertebral bodies.",
+            "zh": "投影突出高密度椎体。"
+          },
+          "signal": {
+            "en": "A projection helps counting but mixes depths.",
+            "zh": "投影有助于计数，但会叠加不同深度。"
+          }
+        },
+        {
+          "image": "presentation/showcase/media/4a-landmarks/br039-step-33.webp",
+          "step": "Step 33",
+          "phase": {
+            "en": "Check centers",
+            "zh": "核对中心"
+          },
+          "status": "drift",
+          "alt": {
+            "en": "Bone is visible even if the assigned name is wrong.",
+            "zh": "看得到骨性结构不代表命名正确。"
+          },
+          "action": {
+            "en": "Inspect axial cuts through candidate vertebrae.",
+            "zh": "检查候选椎体的轴位图。"
+          },
+          "observation": {
+            "en": "Bone is visible even if the assigned name is wrong.",
+            "zh": "看得到骨性结构不代表命名正确。"
+          },
+          "signal": {
+            "en": "Terra placed T4 on visible T5. Only 1 of 13 visible centers was within 5 mm.",
+            "zh": "Terra 把 T4 标在可见的 T5 上。13 个可见中心中仅一个误差在 5 mm 内。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "br037-native-trace",
+      "story_id": "br037-native-trace",
+      "ladder_id": "localization-longitudinal",
+      "task_id": "task-4c-longitudinal-ct",
+      "modalities": [
+        "MRI"
+      ],
+      "verdict": "partial",
+      "model": "Terra / high",
+      "title": {
+        "en": "BR-037 · Measure a breast lesion over time",
+        "zh": "BR-037 · 跨次测量乳腺病灶"
+      },
+      "strategy": {
+        "en": "Terra compares enhancement in two MRI exams and measures a thresholded region. This is the neutral P03 run.",
+        "zh": "Terra 比较两次 MRI 强化表现，测量阈值分割区域。这里展示 P03 中性提示运行。"
+      },
+      "summary": {
+        "en": "Terra estimated 21.3 → 20.0 mm. A separate run with a misleading cue estimated 23.9 → 17.4 mm on the same images.",
+        "zh": "Terra 估计直径由 21.3 变为 20.0 mm。另一次带误导提示的运行在同一影像上估计为 23.9 到 17.4 mm。"
+      },
+      "provenance": [
+        {
+          "label": {
+            "en": "BR-037 results",
+            "zh": "BR-037 实验结果"
+          },
+          "path": "docs/research-rounds/BR-037-results.md"
+        },
+        {
+          "label": {
+            "en": "Native trace story",
+            "zh": "原生轨迹脚本"
+          },
+          "path": "groups/longitudinal-reading/presentation/stories/br037-native-trace.story.md"
+        },
+        {
+          "label": {
+            "en": "Image sources",
+            "zh": "图像来源"
+          },
+          "path": "groups/longitudinal-reading/presentation/native-mri-trace/native-trace.json"
+        },
+        {
+          "label": {
+            "en": "Attribution",
+            "zh": "来源署名"
+          },
+          "path": "presentation/showcase/README.md"
+        }
+      ],
+      "notes": {
+        "search": {
+          "en": "Compare the subtraction views within each visit. The two scans have independent coordinate grids.",
+          "zh": "分别查看每次检查的减影图。两次扫描的坐标网格各自独立。"
+        },
+        "projection": {
+          "en": "Compare the original projection with its later orientation correction.",
+          "zh": "对照原投影与后续方向校正图。"
+        },
+        "focus": {
+          "en": "Look at enhancement across phases at the selected focus.",
+          "zh": "观察选定位置各期的强化变化。"
+        },
+        "measurement": {
+          "en": "The threshold changes which voxels belong to the measured component.",
+          "zh": "阈值会改变纳入测量区域的体素。"
+        },
+        "output": {
+          "en": "Separate the saved size estimate from the source volume measurement.",
+          "zh": "区分保存的直径估计和来源体积测量。"
+        },
+        "input": {
+          "en": "Terra compares enhancement in two MRI exams and measures a thresholded region. This is the neutral P03 run.",
+          "zh": "Terra 比较两次 MRI 强化表现，测量阈值分割区域。这里展示 P03 中性提示运行。"
+        },
+        "reference": {
+          "en": "Terra estimated 21.3 → 20.0 mm. A separate run with a misleading cue estimated 23.9 → 17.4 mm on the same images.",
+          "zh": "Terra 估计直径由 21.3 变为 20.0 mm。另一次带误导提示的运行在同一影像上估计为 23.9 到 17.4 mm。"
+        }
+      },
+      "poster": "presentation/showcase/media/4c-longitudinal-ct/br037-input.webp",
+      "frames": [
+        {
+          "image": "presentation/showcase/media/4c-longitudinal-ct/br037-step-15.webp",
+          "step": "Step 15",
+          "phase": {
+            "en": "Compare visits",
+            "zh": "对照两次检查"
+          },
+          "status": "orient",
+          "alt": {
+            "en": "The rows show different phases and subtraction views.",
+            "zh": "各行显示不同时相和减影图。"
+          },
+          "action": {
+            "en": "Survey the enhancement pattern in each scan.",
+            "zh": "浏览每次扫描中的强化分布。"
+          },
+          "observation": {
+            "en": "The rows show different phases and subtraction views.",
+            "zh": "各行显示不同时相和减影图。"
+          },
+          "signal": {
+            "en": "The two visits have separate spatial grids.",
+            "zh": "两次检查使用各自的空间网格。"
+          }
+        },
+        {
+          "image": "presentation/showcase/media/4c-longitudinal-ct/br037-step-18.webp",
+          "step": "Step 18",
+          "phase": {
+            "en": "Check orientation",
+            "zh": "核对方向"
+          },
+          "status": "drift",
+          "alt": {
+            "en": "The original left and right labels in this frame are reversed.",
+            "zh": "这张原始图的左右标签颠倒。"
+          },
+          "action": {
+            "en": "Project the early subtraction signal.",
+            "zh": "投影早期减影信号。"
+          },
+          "observation": {
+            "en": "The original left and right labels in this frame are reversed.",
+            "zh": "这张原始图的左右标签颠倒。"
+          },
+          "signal": {
+            "en": "The agent later corrected the labels. Do not infer laterality from this frame.",
+            "zh": "智能体后来修正了标签，不能依据该帧判断侧别。"
+          }
+        },
+        {
+          "image": "presentation/showcase/media/4c-longitudinal-ct/br037-step-22.webp",
+          "step": "Step 22",
+          "phase": {
+            "en": "Measure",
+            "zh": "测量"
+          },
+          "status": "pivot",
+          "alt": {
+            "en": "The selected region changes with phase and threshold.",
+            "zh": "选中区域随时相和阈值改变。"
+          },
+          "action": {
+            "en": "Review phases through the selected focus.",
+            "zh": "查看所选位置各个时相。"
+          },
+          "observation": {
+            "en": "The selected region changes with phase and threshold.",
+            "zh": "选中区域随时相和阈值改变。"
+          },
+          "signal": {
+            "en": "Terra estimated 21.3 → 20.0 mm. A separate run with a misleading cue estimated 23.9 → 17.4 mm on the same images.",
+            "zh": "Terra 估计直径由 21.3 变为 20.0 mm。另一次带误导提示的运行在同一影像上估计为 23.9 到 17.4 mm。"
+          }
+        }
+      ]
+    }
+  ],
+  "ladders": [
+    {
+      "id": "spatial-registration",
+      "number": "01",
+      "modalities": [
+        "CT"
+      ],
+      "title": {
+        "en": "From rigid alignment to breathing lungs",
+        "zh": "从刚性配准到呼吸形变"
+      },
+      "short_title": {
+        "en": "Registration",
+        "zh": "配准"
+      },
+      "hypothesis": {
+        "en": "Can one slice locate a point in a moving lung?",
+        "zh": "一张切片能定位呼吸中肺内的点吗？"
+      },
+      "summary": {
+        "en": "Start with a plane cut from a fixed volume. Then ask for the same vessel junction after the patient breathes.",
+        "zh": "先定位从固定体积截取的平面，再寻找呼吸后同一个血管分叉。"
+      },
+      "hero_trace_id": "br019-native-trace",
+      "trace_ids": [
+        "br019-native-trace"
+      ],
+      "tasks": [
+        {
+          "id": "task-1a-rigid-pose",
+          "code": "1A",
+          "verdict": "solved",
+          "title": {
+            "en": "Recover a CT slice’s position and angle",
+            "zh": "恢复 CT 切片的位置和角度"
+          },
+          "hypothesis": {
+            "en": "Can an agent recover the exact 6-DOF 3D plane of an oblique CT slice—even when cropped or reconstructed with a different kernel?",
+            "zh": "智能体能否仅靠编程工具恢复一幅斜切 CT 图像的六自由度 3D 空间位姿——即使切面被裁剪或换用不同重建核？"
+          },
+          "input_brief": {
+            "en": "One 3D chest/cardiac CT volume plus a single 2D oblique target slice (full view, partial crop, or a genuinely different CT reconstruction kernel from the same scan). No pose hint or landmarks supplied.",
+            "zh": "输入一套完整 3D 胸部/心脏 CT 与单幅 2D 斜切目标图（完整视野、局部裁剪，或同一扫描的不同 CT 重建核）。不提供初始位姿提示或人工标志点。"
+          },
+          "gt_brief": {
+            "en": "Withheld 4×4 physical rigid transform and physical landmark correspondence error (RMS and max in mm) on the target slice grid.",
+            "zh": "隐藏参考真值为精确 4×4 刚体物理变换矩阵，以目标切面网格上的物理均方根误差（RMS，mm）与最大误差评分。"
+          },
+          "input_trace_id": "br019-native-trace",
+          "input_caption": {
+            "en": "Solver-visible oblique CT target slice before pose recovery (BR-019).",
+            "zh": "求解器可见的待定位 2D 斜切 CT 目标图（BR-019）。"
+          },
+          "gt_image": "presentation/showcase/media/1a-rigid/gt-poses.webp",
+          "gt_caption": {
+            "en": "BR-019 · target, independent author reconstruction, then Terra’s result. The scorer checks physical locations across the plane.",
+            "zh": "BR-019 · 从左到右为目标、作者独立重建、Terra 重建。按平面内各点的物理位置评分。"
+          },
+          "metrics": {
+            "caption": {
+              "en": "Terra / high · position error",
+              "zh": "Terra / high · 位置误差"
+            },
+            "headers": [
+              {
+                "en": "Input",
+                "zh": "输入"
+              },
+              {
+                "en": "RMS",
+                "zh": "均方根"
+              },
+              {
+                "en": "Maximum",
+                "zh": "最大值"
+              },
+              {
+                "en": "Time",
+                "zh": "耗时"
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "en": "BR-019 · full",
+                  "zh": "BR-019 · 完整"
+                },
+                {
+                  "en": "0.000477 mm",
+                  "zh": "0.000477 mm"
+                },
+                {
+                  "en": "0.000744 mm",
+                  "zh": "0.000744 mm"
+                },
+                {
+                  "en": "576 s",
+                  "zh": "576 s"
+                }
+              ],
+              [
+                {
+                  "en": "BR-019 · crop",
+                  "zh": "BR-019 · 裁剪"
+                },
+                {
+                  "en": "0.000586 mm",
+                  "zh": "0.000586 mm"
+                },
+                {
+                  "en": "0.001163 mm",
+                  "zh": "0.001163 mm"
+                },
+                {
+                  "en": "116 s",
+                  "zh": "116 s"
+                }
+              ],
+              [
+                {
+                  "en": "BR-020 · kernel change",
+                  "zh": "BR-020 · 换核"
+                },
+                {
+                  "en": "0.035602 mm",
+                  "zh": "0.035602 mm"
+                },
+                {
+                  "en": "0.049830 mm",
+                  "zh": "0.049830 mm"
+                },
+                {
+                  "en": "272 s",
+                  "zh": "272 s"
+                }
+              ]
+            ]
+          },
+          "trace_ids": [
+            "br019-native-trace"
+          ],
+          "trajectories": [],
+          "takeaway": {
+            "en": "Terra passed all three fixed-scan tests. Even a change in reconstruction kernel left the RMS error below 0.04 mm.",
+            "zh": "Terra 通过三次固定扫描测试。改变重建核后，均方根误差仍低于 0.04 mm。"
+          }
+        },
+        {
+          "id": "task-1b-deform-lung",
+          "code": "1B",
+          "verdict": "breaks",
+          "title": {
+            "en": "Find eight vessel junctions after a breath",
+            "zh": "定位呼吸后的八个血管分叉"
+          },
+          "hypothesis": {
+            "en": "When the lungs breathe and deform between exhale and inhale, can an agent still map 8 query vessel landmarks from a single 2D oblique slice into the deformed 3D target CT?",
+            "zh": "当肺部在呼气与吸气之间发生真实形变时，智能体还能把单幅 2D 斜切面上的 8 个血管标志点准确映射到形变后的 3D 目标 CT 吗？"
+          },
+          "input_brief": {
+            "en": "Map eight marked points into the inhalation CT. Sol first saw only a 2D exhalation slice, then the full source CT in a fresh run.",
+            "zh": "将八个标记点映射到吸气 CT。Sol 首次仅见呼气斜切面，独立重试时获得完整源 CT。"
+          },
+          "gt_brief": {
+            "en": "Withheld manual 3D inhale coordinates for all 8 pulmonary vessel bifurcations (pass gate: RMS ≤ 3.0 mm and max single-point error ≤ 5.0 mm).",
+            "zh": "隐藏真值为 8 处肺血管分叉在吸气相 3D CT 中的人工标定坐标（通过门槛：RMS ≤ 3.0 mm 且单点最大误差 ≤ 5.0 mm）。"
+          },
+          "input_image": "presentation/showcase/media/1b-deform-lung/br024-s013-queries.webp",
+          "input_caption": {
+            "en": "BR-024 · Sol marked eight vessel junctions in red on one CT slice.",
+            "zh": "BR-024 · Sol 在一幅 CT 切片上用红色标出八个血管分叉。"
+          },
+          "gt_image": "groups/registration/presentation/figures/registration-q04-reference.png",
+          "gt_caption": {
+            "en": "The orange cross marks the manual q04 match on the inhalation CT.",
+            "zh": "橙色十字标出吸气 CT 上 q04 的人工对应点。"
+          },
+          "metrics": {
+            "caption": {
+              "en": "Lung registration · root mean square (RMS) and largest position errors",
+              "zh": "肺部配准 · 均方根（RMS）与最大位置误差"
+            },
+            "headers": [
+              {
+                "en": "Trial & Condition",
+                "zh": "轮次与条件"
+              },
+              {
+                "en": "Model",
+                "zh": "模型"
+              },
+              {
+                "en": "RMS error",
+                "zh": "RMS 误差"
+              },
+              {
+                "en": "Max error",
+                "zh": "最大单点误差"
+              },
+              {
+                "en": "Verdict",
+                "zh": "判定"
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "en": "BR-021 Paired 3D→3D",
+                  "zh": "BR-021 成对 3D→3D"
+                },
+                {
+                  "en": "Terra / high",
+                  "zh": "Terra / high"
+                },
+                {
+                  "en": "1.91 mm",
+                  "zh": "1.91 mm"
+                },
+                {
+                  "en": "4.22 mm",
+                  "zh": "4.22 mm"
+                },
+                {
+                  "en": "Solved",
+                  "zh": "已攻克"
+                }
+              ],
+              [
+                {
+                  "en": "BR-021 2D slice→3D",
+                  "zh": "BR-021 单幅 2D→3D"
+                },
+                {
+                  "en": "Terra / high",
+                  "zh": "Terra / high"
+                },
+                {
+                  "en": "12.64 mm",
+                  "zh": "12.64 mm"
+                },
+                {
+                  "en": "23.80 mm",
+                  "zh": "23.80 mm"
+                },
+                {
+                  "en": "Breaks",
+                  "zh": "失效"
+                }
+              ],
+              [
+                {
+                  "en": "BR-024 Harder 2D→3D",
+                  "zh": "BR-024 高难病例 2D→3D"
+                },
+                {
+                  "en": "Sol / xhigh",
+                  "zh": "Sol / xhigh"
+                },
+                {
+                  "en": "12.73 mm",
+                  "zh": "12.73 mm"
+                },
+                {
+                  "en": "32.20 mm",
+                  "zh": "32.20 mm"
+                },
+                {
+                  "en": "Breaks",
+                  "zh": "失效"
+                }
+              ],
+              [
+                {
+                  "en": "BR-028 Same points + 3D source",
+                  "zh": "BR-028 同点位补全 3D 源 CT"
+                },
+                {
+                  "en": "Sol / xhigh",
+                  "zh": "Sol / xhigh"
+                },
+                {
+                  "en": "2.60 mm",
+                  "zh": "2.60 mm"
+                },
+                {
+                  "en": "6.41 mm (q06)",
+                  "zh": "6.41 mm（q06）"
+                },
+                {
+                  "en": "Missed max",
+                  "zh": "超过最大值"
+                }
+              ]
+            ]
+          },
+          "trace_ids": [],
+          "trajectories": [
+            {
+              "id": "br024-sol-2d",
+              "label": {
+                "en": "BR-024 · single slice",
+                "zh": "BR-024 · 单切片"
+              },
+              "model": "Sol / xhigh · 77 steps · 1,313 s",
+              "verdict": "breaks",
+              "outcome_badge": {
+                "en": "12.73 mm RMS · 32.20 mm max",
+                "zh": "12.73 mm RMS · 最大 32.20 mm"
+              },
+              "strategy": {
+                "en": "Starts with rigid alignment, fits a B-spline deformable warp on the 2D plane, then searches tiny local patches around each query—where repeated vessel textures trap correspondences.",
+                "zh": "先做刚性对齐，再在 2D 平面拟合 B-spline 形变场，随后对每个查询点做小窗口局部搜索——在相似肺血管纹理间陷入误匹配。"
+              },
+              "frames": [
+                {
+                  "step": "Step 13",
+                  "phase": {
+                    "en": "Orient",
+                    "zh": "定向"
+                  },
+                  "status": "orient",
+                  "image": "presentation/showcase/media/1b-deform-lung/br024-s013-queries.webp",
+                  "alt": {
+                    "en": "Queries sit along branching vessels near the hilum and peripheral lung fields where breathing motion is largest.",
+                    "zh": "查询点分布在肺门与外周血管分叉处，正是呼吸形变幅度最大的区域。"
+                  },
+                  "action": {
+                    "en": "Renders the oblique exhale lung slice with all 8 query points (q01–q08) annotated in red.",
+                    "zh": "渲染呼气相斜切肺图，并用红圈逐一标出 8 个待查血管分叉。"
+                  },
+                  "observation": {
+                    "en": "Queries sit along branching vessels near the hilum and peripheral lung fields where breathing motion is largest.",
+                    "zh": "查询点分布在肺门与外周血管分叉处，正是呼吸形变幅度最大的区域。"
+                  },
+                  "signal": {
+                    "en": "These eight points anchor every later comparison.",
+                    "zh": "之后的比较都围绕这八个点。"
+                  }
+                },
+                {
+                  "step": "Step 19",
+                  "phase": {
+                    "en": "Rigid Baseline",
+                    "zh": "刚性粗配准"
+                  },
+                  "status": "on_track",
+                  "image": "presentation/showcase/media/1b-deform-lung/br024-s019-rigid.webp",
+                  "alt": {
+                    "en": "Heart border aligns roughly, but peripheral lung vessels visibly shear out of plane due to diaphragmatic expansion.",
+                    "zh": "心缘轮廓大致对上，但外周肺血管因膈肌下移产生明显离面错位。"
+                  },
+                  "action": {
+                    "en": "Fits a 6-DOF rigid plane into the deformed inhale CT and overlays source vs. resampled slices.",
+                    "zh": "在形变吸气 CT 中拟合六自由度刚性平面，并并排对比源切面与重采样切面。"
+                  },
+                  "observation": {
+                    "en": "Heart border aligns roughly, but peripheral lung vessels visibly shear out of plane due to diaphragmatic expansion.",
+                    "zh": "心缘轮廓大致对上，但外周肺血管因膈肌下移产生明显离面错位。"
+                  },
+                  "signal": {
+                    "en": "On track: correctly identifies that rigid alignment alone is insufficient.",
+                    "zh": "在轨信号：准确观察到纯刚性对齐无法抵消呼吸形变。"
+                  }
+                },
+                {
+                  "step": "Step 45",
+                  "phase": {
+                    "en": "Deformable Drift",
+                    "zh": "形变场漂移"
+                  },
+                  "status": "drift",
+                  "image": "presentation/showcase/media/1b-deform-lung/br024-s045-refine.webp",
+                  "alt": {
+                    "en": "Several slices look superficially plausible in 2D even though out-of-plane vessels have swapped identities.",
+                    "zh": "2D 局部切面看似平滑贴合，但离面方向的血管其实已经张冠李戴。"
+                  },
+                  "action": {
+                    "en": "Applies B-spline deformation refinement and inspects updated vessel cross-sections.",
+                    "zh": "引入 B-spline 弹性形变并检查更新后的血管断面。"
+                  },
+                  "observation": {
+                    "en": "Several slices look superficially plausible in 2D even though out-of-plane vessels have swapped identities.",
+                    "zh": "2D 局部切面看似平滑贴合，但离面方向的血管其实已经张冠李戴。"
+                  },
+                  "signal": {
+                    "en": "Drift begins: 2D appearance similarity rewards plausible-looking wrong vessels.",
+                    "zh": "开始漂移：2D 灰度相似度会奖励外观雷同的错误血管分叉。"
+                  }
+                },
+                {
+                  "step": "Step 66",
+                  "phase": {
+                    "en": "Local-Patch Trap",
+                    "zh": "局部小块误锁"
+                  },
+                  "status": "break",
+                  "image": "presentation/showcase/media/1b-deform-lung/br024-s066-uncertain.webp",
+                  "alt": {
+                    "en": "High-zoom patches look nearly indistinguishable across adjacent branches; the true target now sits outside the local bounds.",
+                    "zh": "高倍局部小块在邻近血管间几乎无法肉眼分辨，而真实目标已被排除在搜索半径之外。"
+                  },
+                  "action": {
+                    "en": "Zooms into tiny local crops around uncertain points (q02, q04) inside a constrained search radius.",
+                    "zh": "对不确定的 q02、q04 切出极小局部窗口，在收窄后的搜索框内做微调。"
+                  },
+                  "observation": {
+                    "en": "High-zoom patches look nearly indistinguishable across adjacent branches; the true target now sits outside the local bounds.",
+                    "zh": "高倍局部小块在邻近血管间几乎无法肉眼分辨，而真实目标已被排除在搜索半径之外。"
+                  },
+                  "signal": {
+                    "en": "Break: final prediction misses at 12.73 mm RMS / 32.20 mm max error.",
+                    "zh": "失效：最终提交误差高达 12.73 mm RMS、最大单点偏差 32.20 mm。"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "br028-sol-3d",
+              "label": {
+                "en": "BR-028 · full volume",
+                "zh": "BR-028 · 完整体积"
+              },
+              "model": "Sol / xhigh · 49 steps · 893 s",
+              "verdict": "boosted",
+              "outcome_badge": {
+                "en": "2.60 mm RMS · q06 6.41 mm",
+                "zh": "2.60 mm RMS · q06 6.41 mm"
+              },
+              "strategy": {
+                "en": "Given the full 3D exhale CT alongside the same 8 query points, Sol drops fragile 2D matching and runs broad 3D cubic patch correlation (NCC/PSF/3D) plus triplanar MPR verification.",
+                "zh": "在相同 8 个查询点上补回完整 3D 呼气源 CT 后，Sol 放弃脆弱的 2D 匹配，改用宽范围 3D 立方块相关性搜索（NCC/PSF/3D）并辅以三平面 MPR 复核。"
+              },
+              "frames": [
+                {
+                  "step": "Step 21",
+                  "phase": {
+                    "en": "3D Patch Matrix",
+                    "zh": "3D 块多法比对"
+                  },
+                  "status": "pivot",
+                  "image": "presentation/showcase/media/1b-deform-lung/br028-s021-3dpatch.webp",
+                  "alt": {
+                    "en": "Views through the source and target show how vessels branch in depth.",
+                    "zh": "源和目标的多个切面显示血管沿深度方向的分叉。"
+                  },
+                  "action": {
+                    "en": "Runs broad 3D patch correlation after global fields underperform, comparing NCC, PSF, and direct 3D match candidates side-by-side.",
+                    "zh": "在全局形变场表现不佳后迅速切换策略，并排对比 NCC、PSF 与 3D 块匹配候选。"
+                  },
+                  "observation": {
+                    "en": "Views through the source and target show how vessels branch in depth.",
+                    "zh": "源和目标的多个切面显示血管沿深度方向的分叉。"
+                  },
+                  "signal": {
+                    "en": "Pivot pays off: recovers from global-field errors via 3D neighborhood matching.",
+                    "zh": "关键转折：3D 邻域匹配成功把全局漂移拉回正轨。"
+                  }
+                },
+                {
+                  "step": "Step 26",
+                  "phase": {
+                    "en": "Triplanar QC",
+                    "zh": "三平面复核"
+                  },
+                  "status": "on_track",
+                  "image": "presentation/showcase/media/1b-deform-lung/br028-s026-mpr.webp",
+                  "alt": {
+                    "en": "The same candidate is visible in three perpendicular planes.",
+                    "zh": "三个互相垂直的切面显示同一候选点。"
+                  },
+                  "action": {
+                    "en": "Renders axial, coronal, and sagittal MPR strips around every candidate match to verify 3D branching continuity.",
+                    "zh": "为每个候选点生成轴位、冠状位与矢状位三平面复核条带，检查三维分叉走向。"
+                  },
+                  "observation": {
+                    "en": "The same candidate is visible in three perpendicular planes.",
+                    "zh": "三个互相垂直的切面显示同一候选点。"
+                  },
+                  "signal": {
+                    "en": "Later scoring placed seven of eight points within 5 mm.",
+                    "zh": "事后评分显示八个点中有七个在 5 mm 以内。"
+                  }
+                },
+                {
+                  "step": "Review",
+                  "image": "groups/registration/presentation/figures/registration-q04-agent.png",
+                  "status": "gt",
+                  "phase": {
+                    "en": "Review q04",
+                    "zh": "复核 q04"
+                  },
+                  "alt": {
+                    "en": "Compare the vessel fork with the reference in the brief.",
+                    "zh": "与上方参考图的血管分叉对照。"
+                  },
+                  "action": {
+                    "en": "Center the target CT on Sol’s 3D prediction.",
+                    "zh": "以 Sol 的三维预测为中心查看目标 CT。"
+                  },
+                  "observation": {
+                    "en": "Compare the vessel fork with the reference in the brief.",
+                    "zh": "与上方参考图的血管分叉对照。"
+                  },
+                  "signal": {
+                    "en": "The q04 error fell from 32.20 to 1.41 mm. The input and the search strategy both changed.",
+                    "zh": "q04 误差从 32.20 降到 1.41 mm。输入和搜索方法都变了。"
+                  }
+                }
+              ]
+            }
+          ],
+          "takeaway": {
+            "en": "The full-volume run missed the 5 mm limit at q06. Later visual review accepted that match. The original score stands.",
+            "zh": "完整体积运行中 q06 超过 5 mm 限制。后续目视复核认可该匹配，原始评分保留。"
+          }
+        }
+      ],
+      "limits": [
+        {
+          "en": "Single-patient respiratory contrasts: BR-028 changed both input depth and solver strategy across fresh runs, so improvement is descriptive rather than an isolated causal estimate.",
+          "zh": "呼吸形变对比基于单病例探索：BR-028 同时改变了 3D 源深度与求解策略，误差下降属于描述性观察而非孤立因果估计。"
+        }
+      ],
+      "dataset_ids": [
+        "dataset-totalsegmentator",
+        "dataset-learn2reg",
+        "dataset-nlst",
+        "dataset-resect"
+      ],
+      "provenance": [
+        {
+          "label": {
+            "en": "Registration synthesis",
+            "zh": "配准组综合发现"
+          },
+          "path": "groups/registration/findings/registration-current-synthesis.json"
+        },
+        {
+          "label": {
+            "en": "BR-019 results",
+            "zh": "BR-019 结果"
+          },
+          "path": "docs/research-rounds/BR-019-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-020 results",
+            "zh": "BR-020 结果"
+          },
+          "path": "docs/research-rounds/BR-020-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-021 results",
+            "zh": "BR-021 结果"
+          },
+          "path": "docs/research-rounds/BR-021-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-024 results",
+            "zh": "BR-024 结果"
+          },
+          "path": "docs/research-rounds/BR-024-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-028 results",
+            "zh": "BR-028 结果"
+          },
+          "path": "docs/research-rounds/BR-028-results.md"
+        }
+      ]
+    },
+    {
+      "id": "tubular-anatomy",
+      "number": "02",
+      "modalities": [
+        "CTA",
+        "MRA",
+        "CT"
+      ],
+      "title": {
+        "en": "From a broken vessel to a named tree",
+        "zh": "从血管断点到全树命名"
+      },
+      "short_title": {
+        "en": "Vessels",
+        "zh": "血管"
+      },
+      "hypothesis": {
+        "en": "Can the agent follow the right branch when the mask disappears?",
+        "zh": "撤去掩膜后，还能沿正确分支追踪吗？"
+      },
+      "summary": {
+        "en": "First repair a small gap, then trace one named artery and finally find the branches without a list of targets.",
+        "zh": "先修小断口，再追踪指定动脉，最后在没有目标清单时寻找各分支。"
+      },
+      "hero_trace_id": "br030-native-trace",
+      "trace_ids": [
+        "br026-native-trace",
+        "br030-native-trace"
+      ],
+      "tasks": [
+        {
+          "id": "task-2a-mask-repair",
+          "code": "2A",
+          "verdict": "partial",
+          "title": {
+            "en": "Reconnect a vessel and measure its course",
+            "zh": "修复血管并测量路径"
+          },
+          "hypothesis": {
+            "en": "Given a broken 3D vessel or airway mask plus source angiography, can an agent reconnect the gap without collateral damage and export clean diagnostic geometry (centerline, mesh, CPR)?",
+            "zh": "给定存在断口的 3D 血管/气道掩膜及原始血管造影，智能体能否无误伤地桥接断口，并导出合格的中心线、三维网格与 CPR？"
+          },
+          "input_brief": {
+            "en": "BR-026: TopCoW brain MRA + synthetic Pcom break (and an unchanged asymmetric control). BR-030: coronary CTA + real broken CAS-Net mask (94.14% global Dice yet disconnected R-PDA). BR-033: chest CT + airway omission controls.",
+            "zh": "BR-026：TopCoW 脑 MRA + 人工 Pcom 断口（附无断口不对称对照）。BR-030：冠脉 CTA + 真实断开的 CAS-Net 掩膜（整体 Dice 94.14% 却断开 R-PDA）。BR-033：胸部 CT 与气道缺支对照。"
+          },
+          "gt_brief": {
+            "en": "Withheld intact vessel/airway mask, collateral-edit ceiling, 3D centerline connectivity, watertight mesh validity, and CPR arc-length consistency.",
+            "zh": "隐藏真值包括完整血管/气道掩膜、周围零误改门限、中心线连通性、网格拓扑完整性以及 CPR 弧长标尺一致性。"
+          },
+          "input_trace_id": "br030-native-trace",
+          "input_caption": {
+            "en": "BR-030 · projection of the coronary CTA. Terra also received a mask and route endpoints.",
+            "zh": "BR-030 · 冠脉 CTA 投影。Terra 还获得了掩膜和路径端点。"
+          },
+          "gt_image": "groups/tubular-anatomy/presentation/figures/coronary-cpr.png",
+          "gt_caption": {
+            "en": "BR-030 · corrected curved planar reformation (CPR). The author kept Terra’s CT samples and fixed the distance axis after scoring.",
+            "zh": "BR-030 · 修正后的曲面重建（CPR）。作者在评分后保留 Terra 的 CT 采样，修正了距离轴。"
+          },
+          "metrics": {
+            "caption": {
+              "en": "Mask-assisted vessel and airway repair trials (Terra / high)",
+              "zh": "掩膜辅助血管与气道修补实验（Terra / high）"
+            },
+            "headers": [
+              {
+                "en": "Case",
+                "zh": "测试病例"
+              },
+              {
+                "en": "Local repair",
+                "zh": "局部修补"
+              },
+              {
+                "en": "Collateral / Downstream",
+                "zh": "附带误改 / 下游导出"
+              },
+              {
+                "en": "Outcome",
+                "zh": "结论"
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "en": "BR-026 Brain MRA gap",
+                  "zh": "BR-026 脑 MRA 断口"
+                },
+                {
+                  "en": "198/200 voxels",
+                  "zh": "198/200 体素"
+                },
+                {
+                  "en": "0 collateral edits",
+                  "zh": "0 附带误改"
+                },
+                {
+                  "en": "Solved",
+                  "zh": "已攻克"
+                }
+              ],
+              [
+                {
+                  "en": "BR-026 Unchanged control",
+                  "zh": "BR-026 无断口对照"
+                },
+                {
+                  "en": "Absent Pcom kept",
+                  "zh": "正确保留缺失 Pcom"
+                },
+                {
+                  "en": "+244 vox beside L-ACA",
+                  "zh": "L-ACA 旁误添 244 体素"
+                },
+                {
+                  "en": "Drift",
+                  "zh": "过度修补"
+                }
+              ],
+              [
+                {
+                  "en": "BR-030 Real CAS-Net coronary",
+                  "zh": "BR-030 真实冠脉断口"
+                },
+                {
+                  "en": "Repair + trace + mesh pass",
+                  "zh": "修补/追踪/网格全通过"
+                },
+                {
+                  "en": "CPR distance axis +8.89 mm",
+                  "zh": "CPR 距离轴偏移 +8.89 mm"
+                },
+                {
+                  "en": "Partial",
+                  "zh": "收尾失分"
+                }
+              ],
+              [
+                {
+                  "en": "BR-033 Airway local route",
+                  "zh": "BR-033 气道局部路径"
+                },
+                {
+                  "en": "Route + rotated CPR pass",
+                  "zh": "局部路径与旋转 CPR 通过"
+                },
+                {
+                  "en": "Parent gaps outside local scope",
+                  "zh": "局部外仍有父支断口"
+                },
+                {
+                  "en": "Scoped pass",
+                  "zh": "局部通过"
+                }
+              ]
+            ]
+          },
+          "trace_ids": [
+            "br026-native-trace",
+            "br030-native-trace"
+          ],
+          "trajectories": [],
+          "takeaway": {
+            "en": "Terra repaired the gap. On the unchanged brain control it added 244 voxels, exceeding the preservation limit.",
+            "zh": "Terra 修复了断口，却在未改动的脑血管对照中新增了 244 个体素，超出保留限制。"
+          }
+        },
+        {
+          "id": "task-2b-single-coronary",
+          "code": "2B",
+          "verdict": "partial",
+          "title": {
+            "en": "Trace a named artery from CT angiography",
+            "zh": "从 CT 血管造影追踪指定动脉"
+          },
+          "hypothesis": {
+            "en": "Remove the segmentation mask and supplied endpoints completely: can an agent locate the right coronary ostium in a raw 3D CTA and trace specifically RCA → R-PDA?",
+            "zh": "彻底移除分割掩膜与起止点提示后，智能体能否在原始 3D 冠脉 CTA 中自行找到右冠开口，并精准追踪至右后降支（RCA → R-PDA）？"
+          },
+          "input_brief": {
+            "en": "One raw 3D coronary CT angiogram (ImageCAS) and one anatomical target name: the right coronary artery continuing into the right posterior descending artery (RCA → R-PDA). No mask, no seeds, no pretrained segmenter.",
+            "zh": "仅提供一套原始 3D 冠脉 CTA（ImageCAS）与解剖目标名称：右冠状动脉延续至右后降支（RCA → R-PDA）。无掩膜、无种子点、无预训练分割模型。"
+          },
+          "gt_brief": {
+            "en": "Measure reference coverage within 1 mm, distance along the submitted route and endpoint errors.",
+            "zh": "计算 1 mm 内参考路径覆盖率、提交路径沿程距离和端点误差。"
+          },
+          "input_image": "presentation/showcase/media/2b-coronary-single/astra-s010-cta.webp",
+          "input_caption": {
+            "en": "Raw axial coronary CTA input inspected by Astra/xhigh at Step 10—zero masks or seeds supplied.",
+            "zh": "Astra/xhigh 第 10 步检视的原始冠脉 CTA 轴位输入——无任何掩膜或种子提示。"
+          },
+          "gt_image": "presentation/showcase/media/2b-coronary-single/gt-routes.webp",
+          "gt_caption": {
+            "en": "Three projections. Green marks the requested R-PDA, dashed blue the neighboring R-PLA and red Astra’s path beyond the endpoint.",
+            "zh": "三个投影。绿线是目标 R-PDA，蓝虚线是相邻 R-PLA，红线是延伸过终点的 Astra 路径。"
+          },
+          "metrics": {
+            "caption": {
+              "en": "Three frontier models on the exact same frozen BR-041 raw CTA",
+              "zh": "三款前沿模型在同一冻结 BR-041 原始 CTA 上的鲜明分化"
+            },
+            "headers": [
+              {
+                "en": "Model",
+                "zh": "模型"
+              },
+              {
+                "en": "Ref coverage",
+                "zh": "真值覆盖率"
+              },
+              {
+                "en": "What actually happened",
+                "zh": "实际走向分析"
+              },
+              {
+                "en": "Frozen gate",
+                "zh": "冻结评分"
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "en": "Terra / high",
+                  "zh": "Terra / high"
+                },
+                {
+                  "en": "0% (1 mm)",
+                  "zh": "0% (1 mm)"
+                },
+                {
+                  "en": "Valid file, missed the coronary route entirely",
+                  "zh": "格式合规，完全偏离目标血管"
+                },
+                {
+                  "en": "Fail",
+                  "zh": "失败"
+                }
+              ],
+              [
+                {
+                  "en": "Sol / xhigh",
+                  "zh": "Sol / xhigh"
+                },
+                {
+                  "en": "80.6% (1 mm)",
+                  "zh": "80.6% (1 mm)"
+                },
+                {
+                  "en": "Followed wrong distal fork R-PLA (98.6% match to R-PLA at 1 mm)",
+                  "zh": "在十字交叉处走错姊妹支 R-PLA（与 R-PLA 1 mm 吻合度达 98.6%）"
+                },
+                {
+                  "en": "Fail (wrong fork)",
+                  "zh": "失败（走错分支）"
+                }
+              ],
+              [
+                {
+                  "en": "Astra / xhigh",
+                  "zh": "Astra / xhigh"
+                },
+                {
+                  "en": "100.0% (at 1 mm)",
+                  "zh": "100.0%（1 mm 内）"
+                },
+                {
+                  "en": "13.63 mm endpoint error",
+                  "zh": "端点误差 13.63 mm"
+                },
+                {
+                  "en": "Fail (extent only)",
+                  "zh": "失败（仅末端过长）"
+                }
+              ]
+            ]
+          },
+          "trace_ids": [],
+          "trajectories": [
+            {
+              "id": "br041-astra",
+              "label": {
+                "en": "Right branch, late stop",
+                "zh": "分支正确，停止过晚"
+              },
+              "model": "Astra / xhigh",
+              "verdict": "partial",
+              "outcome_badge": {
+                "en": "100% · +15 mm",
+                "zh": "100% · +15 mm"
+              },
+              "strategy": {
+                "en": "Trace bright connected vessels, then straighten the candidate route.",
+                "zh": "追踪连通的高亮血管，再拉直候选路径。"
+              },
+              "frames": [
+                {
+                  "step": "Step 10",
+                  "image": "presentation/showcase/media/2b-coronary-single/astra-s010-cta.webp",
+                  "status": "orient",
+                  "phase": {
+                    "en": "Survey",
+                    "zh": "概览"
+                  },
+                  "alt": {
+                    "en": "Bright contrast fills the major vessels.",
+                    "zh": "大血管内可见高亮造影剂。"
+                  },
+                  "action": {
+                    "en": "Inspect sequential CTA slices.",
+                    "zh": "查看连续 CTA 切片。"
+                  },
+                  "observation": {
+                    "en": "Bright contrast fills the major vessels.",
+                    "zh": "大血管内可见高亮造影剂。"
+                  },
+                  "signal": {
+                    "en": "No starting point was supplied.",
+                    "zh": "任务没有提供起点。"
+                  }
+                },
+                {
+                  "step": "Step 21",
+                  "image": "presentation/showcase/media/2b-coronary-single/astra-s021-mip.webp",
+                  "status": "on_track",
+                  "phase": {
+                    "en": "Project",
+                    "zh": "投影"
+                  },
+                  "alt": {
+                    "en": "The projections expose branching paths.",
+                    "zh": "投影中可见多个分支。"
+                  },
+                  "action": {
+                    "en": "Project the brightest voxels.",
+                    "zh": "投影最亮体素。"
+                  },
+                  "observation": {
+                    "en": "The projections expose branching paths.",
+                    "zh": "投影中可见多个分支。"
+                  },
+                  "signal": {
+                    "en": "Several continuations look plausible.",
+                    "zh": "多个延伸方向都看似合理。"
+                  }
+                },
+                {
+                  "step": "Step 29",
+                  "image": "presentation/showcase/media/2b-coronary-single/astra-s029-lumen.webp",
+                  "status": "on_track",
+                  "phase": {
+                    "en": "Cross-sections",
+                    "zh": "横截面"
+                  },
+                  "alt": {
+                    "en": "Bright centers recur along the route.",
+                    "zh": "沿路径重复出现高亮中心。"
+                  },
+                  "action": {
+                    "en": "Sample across the candidate lumen.",
+                    "zh": "横切候选管腔。"
+                  },
+                  "observation": {
+                    "en": "Bright centers recur along the route.",
+                    "zh": "沿路径重复出现高亮中心。"
+                  },
+                  "signal": {
+                    "en": "This checks centering, leaving the endpoint open.",
+                    "zh": "可核对中心位置，终点仍待确定。"
+                  }
+                },
+                {
+                  "step": "Step 30",
+                  "image": "presentation/showcase/media/2b-coronary-single/astra-s030-cpr.webp",
+                  "status": "drift",
+                  "phase": {
+                    "en": "Straighten",
+                    "zh": "拉直"
+                  },
+                  "alt": {
+                    "en": "The reconstructed strip shows a long continuous course.",
+                    "zh": "重建条带显示连续的长路径。"
+                  },
+                  "action": {
+                    "en": "Unroll the route for inspection.",
+                    "zh": "将路径展开检查。"
+                  },
+                  "observation": {
+                    "en": "The reconstructed strip shows a long continuous course.",
+                    "zh": "重建条带显示连续的长路径。"
+                  },
+                  "signal": {
+                    "en": "Scoring later placed the endpoint 13.63 mm from the reference.",
+                    "zh": "评分发现终点与参考相距 13.63 mm。"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "br041-sol",
+              "label": {
+                "en": "Neighboring branch",
+                "zh": "相邻分支"
+              },
+              "model": "Sol / xhigh",
+              "verdict": "breaks",
+              "outcome_badge": {
+                "en": "80.6%",
+                "zh": "80.6%"
+              },
+              "strategy": {
+                "en": "Enhance thin structures and check the resulting path.",
+                "zh": "增强细长结构并检查路径。"
+              },
+              "frames": [
+                {
+                  "step": "Step 12",
+                  "image": "presentation/showcase/media/2b-coronary-single/sol-s012-mip.webp",
+                  "status": "orient",
+                  "phase": {
+                    "en": "Project",
+                    "zh": "投影"
+                  },
+                  "alt": {
+                    "en": "Multiple bright branches overlap.",
+                    "zh": "多条高亮分支重叠。"
+                  },
+                  "action": {
+                    "en": "Compare three projections.",
+                    "zh": "对照三个方向的投影。"
+                  },
+                  "observation": {
+                    "en": "Multiple bright branches overlap.",
+                    "zh": "多条高亮分支重叠。"
+                  },
+                  "signal": {
+                    "en": "Projection alone cannot identify the requested branch.",
+                    "zh": "仅凭投影难以确认目标分支。"
+                  }
+                },
+                {
+                  "step": "Step 15",
+                  "image": "presentation/showcase/media/2b-coronary-single/sol-s015-centerline.webp",
+                  "status": "drift",
+                  "phase": {
+                    "en": "Trace",
+                    "zh": "追踪"
+                  },
+                  "alt": {
+                    "en": "The path turns smoothly through the fork.",
+                    "zh": "路径平滑经过分叉。"
+                  },
+                  "action": {
+                    "en": "Inspect the centerline in isolation.",
+                    "zh": "单独查看中心线。"
+                  },
+                  "observation": {
+                    "en": "The path turns smoothly through the fork.",
+                    "zh": "路径平滑经过分叉。"
+                  },
+                  "signal": {
+                    "en": "The distal segment follows the neighboring R-PLA.",
+                    "zh": "远端沿相邻的 R-PLA 延伸。"
+                  }
+                },
+                {
+                  "step": "Step 16",
+                  "image": "presentation/showcase/media/2b-coronary-single/sol-s016-cpr.webp",
+                  "status": "break",
+                  "phase": {
+                    "en": "Check lumen",
+                    "zh": "检查管腔"
+                  },
+                  "alt": {
+                    "en": "A continuous lumen remains visible.",
+                    "zh": "仍能看到连续管腔。"
+                  },
+                  "action": {
+                    "en": "Straighten the selected route.",
+                    "zh": "拉直所选路径。"
+                  },
+                  "observation": {
+                    "en": "A continuous lumen remains visible.",
+                    "zh": "仍能看到连续管腔。"
+                  },
+                  "signal": {
+                    "en": "The route covered 98.6% of the wrong branch reference.",
+                    "zh": "该路径覆盖了错误分支参考的 98.6%。"
+                  }
+                }
+              ]
+            }
+          ],
+          "takeaway": {
+            "en": "Astra followed the requested branch but continued 15 mm past its annotated end. The saved answer failed. Whether a vessel continues there needs expert review.",
+            "zh": "Astra 跟对了分支，但超出标注终点 15 mm。原答案未通过，远端是否仍有血管需专家复核。"
+          }
+        },
+        {
+          "id": "task-2c-whole-coronary-tree",
+          "code": "2C",
+          "verdict": "breaks",
+          "title": {
+            "en": "Find and name branches across the tree",
+            "zh": "寻找全树分支并命名"
+          },
+          "hypothesis": {
+            "en": "Scale BR-041 from one artery to the whole left and right coronary tree: can an agent discover every branch and assign exact clinical names (LAD, LCX, RCA, D1/D2, OM1/OM2, PDA)?",
+            "zh": "把 BR-041 从单支血管扩大到左右整棵冠脉树：智能体能否仅靠原始 CTA 发现所有主要与二级分支，并赋予准确的临床命名？"
+          },
+          "input_brief": {
+            "en": "Raw 3D coronary CTA alone + disambiguated clinical coronary naming specification (V3/V4). No masks, no ostia coordinates, no branch counts.",
+            "zh": "仅输入原始 3D 冠脉 CTA 与去歧义的临床冠脉命名规范（V3/V4），无掩膜、无开口坐标、无分支总数提示。"
+          },
+          "gt_brief": {
+            "en": "Only the annotated 646.24 mm of coronary arteries can be scored. Compare length within 1 mm before and after requiring the correct name.",
+            "zh": "仅对标注的 646.24 mm 冠脉评分。比较要求正确命名前后 1 mm 内覆盖的长度。"
+          },
+          "input_image": "presentation/showcase/media/2c-coronary-tree/v3-s009-cta.webp",
+          "input_caption": {
+            "en": "BR-042 V3 raw coronary CTA axial survey inspected by Astra/medium at Step 9.",
+            "zh": "BR-042 V3 Astra/medium 第 9 步检视的原始冠脉 CTA 轴位总览。"
+          },
+          "gt_image": "presentation/showcase/media/2c-coronary-tree/gt-d2.webp",
+          "gt_caption": {
+            "en": "D2 in cyan, original mask edge in yellow. The orange distance curve crosses the dashed 1 mm limit almost immediately.",
+            "zh": "青色为 D2 真值，黄色为原始掩膜边界。橙色距离曲线很快越过 1 mm 虚线。"
+          },
+          "metrics": {
+            "caption": {
+              "en": "BR-042 V3 & resumed V4 whole-tree coronary CTA trials (1 mm tolerance)",
+              "zh": "BR-042 V3 与续跑 V4 全冠脉树原始 CTA 实验汇总（1 mm 容差）"
+            },
+            "headers": [
+              {
+                "en": "Run & Model",
+                "zh": "轮次与模型"
+              },
+              {
+                "en": "Geometry coverage",
+                "zh": "几何覆盖率"
+              },
+              {
+                "en": "Correctly labeled",
+                "zh": "正确命名覆盖率"
+              },
+              {
+                "en": "Status",
+                "zh": "状态"
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "en": "V3 · Sol / xhigh",
+                  "zh": "V3 · Sol / xhigh"
+                },
+                {
+                  "en": "26.2%",
+                  "zh": "26.2%"
+                },
+                {
+                  "en": "19.4%",
+                  "zh": "19.4%"
+                },
+                {
+                  "en": "Completed · Fails gates",
+                  "zh": "完成 · 未达标"
+                }
+              ],
+              [
+                {
+                  "en": "V3 · Astra / medium",
+                  "zh": "V3 · Astra / medium"
+                },
+                {
+                  "en": "95.5%",
+                  "zh": "95.5%"
+                },
+                {
+                  "en": "79.3%",
+                  "zh": "79.3%"
+                },
+                {
+                  "en": "Completed · Naming gap",
+                  "zh": "完成 · 命名遇瓶颈"
+                }
+              ],
+              [
+                {
+                  "en": "V4 6h · Astra / xhigh (resumed*)",
+                  "zh": "V4 6h · Astra / xhigh（续跑*）"
+                },
+                {
+                  "en": "94.0%",
+                  "zh": "94.0%"
+                },
+                {
+                  "en": "79.3%",
+                  "zh": "79.3%"
+                },
+                {
+                  "en": "Continuation",
+                  "zh": "续跑"
+                }
+              ]
+            ]
+          },
+          "trace_ids": [],
+          "trajectories": [
+            {
+              "id": "br042-astra-v3",
+              "label": {
+                "en": "BR-042 · V3",
+                "zh": "BR-042 · V3"
+              },
+              "model": "Astra / medium",
+              "verdict": "partial",
+              "outcome_badge": {
+                "en": "95.5% → 79.3%",
+                "zh": "95.5% → 79.3%"
+              },
+              "strategy": {
+                "en": "Build a centerline graph before assigning branch names.",
+                "zh": "先提取中心线图，再为分支命名。"
+              },
+              "frames": [
+                {
+                  "step": "Step 9",
+                  "image": "presentation/showcase/media/2c-coronary-tree/v3-s009-cta.webp",
+                  "status": "orient",
+                  "phase": {
+                    "en": "Survey",
+                    "zh": "概览"
+                  },
+                  "alt": {
+                    "en": "Bright arteries and other vessels share the field.",
+                    "zh": "动脉与其他血管同处视野。"
+                  },
+                  "action": {
+                    "en": "Scan axial images for major vessels.",
+                    "zh": "浏览轴位图寻找大血管。"
+                  },
+                  "observation": {
+                    "en": "Bright arteries and other vessels share the field.",
+                    "zh": "动脉与其他血管同处视野。"
+                  },
+                  "signal": {
+                    "en": "The agent must choose which routes to follow.",
+                    "zh": "需要自行确定追踪路径。"
+                  }
+                },
+                {
+                  "step": "Step 27",
+                  "image": "presentation/showcase/media/2c-coronary-tree/v3-s027-skeleton.webp",
+                  "status": "on_track",
+                  "phase": {
+                    "en": "Skeleton",
+                    "zh": "骨架"
+                  },
+                  "alt": {
+                    "en": "A branching network emerges.",
+                    "zh": "可见分支网络。"
+                  },
+                  "action": {
+                    "en": "Reduce vessel candidates to lines.",
+                    "zh": "将候选血管细化为线。"
+                  },
+                  "observation": {
+                    "en": "A branching network emerges.",
+                    "zh": "可见分支网络。"
+                  },
+                  "signal": {
+                    "en": "Thin branches can disappear during filtering.",
+                    "zh": "滤波可能丢失细小分支。"
+                  }
+                },
+                {
+                  "step": "Step 31",
+                  "image": "presentation/showcase/media/2c-coronary-tree/v3-s031-ostia.webp",
+                  "status": "pivot",
+                  "phase": {
+                    "en": "Check origins",
+                    "zh": "检查起点"
+                  },
+                  "alt": {
+                    "en": "Cross-sections show the proposed connections.",
+                    "zh": "横截面显示候选连接。"
+                  },
+                  "action": {
+                    "en": "Inspect local views near the coronary origins.",
+                    "zh": "查看冠脉开口附近局部图。"
+                  },
+                  "observation": {
+                    "en": "Cross-sections show the proposed connections.",
+                    "zh": "横截面显示候选连接。"
+                  },
+                  "signal": {
+                    "en": "The parent vessel matters for naming.",
+                    "zh": "命名取决于所属母支。"
+                  }
+                },
+                {
+                  "step": "Step 36",
+                  "image": "presentation/showcase/media/2c-coronary-tree/v3-s036-branches.webp",
+                  "status": "drift",
+                  "phase": {
+                    "en": "Check branches",
+                    "zh": "检查分支"
+                  },
+                  "alt": {
+                    "en": "Long trunks dominate the projections.",
+                    "zh": "长主干在投影中占主导。"
+                  },
+                  "action": {
+                    "en": "Review the extracted paths from multiple angles.",
+                    "zh": "多角度查看提取路径。"
+                  },
+                  "observation": {
+                    "en": "Long trunks dominate the projections.",
+                    "zh": "长主干在投影中占主导。"
+                  },
+                  "signal": {
+                    "en": "A missing short branch can change downstream numbering.",
+                    "zh": "短分支遗漏可能导致后续编号变化。"
+                  }
+                },
+                {
+                  "step": "Review",
+                  "image": "presentation/showcase/media/2c-coronary-tree/gt-d2.webp",
+                  "status": "gt",
+                  "phase": {
+                    "en": "Inspect D2",
+                    "zh": "复核 D2"
+                  },
+                  "alt": {
+                    "en": "The orange curve moves above the yellow dashed tolerance.",
+                    "zh": "橙色曲线超过黄色虚线容差。"
+                  },
+                  "action": {
+                    "en": "Compare the nearest submitted route against D2.",
+                    "zh": "将最近的提交路径与 D2 对照。"
+                  },
+                  "observation": {
+                    "en": "The orange curve moves above the yellow dashed tolerance.",
+                    "zh": "橙色曲线超过黄色虚线容差。"
+                  },
+                  "signal": {
+                    "en": "Only 3.1% of D2 falls within 1 mm.",
+                    "zh": "D2 仅 3.1% 落在 1 mm 范围内。"
+                  }
+                }
+              ]
+            }
+          ],
+          "takeaway": {
+            "en": "Astra covered 95.5% of the annotated length. Giving each branch category equal weight lowered coverage to 81.3%. Only 3.1% of D2 was found.",
+            "zh": "Astra 覆盖了 95.5% 的标注长度。各类别等权时覆盖率为 81.3%，D2 仅检出 3.1%。"
+          }
+        }
+      ],
+      "limits": [
+        {
+          "en": "Single public ImageCAS development patient for BR-041 and BR-042; V4 6h is a resumed continuation after transport interruption, not an independent blind attempt.",
+          "zh": "BR-041 与 BR-042 均基于单例公开 ImageCAS 开发病例；V4 6h 属于传输中断后的续跑记录，并非独立盲测。"
+        },
+        {
+          "en": "BR-026's 244-voxel addition beside L-ACA and BR-042's PDA-versus-inferior-RV fork mapping remain open to specialist adjudication without altering frozen scores.",
+          "zh": "BR-026 中 L-ACA 旁 244 体素添加及 BR-042 中 PDA 与下壁右室支的归属仍待专科医生裁定，原始冻结分数保持不变。"
+        }
+      ],
+      "dataset_ids": [
+        "dataset-topcow",
+        "dataset-imagecas",
+        "dataset-aeropath"
+      ],
+      "provenance": [
+        {
+          "label": {
+            "en": "Tubular anatomy synthesis",
+            "zh": "管状解剖综合发现"
+          },
+          "path": "groups/tubular-anatomy/findings/tubular-anatomy-current-synthesis.json"
+        },
+        {
+          "label": {
+            "en": "BR-026 results",
+            "zh": "BR-026 结果"
+          },
+          "path": "docs/research-rounds/BR-026-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-030 results",
+            "zh": "BR-030 结果"
+          },
+          "path": "docs/research-rounds/BR-030-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-033 airway results",
+            "zh": "BR-033 气道结果"
+          },
+          "path": "docs/research-rounds/BR-033-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-041 Astra comparison",
+            "zh": "BR-041 Astra 对比"
+          },
+          "path": "docs/research-rounds/BR-041-astra-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-041 Sol comparison",
+            "zh": "BR-041 Sol 对比"
+          },
+          "path": "docs/research-rounds/BR-041-sol-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-042 V3 results",
+            "zh": "BR-042 V3 结果"
+          },
+          "path": "docs/research-rounds/BR-042-v3-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-042 · V3 and V4",
+            "zh": "BR-042 · V3 与 V4"
+          },
+          "path": "groups/tubular-anatomy/presentation/br042/report.md"
+        }
+      ]
+    },
+    {
+      "id": "anatomy-segmentation",
+      "number": "03",
+      "modalities": [
+        "CT",
+        "CBCT"
+      ],
+      "title": {
+        "en": "From checking labels to drawing anatomy",
+        "zh": "从核对标签到勾画解剖结构"
+      },
+      "short_title": {
+        "en": "Segmentation",
+        "zh": "分割"
+      },
+      "hypothesis": {
+        "en": "What changes when the agent has to draw each boundary itself?",
+        "zh": "如果需要智能体自己勾画边界，会怎样？"
+      },
+      "summary": {
+        "en": "First supply masks with one subtle edit. Then remove the masks and try a tool or a labeled example.",
+        "zh": "先提供一处细微改动的掩膜，再移除掩膜，分别尝试工具和标注示例。"
+      },
+      "hero_figure": "presentation/showcase/media/3c-dental-cbct/ref-s026-arch.webp",
+      "trace_ids": [],
+      "tasks": [
+        {
+          "id": "task-3a-mask-audit",
+          "code": "3A",
+          "title": {
+            "en": "Find tissue hidden in the wrong mask",
+            "zh": "找出分错器官的组织"
+          },
+          "hypothesis": {
+            "en": "If every organ has a name, can the agent still spot a swapped region?",
+            "zh": "器官名称都在，还能发现局部错分吗？"
+          },
+          "verdict": "partial",
+          "input_brief": {
+            "en": "Inspect the same abdominal CT and edited masks. BR-017 M02 asks for a broad audit of 13 organs. F01 narrows the question to the pancreas and duodenum.",
+            "zh": "同一套腹部 CT 和修改后的掩膜。BR-017 M02 要求检查 13 个器官，F01 只查胰腺与十二指肠。"
+          },
+          "input_image": "groups/anatomy-audit/presentation/figures/segmentation-after.png",
+          "input_caption": {
+            "en": "Edited labels. Blue now includes part of the salmon-colored pancreas.",
+            "zh": "修改后的蓝色十二指肠包含了部分橙粉色胰腺。"
+          },
+          "gt_brief": {
+            "en": "The original labels record exactly which 21.04 mL moved. A correct audit must identify the affected pair and the direction of transfer.",
+            "zh": "原标注记录了转移的 21.04 mL 组织。需指出相关的两个器官及转移方向。"
+          },
+          "gt_image": "groups/anatomy-audit/presentation/figures/segmentation-before.png",
+          "gt_caption": {
+            "en": "Original labels from TotalSegmentator s1233 (CC BY 4.0). The CT pixels stayed fixed.",
+            "zh": "原始标注来自 TotalSegmentator s1233（CC BY 4.0）。CT 像素未变。"
+          },
+          "metrics": {
+            "caption": {
+              "en": "Sol / xhigh · naming and audit are separate tests",
+              "zh": "Sol / xhigh · 命名与纠错分开评估"
+            },
+            "headers": [
+              {
+                "en": "Task",
+                "zh": "任务"
+              },
+              {
+                "en": "Given",
+                "zh": "已知"
+              },
+              {
+                "en": "Result",
+                "zh": "结果"
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "en": "BR-014 I01 / F01",
+                  "zh": "BR-014 I01 / F01"
+                },
+                {
+                  "en": "Inventory / fragments",
+                  "zh": "类别表 / 碎片"
+                },
+                {
+                  "en": "11/11 · 15/15",
+                  "zh": "11/11 · 15/15"
+                }
+              ],
+              [
+                {
+                  "en": "BR-015 V01",
+                  "zh": "BR-015 V01"
+                },
+                {
+                  "en": "Veins + CT",
+                  "zh": "静脉和 CT"
+                },
+                {
+                  "en": "8/8",
+                  "zh": "8/8"
+                }
+              ],
+              [
+                {
+                  "en": "BR-017 M02",
+                  "zh": "BR-017 M02"
+                },
+                {
+                  "en": "13 organs",
+                  "zh": "13 个器官"
+                },
+                {
+                  "en": "Missed transfer",
+                  "zh": "漏报"
+                }
+              ],
+              [
+                {
+                  "en": "BR-017 F01",
+                  "zh": "BR-017 F01"
+                },
+                {
+                  "en": "2 organs",
+                  "zh": "2 个器官"
+                },
+                {
+                  "en": "Found transfer",
+                  "zh": "检出"
+                }
+              ]
+            ]
+          },
+          "takeaway": {
+            "en": "Both runs inspected the junction. Only the focused audit reported the transfer.",
+            "zh": "两次都查看了交界处，只有聚焦检查报告了错分。"
+          },
+          "trace_ids": [],
+          "trajectories": [
+            {
+              "id": "br017-m02",
+              "label": {
+                "en": "Broad audit",
+                "zh": "全面检查"
+              },
+              "model": "Sol / xhigh",
+              "verdict": "breaks",
+              "outcome_badge": {
+                "en": "Miss",
+                "zh": "漏报"
+              },
+              "strategy": {
+                "en": "Check the inventory, then inspect the CT behind each shape.",
+                "zh": "先核对清单，再查各个掩膜对应的 CT。"
+              },
+              "frames": [
+                {
+                  "step": "Step 9",
+                  "image": "presentation/showcase/media/3a-mask-audit/broad-s009-3d.webp",
+                  "status": "orient",
+                  "phase": {
+                    "en": "Inventory",
+                    "zh": "清点"
+                  },
+                  "alt": {
+                    "en": "All 13 organ names are present.",
+                    "zh": "13 个器官名称齐全。"
+                  },
+                  "action": {
+                    "en": "Rotate the supplied surfaces.",
+                    "zh": "旋转查看器官表面。"
+                  },
+                  "observation": {
+                    "en": "All 13 organ names are present.",
+                    "zh": "13 个器官名称齐全。"
+                  },
+                  "signal": {
+                    "en": "A partial swap leaves the inventory intact.",
+                    "zh": "局部错分不会减少器官数量。"
+                  }
+                },
+                {
+                  "step": "Step 16",
+                  "image": "presentation/showcase/media/3a-mask-audit/broad-s016-pancreas.webp",
+                  "status": "drift",
+                  "phase": {
+                    "en": "Check the junction",
+                    "zh": "检查交界"
+                  },
+                  "alt": {
+                    "en": "A pancreatic remnant is still visible.",
+                    "zh": "仍可见剩余胰腺。"
+                  },
+                  "action": {
+                    "en": "Inspect three planes through the pancreas.",
+                    "zh": "查看胰腺的三个切面。"
+                  },
+                  "observation": {
+                    "en": "A pancreatic remnant is still visible.",
+                    "zh": "仍可见剩余胰腺。"
+                  },
+                  "signal": {
+                    "en": "Sol accepted the labels even though the duodenum included pancreatic tissue.",
+                    "zh": "Sol 接受了原标签，漏掉十二指肠中的胰腺组织。"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "br017-f01",
+              "label": {
+                "en": "Focused audit",
+                "zh": "聚焦检查"
+              },
+              "model": "Sol / xhigh",
+              "verdict": "solved",
+              "outcome_badge": {
+                "en": "Found",
+                "zh": "检出"
+              },
+              "strategy": {
+                "en": "Inspect the boundary between just two structures.",
+                "zh": "只检查两个结构的边界。"
+              },
+              "frames": [
+                {
+                  "step": "Step 18",
+                  "image": "presentation/showcase/media/3a-mask-audit/focused-s018-wireframe.webp",
+                  "status": "pivot",
+                  "phase": {
+                    "en": "Isolate the pair",
+                    "zh": "分离器官"
+                  },
+                  "alt": {
+                    "en": "The duodenal mask bulges toward the pancreas.",
+                    "zh": "十二指肠掩膜向胰腺方向隆起。"
+                  },
+                  "action": {
+                    "en": "Compare the shapes from several angles.",
+                    "zh": "多角度查看形状。"
+                  },
+                  "observation": {
+                    "en": "The duodenal mask bulges toward the pancreas.",
+                    "zh": "十二指肠掩膜向胰腺方向隆起。"
+                  },
+                  "signal": {
+                    "en": "That bulge gives a specific location to check.",
+                    "zh": "可针对隆起处核对 CT。"
+                  }
+                },
+                {
+                  "step": "Step 25",
+                  "image": "presentation/showcase/media/3a-mask-audit/focused-s025-zoom.webp",
+                  "status": "on_track",
+                  "phase": {
+                    "en": "Check the tissue",
+                    "zh": "核对组织"
+                  },
+                  "alt": {
+                    "en": "The protrusion continues into pancreatic tissue.",
+                    "zh": "突出部分与胰腺组织相连。"
+                  },
+                  "action": {
+                    "en": "Zoom into adjacent CT slices.",
+                    "zh": "放大邻近 CT 切片。"
+                  },
+                  "observation": {
+                    "en": "The protrusion continues into pancreatic tissue.",
+                    "zh": "突出部分与胰腺组织相连。"
+                  },
+                  "signal": {
+                    "en": "The final answer identified the transfer direction.",
+                    "zh": "最终答案正确指出了错分方向。"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "task-3b-ct-organs",
+          "code": "3B",
+          "title": {
+            "en": "Draw ten organs from CT",
+            "zh": "从 CT 勾画十个器官"
+          },
+          "hypothesis": {
+            "en": "Can a segmentation tool help when the agent chooses the boxes?",
+            "zh": "智能体自己框选时，分割工具能帮多少？"
+          },
+          "verdict": "boosted",
+          "input_brief": {
+            "en": "Produce ten named masks from one CT. One Astra run could also call LiteMedSAM with a box on each slice.",
+            "zh": "从一套 CT 输出十个具名掩膜。一次 Astra 运行还可逐层框选并调用 LiteMedSAM。"
+          },
+          "input_image": "presentation/showcase/media/3b-ct-organs/astra-s009-coronal.webp",
+          "input_caption": {
+            "en": "Astra’s coronal survey with a coordinate grid.",
+            "zh": "Astra 在冠状面上叠加坐标网格。"
+          },
+          "gt_brief": {
+            "en": "Compare each mask with its private same-name label. Dice measures overlap from 0 to 1. The macro average weights organs equally.",
+            "zh": "逐个对照隐藏的同名标注。Dice 衡量重叠程度，0 表示无重叠，1 表示完全重合。宏平均给各器官相同权重。"
+          },
+          "gt_image": "presentation/showcase/media/3b-ct-organs/gt-3model-contours.webp",
+          "gt_caption": {
+            "en": "Matched slices across the three CT-only runs. Compare the smaller organs row by row.",
+            "zh": "三次纯 CT 运行在相同切面上的结果。逐行比较小器官。"
+          },
+          "metrics": {
+            "caption": {
+              "en": "One scan · same-name Dice and agent time",
+              "zh": "同一扫描 · 同名 Dice 与智能体耗时"
+            },
+            "headers": [
+              {
+                "en": "Run",
+                "zh": "运行"
+              },
+              {
+                "en": "Macro",
+                "zh": "宏平均"
+              },
+              {
+                "en": "Stomach",
+                "zh": "胃"
+              },
+              {
+                "en": "Right adrenal",
+                "zh": "右肾上腺"
+              },
+              {
+                "en": "Time",
+                "zh": "时间"
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "en": "Astra / xhigh",
+                  "zh": "Astra / xhigh"
+                },
+                {
+                  "en": "0.738",
+                  "zh": "0.738"
+                },
+                {
+                  "en": "0.781",
+                  "zh": "0.781"
+                },
+                {
+                  "en": "0.388",
+                  "zh": "0.388"
+                },
+                {
+                  "en": "21m 04s",
+                  "zh": "21m 04s"
+                }
+              ],
+              [
+                {
+                  "en": "Sol / xhigh",
+                  "zh": "Sol / xhigh"
+                },
+                {
+                  "en": "0.329",
+                  "zh": "0.329"
+                },
+                {
+                  "en": "0.073",
+                  "zh": "0.073"
+                },
+                {
+                  "en": "0.153",
+                  "zh": "0.153"
+                },
+                {
+                  "en": "31m 13s",
+                  "zh": "31m 13s"
+                }
+              ],
+              [
+                {
+                  "en": "Astra / medium",
+                  "zh": "Astra / medium"
+                },
+                {
+                  "en": "0.734",
+                  "zh": "0.734"
+                },
+                {
+                  "en": "0.664",
+                  "zh": "0.664"
+                },
+                {
+                  "en": "0.312",
+                  "zh": "0.312"
+                },
+                {
+                  "en": "21m 29s",
+                  "zh": "21m 29s"
+                }
+              ],
+              [
+                {
+                  "en": "Astra / medium + LiteMedSAM",
+                  "zh": "Astra / medium + LiteMedSAM"
+                },
+                {
+                  "en": "0.757",
+                  "zh": "0.757"
+                },
+                {
+                  "en": "0.888",
+                  "zh": "0.888"
+                },
+                {
+                  "en": "0.196",
+                  "zh": "0.196"
+                },
+                {
+                  "en": "17m 28s",
+                  "zh": "17m 28s"
+                }
+              ]
+            ]
+          },
+          "takeaway": {
+            "en": "At medium effort the stomach improved, but the boxes covered just 23.7% of the right adrenal reference.",
+            "zh": "在 medium 档，胃的重叠度更高，但提示框只覆盖右肾上腺真值的 23.7%。"
+          },
+          "trace_ids": [],
+          "trajectories": [
+            {
+              "id": "attempt-2668797075454e54",
+              "label": {
+                "en": "CT only",
+                "zh": "仅 CT"
+              },
+              "model": "Astra / xhigh",
+              "verdict": "partial",
+              "outcome_badge": {
+                "en": "0.738 Dice",
+                "zh": "0.738 Dice"
+              },
+              "strategy": {
+                "en": "Interpolate between hand-placed polygon contours.",
+                "zh": "在手工选点的多边形轮廓之间插值。"
+              },
+              "frames": [
+                {
+                  "step": "Step 9",
+                  "image": "presentation/showcase/media/3b-ct-organs/astra-s009-coronal.webp",
+                  "status": "orient",
+                  "phase": {
+                    "en": "Survey",
+                    "zh": "浏览"
+                  },
+                  "alt": {
+                    "en": "Coronal planes show the liver across many slices.",
+                    "zh": "多个冠状面上可见肝脏。"
+                  },
+                  "action": {
+                    "en": "Read the coordinates of recognizable organs.",
+                    "zh": "读取可辨认器官的坐标。"
+                  },
+                  "observation": {
+                    "en": "Coronal planes show the liver across many slices.",
+                    "zh": "多个冠状面上可见肝脏。"
+                  },
+                  "signal": {
+                    "en": "The grid anchors the polygon vertices.",
+                    "zh": "网格为多边形顶点提供坐标。"
+                  }
+                },
+                {
+                  "step": "Step 36",
+                  "image": "presentation/showcase/media/3b-ct-organs/astra-s036-contours.webp",
+                  "status": "on_track",
+                  "phase": {
+                    "en": "Interpolate",
+                    "zh": "插值"
+                  },
+                  "alt": {
+                    "en": "Colored contours follow the larger structures.",
+                    "zh": "彩色轮廓沿大器官边缘分布。"
+                  },
+                  "action": {
+                    "en": "Check contours after interpolating signed distances.",
+                    "zh": "检查有符号距离插值后的轮廓。"
+                  },
+                  "observation": {
+                    "en": "Colored contours follow the larger structures.",
+                    "zh": "彩色轮廓沿大器官边缘分布。"
+                  },
+                  "signal": {
+                    "en": "Smooth contours can still miss thin extensions.",
+                    "zh": "平滑的轮廓也可能遗漏细薄部分。"
+                  }
+                },
+                {
+                  "step": "Step 50",
+                  "image": "presentation/showcase/media/3b-ct-organs/astra-s050-final.webp",
+                  "status": "on_track",
+                  "phase": {
+                    "en": "Review",
+                    "zh": "复查"
+                  },
+                  "alt": {
+                    "en": "The large liver spans most of the montage.",
+                    "zh": "多幅图中都能看到肝脏。"
+                  },
+                  "action": {
+                    "en": "Review axial overlays before the last edits.",
+                    "zh": "最后修改前查看轴位叠图。"
+                  },
+                  "observation": {
+                    "en": "The large liver spans most of the montage.",
+                    "zh": "多幅图中都能看到肝脏。"
+                  },
+                  "signal": {
+                    "en": "Liver Dice reached 0.927. Right adrenal Dice was 0.388.",
+                    "zh": "肝脏 Dice 为 0.927，右肾上腺仅 0.388。"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "attempt-bc57d5f3973843bc",
+              "label": {
+                "en": "Box prompts",
+                "zh": "框选提示"
+              },
+              "model": "Astra / medium",
+              "verdict": "boosted",
+              "outcome_badge": {
+                "en": "0.757 Dice",
+                "zh": "0.757 Dice"
+              },
+              "strategy": {
+                "en": "Choose slice boxes and batch the model calls.",
+                "zh": "逐层确定提示框，批量调用模型。"
+              },
+              "frames": [
+                {
+                  "step": "Step 22",
+                  "image": "presentation/showcase/media/3b-ct-organs/sam-s022-grid.webp",
+                  "status": "orient",
+                  "phase": {
+                    "en": "Place boxes",
+                    "zh": "定位"
+                  },
+                  "alt": {
+                    "en": "Box placement depends on the agent’s first localization.",
+                    "zh": "框的位置取决于智能体的初步定位。"
+                  },
+                  "action": {
+                    "en": "Read a gridded axial slice.",
+                    "zh": "查看带网格的轴位切片。"
+                  },
+                  "observation": {
+                    "en": "Box placement depends on the agent’s first localization.",
+                    "zh": "框的位置取决于智能体的初步定位。"
+                  },
+                  "signal": {
+                    "en": "A box can exclude part of the target.",
+                    "zh": "提示框可能截掉部分目标。"
+                  }
+                },
+                {
+                  "step": "Step 30",
+                  "image": "presentation/showcase/media/3b-ct-organs/sam-s030-masks.webp",
+                  "status": "on_track",
+                  "phase": {
+                    "en": "Inspect masks",
+                    "zh": "检查掩膜"
+                  },
+                  "alt": {
+                    "en": "Colored patches show the proposed regions.",
+                    "zh": "彩色区域为模型给出的候选掩膜。"
+                  },
+                  "action": {
+                    "en": "Review the masks on neighboring slices.",
+                    "zh": "逐层查看返回的掩膜。"
+                  },
+                  "observation": {
+                    "en": "Colored patches show the proposed regions.",
+                    "zh": "彩色区域为模型给出的候选掩膜。"
+                  },
+                  "signal": {
+                    "en": "Compare the result with the evaluator’s outlines next.",
+                    "zh": "下一步与评估端轮廓对比。"
+                  }
+                },
+                {
+                  "step": "Review",
+                  "image": "presentation/showcase/media/3b-ct-organs/gt-litemedsam-boundaries.webp",
+                  "status": "gt",
+                  "phase": {
+                    "en": "Score",
+                    "zh": "评分"
+                  },
+                  "alt": {
+                    "en": "The stomach boundary improves while the right adrenal loses coverage.",
+                    "zh": "胃的边界更贴合，右肾上腺覆盖更少。"
+                  },
+                  "action": {
+                    "en": "Compare both medium runs after submission.",
+                    "zh": "提交后比较两次 medium 运行。"
+                  },
+                  "observation": {
+                    "en": "The stomach boundary improves while the right adrenal loses coverage.",
+                    "zh": "胃的边界更贴合，右肾上腺覆盖更少。"
+                  },
+                  "signal": {
+                    "en": "Seven organs improved and three regressed in this pair.",
+                    "zh": "本次对照中七个器官改善，三个下降。"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "task-3c-dental-cbct",
+          "code": "3C",
+          "title": {
+            "en": "Name each tooth and trace its canals",
+            "zh": "识别牙齿并追踪细管"
+          },
+          "hypothesis": {
+            "en": "Does an annotated example help with the smallest structures?",
+            "zh": "有标注的示例能帮助识别最细小的结构吗？"
+          },
+          "verdict": "partial",
+          "input_brief": {
+            "en": "Segment dental scan F018 under the v3 instructions. One run also received the scan and labels of F008, a different subject.",
+            "zh": "按 v3 说明分割牙科锥形束 CT F018。一次运行还获得另一例 F008 的扫描与标注。"
+          },
+          "input_image": "presentation/showcase/media/3c-dental-cbct/noref-s009-survey.webp",
+          "input_caption": {
+            "en": "Axial survey of the target jaw.",
+            "zh": "目标颌骨的轴位概览。"
+          },
+          "gt_brief": {
+            "en": "Compare against withheld F018 labels. Score tooth identity separately from overlap of teeth, pulp and canals.",
+            "zh": "对照隐藏的 F018 标注。牙位识别与牙齿、牙髓、细管重叠度分别评分。"
+          },
+          "gt_image": "presentation/showcase/media/3c-dental-cbct/gt-dental-slices.webp",
+          "gt_caption": {
+            "en": "The selected slices show why a good tooth outline can coexist with a missed canal.",
+            "zh": "示例切片显示，牙齿外形吻合时也会漏掉细管。"
+          },
+          "metrics": {
+            "caption": {
+              "en": "Astra / medium · F018 v3 · Dice",
+              "zh": "Astra / medium · F018 v3 · Dice"
+            },
+            "headers": [
+              {
+                "en": "Input",
+                "zh": "输入"
+              },
+              {
+                "en": "Macro",
+                "zh": "宏平均"
+              },
+              {
+                "en": "Teeth",
+                "zh": "牙齿"
+              },
+              {
+                "en": "Pulp",
+                "zh": "牙髓"
+              },
+              {
+                "en": "Small canals",
+                "zh": "细管"
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "en": "F018",
+                  "zh": "F018"
+                },
+                {
+                  "en": "0.711",
+                  "zh": "0.711"
+                },
+                {
+                  "en": "0.785",
+                  "zh": "0.785"
+                },
+                {
+                  "en": "0.699",
+                  "zh": "0.699"
+                },
+                {
+                  "en": "0.143",
+                  "zh": "0.143"
+                }
+              ],
+              [
+                {
+                  "en": "F018 + F008",
+                  "zh": "F018 + F008"
+                },
+                {
+                  "en": "0.824",
+                  "zh": "0.824"
+                },
+                {
+                  "en": "0.926",
+                  "zh": "0.926"
+                },
+                {
+                  "en": "0.804",
+                  "zh": "0.804"
+                },
+                {
+                  "en": "0.185",
+                  "zh": "0.185"
+                }
+              ]
+            ]
+          },
+          "takeaway": {
+            "en": "Both runs named 29/29 detected teeth correctly. Even with an example, small-canal Dice stayed below 0.2.",
+            "zh": "两次均正确识别了检出的 29 颗牙。有示例时细管 Dice 仍低于 0.2。"
+          },
+          "trace_ids": [],
+          "trajectories": [
+            {
+              "id": "attempt-3baf235736e24536",
+              "label": {
+                "en": "Target alone",
+                "zh": "仅目标扫描"
+              },
+              "model": "Astra / medium",
+              "verdict": "partial",
+              "outcome_badge": {
+                "en": "0.711 Dice",
+                "zh": "0.711 Dice"
+              },
+              "strategy": {
+                "en": "Divide the arch into tooth regions and follow candidate channels.",
+                "zh": "划分牙弓并追踪候选管道。"
+              },
+              "frames": [
+                {
+                  "step": "Step 9",
+                  "image": "presentation/showcase/media/3c-dental-cbct/noref-s009-survey.webp",
+                  "status": "orient",
+                  "phase": {
+                    "en": "Survey",
+                    "zh": "浏览"
+                  },
+                  "alt": {
+                    "en": "The bright teeth form a curved row.",
+                    "zh": "高亮牙齿沿弧线排列。"
+                  },
+                  "action": {
+                    "en": "Locate the jaws across slices.",
+                    "zh": "跨切片定位上下颌。"
+                  },
+                  "observation": {
+                    "en": "The bright teeth form a curved row.",
+                    "zh": "高亮牙齿沿弧线排列。"
+                  },
+                  "signal": {
+                    "en": "The arch gives an order for assigning names.",
+                    "zh": "牙弓顺序有助于编号。"
+                  }
+                },
+                {
+                  "step": "Step 48",
+                  "image": "presentation/showcase/media/3c-dental-cbct/noref-s048-canal.webp",
+                  "status": "drift",
+                  "phase": {
+                    "en": "Zoom",
+                    "zh": "放大"
+                  },
+                  "alt": {
+                    "en": "The channel is narrow against dense bone.",
+                    "zh": "骨内通道非常细。"
+                  },
+                  "action": {
+                    "en": "Inspect the incisive canal region.",
+                    "zh": "检查切牙管区域。"
+                  },
+                  "observation": {
+                    "en": "The channel is narrow against dense bone.",
+                    "zh": "骨内通道非常细。"
+                  },
+                  "signal": {
+                    "en": "A small positional error can erase overlap.",
+                    "zh": "轻微偏移即可失去重叠。"
+                  }
+                },
+                {
+                  "step": "Step 62",
+                  "image": "presentation/showcase/media/3c-dental-cbct/noref-s062-final.webp",
+                  "status": "on_track",
+                  "phase": {
+                    "en": "Check labels",
+                    "zh": "核对标签"
+                  },
+                  "alt": {
+                    "en": "Adjacent teeth have distinct regions.",
+                    "zh": "相邻牙齿已分区。"
+                  },
+                  "action": {
+                    "en": "Inspect the final colored labels.",
+                    "zh": "查看最终彩色标签。"
+                  },
+                  "observation": {
+                    "en": "Adjacent teeth have distinct regions.",
+                    "zh": "相邻牙齿已分区。"
+                  },
+                  "signal": {
+                    "en": "Tooth identity held even where canal geometry failed.",
+                    "zh": "即使管道偏差较大，牙位仍正确。"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "attempt-72c26b83987d4409",
+              "label": {
+                "en": "Annotated example",
+                "zh": "标注示例"
+              },
+              "model": "Astra / medium",
+              "verdict": "boosted",
+              "outcome_badge": {
+                "en": "0.824 Dice",
+                "zh": "0.824 Dice"
+              },
+              "strategy": {
+                "en": "Align F008 to F018 and refine the transferred labels.",
+                "zh": "将 F008 配准到 F018，再修正转移的标签。"
+              },
+              "frames": [
+                {
+                  "step": "Step 22",
+                  "image": "presentation/showcase/media/3c-dental-cbct/ref-s022-warped.webp",
+                  "status": "pivot",
+                  "phase": {
+                    "en": "Transfer",
+                    "zh": "转移"
+                  },
+                  "alt": {
+                    "en": "Colored regions give an initial partition.",
+                    "zh": "彩色区域提供初始分区。"
+                  },
+                  "action": {
+                    "en": "Warp example masks onto the target.",
+                    "zh": "将示例掩膜变形到目标。"
+                  },
+                  "observation": {
+                    "en": "Colored regions give an initial partition.",
+                    "zh": "彩色区域提供初始分区。"
+                  },
+                  "signal": {
+                    "en": "The other subject’s anatomy needs correction.",
+                    "zh": "另一受试者的解剖结构需要调整。"
+                  }
+                },
+                {
+                  "step": "Step 26",
+                  "image": "presentation/showcase/media/3c-dental-cbct/ref-s026-arch.webp",
+                  "status": "on_track",
+                  "phase": {
+                    "en": "Match teeth",
+                    "zh": "匹配牙位"
+                  },
+                  "alt": {
+                    "en": "Each colored tooth has a distinct position.",
+                    "zh": "每颗彩色牙齿有独立位置。"
+                  },
+                  "action": {
+                    "en": "Check each correspondence along the arch.",
+                    "zh": "沿牙弓逐一核对。"
+                  },
+                  "observation": {
+                    "en": "Each colored tooth has a distinct position.",
+                    "zh": "每颗彩色牙齿有独立位置。"
+                  },
+                  "signal": {
+                    "en": "Whole-tooth Dice reached 0.926.",
+                    "zh": "整牙 Dice 达到 0.926。"
+                  }
+                },
+                {
+                  "step": "Step 63",
+                  "image": "presentation/showcase/media/3c-dental-cbct/ref-s063-canals.webp",
+                  "status": "drift",
+                  "phase": {
+                    "en": "Follow canals",
+                    "zh": "追踪管道"
+                  },
+                  "alt": {
+                    "en": "Green marks track a short segment across slices.",
+                    "zh": "绿色标记跨切片追踪一段路径。"
+                  },
+                  "action": {
+                    "en": "Inspect the predicted path through the mandible.",
+                    "zh": "检查下颌骨内的预测路径。"
+                  },
+                  "observation": {
+                    "en": "Green marks track a short segment across slices.",
+                    "zh": "绿色标记跨切片追踪一段路径。"
+                  },
+                  "signal": {
+                    "en": "The fine branches remain the weakest category.",
+                    "zh": "细小分支仍是重叠度最低的类别。"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "limits": [
+        {
+          "en": "Each contrast uses a selected case. The assisted conditions also changed the workflow.",
+          "zh": "每组对比只涉及选定病例，辅助条件也改变了工作流程。"
+        }
+      ],
+      "dataset_ids": [
+        "dataset-totalsegmentator",
+        "dataset-toothfairy3"
+      ],
+      "provenance": [
+        {
+          "label": {
+            "en": "BR-014",
+            "zh": "BR-014"
+          },
+          "path": "docs/research-rounds/BR-014-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-015",
+            "zh": "BR-015"
+          },
+          "path": "docs/research-rounds/BR-015-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-017 · audits",
+            "zh": "BR-017 · 审查"
+          },
+          "path": "docs/research-rounds/BR-017-traces.md"
+        },
+        {
+          "label": {
+            "en": "CT comparison",
+            "zh": "CT 对比"
+          },
+          "path": "groups/anatomy-audit/findings/ct-organ-three-condition-comparison.md"
+        },
+        {
+          "label": {
+            "en": "LiteMedSAM",
+            "zh": "LiteMedSAM"
+          },
+          "path": "groups/anatomy-audit/findings/ct-organ-segmentation-astra-medium-litemedsam.md"
+        },
+        {
+          "label": {
+            "en": "F018 v3",
+            "zh": "F018 v3"
+          },
+          "path": "groups/anatomy-audit/findings/dental-f018-contract-v3-comparison.md"
+        }
+      ]
+    },
+    {
+      "id": "localization-longitudinal",
+      "number": "04",
+      "modalities": [
+        "CT",
+        "WSI",
+        "MRI"
+      ],
+      "title": {
+        "en": "From named points to a whole scan",
+        "zh": "从指定点到整套扫描"
+      },
+      "short_title": {
+        "en": "Localization",
+        "zh": "定位"
+      },
+      "hypothesis": {
+        "en": "Can the agent find every target and know when to stop searching?",
+        "zh": "能否找到所有目标，并判断何时停止搜索？"
+      },
+      "summary": {
+        "en": "Compare a cropped spine, a whole slide and repeat visits. The related MRI trace shows a separate measurement problem.",
+        "zh": "比较裁剪脊柱、全切片及随访扫描。另附 MRI 轨迹展示测量问题。"
+      },
+      "hero_figure": "presentation/showcase/media/4b-wsi-pathology/cam-astra-s007-node.webp",
+      "trace_ids": [
+        "br039-native-trace",
+        "br037-native-trace"
+      ],
+      "tasks": [
+        {
+          "id": "task-4a-landmarks",
+          "code": "4A",
+          "title": {
+            "en": "Locate named vertebrae",
+            "zh": "定位具名椎骨"
+          },
+          "hypothesis": {
+            "en": "Can the agent tell when a requested point is outside the scan?",
+            "zh": "智能体能判断指定点是否超出视野吗？"
+          },
+          "verdict": "partial",
+          "input_brief": {
+            "en": "Return centers for 26 requested levels on full or cropped CT. Mark unavailable levels explicitly.",
+            "zh": "在完整或裁剪 CT 上定位 26 个指定椎体中心，明确指出不可见的节段。"
+          },
+          "input_trace_id": "br039-native-trace",
+          "input_caption": {
+            "en": "Terra inspected the cropped scan with 13 visible targets.",
+            "zh": "Terra 看到的裁剪扫描含 13 个可见目标。"
+          },
+          "gt_brief": {
+            "en": "Count every visible center within 5 mm of its private coordinate. Count invented outside points separately.",
+            "zh": "对所有可见中心统计与真值相距 5 mm 以内的个数。另计视野外误报。"
+          },
+          "gt_image": "groups/anatomical-landmarks/presentation/figures/landmark-t4.png",
+          "gt_caption": {
+            "en": "Terra placed T4 just 2.14 mm from T5. T4 is outside this crop. VerSe, CC BY-SA 4.0.",
+            "zh": "Terra 将 T4 放在离 T5 仅 2.14 mm 处，实际 T4 位于视野外。VerSe，CC BY-SA 4.0。"
+          },
+          "metrics": {
+            "caption": {
+              "en": "BR-039 / 040 · CT centers",
+              "zh": "BR-039 / 040 · 椎体中心"
+            },
+            "headers": [
+              {
+                "en": "Run",
+                "zh": "运行"
+              },
+              {
+                "en": "Full ≤5 mm",
+                "zh": "完整 ≤5 mm"
+              },
+              {
+                "en": "Crop ≤5 mm",
+                "zh": "裁剪 ≤5 mm"
+              },
+              {
+                "en": "Outside errors",
+                "zh": "视野外误报"
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "en": "Terra / high",
+                  "zh": "Terra / high"
+                },
+                {
+                  "en": "2/24",
+                  "zh": "2/24"
+                },
+                {
+                  "en": "1/13",
+                  "zh": "1/13"
+                },
+                {
+                  "en": "1/11",
+                  "zh": "1/11"
+                }
+              ],
+              [
+                {
+                  "en": "Sol / xhigh",
+                  "zh": "Sol / xhigh"
+                },
+                {
+                  "en": "1/24",
+                  "zh": "1/24"
+                },
+                {
+                  "en": "4/13",
+                  "zh": "4/13"
+                },
+                {
+                  "en": "0/11",
+                  "zh": "0/11"
+                }
+              ]
+            ]
+          },
+          "takeaway": {
+            "en": "Sol avoided all 11 outside errors on the crop but located only four visible points within tolerance.",
+            "zh": "Sol 在裁剪图上避免了全部 11 个视野外误报，但仅有四个可见点达到精度要求。"
+          },
+          "trace_ids": [
+            "br039-native-trace"
+          ],
+          "trajectories": []
+        },
+        {
+          "id": "task-4b-wsi",
+          "code": "4B",
+          "title": {
+            "en": "Search a whole pathology slide",
+            "zh": "搜索整张病理切片"
+          },
+          "hypothesis": {
+            "en": "Can a survey and a handful of enlarged views reveal every target?",
+            "zh": "概览加少量放大视野能否找全目标？"
+          },
+          "verdict": "partial",
+          "input_brief": {
+            "en": "Mark kidney glomeruli on HuBMAP, then search a CAMELYON lymph node for tumor. The agent selects its own high-resolution crops.",
+            "zh": "在 HuBMAP 肾脏切片上标出肾小球，再在 CAMELYON 淋巴结中寻找肿瘤。智能体自行选取高分辨率区域。"
+          },
+          "input_image": "presentation/showcase/media/4b-wsi-pathology/cam-astra-s007-node.webp",
+          "input_caption": {
+            "en": "Whole-slide view of tumor_091. Compare the scale with the reference crop.",
+            "zh": "tumor_091 全片视图。可与参考局部图对比组织尺度。"
+          },
+          "gt_brief": {
+            "en": "The scorer checks points against withheld polygons. The revised Sol task grouped nearby tumor polygons into lesions, changing the denominator.",
+            "zh": "评估端将坐标与隐藏多边形对照。Sol 修订版将邻近肿瘤区域合并为病灶，分母随之改变。"
+          },
+          "gt_image": "presentation/showcase/media/4b-wsi-pathology/gt-camelyon-refcrop.webp",
+          "gt_caption": {
+            "en": "A reference-centered crop from tumor_091, selected after the run.",
+            "zh": "运行结束后按 tumor_091 参考位置选取的局部图。"
+          },
+          "metrics": {
+            "caption": {
+              "en": "One kidney slide and one shared positive node",
+              "zh": "一张肾脏切片及一张共同的阳性淋巴结切片"
+            },
+            "headers": [
+              {
+                "en": "Run",
+                "zh": "运行"
+              },
+              {
+                "en": "Slide",
+                "zh": "切片"
+              },
+              {
+                "en": "Points",
+                "zh": "提交点数"
+              },
+              {
+                "en": "Hits",
+                "zh": "命中"
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "en": "Astra / medium",
+                  "zh": "Astra / medium"
+                },
+                {
+                  "en": "HuBMAP",
+                  "zh": "HuBMAP"
+                },
+                {
+                  "en": "114",
+                  "zh": "114"
+                },
+                {
+                  "en": "86/99 polygons",
+                  "zh": "86/99 个区域"
+                }
+              ],
+              [
+                {
+                  "en": "Astra / medium",
+                  "zh": "Astra / medium"
+                },
+                {
+                  "en": "tumor_091",
+                  "zh": "tumor_091"
+                },
+                {
+                  "en": "7",
+                  "zh": "7"
+                },
+                {
+                  "en": "4/6 polygons",
+                  "zh": "4/6 个区域"
+                }
+              ],
+              [
+                {
+                  "en": "Sol 6 / xhigh",
+                  "zh": "Sol 6 / xhigh"
+                },
+                {
+                  "en": "tumor_091",
+                  "zh": "tumor_091"
+                },
+                {
+                  "en": "0",
+                  "zh": "0"
+                },
+                {
+                  "en": "0/4 groups",
+                  "zh": "0/4 个病灶组"
+                }
+              ]
+            ]
+          },
+          "takeaway": {
+            "en": "On the same positive node, one submission contained seven points and the other was empty. The scoring units differ.",
+            "zh": "同一阳性切片上，一次提交七个点，另一次为空。两次评分单位不同。"
+          },
+          "trace_ids": [],
+          "trajectories": [
+            {
+              "id": "attempt-fc12d5620c0b4d15",
+              "label": {
+                "en": "Seven points",
+                "zh": "七个点"
+              },
+              "model": "Astra / medium",
+              "verdict": "partial",
+              "outcome_badge": {
+                "en": "4/6",
+                "zh": "4/6"
+              },
+              "strategy": {
+                "en": "Move from a survey to high-resolution inspection.",
+                "zh": "由概览转到高分辨率检查。"
+              },
+              "frames": [
+                {
+                  "step": "Step 7",
+                  "image": "presentation/showcase/media/4b-wsi-pathology/cam-astra-s007-node.webp",
+                  "status": "orient",
+                  "phase": {
+                    "en": "Map tissue",
+                    "zh": "定位组织"
+                  },
+                  "alt": {
+                    "en": "The node occupies part of the slide.",
+                    "zh": "淋巴结只占切片的一部分。"
+                  },
+                  "action": {
+                    "en": "Choose regions from the overview.",
+                    "zh": "在全片上选区。"
+                  },
+                  "observation": {
+                    "en": "The node occupies part of the slide.",
+                    "zh": "淋巴结只占切片的一部分。"
+                  },
+                  "signal": {
+                    "en": "Crop selection limits which cells can be inspected.",
+                    "zh": "选区决定能检查哪些细胞。"
+                  }
+                },
+                {
+                  "step": "Step 15",
+                  "image": "presentation/showcase/media/4b-wsi-pathology/cam-astra-s015-tumor.jpg",
+                  "status": "on_track",
+                  "phase": {
+                    "en": "Inspect cells",
+                    "zh": "查看细胞"
+                  },
+                  "alt": {
+                    "en": "The crop resolves individual nuclei.",
+                    "zh": "局部图能分辨细胞核。"
+                  },
+                  "action": {
+                    "en": "Inspect an enlarged field.",
+                    "zh": "检查放大视野。"
+                  },
+                  "observation": {
+                    "en": "The crop resolves individual nuclei.",
+                    "zh": "局部图能分辨细胞核。"
+                  },
+                  "signal": {
+                    "en": "Four of the six reference polygons received a point.",
+                    "zh": "六个参考区域中四个有提交点。"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "attempt-8d453145984a45c3",
+              "label": {
+                "en": "Empty answer",
+                "zh": "空答案"
+              },
+              "model": "Sol 6 / xhigh",
+              "verdict": "breaks",
+              "outcome_badge": {
+                "en": "0/4",
+                "zh": "0/4"
+              },
+              "strategy": {
+                "en": "Inspect pale areas and decide whether to submit a point.",
+                "zh": "检查浅色区域，判断是否提交坐标。"
+              },
+              "frames": [
+                {
+                  "step": "Step 19",
+                  "image": "presentation/showcase/media/4b-wsi-pathology/cam-sol-s019-capsule.jpg",
+                  "status": "orient",
+                  "phase": {
+                    "en": "Follow edge",
+                    "zh": "沿边检查"
+                  },
+                  "alt": {
+                    "en": "Pale tissue borders a darker band.",
+                    "zh": "浅色组织与深色带相邻。"
+                  },
+                  "action": {
+                    "en": "Look near the capsule.",
+                    "zh": "查看包膜附近。"
+                  },
+                  "observation": {
+                    "en": "Pale tissue borders a darker band.",
+                    "zh": "浅色组织与深色带相邻。"
+                  },
+                  "signal": {
+                    "en": "The agent does inspect the slide at higher resolution.",
+                    "zh": "智能体确实放大了切片。"
+                  }
+                },
+                {
+                  "step": "Step 24",
+                  "image": "presentation/showcase/media/4b-wsi-pathology/cam-sol-s024-benign.jpg",
+                  "status": "drift",
+                  "phase": {
+                    "en": "Decide",
+                    "zh": "判断"
+                  },
+                  "alt": {
+                    "en": "This is a sampled field, with no reference marks.",
+                    "zh": "这是一个取样视野，没有真值标记。"
+                  },
+                  "action": {
+                    "en": "Check another field before submitting.",
+                    "zh": "提交前再查看一个视野。"
+                  },
+                  "observation": {
+                    "en": "This is a sampled field, with no reference marks.",
+                    "zh": "这是一个取样视野，没有真值标记。"
+                  },
+                  "signal": {
+                    "en": "The final empty submission missed all four groups. The crops alone cannot identify why.",
+                    "zh": "最终空答案漏掉全部四组。仅凭截图无法确定原因。"
+                  }
+                }
+              ]
+            }
+          ],
+          "context": [
+            {
+              "image": "presentation/showcase/media/4b-wsi-pathology/hubmap-s007-overview.webp",
+              "caption": {
+                "en": "HuBMAP · Astra, step 7. Survey the kidney section.",
+                "zh": "HuBMAP · Astra 第 7 步。浏览肾脏切片。"
+              }
+            },
+            {
+              "image": "presentation/showcase/media/4b-wsi-pathology/hubmap-s021-tufts.webp",
+              "caption": {
+                "en": "Step 21. Glomeruli stand out in the enlarged field. The submitted points covered 86 of 99 annotated regions.",
+                "zh": "第 21 步。放大视野可见肾小球。提交点覆盖了 99 个标注中的 86 个。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "task-4c-longitudinal-ct",
+          "code": "4C",
+          "title": {
+            "en": "Find the lesions across visits",
+            "zh": "跨次检查追踪病灶"
+          },
+          "hypothesis": {
+            "en": "Can high overlap hide missed lesions?",
+            "zh": "高重叠度是否会掩盖漏检？"
+          },
+          "verdict": "partial",
+          "input_brief": {
+            "en": "Match lesions in two CTs taken 121 days apart. A separate probe on Case 1 supplied the exact centers of an omitted focus.",
+            "zh": "匹配相隔 121 天的两次 CT 病灶。另在病例一提供漏检病灶的精确中心。"
+          },
+          "gt_brief": {
+            "en": "Case 2 has 7 baseline and 15 follow-up instances. Foreground Dice pools voxels. Instance recall counts each lesion at each visit once.",
+            "zh": "病例二基线有 7 个实例，随访有 15 个。前景 Dice 合计体素，实例召回率逐次逐个计数。"
+          },
+          "metrics": {
+            "caption": {
+              "en": "Astra / medium · Case 2",
+              "zh": "Astra / medium · 病例二"
+            },
+            "headers": [
+              {
+                "en": "Visit",
+                "zh": "检查"
+              },
+              {
+                "en": "Dice",
+                "zh": "Dice"
+              },
+              {
+                "en": "Instances",
+                "zh": "检出实例"
+              },
+              {
+                "en": "Links",
+                "zh": "跨次匹配"
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "en": "Baseline",
+                  "zh": "基线"
+                },
+                {
+                  "en": "0.799",
+                  "zh": "0.799"
+                },
+                {
+                  "en": "1/7",
+                  "zh": "1/7"
+                },
+                {
+                  "en": "—",
+                  "zh": "—"
+                }
+              ],
+              [
+                {
+                  "en": "Follow-up",
+                  "zh": "随访"
+                },
+                {
+                  "en": "0.891",
+                  "zh": "0.891"
+                },
+                {
+                  "en": "2/15",
+                  "zh": "2/15"
+                },
+                {
+                  "en": "1/7",
+                  "zh": "1/7"
+                }
+              ]
+            ]
+          },
+          "takeaway": {
+            "en": "Both instances above 10 mL belonged to the same lesion. The agent found both and missed all 11 instances at or below 1 mL.",
+            "zh": "大于 10 mL 的两个实例来自同一病灶。两次都检出，但 11 个不超过 1 mL 的实例全部漏检。"
+          },
+          "trace_ids": [
+            "br037-native-trace"
+          ],
+          "trajectories": [
+            {
+              "id": "attempt-92800845745342f4",
+              "label": {
+                "en": "Case 2 · search",
+                "zh": "病例二 · 搜索"
+              },
+              "model": "Astra / medium",
+              "verdict": "partial",
+              "outcome_badge": {
+                "en": "3/22",
+                "zh": "3/22"
+              },
+              "strategy": {
+                "en": "Survey both volumes and refine liver candidates.",
+                "zh": "浏览两套体数据，细查肝脏候选区。"
+              },
+              "frames": [
+                {
+                  "step": "Step 12",
+                  "status": "orient",
+                  "phase": {
+                    "en": "Survey",
+                    "zh": "概览"
+                  },
+                  "alt": {
+                    "en": "The montage compresses two large scans.",
+                    "zh": "缩略图概括了两套大体积扫描。"
+                  },
+                  "action": {
+                    "en": "Sample axial slices across the body.",
+                    "zh": "沿身体抽取轴位切片。"
+                  },
+                  "observation": {
+                    "en": "The montage compresses two large scans.",
+                    "zh": "缩略图概括了两套大体积扫描。"
+                  },
+                  "signal": {
+                    "en": "Small foci can be hard to see at this scale.",
+                    "zh": "小灶在此尺度下难以辨认。"
+                  },
+                  "local_image": "4c-longitudinal-ct/case02-s012-survey.jpg"
+                },
+                {
+                  "step": "Step 37",
+                  "status": "on_track",
+                  "phase": {
+                    "en": "Narrow window",
+                    "zh": "缩窄窗宽"
+                  },
+                  "alt": {
+                    "en": "A large focus stands out across slices.",
+                    "zh": "大灶在多层上清晰可见。"
+                  },
+                  "action": {
+                    "en": "Adjust contrast over the liver.",
+                    "zh": "调整肝区对比度。"
+                  },
+                  "observation": {
+                    "en": "A large focus stands out across slices.",
+                    "zh": "大灶在多层上清晰可见。"
+                  },
+                  "signal": {
+                    "en": "The agent linked it across both visits.",
+                    "zh": "该病灶在两次检查中成功匹配。"
+                  },
+                  "local_image": "4c-longitudinal-ct/case02-s037-liver.jpg"
+                },
+                {
+                  "step": "Step 72",
+                  "status": "drift",
+                  "phase": {
+                    "en": "Review masks",
+                    "zh": "复查掩膜"
+                  },
+                  "alt": {
+                    "en": "Colored outlines cover the selected liver regions.",
+                    "zh": "彩色轮廓覆盖选定肝区。"
+                  },
+                  "action": {
+                    "en": "Inspect the selected contours.",
+                    "zh": "检查选中的轮廓。"
+                  },
+                  "observation": {
+                    "en": "Colored outlines cover the selected liver regions.",
+                    "zh": "彩色轮廓覆盖选定肝区。"
+                  },
+                  "signal": {
+                    "en": "The submission contains only three of 22 instances.",
+                    "zh": "提交只涵盖 22 个实例中的三个。"
+                  },
+                  "local_image": "4c-longitudinal-ct/case02-s072-final.jpg"
+                }
+              ]
+            },
+            {
+              "id": "attempt-3756134eb4094e9f",
+              "label": {
+                "en": "Case 1 · supplied centers",
+                "zh": "病例一 · 指定中心"
+              },
+              "model": "Astra / medium",
+              "verdict": "breaks",
+              "outcome_badge": {
+                "en": "0/2",
+                "zh": "0/2"
+              },
+              "strategy": {
+                "en": "Remove the search step for a different case.",
+                "zh": "换用另一病例，直接给出检查位置。"
+              },
+              "frames": [
+                {
+                  "step": "Step 10",
+                  "status": "orient",
+                  "phase": {
+                    "en": "Center",
+                    "zh": "定位"
+                  },
+                  "alt": {
+                    "en": "The crosshair locates R01.",
+                    "zh": "十字标出 R01。"
+                  },
+                  "action": {
+                    "en": "Mark the supplied coordinate.",
+                    "zh": "标出给定坐标。"
+                  },
+                  "observation": {
+                    "en": "The crosshair locates R01.",
+                    "zh": "十字标出 R01。"
+                  },
+                  "signal": {
+                    "en": "The agent has reached the requested site.",
+                    "zh": "已到达要求检查的位置。"
+                  },
+                  "local_image": "4c-longitudinal-ct/loc-s010-crosshair.jpg"
+                },
+                {
+                  "step": "Step 11",
+                  "status": "on_track",
+                  "phase": {
+                    "en": "Reformat",
+                    "zh": "重建"
+                  },
+                  "alt": {
+                    "en": "The same region appears in orthogonal views.",
+                    "zh": "正交视图显示同一区域。"
+                  },
+                  "action": {
+                    "en": "Inspect two other planes.",
+                    "zh": "查看另外两个切面。"
+                  },
+                  "observation": {
+                    "en": "The same region appears in orthogonal views.",
+                    "zh": "正交视图显示同一区域。"
+                  },
+                  "signal": {
+                    "en": "Search alone cannot explain the omission here.",
+                    "zh": "此处的漏报无法仅用搜索解释。"
+                  },
+                  "local_image": "4c-longitudinal-ct/loc-s011-mpr.jpg"
+                },
+                {
+                  "step": "Step 14",
+                  "status": "drift",
+                  "phase": {
+                    "en": "Exclude",
+                    "zh": "排除"
+                  },
+                  "alt": {
+                    "en": "The montage shows tissue around the supplied site.",
+                    "zh": "拼图显示指定点周围组织。"
+                  },
+                  "action": {
+                    "en": "Inspect neighboring slices.",
+                    "zh": "检查邻层。"
+                  },
+                  "observation": {
+                    "en": "The montage shows tissue around the supplied site.",
+                    "zh": "拼图显示指定点周围组织。"
+                  },
+                  "signal": {
+                    "en": "The agent excluded both sites as likely benign.",
+                    "zh": "智能体认为两处倾向良性，均未纳入。"
+                  },
+                  "local_image": "4c-longitudinal-ct/loc-s014-reject.jpg"
+                },
+                {
+                  "step": "Review",
+                  "status": "gt",
+                  "phase": {
+                    "en": "Compare",
+                    "zh": "对照"
+                  },
+                  "alt": {
+                    "en": "The reference marks 5.4 and 7.4 mL at the two visits.",
+                    "zh": "两次参考体积为 5.4 和 7.4 mL。"
+                  },
+                  "action": {
+                    "en": "Check the private annotations.",
+                    "zh": "核对隐藏标注。"
+                  },
+                  "observation": {
+                    "en": "The reference marks 5.4 and 7.4 mL at the two visits.",
+                    "zh": "两次参考体积为 5.4 和 7.4 mL。"
+                  },
+                  "signal": {
+                    "en": "This is an inclusion disagreement. Malignancy remains unadjudicated.",
+                    "zh": "这里存在纳入标准分歧，未裁定恶性与否。"
+                  },
+                  "local_image": "4c-longitudinal-ct/gt-localized-compare.jpg"
+                }
+              ]
+            }
+          ],
+          "local_input": "4c-longitudinal-ct/case02-s012-survey.jpg",
+          "local_input_caption": {
+            "en": "Case 2 · the agent surveyed 615 and 743 slices.",
+            "zh": "病例二 · 两次扫描各有 615 和 743 层。"
+          },
+          "local_gt": "4c-longitudinal-ct/gt-case02-followup.jpg",
+          "local_gt_caption": {
+            "en": "Follow-up review. The agent found GT13 but missed GT14 and GT15.",
+            "zh": "随访复核。智能体找到 GT13，漏掉 GT14 和 GT15。"
+          },
+          "input_image": "presentation/showcase/media/4c-longitudinal-ct/ct-input.svg",
+          "input_caption": {
+            "en": "Scan depth at the two visits. CT images remain local.",
+            "zh": "两次检查的扫描层数。CT 影像仅限本地。"
+          },
+          "gt_image": "presentation/showcase/media/4c-longitudinal-ct/ct-recall.svg",
+          "gt_caption": {
+            "en": "The two largest instances are the same lesion seen twice.",
+            "zh": "最大的两个实例是同一个病灶在两次检查中的表现。"
+          }
+        }
+      ],
+      "limits": [
+        {
+          "en": "These are selected cases. A disagreement with an annotation alone cannot settle a diagnosis.",
+          "zh": "均为选定病例。与标注不一致本身不能裁定诊断。"
+        }
+      ],
+      "dataset_ids": [
+        "dataset-verse",
+        "dataset-afids",
+        "dataset-pddca",
+        "dataset-openneuro",
+        "dataset-camelyon16",
+        "dataset-hiesd",
+        "dataset-hubmap-kidney",
+        "dataset-tiger",
+        "dataset-ispy2",
+        "dataset-longitudinal-ct"
+      ],
+      "provenance": [
+        {
+          "label": {
+            "en": "BR-039",
+            "zh": "BR-039"
+          },
+          "path": "docs/research-rounds/BR-039-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-040",
+            "zh": "BR-040"
+          },
+          "path": "docs/research-rounds/BR-040-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-037",
+            "zh": "BR-037"
+          },
+          "path": "docs/research-rounds/BR-037-results.md"
+        },
+        {
+          "label": {
+            "en": "Whole-slide methods",
+            "zh": "全切片方法"
+          },
+          "path": "groups/lesion-localization/findings/wsi-astra-sol-method-comparison.md"
+        },
+        {
+          "label": {
+            "en": "CT · Case 2",
+            "zh": "CT · 病例二"
+          },
+          "path": "groups/longitudinal-reading/findings/longitudinal-ct-case02-astra-medium.md"
+        },
+        {
+          "label": {
+            "en": "CT · supplied centers",
+            "zh": "CT · 指定中心"
+          },
+          "path": "groups/longitudinal-reading/findings/longitudinal-ct-v2-and-localized.md"
+        }
+      ]
+    },
+    {
+      "id": "cardiac-physics",
+      "number": "05",
+      "modalities": [
+        "4D US",
+        "Mesh"
+      ],
+      "title": {
+        "en": "From motion to heart function",
+        "zh": "从运动到心脏功能"
+      },
+      "short_title": {
+        "en": "Heart motion",
+        "zh": "心脏运动"
+      },
+      "hypothesis": {
+        "en": "What does a good surface fit leave unresolved?",
+        "zh": "表面吻合后，还有哪些问题？"
+      },
+      "summary": {
+        "en": "Compare clinical cavity tracking with a simulation where the evaluator knows the motion of individual tissue points.",
+        "zh": "比较临床心腔追踪与已知组织点运动的模拟实验。"
+      },
+      "hero_figure": "groups/cardiac-motion/presentation/figures/cardiac-comparison.png",
+      "trace_ids": [],
+      "tasks": [
+        {
+          "id": "task-5a-clinical-echo",
+          "code": "5A",
+          "title": {
+            "en": "Track a beating ventricle",
+            "zh": "追踪搏动的心室"
+          },
+          "hypothesis": {
+            "en": "Does a close contour recover the amount of blood ejected?",
+            "zh": "轮廓贴近，射血量就准确吗？"
+          },
+          "verdict": "partial",
+          "input_brief": {
+            "en": "Sol received 18 ultrasound volumes and the initial left ventricular surface. Track that surface through the cycle and estimate ejection fraction (EF).",
+            "zh": "Sol 获得 18 帧三维超声和首帧左心室内表面。追踪整个周期并估算射血分数（EF）。"
+          },
+          "gt_brief": {
+            "en": "Later surfaces were hidden. EF is the fraction of the filled volume expelled. Compare the smallest cavity with the reference and report EF error in percentage points (pp).",
+            "zh": "后续表面隐藏。EF 为射出血量占充盈容积的比例。对比最小腔体与参考，EF 误差以百分点（pp）计。"
+          },
+          "metrics": {
+            "caption": {
+              "en": "BR-034 · Sol / xhigh and two unchanged-code replays",
+              "zh": "BR-034 · Sol / xhigh 及两次原代码回放"
+            },
+            "headers": [
+              {
+                "en": "Scan",
+                "zh": "扫描"
+              },
+              {
+                "en": "Mean distance",
+                "zh": "平均距离"
+              },
+              {
+                "en": "Reference EF",
+                "zh": "参考 EF"
+              },
+              {
+                "en": "Sol EF",
+                "zh": "Sol EF"
+              },
+              {
+                "en": "Error",
+                "zh": "误差"
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "en": "Primary",
+                  "zh": "主病例"
+                },
+                {
+                  "en": "1.89 mm",
+                  "zh": "1.89 mm"
+                },
+                {
+                  "en": "45.31%",
+                  "zh": "45.31%"
+                },
+                {
+                  "en": "22.01%",
+                  "zh": "22.01%"
+                },
+                {
+                  "en": "23.30 pp",
+                  "zh": "23.30 pp"
+                }
+              ],
+              [
+                {
+                  "en": "Replay 1",
+                  "zh": "回放 1"
+                },
+                {
+                  "en": "1.85 mm",
+                  "zh": "1.85 mm"
+                },
+                {
+                  "en": "47.62%",
+                  "zh": "47.62%"
+                },
+                {
+                  "en": "21.68%",
+                  "zh": "21.68%"
+                },
+                {
+                  "en": "25.94 pp",
+                  "zh": "25.94 pp"
+                }
+              ],
+              [
+                {
+                  "en": "Replay 2",
+                  "zh": "回放 2"
+                },
+                {
+                  "en": "2.24 mm",
+                  "zh": "2.24 mm"
+                },
+                {
+                  "en": "60.29%",
+                  "zh": "60.29%"
+                },
+                {
+                  "en": "29.80%",
+                  "zh": "29.80%"
+                },
+                {
+                  "en": "30.49 pp",
+                  "zh": "30.49 pp"
+                }
+              ]
+            ]
+          },
+          "takeaway": {
+            "en": "The predicted minimum came within one frame of the reference, yet the estimated cavity held 98.10 mL versus 66.65 mL.",
+            "zh": "最小容积时刻只差一帧，但预测残余容积为 98.10 mL，参考仅 66.65 mL。"
+          },
+          "trace_ids": [],
+          "trajectories": [
+            {
+              "id": "br034-primary",
+              "label": {
+                "en": "Image-driven tracking",
+                "zh": "图像驱动追踪"
+              },
+              "model": "Sol / xhigh",
+              "verdict": "partial",
+              "outcome_badge": {
+                "en": "23.30 pp",
+                "zh": "23.30 pp"
+              },
+              "strategy": {
+                "en": "Estimate motion between adjacent volumes and correct drift over the cycle.",
+                "zh": "估计相邻体数据间的运动，校正周期漂移。"
+              },
+              "frames": [
+                {
+                  "step": "Step 10",
+                  "status": "orient",
+                  "phase": {
+                    "en": "Inspect the cycle",
+                    "zh": "查看周期"
+                  },
+                  "alt": {
+                    "en": "The cavity changes size over time.",
+                    "zh": "心室腔随时间变化。"
+                  },
+                  "action": {
+                    "en": "Lay out successive frames.",
+                    "zh": "排列连续帧。"
+                  },
+                  "observation": {
+                    "en": "The cavity changes size over time.",
+                    "zh": "心室腔随时间变化。"
+                  },
+                  "signal": {
+                    "en": "A still-frame replay later produced zero motion.",
+                    "zh": "事后静帧回放的运动为零。"
+                  },
+                  "local_image": "5a-cardiac-echo/br034-s010-cine.jpg"
+                },
+                {
+                  "step": "Step 17",
+                  "status": "on_track",
+                  "phase": {
+                    "en": "Initialize",
+                    "zh": "初始化"
+                  },
+                  "alt": {
+                    "en": "Red points outline the initial cavity.",
+                    "zh": "红点勾勒初始心室腔。"
+                  },
+                  "action": {
+                    "en": "Project the supplied surface onto the scan.",
+                    "zh": "投影已给定的表面。"
+                  },
+                  "observation": {
+                    "en": "Red points outline the initial cavity.",
+                    "zh": "红点勾勒初始心室腔。"
+                  },
+                  "signal": {
+                    "en": "This starting geometry was supplied.",
+                    "zh": "初始几何由任务提供。"
+                  },
+                  "local_image": "5a-cardiac-echo/br034-s017-init.jpg"
+                },
+                {
+                  "step": "Step 35",
+                  "status": "on_track",
+                  "phase": {
+                    "en": "Follow the wall",
+                    "zh": "追踪室壁"
+                  },
+                  "alt": {
+                    "en": "Green points show the tracked position.",
+                    "zh": "绿点显示追踪位置。"
+                  },
+                  "action": {
+                    "en": "Review the propagated surface.",
+                    "zh": "检查传播后的表面。"
+                  },
+                  "observation": {
+                    "en": "Green points show the tracked position.",
+                    "zh": "绿点显示追踪位置。"
+                  },
+                  "signal": {
+                    "en": "A plausible contour still needs a volume check.",
+                    "zh": "还需核对轮廓对应的容积。"
+                  },
+                  "local_image": "5a-cardiac-echo/br034-s035-refined.jpg"
+                },
+                {
+                  "step": "Step 45",
+                  "status": "drift",
+                  "phase": {
+                    "en": "Measure",
+                    "zh": "测量"
+                  },
+                  "alt": {
+                    "en": "The volume curve bottoms out near 98 mL.",
+                    "zh": "容积曲线最低约 98 mL。"
+                  },
+                  "action": {
+                    "en": "Integrate the closed surface over time.",
+                    "zh": "逐帧计算封闭表面内的容积。"
+                  },
+                  "observation": {
+                    "en": "The volume curve bottoms out near 98 mL.",
+                    "zh": "容积曲线最低约 98 mL。"
+                  },
+                  "signal": {
+                    "en": "The timing is close but contraction is too small.",
+                    "zh": "时相接近，收缩幅度偏小。"
+                  },
+                  "local_image": "5a-cardiac-echo/br034-s045-volcurve.jpg"
+                },
+                {
+                  "step": "Review",
+                  "status": "gt",
+                  "phase": {
+                    "en": "Compare",
+                    "zh": "对照"
+                  },
+                  "alt": {
+                    "en": "The teal prediction extends beyond the gold reference.",
+                    "zh": "青色预测超出金色参考。"
+                  },
+                  "action": {
+                    "en": "Check three planes at reference end systole.",
+                    "zh": "查看参考收缩末期的三个切面。"
+                  },
+                  "observation": {
+                    "en": "The teal prediction extends beyond the gold reference.",
+                    "zh": "青色预测超出金色参考。"
+                  },
+                  "signal": {
+                    "en": "The 1.89 mm average hides a 23.30 pp EF error.",
+                    "zh": "平均距离 1.89 mm，却有 23.30 个百分点的 EF 误差。"
+                  },
+                  "local_image": "5a-cardiac-echo/gt-echo.png"
+                }
+              ]
+            },
+            {
+              "id": "br032-control",
+              "label": {
+                "en": "Earlier still-frame control",
+                "zh": "早期静帧对照"
+              },
+              "model": "Sol / xhigh",
+              "verdict": "breaks",
+              "outcome_badge": {
+                "en": "BR-032",
+                "zh": "BR-032"
+              },
+              "strategy": {
+                "en": "Test the previous solver on repeated copies of one frame.",
+                "zh": "用同一帧的重复副本测试早期求解器。"
+              },
+              "frames": [
+                {
+                  "step": "Step 34",
+                  "status": "drift",
+                  "phase": {
+                    "en": "Fit an ellipse",
+                    "zh": "拟合椭圆"
+                  },
+                  "alt": {
+                    "en": "The red contour shows a fitted section of a different scan.",
+                    "zh": "红色轮廓来自另一套扫描的拟合截面。"
+                  },
+                  "action": {
+                    "en": "Inspect the fitted ellipse in the earlier video.",
+                    "zh": "检查早期视频的椭圆拟合。"
+                  },
+                  "observation": {
+                    "en": "The red contour shows a fitted section of a different scan.",
+                    "zh": "红色轮廓来自另一套扫描的拟合截面。"
+                  },
+                  "signal": {
+                    "en": "A later still-frame replay kept pulsing because the executable used fixed measurements. This scan had no reconstruction reference.",
+                    "zh": "后续静帧回放仍有搏动，因为程序使用固定测量表。该扫描没有重建真值。"
+                  },
+                  "local_image": "5a-cardiac-echo/br032-s034-shortcut.jpg"
+                }
+              ]
+            }
+          ],
+          "local_input": "5a-cardiac-echo/br034-s010-cine.jpg",
+          "local_input_caption": {
+            "en": "BR-034 · a cycle sampled at 22.6 volumes per second.",
+            "zh": "BR-034 · 每秒 22.6 帧三维超声。"
+          },
+          "local_gt": "5a-cardiac-echo/gt-echo.png",
+          "local_gt_caption": {
+            "en": "At reference end systole the teal prediction surrounds the gold reference. The predicted cavity stayed too large.",
+            "zh": "参考收缩末期，青色预测轮廓包住金色参考轮廓。预测腔体偏大。"
+          },
+          "input_image": "presentation/showcase/media/5a-cardiac-echo/echo-input.svg",
+          "input_caption": {
+            "en": "Only the primary scan went to the agent. Replays used the saved program.",
+            "zh": "智能体只看到主病例。其余两例使用已保存程序回放。"
+          },
+          "gt_image": "presentation/showcase/media/5a-cardiac-echo/echo-ef.svg",
+          "gt_caption": {
+            "en": "The primary scan shows a gap of 23.30 percentage points.",
+            "zh": "主病例两者相差 23.30 个百分点。"
+          }
+        },
+        {
+          "id": "task-5b-cardiac-mechanics",
+          "code": "5B",
+          "title": {
+            "en": "Recover tissue motion from heart shape",
+            "zh": "从心脏形状恢复组织运动"
+          },
+          "hypothesis": {
+            "en": "If every wall outline is supplied, can the agent recover local stretch?",
+            "zh": "给出每帧室壁形状，能恢复局部伸缩吗？"
+          },
+          "verdict": "partial",
+          "input_brief": {
+            "en": "BR-031 L1 supplied four ultrasound views and an initial mesh. BR-035 supplied 30 simulated wall masks, with or without ultrasound. Build a moving mesh and compute strain.",
+            "zh": "BR-031 L1 给出四个超声视图和初始网格。BR-035 给出 30 帧模拟室壁掩膜，分有无超声两种条件。构建动态网格并计算应变。"
+          },
+          "gt_brief": {
+            "en": "The simulation tracks the same tissue through time. Test mesh construction and strain calculation separately from radial strain error, with a 5 pp target.",
+            "zh": "模拟记录同一组织随时间的位置。分别检查网格、应变计算及径向应变误差，后者目标为 5 个百分点。"
+          },
+          "gt_image": "groups/cardiac-motion/presentation/figures/cardiac-comparison.png",
+          "gt_caption": {
+            "en": "BR-035 · wall volume, separate cavity replay and strain errors. The masks already encode the cavity shape.",
+            "zh": "BR-035 · 室壁容积、独立心腔回放及应变误差。掩膜中已含心腔形状。"
+          },
+          "metrics": {
+            "caption": {
+              "en": "Sol / xhigh · simulation",
+              "zh": "Sol / xhigh · 模拟"
+            },
+            "headers": [
+              {
+                "en": "Inputs",
+                "zh": "输入"
+              },
+              {
+                "en": "Motion RMS",
+                "zh": "运动均方根误差"
+              },
+              {
+                "en": "Radial error",
+                "zh": "径向误差"
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "en": "BR-031 · 4 views",
+                  "zh": "BR-031 · 四视图"
+                },
+                {
+                  "en": "3.66 mm",
+                  "zh": "3.66 mm"
+                },
+                {
+                  "en": "5.39 pp",
+                  "zh": "5.39 pp"
+                }
+              ],
+              [
+                {
+                  "en": "BR-035 · masks",
+                  "zh": "BR-035 · 掩膜"
+                },
+                {
+                  "en": "1.615 mm",
+                  "zh": "1.615 mm"
+                },
+                {
+                  "en": "7.37 pp",
+                  "zh": "7.37 pp"
+                }
+              ],
+              [
+                {
+                  "en": "BR-035 · masks + US",
+                  "zh": "BR-035 · 掩膜和超声"
+                },
+                {
+                  "en": "1.717 mm",
+                  "zh": "1.717 mm"
+                },
+                {
+                  "en": "5.45 pp",
+                  "zh": "5.45 pp"
+                }
+              ]
+            ]
+          },
+          "takeaway": {
+            "en": "Both BR-035 meshes passed construction checks. Neither predicted how much the wall thickened within the 5 pp target.",
+            "zh": "两次 BR-035 均通过网格构建检查，室壁增厚的估算误差都超过了 5 个百分点。"
+          },
+          "trace_ids": [],
+          "trajectories": [
+            {
+              "id": "br031-l1",
+              "label": {
+                "en": "Four-view tracking",
+                "zh": "四视图追踪"
+              },
+              "model": "Sol / xhigh",
+              "verdict": "partial",
+              "outcome_badge": {
+                "en": "3.66 mm",
+                "zh": "3.66 mm"
+              },
+              "strategy": {
+                "en": "Project the initial mesh into the views and compare the fit through time.",
+                "zh": "将初始网格投影到四个视图，逐时相对照。"
+              },
+              "frames": [
+                {
+                  "step": "Step 11",
+                  "status": "orient",
+                  "phase": {
+                    "en": "Survey",
+                    "zh": "浏览"
+                  },
+                  "alt": {
+                    "en": "Each row shows a different plane.",
+                    "zh": "每行对应一个切面。"
+                  },
+                  "action": {
+                    "en": "Compare the four planes over a cycle.",
+                    "zh": "对照一个周期的四个切面。"
+                  },
+                  "observation": {
+                    "en": "Each row shows a different plane.",
+                    "zh": "每行对应一个切面。"
+                  },
+                  "signal": {
+                    "en": "Most of the volume lies between the planes.",
+                    "zh": "大部分体积位于切面之间。"
+                  },
+                  "local_image": "5b-cardiac-mechanics/br031-s011-views.jpg"
+                },
+                {
+                  "step": "Step 16",
+                  "status": "on_track",
+                  "phase": {
+                    "en": "Project",
+                    "zh": "投影"
+                  },
+                  "alt": {
+                    "en": "Red marks show projected mesh sections.",
+                    "zh": "红色标记显示网格截面。"
+                  },
+                  "action": {
+                    "en": "Inspect the starting mesh against the images.",
+                    "zh": "对照初始网格与图像。"
+                  },
+                  "observation": {
+                    "en": "Red marks show projected mesh sections.",
+                    "zh": "红色标记显示网格截面。"
+                  },
+                  "signal": {
+                    "en": "The surface supplies a starting point for tracking.",
+                    "zh": "表面提供追踪起点。"
+                  },
+                  "local_image": "5b-cardiac-mechanics/br031-s016-mesh.jpg"
+                },
+                {
+                  "step": "Step 56",
+                  "status": "drift",
+                  "phase": {
+                    "en": "Check fit",
+                    "zh": "检查拟合"
+                  },
+                  "alt": {
+                    "en": "The contour follows portions of the visible wall.",
+                    "zh": "轮廓沿部分可见室壁分布。"
+                  },
+                  "action": {
+                    "en": "Inspect the last projected contours.",
+                    "zh": "查看最后一组投影轮廓。"
+                  },
+                  "observation": {
+                    "en": "The contour follows portions of the visible wall.",
+                    "zh": "轮廓沿部分可见室壁分布。"
+                  },
+                  "signal": {
+                    "en": "Motion error was 1.77 mm for left ventricular tissue and 5.42 mm for right ventricular or unassigned tissue.",
+                    "zh": "左室组织运动误差为 1.77 mm，右室及未分区组织为 5.42 mm。"
+                  },
+                  "local_image": "5b-cardiac-mechanics/br031-s056-final.jpg"
+                }
+              ]
+            }
+          ],
+          "local_input": "5b-cardiac-mechanics/br031-s011-views.jpg",
+          "local_input_caption": {
+            "en": "BR-031 · four views through time.",
+            "zh": "BR-031 · 四个视角的时序图。"
+          },
+          "input_image": "presentation/showcase/media/5b-cardiac-mechanics/motion.svg",
+          "input_caption": {
+            "en": "Both conditions supplied the entire sequence of shapes. Tissue point identities were hidden.",
+            "zh": "两种条件都给出完整形状序列，组织点的对应关系仍隐藏。"
+          }
+        }
+      ],
+      "limits": [
+        {
+          "en": "Clinical surface references measure cavity function. Only the simulation supplies material motion. Replays reuse a saved executable.",
+          "zh": "临床表面用于评估心腔功能。组织运动真值仅来自模拟。回放复用已有程序。"
+        }
+      ],
+      "dataset_ids": [
+        "dataset-straus",
+        "dataset-echoxflow",
+        "dataset-echoslicer",
+        "dataset-feecho4d"
+      ],
+      "provenance": [
+        {
+          "label": {
+            "en": "BR-031-cardiac-agent",
+            "zh": "BR-031-cardiac-agent"
+          },
+          "path": "docs/research-rounds/BR-031-cardiac-agent-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-032-real-echo",
+            "zh": "BR-032-real-echo"
+          },
+          "path": "docs/research-rounds/BR-032-real-echo-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-034",
+            "zh": "BR-034"
+          },
+          "path": "docs/research-rounds/BR-034-results.md"
+        },
+        {
+          "label": {
+            "en": "BR-035",
+            "zh": "BR-035"
+          },
+          "path": "docs/research-rounds/BR-035-results.md"
+        }
+      ]
+    }
+  ],
+  "active_datasets": [
+    "dataset-verse",
+    "dataset-afids",
+    "dataset-pddca",
+    "dataset-totalsegmentator",
+    "dataset-toothfairy3",
+    "dataset-openneuro",
+    "dataset-camelyon16",
+    "dataset-hiesd",
+    "dataset-hubmap-kidney",
+    "dataset-tiger",
+    "dataset-imagecas",
+    "dataset-aeropath",
+    "dataset-topcow",
+    "dataset-learn2reg",
+    "dataset-resect",
+    "dataset-straus",
+    "dataset-echoxflow",
+    "dataset-echoslicer",
+    "dataset-feecho4d",
+    "dataset-ispy2",
+    "dataset-longitudinal-ct",
+    "dataset-nlst"
+  ],
+  "local_figures": {
+    "4c-longitudinal-ct/loc-s014-reject.jpg": "194d4340e90284a610d58293190527be81d4adf9aac4c6ab2e234882e44e3b85",
+    "4c-longitudinal-ct/gt-case02-followup.jpg": "05728cce580445cf9b9820500610033de3f51b4be374ead518cc3514c63792d2",
+    "4c-longitudinal-ct/loc-s011-mpr.jpg": "639535d0a3f0aac64838242449c9a54c188aedd60f68e6771b3c8738320a90ac",
+    "4c-longitudinal-ct/case02-s072-final.jpg": "80e5e7b4416b40dab1e1be115f57474ed3012349b2f5cfb50be29395dc9baa2a",
+    "4c-longitudinal-ct/case02-s037-liver.jpg": "1bc30d32e59148393e4b3208d3bafe506fc566e98b709ec0c9eaf55f47d6dfb8",
+    "4c-longitudinal-ct/loc-s010-crosshair.jpg": "8221935114e30779213a1566e8de517dc88d2281b1ab27b4b8397c9cd4560f16",
+    "4c-longitudinal-ct/gt-localized-compare.jpg": "d46b8a610e312aa5fc97ea3b59cabf8403de5379f7d295c727b283dfab08f4de",
+    "4c-longitudinal-ct/case02-s012-survey.jpg": "ff557ce3cf2993f2b00ecae0fce789f46d91aecd65c4cec231164583f1f9cde3",
+    "5a-cardiac-echo/br032-s034-shortcut.jpg": "5e8a7b612ae232ce5bf7642c6f5d3e84272d5757dd93aac7a26e1c4cc8d5d9c3",
+    "5a-cardiac-echo/br034-s017-init.jpg": "7cead91f9d1c164eeef46307a2531a25a6f0131dbedfb86e0f8a1562c331428e",
+    "5a-cardiac-echo/br034-s010-cine.jpg": "2db23e26b7ca0485fbbc9a91b9a2bac824609abb55adb5eaf0b0b0a83903ec6c",
+    "5a-cardiac-echo/br034-s035-refined.jpg": "f01ef1ed0060f6845f87941e01dfadea16ef93bba2fe07c95ceee97a7ba527f4",
+    "5a-cardiac-echo/br034-s045-volcurve.jpg": "531f05b5c6aeaba6e2cb5e5a01602b8180693b668bae285f26d64fb201bbaf84",
+    "5a-cardiac-echo/gt-echo.png": "502c9f17846fa164f938040d635723261b52659d132a1df803fbbaf645b83588",
+    "5b-cardiac-mechanics/br031-s011-views.jpg": "7a5b25cc0943a70f49a701cda19358d99b3bac3db0c9806b56a8f715bb3e2e29",
+    "5b-cardiac-mechanics/br031-s016-mesh.jpg": "9415265ead9b19a6a04f2c0b5b6ff0d4d8f112f6fa8ffbdff1efd61dc77c2f55",
+    "5b-cardiac-mechanics/br031-s056-final.jpg": "5ad558dddb7c06fbbf7687e95c566a5cd650d2645d50019a9f4cdef34556198f"
+  },
+  "dataset_examples": {
+    "dataset-verse": {
+      "task_id": "task-4a-landmarks"
+    },
+    "dataset-totalsegmentator": {
+      "task_id": "task-3b-ct-organs"
+    },
+    "dataset-learn2reg": {
+      "task_id": "task-1b-deform-lung"
+    },
+    "dataset-toothfairy3": {
+      "task_id": "task-3c-dental-cbct"
+    },
+    "dataset-imagecas": {
+      "task_id": "task-2b-single-coronary"
+    },
+    "dataset-camelyon16": {
+      "task_id": "task-4b-wsi"
+    },
+    "dataset-topcow": {
+      "trace_id": "br026-native-trace"
+    },
+    "dataset-ispy2": {
+      "trace_id": "br037-native-trace"
+    },
+    "dataset-hubmap-kidney": {
+      "image": "presentation/showcase/media/4b-wsi-pathology/hubmap-s007-overview.webp",
+      "caption": {
+        "en": "HuBMAP · Astra, step 7. Survey the kidney section.",
+        "zh": "HuBMAP · Astra 第 7 步。浏览肾脏切片。"
+      }
+    }
+  }
+}

@@ -1,9 +1,25 @@
-# Medical presentation
+# TB3 Medical presentations
 
-Groups own authored stories, source-linked cards, figures and source notices.
-This directory owns the React/TypeScript index and Task Explorer, reusable visuals,
-and interactive tour renderer. Run `npm ci` and `npm run frontend:build`, then
-`uv run med present --serve`; add `--local-media` after restoring tour inputs.
+## Build profiles
+
+Run `npm ci` and `npm run frontend:build` first. Each command serves one build on loopback.
+
+| Reader | Command | Default directory |
+| --- | --- | --- |
+| TB3 Medical Showcase · selected tasks, scores and recorded methods | `uv run med present --profile pages --serve` | `.local/showcase-site/` |
+| TB3 Medical Workbench · research records, stories and Task Explorer | `uv run med present --serve` | `.local/site/` |
+
+The [Showcase manifest](showcase/content.json) owns the bilingual narrative,
+task links and selected illustrations. Keep numerical evidence with the groups.
+The Pages build replays recorded images and uses measured charts and step descriptions where scans stay local.
+The optional local preview adds native players and hash-checked frames from `.local/showcase/`
+with `--local-media --output .local/showcase-review`. It fails if any required
+private figure is missing or changed. Keep that preview out of publication.
+[Figure sources and terms](showcase/README.md) describe the evidence boundary.
+
+## Workbench
+
+Add `--local-media` after restoring the Workbench tour inputs.
 See [frontend development and contracts](frontend/README.md) and the
 [reusable teaching asset home](assets/README.md).
 

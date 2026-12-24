@@ -97,7 +97,8 @@ presentation-check: frontend-build js-check
 	$(PYTHON) -m tb3_medical.cli present --output "$(PRESENTATION_OUTPUT)"
 	node tests/presentation.cjs "$(PRESENTATION_OUTPUT)" "$(PRESENTATION_REPORTS)"
 
-# Hosted GitHub Pages build and smoke verification (TB3 tasks, 5 native traces, all datasets).
+# Verify TB3 Medical Showcase in a separate directory before GitHub Pages packaging.
+pages-check: PRESENTATION_OUTPUT = .artifacts/presentation-check/pages
 pages-check: frontend-build js-check
 	$(PYTHON) -m tb3_medical.cli present --profile pages --output "$(PRESENTATION_OUTPUT)"
 	node tests/presentation_pages.cjs "$(PRESENTATION_OUTPUT)"

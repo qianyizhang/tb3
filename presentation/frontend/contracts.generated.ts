@@ -7,6 +7,8 @@ export type BriefField = "goal" | "value" | "raw" | "helpers" | "output" | "chal
 export type StoryPlan = RouteStoryPlan | NativeTracePlan | TopologyPlan | CorrespondencePlan | MaterialPlan | LongitudinalPlan | MultiscalePlan | InversePlan | EditPlan | AnatomyPlan | IdentityPlan | PrototypeIdentityPlan | LongitudinalCtRevisedPlan | LongitudinalCtOriginalPlan | LongitudinalMriPlan | TigerContextPlan | HubmapInventoryPlan | TopbrainScreenPlan | AirwayRepairPlan | VesselSourcePlan | ResectPilotPlan | ResectPlan | RegistrationAnalysisPlan | Imaging101EhtOriginalPlan | Imaging101EhtFeaturesDynamicPlan | Imaging101EhtDynamicPlan | Imaging101EhtUqPlan | Imaging101DtiPlan | Imaging101DeflectometryPlan | Imaging101FanBeamPlan | Imaging101DualEnergyPlan | Imaging101PtychographyPlan | Imaging101NlosPlan | Imaging101CarsPlan | RexTopcowPlan | AutomedMultiorganPlan | BcerWorkflowPlan | AbraAnnotationPlan | CtContextPlan | HistorySourcingPlan | MriImporterPlan | LocalizedCtPlan | AneurysmPlan | SegmentationCalibrationPlan | DentalV3Plan | DentalV2Plan | DentalOriginalPlan | CtOrganPlan | NamedLandmarksPlan | CardiacContourPlan | CardiacRealEchoPlan | MaskMechanicsPlan | ReportReadingPlan | AutomedKidneyPlan | BcerBrainPlan | BcerProstatePlan | AbraLongitudinalPlan | RexDentexPlan | RexIslesPlan | RexCellsegPlan | RexPantherTask1Plan | RexPantherTask2Plan | RexPumaTrack1Task1Plan | RexPumaTrack1Task2Plan | RexPumaTrack2Task2Plan | RexSegAPlan | RexTopbrainCtPlan | RexTopbrainMrPlan | RexTopcowMrSegPlan | RexTopcowCtBoxPlan | RexTopcowMrBoxPlan | RexTopcowCtEdgesPlan | RexTopcowMrEdgesPlan | AutomedDetectionBccdPlan | AutomedDetectionDentexPlan | AutomedDetectionGrazpedwriPlan | AutomedDetectionVindrCxrPlan | AutomedSegAAeropathPlan | AutomedSegAColonPlan | AutomedSegAFetaPlan | AutomedSegAHeartPlan | AutomedSegBHepaticvesselPlan | AutomedSegBKidneyPlan | AutomedSegBLiverPlan | AutomedSegBPancreasOarPlan | AutomedSegCPancreasPlan | AutomedSegCPantherT1Plan | AutomedSegCPantherT2Plan | AutomedSegCProstatePlan | AutomedSegDSpleenPlan | AutomedSegDTsgMultiorganPlan | InterpretationAHealthagentbenchPlan | InterpretationARadagentPlan | InterpretationAHealthagentbenchTumorTilesPlan | InterpretationAHealthagentbenchCxrCorrectionPlan | InterpretationBBcerMediumBrainGradeClassifyPlan | InterpretationBBcerLongCardiacFullPlan | InterpretationBBcerLongBrainFullPlan | AutomedTotalsegmentatorCtsrPlan | AutomedSynthradMrctPlan | AutomedMsdPancreasCtsrPlan | AutomedCtorgCtsrPlan | AutomedNihCxrSrPlan | AutomedMriSrPlan | AutomedLidcDenoisePlan | AutomedLdctDenoisingPlan | AutomedIxiT1SrPlan | AutomedDeeplesionDenoisePlan | AutomedBratsT1cSrPlan | RexUsenhancePlan | ImagingToothGridrecPlan | ImagingUsctFwiPlan | ImagingUltrasoundSosPlan | ImagingPnpMriPlan | ImagingPlaneWavePlan | ImagingPhotoacousticPlan | ImagingPetMlemPlan | ImagingVarNetPlan | ImagingT2MappingPlan | ImagingSensePlan | ImagingPnpAdmmPlan | ImagingNoncartesianPlan | ImagingWaveletPlan | ImagingGrappaPlan | ImagingDynamicMriPlan | ImagingEitPlan | ImagingPoissonPlan | BcerGrappaPlan | BcerSuperresPlan | BcerDenoisePlan | AutomedVqaRadPlan | AutomedOmniPlan | AutomedKvasirPlan | AutomedSlakePlan | AutomedPathvqaPlan | AutomedMedxpertPlan | AutomedMedframeqaPlan | AutomedPathology500Plan | AutomedPathology100Plan | AutomedMimicReportPlan | AutomedIuReportPlan | AutomedChexpertReportPlan | AutomedSkinLesionPlan | AutomedPcamClsPlan | AutomedCrcClsPlan | AutomedPneumoniaPlan | AutomedBrainClsPlan | RexLdctIqaPlan | RadagentVqaPlan | AbraBiradsPlan | AbraVisionProbePlan | AbraMetadataQaPlan | AbraViewerControlPlan | CardiacMaterialPlan | CardiacAnchorPlan | ClinicalCavityPlan | RespiratoryPlan | CurationPlan | MaskScreenPlan | MixedTissuePlan;
 export type NativeTraceView = CtTraceView | MraTraceView | LandmarkTraceView | MriTraceView | CoronaryTraceView | WsiTraceView;
 export type ExplainerView = RestorationView | CtTraceView | MraTraceView | LandmarkTraceView | MriTraceView | CoronaryTraceView | WsiTraceView;
+export type ShowcaseVerdict = "solved" | "boosted" | "partial" | "breaks";
+export type ShowcaseStepStatus = "orient" | "on_track" | "pivot" | "drift" | "break" | "pass" | "gt";
 export interface StoryBeat {
   id: string;
   duration: number;
@@ -6693,4 +6695,152 @@ export interface OverviewData {
   task_explorer_url?: string | null;
   include_record_browser?: boolean;
   local_media: boolean;
+}
+export interface BilingualText {
+  en: string;
+  zh: string;
+}
+export interface ShowcaseHero {
+  eyebrow: BilingualText;
+  title: BilingualText;
+  lede: BilingualText;
+  featured_task: string;
+  feature_caption: BilingualText;
+  reading_note: BilingualText;
+}
+export interface ShowcaseFrontierCell {
+  task_id: string;
+  label: BilingualText;
+  metric: BilingualText;
+  verdict: "solved" | "boosted" | "partial" | "breaks";
+}
+export interface ShowcaseFrontierRow {
+  ladder_id: string;
+  number: string;
+  domain: BilingualText;
+  solved: ShowcaseFrontierCell;
+  harder: ShowcaseFrontierCell;
+  breaks: ShowcaseFrontierCell;
+}
+export interface ShowcaseTakeaway {
+  id: string;
+  label: BilingualText;
+  title: BilingualText;
+  summary: BilingualText;
+  ladder_ids: Array<string>;
+}
+export interface ShowcaseLink {
+  label: BilingualText;
+  path: string;
+  url: string;
+}
+export interface ShowcaseTrace {
+  id: string;
+  story_id: string;
+  ladder_id: string;
+  task_id: string;
+  modalities: Array<string>;
+  verdict: "solved" | "boosted" | "partial" | "breaks";
+  model: string;
+  title: BilingualText;
+  strategy: BilingualText;
+  summary: BilingualText;
+  notes: Record<string, BilingualText>;
+  poster_url: string;
+  replay: ShowcaseTrajectory;
+  resource_url?: string;
+  beats_count: number;
+  provenance: Array<ShowcaseLink>;
+}
+export interface ShowcaseTable {
+  caption: BilingualText;
+  headers: Array<BilingualText>;
+  rows: Array<Array<BilingualText>>;
+}
+export interface ShowcaseStoryboardFrame {
+  step: string;
+  phase: BilingualText;
+  status: "orient" | "on_track" | "pivot" | "drift" | "break" | "pass" | "gt";
+  image_url?: string;
+  alt: BilingualText;
+  action: BilingualText;
+  observation: BilingualText;
+  signal: BilingualText;
+}
+export interface ShowcaseTrajectory {
+  id: string;
+  label: BilingualText;
+  model: string;
+  verdict: "solved" | "boosted" | "partial" | "breaks";
+  outcome_badge: BilingualText;
+  strategy: BilingualText;
+  frames: Array<ShowcaseStoryboardFrame>;
+}
+export interface ShowcaseFigure {
+  image_url: string;
+  caption: BilingualText;
+}
+export interface ShowcaseTask {
+  context: Array<ShowcaseFigure>;
+  id: string;
+  code: string;
+  verdict: "solved" | "boosted" | "partial" | "breaks";
+  title: BilingualText;
+  hypothesis: BilingualText;
+  input_brief: BilingualText;
+  gt_brief: BilingualText;
+  input_image_url: string;
+  input_caption: BilingualText;
+  gt_image_url: string;
+  gt_caption: BilingualText;
+  metrics: ShowcaseTable;
+  trace_ids: Array<string>;
+  trajectories: Array<ShowcaseTrajectory>;
+  takeaway: BilingualText;
+}
+export interface ShowcaseLadder {
+  id: string;
+  number: string;
+  modalities: Array<string>;
+  title: BilingualText;
+  short_title: BilingualText;
+  hypothesis: BilingualText;
+  summary: BilingualText;
+  hero_image_url: string;
+  trace_ids: Array<string>;
+  tasks: Array<ShowcaseTask>;
+  limits: Array<BilingualText>;
+  dataset_ids: Array<string>;
+  provenance: Array<ShowcaseLink>;
+}
+export interface ShowcaseDatasetPanel {
+  role: "input" | "reference" | "metadata";
+  caption: BilingualText;
+  image_url?: string;
+  text?: string;
+}
+export interface ShowcaseDataset {
+  id: string;
+  title: BilingualText;
+  modality: BilingualText;
+  summary: BilingualText;
+  sample_unit: BilingualText;
+  image_description: BilingualText;
+  annotation_description: BilingualText;
+  reference_note: BilingualText;
+  terms_note: BilingualText;
+  ladder_ids: Array<string>;
+  preview_url?: string;
+  panels: Array<ShowcaseDatasetPanel>;
+  links: Array<ShowcaseLink>;
+}
+export interface ShowcaseData {
+  schema_version: 2;
+  source_base_url: string;
+  hero: ShowcaseHero;
+  frontier: Array<ShowcaseFrontierRow>;
+  takeaways: Array<ShowcaseTakeaway>;
+  traces: Array<ShowcaseTrace>;
+  ladders: Array<ShowcaseLadder>;
+  datasets: Array<ShowcaseDataset>;
 }

@@ -30,7 +30,11 @@ uv run med present --serve --local-media
 # Open http://127.0.0.1:8765
 ```
 
-The read-only index searches prior work and decisions. It includes portable
+For **TB3 Medical Showcase**, use `uv run med present --profile pages --serve`
+instead of the last command. Start with a question, inspect a recorded run
+and compare it with the reference. See [build profiles](presentation/README.md#build-profiles).
+
+**TB3 Medical Workbench** searches prior work and decisions. It includes portable
 stories and figures; existing local data enables guided image and geometry tours.
 Set up with Python 3.12 and `uv sync --locked --inexact --group dev`. The inexact
 sync preserves separately installed research packages while keeping declared

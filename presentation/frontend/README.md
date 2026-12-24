@@ -4,9 +4,9 @@ Reader-facing language, hierarchy and provenance decisions follow
 [the presentation design](../DESIGN.md). Update it when those decisions change;
 this guide and the code own implementation details.
 
-The overview and Task Explorer use React and strict TypeScript. Python remains
+The Showcase, Workbench overview and Task Explorer use React and strict TypeScript. Python remains
 the authority for records, evidence status, task composition and export assembly.
-The browser is read-only. Both production outputs work without a Node server.
+The browser is read-only. The Showcase loads its data over HTTP. The Workbench also supports portable builds.
 The composed catalogue checks `presentation/i18n-coverage.json`: each brief,
 dataset and group story either has authored Chinese copy or an explicit English
 source fallback. A translated dataset includes its snapshot captions and sample
@@ -31,7 +31,7 @@ server on loopback. Vite serves the TypeScript entries against that generated
 snapshot; restart the command after changing Python projections or source records.
 Never point the development server at raw research runtime directories.
 
-The build writes the overview, Task Explorer and story export renderers under
+The build writes the Showcase, overview, Task Explorer and story export renderers under
 `.local/frontend/`. The served Explorer also emits loadable chunks. Each entry in
 `manifest.json` pins its inputs and every output file used by that renderer. Python rejects missing, modified or
 stale bundles with an explicit rebuild instruction. Source changes during a build
@@ -54,7 +54,7 @@ and licenses are retained locally; the standalone browser does not fetch them.
 
 [presentation/contracts.py](../../src/tb3_medical/presentation/contracts.py) owns
 the versioned Python `TypedDict` projections, nested runtime validation and
-TypeScript generation. The overview and task-brief builders validate the actual
+TypeScript generation. The Showcase, overview and task-brief builders validate the actual
 payload before publication. Extensible scientific fields remain with their
 original source records; these interfaces describe browser-consumed fields.
 
@@ -70,6 +70,10 @@ also check version and essential fields, displaying an error for incompatible
 payloads rather than rendering a misleading partial view.
 
 ## Component ownership
+
+- `showcase.tsx` owns Showcase routing. The [Showcase builder](../../src/tb3_medical/presentation/showcase.py)
+  validates the ladder and task links, then packages the data and separate native
+  trace resources. See [the build profiles](../README.md#build-profiles).
 
 - `explorer.tsx` owns the application shell and browser history; `state.ts` owns
   explicit navigation/filter transitions; `model.ts` owns presentation selectors.
@@ -105,7 +109,7 @@ other filters, and is retained in the URL. Unspecified modalities remain explici
 `make presentation-check` builds real bundles, runs JavaScript checks, then uses
 the disposable-browser harness for standalone and served navigation, all task
 conditions, source/reference reveals, scenes, keyboard behavior and mobile views.
-Follow the root macOS execution instructions for browser launches.
+Run `make pages-check` for the Showcase. Follow the root macOS execution instructions for browser launches.
 
 Default maintenance output is `.artifacts/presentation-check/site/` with reports
 and screenshots in sibling `qa/`. Override `PRESENTATION_OUTPUT` and

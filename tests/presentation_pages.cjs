@@ -1,4 +1,4 @@
-/* Browser checks against a hosted GitHub Pages build (--profile pages). */
+/* Browser checks against the standalone public showcase (--profile pages). */
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -59,123 +59,172 @@ withBrowser(async (browser) => {
       }
     });
 
-    // 1. Overview page: 7 research areas, no 1,042-row Record Browser.
-    const overview = JSON.parse(await fs.readFile(path.join(root, 'records.json'), 'utf8'));
-    assert.equal(overview.include_record_browser, false);
-    assert.equal(overview.records.length, 7);
-    assert.ok(overview.records.every((row) => row.kind === 'group'));
+    // 1. Validate built payload structure & overview landing page.
+    const data = JSON.parse(await fs.readFile(path.join(root, 'data/showcase.json'), 'utf8'));
+    assert.equal(data.ladders.length, data.frontier.length);
+    assert.equal(data.traces.length, 5);
+    assert.equal(data.datasets.length, 22);
 
     await page.goto(base);
-    await page.waitForSelector('.group-card');
-    assert.equal(await page.locator('.group-card').count(), 7);
-    assert.equal(await page.locator('#research-record').count(), 0);
-    const countsText = await page.locator('.group-card .counts').allTextContents();
-    assert.ok(
-      countsText.some((text) => /[1-9]\d*\s+experiments/.test(text)),
-      'Research area cards retain experiment counts',
-    );
+    await page.waitForSelector('.sc-frontier-cell');
+    assert.equal(await page.locator('.sc-takeaway').count(), 4);
+    assert.equal(await page.locator('.sc-trace-card').count(), 5);
+    assert.equal(await page.locator('.sc-frontier-cell').count(), data.ladders.length * 3);
+    await verifyLoadedImages(page, 'overview');
 
-    // 2. All 7 bilingual stories load cleanly with working images and no dead #research-record links.
-    for (const group of overview.records) {
-      await page.goto(base + group.story_url);
-      assert.equal(await page.locator('a[href*="#research-record"]').count(), 0);
-      await verifyLoadedImages(page, group.story_url);
-      await page.locator('#story-language').selectOption('zh-CN');
-      assert.equal(await page.locator('[data-story-locale="zh-CN"]').isVisible(), true);
-    }
+    // Verify EN -> zh-CN switch renders full Chinese showcase copy.
+    await page.locator('.language-switch select').selectOption('zh-CN');
+    const zhHero = await page.locator('#hero-title').textContent();
+    assert.match(zhHero || '', /医学影像/);
+    await page.locator('.language-switch select').selectOption('en');
 
-    // 3. Task Explorer: TB3-only entries, GitHub source links, lazy native trace readers.
-    await page.goto(base + 'task-explorer/index.html');
-    await page.waitForSelector('.task-detail');
-    const data = await page.evaluate(() => JSON.parse(document.querySelector('#data').textContent));
-    assert.ok(data.entries.length > 0 && data.entries.length < 100);
-    assert.ok(
-      data.entries.every((entry) => entry.repository_id === 'tb3'),
-      'Pages Task Explorer includes TB3 entries only',
-    );
+    await page.locator('.sc-feature').click();
+    const featured = page.locator(`[data-task="${data.hero.featured_task}"]`);
+    await featured.waitFor();
+    await page.reload();
+    await page.waitForFunction(() => document.activeElement?.hasAttribute('data-task'));
+    assert.equal(await featured.evaluate((el) => el === document.activeElement), true);
+    const stage = featured.locator('.sc-stage-grid');
+    await stage.press('ArrowRight');
     assert.equal(
-      Object.values(data.local_sources).filter((source) => source.sha256).length,
-      0,
-      'Pages build does not embed local_sources text',
+      await featured.locator('.sc-rail-node').nth(1).getAttribute('aria-pressed'),
+      'true',
     );
-    assert.match(data.presentation_context?.source_base_url || '', /^https:\/\/github\.com\//);
-
-    // Verify GitHub source links render on the Sources tab.
-    await page.locator('#tab-sources').click();
-    await page.waitForSelector('.source a[href^="https://github.com/"]');
-
-    // Verify all 5 native trace readers load cleanly without pulling legacy visual chunks.
-    const traceEntries = data.entries.filter((entry) =>
-      String(entry.illustration?.story_id || '').endsWith('-native-trace'),
+    await featured.locator('.sc-stage-media').click();
+    await page.locator('dialog[open]').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('dialog[open]').waitFor({ state: 'hidden' });
+    await featured.locator('.sc-traj-tab').last().click();
+    assert.equal(
+      await featured.locator('.sc-rail-node').first().getAttribute('aria-pressed'),
+      'true',
     );
-    assert.equal(traceEntries.length, 5, 'All 5 native trace entries remain present');
-    const beforeTraces = requestedUrls.length;
-    for (const entry of traceEntries) {
-      await page.evaluate((id) => {
-        location.hash = `${id}/0/overview`;
-      }, entry.id);
-      await page.waitForFunction(
-        (id) =>
-          document.querySelector('.task-detail')?.dataset.brief === id &&
-          !document.querySelector('[role="status"]')?.textContent?.includes('Loading walkthrough'),
-        entry.id,
+    await page.locator('.sc-nav a[href="#/ladders"]').click();
+    await page.waitForSelector('[data-ladder-card]');
+    assert.equal(await page.locator('[data-ladder-card]').count(), data.ladders.length);
+    for (const ladder of data.ladders) {
+      await page.goto(base + '#/ladders/' + ladder.id);
+      const article = page.locator(`article[data-ladder="${ladder.id}"]`);
+      await article.waitFor();
+      assert.equal(await article.locator('[data-task]').count(), ladder.tasks.length);
+      for (const task of ladder.tasks) {
+        const card = article.locator(`[data-task="${task.id}"]`);
+        const ref = card.locator('.sc-reveal');
+        assert.equal(await ref.locator('img').isVisible(), false);
+        await ref.locator('summary').click();
+        await ref.locator('img').waitFor();
+        for (const [idx, traj] of task.trajectories.entries()) {
+          if (task.trajectories.length > 1) await card.locator('.sc-traj-tab').nth(idx).click();
+          const board = card.locator(`[data-storyboard="${traj.id}"]`);
+          await board.waitFor();
+          for (const [index, frame] of traj.frames.entries()) {
+            await board.locator('.sc-rail-node').nth(index).click();
+            assert.equal(
+              await board.locator('.sc-signal-callout p').textContent(),
+              frame.signal.en,
+            );
+            if (frame.image_url) {
+              assert.equal(
+                await board.locator('.sc-stage-media img').getAttribute('src'),
+                frame.image_url,
+              );
+              await board.locator('.sc-stage-media img').evaluate((el) => el.decode());
+            } else assert.equal(await board.locator('.sc-stage-media').count(), 0);
+          }
+        }
+      }
+      if (ladder.trace_ids.length)
+        await article.locator('[data-story-step], [data-storyboard]').first().waitFor();
+      await verifyLoadedImages(page, ladder.id);
+      await page.setViewportSize({ width: 390, height: 844 });
+      assert.ok(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        ladder.id,
       );
-      await verifyLoadedImages(page, `native-trace:${entry.id}`);
+      await page.setViewportSize({ width: 1280, height: 900 });
     }
-    const traceRequests = requestedUrls.slice(beforeTraces);
+
+    // 3. Visit Interactive Traces gallery and verify all 5 traces load cleanly.
+    await page.evaluate(() => {
+      location.hash = '#/traces';
+    });
+    await page.waitForSelector('[data-trace-pick]');
+    for (const trace of data.traces) {
+      await page.locator(`[data-trace-pick="${trace.id}"]`).click();
+      await page.waitForSelector(`[data-active-trace="${trace.id}"]`);
+      if (!trace.resource_url) {
+        const board = page.locator(`[data-storyboard="${trace.id}"]`);
+        for (const [i, frame] of trace.replay.frames.entries()) {
+          await board.locator('.sc-rail-node').nth(i).click();
+          assert.equal(
+            await board.locator('.sc-stage-media img').getAttribute('src'),
+            frame.image_url,
+          );
+          await board.locator('.sc-stage-media img').evaluate((el) => el.decode());
+        }
+        await verifyLoadedImages(page, trace.id);
+        continue;
+      }
+      await page.waitForSelector('[data-story-step]', { timeout: 10000 });
+      await page.locator('[data-story-step="1"]').click();
+      await page.locator('[data-chapter-note="search"]').waitFor();
+      assert.equal(await page.locator('[data-chapter-note]').textContent(), trace.notes.search.en);
+      await verifyLoadedImages(page, `trace:${trace.id}`);
+    }
+
+    // Verify no legacy 3D/TaskVisual chunks were fetched by the public showcase.
     assert.equal(
-      traceRequests.some((url) => /TaskVisual-|story-recipes-/.test(url)),
+      requestedUrls.some((url) => /TaskVisual-|story-recipes-/.test(url)),
       false,
-      'Native trace readers must not load legacy visual chunks',
+      'Public showcase must not load legacy visual chunks',
     );
 
-    // 4. Datasets tab: all 32 datasets retained, used vs documented-only clearly distinguished.
+    // 4. Visit Active Datasets gallery, filter by modality, and open a dataset detail page.
     await page.evaluate(() => {
-      location.hash = '#datasets';
+      location.hash = '#/datasets';
     });
-    await page.waitForSelector('.dataset-cards > a');
-    const totalCards = await page.locator('.dataset-cards > a').count();
-    const usedCards = await page.locator('.dataset-cards > a[data-dataset-usage="used"]').count();
-    const docCards = await page
-      .locator('.dataset-cards > a[data-dataset-usage="documented"]')
-      .count();
-    assert.equal(totalCards, data.datasets.records.length);
-    assert.ok(usedCards > 0 && docCards > 0, 'Both used and documented-only datasets are visible');
+    await page.waitForSelector('.sc-dataset-card');
+    assert.equal(await page.locator('.sc-dataset-card').count(), 22);
+    await page.locator('[data-modality-filter="pathology"]').click();
+    assert.equal(await page.locator('.sc-dataset-card').count(), 4);
+    await page.locator('[data-modality-filter="all"]').click();
+    assert.equal(await page.locator('.sc-dataset-card').count(), 22);
 
-    await page.locator('[data-dataset-filter="used"]').click();
-    assert.equal(await page.locator('.dataset-cards > a:not([hidden])').count(), usedCards);
-    await page.locator('[data-dataset-filter="documented"]').click();
-    assert.equal(await page.locator('.dataset-cards > a:not([hidden])').count(), docCards);
-    await page.locator('[data-dataset-filter="all"]').click();
-    assert.equal(await page.locator('.dataset-cards > a:not([hidden])').count(), totalCards);
-
-    // Open one used dataset and verify its snapshot renders.
-    await page.locator('.dataset-cards > a[data-dataset-usage="used"]').first().click();
-    await page.waitForSelector('.dataset-detail[data-dataset]');
+    await page.locator('.sc-dataset-card').first().click();
+    await page.waitForSelector('.sc-dataset-detail[data-dataset]');
     await verifyLoadedImages(page, 'dataset-detail');
 
-    // 5. Open a TB3 legacy visual task to verify JS-extracted images load properly.
-    const legacyEntry = data.entries.find(
-      (entry) =>
-        entry.illustration?.story_id && !entry.illustration.story_id.endsWith('-native-trace'),
-    );
-    assert.ok(legacyEntry, 'At least one non-native TB3 visual entry exists');
-    await page.evaluate((id) => {
-      location.hash = `${id}/0/overview`;
-    }, legacyEntry.id);
-    await page.waitForFunction(
-      (id) =>
-        document.querySelector('.task-detail')?.dataset.brief === id &&
-        !document.querySelector('[role="status"]')?.textContent?.includes('Loading walkthrough'),
-      legacyEntry.id,
-    );
-    await verifyLoadedImages(page, `legacy-visual:${legacyEntry.id}`);
-
+    const retry = await context.newPage();
+    if (data.traces[0].resource_url) {
+      await retry.route(
+        '**/' + path.basename(data.traces[0].resource_url),
+        (route) => route.abort(),
+        { times: 1 },
+      );
+      await retry.goto(base + '#/traces');
+      await retry
+        .locator('.sc-trace-error [data-storyboard] img')
+        .first()
+        .evaluate((el) => el.decode());
+      await retry.getByRole('button', { name: 'Retry', exact: true }).click();
+      await retry.locator('[data-chapter-note="input"]').waitFor();
+    } else {
+      await retry.route(
+        '**/data/showcase.json',
+        (route) => route.fulfill({ json: { schema_version: 1 } }),
+        { times: 1 },
+      );
+      await retry.goto(base);
+      await retry.locator('main [role=alert]').waitFor();
+      await retry.reload();
+      await retry.locator('.sc-feature').waitFor();
+    }
+    await retry.close();
     assert.deepEqual(errors, [], 'No page errors');
     assert.deepEqual(httpErrors, [], 'No 4xx/5xx local asset errors');
     assert.deepEqual(remoteRequests, [], 'No unexpected external network fetches');
     console.log(
-      `Pages smoke passed: 7 stories, ${data.entries.length} TB3 tasks, ${traceEntries.length} native traces, ${totalCards} datasets (${usedCards} used / ${docCards} documented-only).`,
+      `Public showcase passed: ${data.ladders.length} ladders, ${data.traces.length} traces, ${data.datasets.length} active datasets (EN & zh-CN).`,
     );
   } finally {
     await context.close();

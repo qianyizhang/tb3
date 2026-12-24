@@ -20,6 +20,7 @@ Entry = Literal[
     "restoration-export",
     "native-trace-export",
     "explorer-served",
+    "showcase",
 ]
 ENTRIES: tuple[Entry, ...] = (
     "explorer",
@@ -28,6 +29,7 @@ ENTRIES: tuple[Entry, ...] = (
     "restoration-export",
     "native-trace-export",
     "explorer-served",
+    "showcase",
 )
 # Retained for schema-1 batch snapshots. Do not reinterpret historical inventories.
 BUILD_INPUTS = (

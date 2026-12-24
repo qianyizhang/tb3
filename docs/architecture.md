@@ -96,7 +96,7 @@ The installed entry point is `med = tb3_medical.cli:main` in
 | [task_package.py](../src/tb3_medical/task_package.py), [packaging.py](../src/tb3_medical/packaging.py) | Portable task recovery/evaluation and selected-input exports with manifests and hashes. |
 | [evidence.py](../src/tb3_medical/evidence.py) | Pinned evidence inventories and explanation artifacts. |
 | [artifact_retention.py](../src/tb3_medical/artifact_retention.py) | Bounded artifact inventories, deduplicated recovery stores and explicitly authorized retirement. |
-| [presentation/site.py](../src/tb3_medical/presentation/site.py), [presentation/catalog.py](../src/tb3_medical/presentation/catalog.py), [presentation/briefs.py](../src/tb3_medical/presentation/briefs.py) | Workbench build, catalogue composition, validated briefs and the Task Explorer. The catalogue retains each entry’s declaring file for authoring and batch lookup. |
+| [presentation/site.py](../src/tb3_medical/presentation/site.py), [presentation/showcase.py](../src/tb3_medical/presentation/showcase.py), [presentation/catalog.py](../src/tb3_medical/presentation/catalog.py), [presentation/briefs.py](../src/tb3_medical/presentation/briefs.py) | TB3 Medical Workbench build, standalone TB3 Medical Showcase (`--profile pages`), catalogue composition, validated briefs and the Task Explorer. The catalogue retains each entry’s declaring file for authoring and batch lookup. |
 | [presentation/contracts.py](../src/tb3_medical/presentation/contracts.py), [presentation/frontend.py](../src/tb3_medical/presentation/frontend.py) | Canonical browser payloads, runtime validation, generated TypeScript and the frontend build command. Packaging reads verified renderer bytes from [presentation/frontend_assets.py](../src/tb3_medical/presentation/frontend_assets.py). |
 | [explainers/stories.py](../src/tb3_medical/explainers/stories.py), [explainers/authoring.py](../src/tb3_medical/explainers/authoring.py), [explainers/batches.py](../src/tb3_medical/explainers/batches.py) | Parse-once story compilation, explicit recipe semantics, unbound drafts, selected dependency snapshots and typed export-receipt verification. |
 | [explainers/queue.py](../src/tb3_medical/explainers/queue.py), [explainers/reviews.py](../src/tb3_medical/explainers/reviews.py) | Scope-filtered live queue, explicit per-entry dependency deferral, pinned production/regression packets and evidence-checked reviewer sign-off. |
@@ -150,7 +150,10 @@ scientific or visual acceptance.
    group stories and shared assets. It includes the Task Explorer; `med brief
    build` also builds that explorer independently. `--serve` serves generated
    files on localhost. Local-media inclusion is explicit; builds do not download
-   missing scans or perform inference.
+   missing scans or perform inference. The separate `--profile pages` path builds
+   TB3 Medical Showcase directly from its manifest, recorded frames and
+   dataset records. Only the local-media preview compiles full native story plans.
+   Neither path assembles the Workbench catalogue or ledger.
 5. **Recover or export:** `med bundle` uses declared reproduction support;
    `med export` uses a recipe with pinned Git/artifact origins. Both target fresh
    destinations. `med verify-package` checks a package without discovering a

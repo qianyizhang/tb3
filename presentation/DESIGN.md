@@ -1,9 +1,23 @@
 # Presentation design
 
-This document owns the reader-facing principles for the medical workbench. The
+This document owns the reader-facing principles for TB3 Medical Showcase and TB3 Medical Workbench. The
 records, task briefs, renderer contracts and CSS/code own their concrete fields and
 behavior. When a presentation decision changes, update this page and the affected
 implementation together. Do not turn this page into a second component specification.
+
+## Two reading paths
+
+**TB3 Medical Showcase** is the public project page. Start with a concrete case
+and show what changed as the tasks got harder. A capability ladder groups related
+questions, even when different research groups own the evidence. Each task pairs
+the supplied input with a separate reference reveal, a score table and a guided
+run. Commentary follows the recorded step or selected native chapter. Label later
+comparisons separately. Scores describe these attempts only. A missed threshold,
+a disputed reference and an interrupted run have distinct meanings.
+
+**TB3 Medical Workbench** keeps the complete research records, group stories,
+Task Explorer and local media together for investigation. GitHub Pages names
+the publication service. The CLI profile is `pages`.
 
 ## Reading order
 

@@ -123,8 +123,6 @@ def check(root: Pathish) -> Document:
 
 
 Profile = Literal["full", "pages"]
-DEFAULT_GITHUB_BLOB_BASE = "https://github.com/qianyizhang/tb3/blob/main/"
-PAGES_EXCLUDED_COLLECTIONS = ("presentation/external-tasks/catalog.json",)
 
 
 def present(
@@ -136,9 +134,10 @@ def present(
     profile: Profile = "full",
 ) -> Document:
     root, output = Path(root).resolve(), Path(output).resolve()
-    pages_mode = profile == "pages"
-    if pages_mode:
-        served = True
+    if profile == "pages":
+        from . import showcase
+
+        return showcase.build(root, output, local_media=local_media)
     app_js, app_css = frontend.assets(root, "overview")
     if output == root or root.is_relative_to(output):
         raise MedicalError("Output cannot contain the source checkout")
@@ -287,10 +286,6 @@ def present(
             )
             + (
                 '<footer class="story-footer"><a href="../index.html#research-areas">'
-                '<span data-en="← All research areas" data-zh="← 全部研究领域">← All research areas</span></a>'
-                '<a href="../task-explorer/index.html"><span data-en="Explore TB3 tasks →" data-zh="探索 TB3 任务 →">Explore TB3 tasks →</span></a></footer></main>'
-                if pages_mode
-                else '<footer class="story-footer"><a href="../index.html#research-areas">'
                 '<span data-en="← All research areas" data-zh="← 全部研究领域">← All research areas</span></a><a href="../index.html?group='
                 + html.escape(group["id"], quote=True)
                 + '#research-record"><span data-en="Browse evidence for this area →" data-zh="查看此领域的证据 →">Browse evidence for this area →</span></a></footer></main>'
@@ -305,7 +300,7 @@ def present(
         group["idea_count"] = sum(
             row["kind"] == "idea" and row.get("group_id") == group["id"] for row in rows.values()
         )
-    published_rows = groups if pages_mode else list(rows.values())
+    published_rows = list(rows.values())
     for row in published_rows:
         row["portable_links"] = [
             {"label": x["label"], "url": copy_link(x["path"], output / "index.html")}
@@ -331,16 +326,10 @@ def present(
             "home_label": "Medical workbench",
             "story_urls": {path: "../" + url for path, url in story_pages.items()},
         }
-        if pages_mode:
-            context["source_base_url"] = DEFAULT_GITHUB_BLOB_BASE
         explorer = task_briefs.build(
             root,
             output / "task-explorer/index.html",
             served=served,
-            exclude_collections=PAGES_EXCLUDED_COLLECTIONS if pages_mode else (),
-            embed_sources=not pages_mode,
-            extract_js_images=pages_mode,
-            compress_images=pages_mode,
             presentation_context=context,
         )
     storage.atomic_write(
@@ -352,7 +341,7 @@ def present(
                 "local_media": local_media,
                 "vocabulary": c.VOCABULARY,
                 "task_explorer_url": "task-explorer/index.html" if explorer else None,
-                "include_record_browser": not pages_mode,
+                "include_record_browser": True,
             },
             "overview",
         ),

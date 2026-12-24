@@ -64,6 +64,7 @@ the layout used for new work.
 | A current story, internal Task Brief or scientific figure | `groups/<group>/presentation/`; link briefs through its `catalog.json`. |
 | An external task explanation | `presentation/external-tasks/`, following the [Task Brief rulebook](../presentation/task-explorer/RULEBOOK.md). |
 | Shared browser layout, styling or interactions | `presentation/`; Python build/validation logic stays in `src/tb3_medical/`. |
+| TB3 Medical Showcase narrative and assets | `presentation/showcase/content.json` and `presentation/frontend/showcase/`; built independently via `med present --profile pages`. |
 | React components and browser state | `presentation/frontend/`; Python owns payload contracts and generates `contracts.generated.ts`. |
 | Shared Node browser, capture and media operations | `presentation/tooling/`; typed ES modules imported by thin `scripts/*.mts` commands and tests. |
 | Reusable conceptual illustration primitives and action recipes | `presentation/assets/teaching/`; preserve provenance at existing source-derived anatomy paths. |

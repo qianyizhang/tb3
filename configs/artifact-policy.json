@@ -1623,6 +1623,327 @@
     "presentation/task-explorer/automedbench-full-synthrad2025-mrct-task/upstream-mr-slice.png": {
       "sha256": "481c78e724e66b708b22b101aca27bdcbdf8a28a77119bb92637f6b4a4ea17f2",
       "reason": "Retained late reader-only upstream SynthRAD training MR 1HNC117 k20 stride3 grayscale fixture under CC BY-NC4.0 with source attribution and display changes. Main ZIP directory/range/member CRC/MHA signed16 header and all10201 PNG-cell parity independently verified. No matching Full MR/mask/privateCT pair,synthetic CT output or measured score; no generated export media."
+    },
+    "presentation/showcase/media/1a-rigid/gt-poses.webp": {
+      "sha256": "2fa0b9a9541177710727c555d81e91213704fc970e452ca7842fac00e5cfe55f",
+      "reason": "Showcase reference figure. BR-019 target and independent reconstructions from runs/br019-registration/review/comparison.png",
+      "source_sha256": "66446c1e02eb7958400de4d5fe3ee57cfdd5c4b1791626ff4311ed6ac1b1a65c"
+    },
+    "presentation/showcase/media/1b-deform-lung/br024-s013-queries.webp": {
+      "sha256": "595ae63dad0e69994d5e2eac7d837c19ba447c2a5b06358b216657bcde637d7e",
+      "reason": "Public showcase curated trajectory/GT visual: BR-024 Sol/xhigh step 13 agent-rendered oblique lung CT showing query landmarks q01-q08.",
+      "source_sha256": "cd30e2d46c35c09f7ab43963219bf8abcb3f1ac4a44ea5a0ffd7395d2e0f3d10"
+    },
+    "presentation/showcase/media/1b-deform-lung/br024-s019-rigid.webp": {
+      "sha256": "5a8b75dcedec343931a1d409f2fbcffdbc73cb22119a2401bbd842abc72e4513",
+      "reason": "Public showcase curated trajectory/GT visual: BR-024 Sol/xhigh step 19 rigid alignment check against target lung CT.",
+      "source_sha256": "b65bc3422b8014d9de947d976a988d54772d1221e3bf6b88caf46fd2752fe85d"
+    },
+    "presentation/showcase/media/1b-deform-lung/br024-s045-refine.webp": {
+      "sha256": "af685f72796bf4ef34a8d55af6315cef44ae0936bcf5bf3451212557481fe912",
+      "reason": "Public showcase curated trajectory/GT visual: BR-024 Sol/xhigh step 45 deformable refinement comparison.",
+      "source_sha256": "b9728acfbc6b8a49b82529bd23c609325eeefe3edf74f741a994dd1842322aa1"
+    },
+    "presentation/showcase/media/1b-deform-lung/br024-s066-uncertain.webp": {
+      "sha256": "c916fab3769e22003156cb5f9c08b81a98da70e8800bc0b079e3886f7aa4883d",
+      "reason": "Public showcase curated trajectory/GT visual: BR-024 Sol/xhigh step 66 small-patch ambiguity montage where local correspondence drifts.",
+      "source_sha256": "856229c08c7363b1a2e9ad395c1d599464e2b05e022496ff5875ddc08e7f3755"
+    },
+    "presentation/showcase/media/1b-deform-lung/br028-s021-3dpatch.webp": {
+      "sha256": "963cb29b0285a2b7b1af029ef3121d7eebf142068b069fd88df212bb57dc2fee",
+      "reason": "Public showcase curated trajectory/GT visual: BR-028 Sol/xhigh step 21 full 3D source vs 3D target patch matching grid.",
+      "source_sha256": "c985d26336853eb7d45af733970f1f786c0ddd8181c8b9a6f397b2c07064d162"
+    },
+    "presentation/showcase/media/1b-deform-lung/br028-s026-mpr.webp": {
+      "sha256": "b6fbf1eea89cd683fe97d24cf717715ea90e8749082e768b04595c61d1abd885",
+      "reason": "Public showcase curated trajectory/GT visual: BR-028 Sol/xhigh step 26 triplanar MPR verification of recovered 3D correspondences.",
+      "source_sha256": "6a1a7b02b9cd7ba433d9a9dc55fcbfb29f94f16e15fdd95beedbb761a49b794a"
+    },
+    "presentation/showcase/media/2b-coronary-single/astra-s010-cta.webp": {
+      "sha256": "244089b0abb34c10250c1ec6249fbb28becceb80d0f3ac1fd428b18097ce5e98",
+      "reason": "Public showcase curated trajectory/GT visual: BR-041 Astra/xhigh step 10 raw coronary CTA axial survey.",
+      "source_sha256": "b7f3804ed9c5d1d691eb3759e35aad0d82068c8844631da8cd32e9887cf2d224"
+    },
+    "presentation/showcase/media/2b-coronary-single/astra-s021-mip.webp": {
+      "sha256": "d8bc6bcdb1c4f39e034a4c915c201845abaa16b75965968d866b20b63a22d41a",
+      "reason": "Public showcase curated trajectory/GT visual: BR-041 Astra/xhigh step 21 slab MIP isolating right coronary artery and inferior groove.",
+      "source_sha256": "98d29ea6828e116c5d40ca299f0fc4164c54de02a8c925d6b517478f593873ca"
+    },
+    "presentation/showcase/media/2b-coronary-single/astra-s029-lumen.webp": {
+      "sha256": "2f4ce09996117a17731a8e3c306ecfab09ef211e32176da0c6064862b64431f0",
+      "reason": "Public showcase curated trajectory/GT visual: BR-041 Astra/xhigh step 29 cross-sectional lumen tracking along RCA to R-PDA.",
+      "source_sha256": "fe8a1ab2f017018b8aeea0f569aa8b33bffc013bde2b775e2333cb024fe503c8"
+    },
+    "presentation/showcase/media/2b-coronary-single/astra-s030-cpr.webp": {
+      "sha256": "3f0d4ad6c9f878ae34e238e9a24dad7be9448af93904558bcfbdf12641476ad8",
+      "reason": "Public showcase curated trajectory/GT visual: BR-041 Astra/xhigh step 30 stretched CPR verifying continuous R-PDA lumen.",
+      "source_sha256": "6dda4659a4fc528c5f04df9fe8398c36e28a392be58886ed6205822b04e3c746"
+    },
+    "presentation/showcase/media/2b-coronary-single/gt-routes.webp": {
+      "sha256": "bfbe70119ce92c0a1d0838c8b16d92b2509dbb817e82426c1471a0dc6439db01",
+      "reason": "Showcase reference figure. BR-041 Astra and reference centerlines from runs/br041-image-only-centerline/astra-centerline-comparison.png",
+      "source_sha256": "062205c266bae8b61398f9df603e8c2593a45b7a48b19109f9f8420cfdc76eb2"
+    },
+    "presentation/showcase/media/2b-coronary-single/sol-s012-mip.webp": {
+      "sha256": "92271b5ca3bdfcc57ae8277a692fcf24450df8eb4db040f18cdb007653893aae",
+      "reason": "Public showcase curated trajectory/GT visual: BR-041 Sol/xhigh step 12 3D coronary MIP view.",
+      "source_sha256": "a7187042fb626c9cff4e2cf7c86dbc77a5d168e1ab7e8e6b09c433179f215906"
+    },
+    "presentation/showcase/media/2b-coronary-single/sol-s015-centerline.webp": {
+      "sha256": "1ef9b1d3875245773ffc926095986d3b6207b173983318c27a3b605380ff66c8",
+      "reason": "Public showcase curated trajectory/GT visual: BR-041 Sol/xhigh step 15 depth-coded traced centerline diverging into R-PLA.",
+      "source_sha256": "9d942399c1b7a63d2a0393b4999afd25b7e3c3d8f1bb9718a9573c9f32fdcdbb"
+    },
+    "presentation/showcase/media/2b-coronary-single/sol-s016-cpr.webp": {
+      "sha256": "2faf395614a2577fa685e1431cfdbd5f90f0fa5a01e215aa657d999935c33bce",
+      "reason": "Public showcase curated trajectory/GT visual: BR-041 Sol/xhigh step 16 CPR along traced vessel following alternative branch R-PLA.",
+      "source_sha256": "ddec5b4fd10e47624df487b2e6f03993cd14d55399c1fbc9c0524b2f3dd75d3f"
+    },
+    "presentation/showcase/media/2c-coronary-tree/gt-d2.webp": {
+      "sha256": "350443112dc25c8a21bc0420112fabf03798c8e424cc55d9ea601c680413b217",
+      "reason": "Showcase reference figure. BR-042 V3 Astra and D2 reference inspection from runs/br042-all-vessels-v3/review/branches/D2-overlay.png",
+      "source_sha256": "d0d24b7f788539a797ea355f0e3587ed14202c62d1cc2e27b501417ebfb0f9a8"
+    },
+    "presentation/showcase/media/2c-coronary-tree/v3-s009-cta.webp": {
+      "sha256": "e3738e864e7cf330f0a8d2de07b5a763ee5b439946fe8eb8c205757ef99e74d8",
+      "reason": "Public showcase curated trajectory/GT visual: BR-042 V3 Astra/medium step 9 raw CTA overview.",
+      "source_sha256": "4081aba087fef586381a983bc66f658de420b89a6edb531b16b68c6643fc7e54"
+    },
+    "presentation/showcase/media/2c-coronary-tree/v3-s027-skeleton.webp": {
+      "sha256": "e997d5358379059de57d6a3ee575257a6207011bfeb9d0300fb44699b642758b",
+      "reason": "Public showcase curated trajectory/GT visual: BR-042 V3 Astra/medium step 27 multi-view 3D coronary skeleton extraction.",
+      "source_sha256": "cb48513b006dd219911321a3350e27d7d0f4e3015dc539a20b7116ebc7572d98"
+    },
+    "presentation/showcase/media/2c-coronary-tree/v3-s031-ostia.webp": {
+      "sha256": "4a98de59e1f24d518c7f2052444e1e2023d8fe9645100a9387d0e5df916d870f",
+      "reason": "Public showcase curated trajectory/GT visual: BR-042 V3 Astra/medium step 31 zoomed ostia and bifurcation inspection.",
+      "source_sha256": "b52c5e236ccdd8a424d46da21053996bda7d07063b3b02d7105c2220e1b33b9c"
+    },
+    "presentation/showcase/media/2c-coronary-tree/v3-s036-branches.webp": {
+      "sha256": "ba56c1b80c56762559dc6d0cc8d2cb86302ed3a5fefbadeac4eafa1d1b470fc1",
+      "reason": "Public showcase curated trajectory/GT visual: BR-042 V3 Astra/medium step 36 labeled left and right coronary tree projection.",
+      "source_sha256": "cf9e5c795b035ff3a86b46178074d1365f261b971260a8cf27c827cd98635939"
+    },
+    "presentation/showcase/media/3a-mask-audit/broad-s009-3d.webp": {
+      "sha256": "6216c7810c2114e46a11a275f55fa3b02e7e2bf584d8c03441a7a0be0262af09",
+      "reason": "Public showcase curated trajectory/GT visual: BR-017 broad 13-organ audit Sol/xhigh step 9 3D multi-organ surface overview.",
+      "source_sha256": "abcec7da2b74c80c0007e564068e090fc26a73410fa90c43369b1a270b7c72d4"
+    },
+    "presentation/showcase/media/3a-mask-audit/broad-s016-pancreas.webp": {
+      "sha256": "d7d61be6dfe0708704217ba75c58142bfbdbba3bdc8eafcd199c5bc553ab9c5b",
+      "reason": "Public showcase curated trajectory/GT visual: BR-017 broad 13-organ audit Sol/xhigh step 16 triplanar pancreas check missing 21 mL inclusion.",
+      "source_sha256": "3a0905736b360119e204f3baf5b06c7bad15c675599d0be769b4cf49a129b465"
+    },
+    "presentation/showcase/media/3a-mask-audit/focused-s018-wireframe.webp": {
+      "sha256": "4bf5021daf534950a09b300fc8696e17cd6a833b75b6db484b17424633497432",
+      "reason": "Public showcase curated trajectory/GT visual: BR-017 focused 2-organ audit Sol/xhigh step 18 isolated pancreas-duodenum 3D wireframe exposing bulge.",
+      "source_sha256": "263bfc809b43607d2d3a4930c8eafd9d2a3d4fe401e0805a064f2d9af9119318"
+    },
+    "presentation/showcase/media/3a-mask-audit/focused-s025-zoom.webp": {
+      "sha256": "7e1dce6ec492925bd1c8283b841fc8a2a14c098a520aec0613d476c2271e9070",
+      "reason": "Public showcase curated trajectory/GT visual: BR-017 focused 2-organ audit Sol/xhigh step 25 zoomed CT slices confirming pancreatic tissue in duodenum.",
+      "source_sha256": "52e49d3c6460fd243eb558d7b3a94a6e807bd26c30c133cbc69f9ca8104a57b7"
+    },
+    "presentation/showcase/media/3b-ct-organs/astra-s009-coronal.webp": {
+      "sha256": "13157f952b260accf61dde344566ca0aed577ce23670c8c871d99b677a4d0fa3",
+      "reason": "Public showcase curated trajectory/GT visual: CT 10-organ Astra/xhigh step 9 coordinate-gridded coronal CT survey.",
+      "source_sha256": "caddb910d92aa1da3f3cae15433fd5d41c7c4ddd20c215f3f8290407fb018886"
+    },
+    "presentation/showcase/media/3b-ct-organs/astra-s036-contours.webp": {
+      "sha256": "e5c2da7b25b75b438525c264e8483e8406c758d0b4a6b9043fa64589c007875f",
+      "reason": "Public showcase curated trajectory/GT visual: CT 10-organ Astra/xhigh step 36 interpolated multi-organ polygons on coronal CT.",
+      "source_sha256": "3ddbd787eefcabb5d7c163cf3aa52bfe63864d3d373a05dbb6a9cbabff6dfb0a"
+    },
+    "presentation/showcase/media/3b-ct-organs/astra-s050-final.webp": {
+      "sha256": "83ec95ed0a1704eba842f9e1c73f808cd6ce58a82b3645045cd049030fe603d7",
+      "reason": "Public showcase curated trajectory/GT visual: CT 10-organ Astra/xhigh step 50 12-slice axial final overlay check.",
+      "source_sha256": "dd8184a73ac18f10379e302fe64d3876f548f3d662625c6d62072b79c555b801"
+    },
+    "presentation/showcase/media/3b-ct-organs/gt-3model-contours.webp": {
+      "sha256": "357e8aa67fe673f33a191e8ed25adc19d0d8bc463fec5f5ae20668689aa0d279",
+      "reason": "Public showcase curated trajectory/GT visual: Post-hoc GT comparison across Astra/xhigh, Astra/medium, and Sol/xhigh on identical CT slices.",
+      "source_sha256": "641dac5660efdd44b777ce108d9536694d74184b69d5967a42e1fde080a7b1bb"
+    },
+    "presentation/showcase/media/3b-ct-organs/gt-litemedsam-boundaries.webp": {
+      "sha256": "f2328020de83eb3bb634361746b8626936355450409d6d4b8e9d1707d93605db",
+      "reason": "Public showcase curated trajectory/GT visual: Post-hoc GT boundary comparison showing LiteMedSAM stomach gain and gallbladder/right-adrenal regressions.",
+      "source_sha256": "4d053e2d9d4e17782d393acebc3633d1500a5d9b495fa865518ae2814233772b"
+    },
+    "presentation/showcase/media/3b-ct-organs/sam-s022-grid.webp": {
+      "sha256": "4804fc1d077190c5a3201d51d9eb9611f6194e1daf13651d949a3f7720112e03",
+      "reason": "Public showcase curated trajectory/GT visual: CT 10-organ + LiteMedSAM Astra/medium step 22 native coordinate grid for box prompt authoring.",
+      "source_sha256": "649ee9f5d5bf8ff0629aec659002fbf530652622da44e29a74a4f3efb27d4c4f"
+    },
+    "presentation/showcase/media/3b-ct-organs/sam-s030-masks.webp": {
+      "sha256": "375deb89ec992f18fc6e45d7cb032f5c6b50397b5e0e1305c854ba7528bbf711",
+      "reason": "Public showcase curated trajectory/GT visual: CT 10-organ + LiteMedSAM Astra/medium step 30 batch mask review montage.",
+      "source_sha256": "12d6bfd7d1882cd2287888c082378af46445ceba2bb6580daa962a1b1fd09367"
+    },
+    "presentation/showcase/media/3c-dental-cbct/gt-dental-slices.webp": {
+      "sha256": "b811e6d3f24a753857b4d8aaae4b13b03271bca7ce4d36faa147954ecee574bf",
+      "reason": "Public showcase curated trajectory/GT visual: Post-hoc GT comparison on Dental F018 v3 showing pulp gain, pulp 127 regression, and incisive canal 104 miss.",
+      "source_sha256": "b30bcb14932dcad60372f961afe42c5862c0e5c4ee879ceb4feb2755271545cb"
+    },
+    "presentation/showcase/media/3c-dental-cbct/noref-s009-survey.webp": {
+      "sha256": "17037815975ee5a32e5585b6e8ca19a74f597569fd39679912dc19699055e084",
+      "reason": "Public showcase curated trajectory/GT visual: Dental CBCT F018 v3 no-example Astra/medium step 9 axial CBCT survey.",
+      "source_sha256": "fcbac70acb7ed9960847865d22ffabb58ca14578b332d16a9c9bf69f2c98cef9"
+    },
+    "presentation/showcase/media/3c-dental-cbct/noref-s048-canal.webp": {
+      "sha256": "b9c1f30c66326383ea78a63b8a0034ca3816e3c1e2c0e4b8df2b576b1b20af54",
+      "reason": "Public showcase curated trajectory/GT visual: Dental CBCT F018 v3 no-example Astra/medium step 48 high-zoom search for incisive canal.",
+      "source_sha256": "6d33c150cb9695a9fc2aed974035c8d0c9297c6902ad590e414d98af5f0ec7ef"
+    },
+    "presentation/showcase/media/3c-dental-cbct/noref-s062-final.webp": {
+      "sha256": "87a808c4604a4ab0eb26cb5c3411a86bc2deee19ab6c044e0fe1f52c5e76035c",
+      "reason": "Public showcase curated trajectory/GT visual: Dental CBCT F018 v3 no-example Astra/medium step 62 final color-coded multi-structure overlay.",
+      "source_sha256": "ce9673670683404bbbb16ebf2435b6c9479b7e3f5dcde46c3cf37677c2d8db23"
+    },
+    "presentation/showcase/media/3c-dental-cbct/ref-s022-warped.webp": {
+      "sha256": "786bceb2df4fd1362123123ee628e12b775b107081035ea9efedb12362edad37",
+      "reason": "Public showcase curated trajectory/GT visual: Dental CBCT F018 v3 with F008 example Astra/medium step 22 dense-registered reference mask transfer.",
+      "source_sha256": "7a8cc8bd2f600191a3ace62c5e11fb397b5cba92bd2a0054b76005bbd26e154a"
+    },
+    "presentation/showcase/media/3c-dental-cbct/ref-s026-arch.webp": {
+      "sha256": "7c128de97693042a45f76b24d51295dc7096947b5adca7378705cf5d93a90b5e",
+      "reason": "Public showcase curated trajectory/GT visual: Dental CBCT F018 v3 with F008 example Astra/medium step 26 29-tooth arch correspondence check.",
+      "source_sha256": "277653be634140bedeaa6132c2543377146084d913ff0456407e7eb2c44d474c"
+    },
+    "presentation/showcase/media/3c-dental-cbct/ref-s063-canals.webp": {
+      "sha256": "02c0a451a1d8816229d16422bb87b1388cc3364011e1d93ebd2cda6b48cacba3",
+      "reason": "Public showcase curated trajectory/GT visual: Dental CBCT F018 v3 with F008 example Astra/medium step 63 mandibular canal tracing in bone.",
+      "source_sha256": "c8e255ec5df4ae339243ad625df600c50ecef7421524c54e5e598f339df12fe3"
+    },
+    "presentation/showcase/media/4b-wsi-pathology/cam-astra-s007-node.webp": {
+      "sha256": "9eea1709930a49467c82e8aef2ff03de0bb8f39e2ada1a9dce9fb6546e15df75",
+      "reason": "Public showcase curated trajectory/GT visual: WSI CAMELYON tumor_091 Astra/medium step 7 lymph node overview.",
+      "source_sha256": "13bc779597c2385916f15728e9635be67ea228c200a139f060b7142cc6cbdd63"
+    },
+    "presentation/showcase/media/4b-wsi-pathology/cam-astra-s015-tumor.jpg": {
+      "sha256": "2c7826f91dbe8b1971f03f0143b6fe5b3c981997fca9553da2181d447e15a16a",
+      "reason": "Public showcase curated trajectory/GT visual: WSI CAMELYON tumor_091 Astra/medium step 15 high-resolution metastatic nest crop."
+    },
+    "presentation/showcase/media/4b-wsi-pathology/cam-sol-s019-capsule.jpg": {
+      "sha256": "3452b9d284cca48be92007d12e27a58eebe652d1a4f7d08e6658e5460d42d70d",
+      "reason": "Public showcase curated trajectory/GT visual: WSI CAMELYON tumor_091 Sol/xhigh step 19 subcapsular pale region crop."
+    },
+    "presentation/showcase/media/4b-wsi-pathology/cam-sol-s024-benign.jpg": {
+      "sha256": "265cc354c670b9794110d1bd593e9e1411849954533f488ff7aee18478903150",
+      "reason": "Public showcase curated trajectory/GT visual: WSI CAMELYON tumor_091 Sol/xhigh step 24 high-resolution crop judged non-metastatic before submitting empty list."
+    },
+    "presentation/showcase/media/4b-wsi-pathology/gt-camelyon-refcrop.webp": {
+      "sha256": "8f5c93db716e2a70da3e3b677521cdb2c0e2b0eb37b1aeab907a7696e4c93f22",
+      "reason": "Public showcase curated trajectory/GT visual: Post-hoc GT reference-centered CAMELYON tumor_091 native crop.",
+      "source_sha256": "d0df14bc84152a8398e520714566e2aff28a1c18195e24a00208552b17f16718"
+    },
+    "presentation/showcase/media/4b-wsi-pathology/hubmap-s007-overview.webp": {
+      "sha256": "335e853c0ca2ceed5d7bc390328ac15eae85a7427e54b23ca328a415f3d257ae",
+      "reason": "Public showcase curated trajectory/GT visual: WSI HuBMAP Astra/medium step 7 GT-free PAS kidney slide overview.",
+      "source_sha256": "a15328423db63618f6caf44c5cff4da8c0edb7a92956d643ef708f02a79fd7c1"
+    },
+    "presentation/showcase/media/4b-wsi-pathology/hubmap-s021-tufts.webp": {
+      "sha256": "bacae407dd00fe981b0241bc60edb9950d7039c049a76a21ec3ab2a449694cd1",
+      "reason": "Public showcase curated trajectory/GT visual: WSI HuBMAP Astra/medium step 21 high-resolution crop resolving glomerular tufts.",
+      "source_sha256": "76a2b39c137f8122997d98c358551f5aa6f7d03b993acc7f095dab4183a13714"
+    },
+    "presentation/showcase/media/1a-rigid/br019-input.webp": {
+      "sha256": "9e1a1a0757236b8138da9257e314fb398e610909c7d38540b1faea549b98ed1f",
+      "reason": "Showcase input still from groups/registration/presentation/anatomy-pose/native-trace.json projected at payload.input.target.",
+      "source_sha256": "9b999e10c8f41db6dcc7de47e30ede67982be7aa8d2b359b25754b4cd0267a06"
+    },
+    "presentation/showcase/media/1a-rigid/br019-step-10.webp": {
+      "sha256": "9e1a1a0757236b8138da9257e314fb398e610909c7d38540b1faea549b98ed1f",
+      "reason": "Showcase recorded image. groups/registration/presentation/anatomy-pose/native-trace.json, attempt-0b9d524174a3e1a9e4bb4901, step 10, delivered-step-10-1.png.",
+      "source_sha256": "9b999e10c8f41db6dcc7de47e30ede67982be7aa8d2b359b25754b4cd0267a06"
+    },
+    "presentation/showcase/media/1a-rigid/br019-step-18.webp": {
+      "sha256": "bbfb979af52565bdbc5de024555cde9b6a15fd47560439c2ab380dbefa23cf6a",
+      "reason": "Showcase recorded image. groups/registration/presentation/anatomy-pose/native-trace.json, attempt-0b9d524174a3e1a9e4bb4901, step 18, delivered-step-18-1.png.",
+      "source_sha256": "2532e6d6a97d3ce43d6887f3883aea39083a3a9941a7558932928ab65c8e2cae"
+    },
+    "presentation/showcase/media/1a-rigid/br019-step-26.webp": {
+      "sha256": "f9dac712f0bc0c3cca8ca604b32233df4a9a7f41ae92a254269e475c3910cdb2",
+      "reason": "Showcase recorded image. groups/registration/presentation/anatomy-pose/native-trace.json, attempt-0b9d524174a3e1a9e4bb4901, step 26, delivered-step-26-1.png.",
+      "source_sha256": "300bf8a5da0d001df4025e674604536098386ef235faca858e60e25711ce5993"
+    },
+    "presentation/showcase/media/2a-mask-repair/br026-input.webp": {
+      "sha256": "6f04248ebcb476e61b252ec0eb5c16b5c4c6feaa6723c428f5f4997d7a703e5a",
+      "reason": "Showcase input still from groups/tubular-anatomy/presentation/anatomy-repair/native-trace.json projected at payload.input.mip.",
+      "source_sha256": "abfb88cb4b406b87dde3b7d607e3d5e7ce2ecf618212999fc85937e0a77de5ad"
+    },
+    "presentation/showcase/media/2a-mask-repair/br026-step-10.webp": {
+      "sha256": "37bc2c615f9cff5fc1502e957ceb03f2d709c835b554089050c6450e032d373e",
+      "reason": "Showcase recorded image. groups/tubular-anatomy/presentation/anatomy-repair/native-trace.json, attempt-f8d0949272d3df46a38d68b3, step 10, delivered-10-1.png.",
+      "source_sha256": "40d14ea5e6e7d1251ddf5788b46ec8f8be9d14ab5f83f913e5c742008d6d6dc4"
+    },
+    "presentation/showcase/media/2a-mask-repair/br026-step-13.webp": {
+      "sha256": "a12617f937cd22711d23312d1c26a8d8eda79c6570e6a74835df9add8c57e24f",
+      "reason": "Showcase recorded image. groups/tubular-anatomy/presentation/anatomy-repair/native-trace.json, attempt-f8d0949272d3df46a38d68b3, step 13, delivered-13-1.png.",
+      "source_sha256": "9cf4213b771b0dd51f5a83e2eed799adb1c2e9fede38d83eaada5d31ec8c99ef"
+    },
+    "presentation/showcase/media/2a-mask-repair/br026-step-24.png": {
+      "sha256": "8c80971e4bd37f6138d0afd40577a9159df62950ecebd9d224de7fba35adf20e",
+      "reason": "Showcase recorded image. groups/tubular-anatomy/presentation/anatomy-repair/native-trace.json, attempt-f8d0949272d3df46a38d68b3, step 24, delivered-24-1.png."
+    },
+    "presentation/showcase/media/2a-mask-repair/br030-input.webp": {
+      "sha256": "9ca52d7b1687aedb308fcf4c1581e653c43d28fb816aa9c882503986f5d53539",
+      "reason": "Showcase input still from groups/tubular-anatomy/presentation/native-coronary-trace/native-trace.json projected at payload.input.poster.",
+      "source_sha256": "e2e5116932377edbc2470c9fc785b200b28fa42db5d726e175111da0e63656ee"
+    },
+    "presentation/showcase/media/2a-mask-repair/br030-step-17.webp": {
+      "sha256": "c574a3e5bb7a5eafc8b2ee5fdbbcc12a82b118bc86a48e4daac0cdbf2e864627",
+      "reason": "Showcase recorded image. groups/tubular-anatomy/presentation/native-coronary-trace/native-trace.json, attempt-1fd0ceae7bf0308d3f0a2562, step 17, delivered-step-17-1.png.",
+      "source_sha256": "a2e53580318de80899002dbc0f47e553ae07b00914a495213da9dfed698644b8"
+    },
+    "presentation/showcase/media/2a-mask-repair/br030-step-18.webp": {
+      "sha256": "e77eaa9be4895f069f75a1dc2443483a4ae37e89cae932d177e231658793ea3c",
+      "reason": "Showcase recorded image. groups/tubular-anatomy/presentation/native-coronary-trace/native-trace.json, attempt-1fd0ceae7bf0308d3f0a2562, step 18, delivered-step-18-1.png.",
+      "source_sha256": "e05d1d7ab5d1adb66928f9f290c36a3549589cbd2307fbaeeb43026b825be94c"
+    },
+    "presentation/showcase/media/2a-mask-repair/br030-step-19.webp": {
+      "sha256": "a3e3db8d1efef41169f066822ff804db287e7baa6ee56a56c5a3ef61f5eb840d",
+      "reason": "Showcase recorded image. groups/tubular-anatomy/presentation/native-coronary-trace/native-trace.json, attempt-1fd0ceae7bf0308d3f0a2562, step 19, delivered-step-19-1.png.",
+      "source_sha256": "bbe7544ff7d74287e0a8446fe20b52ceded4cfee803a80373517359393791511"
+    },
+    "presentation/showcase/media/4c-longitudinal-ct/br037-input.webp": {
+      "sha256": "418ae1f0f5ff17af7e88e015ceaf0cccdd96aa0c6c96df3b599bd21b46583421",
+      "reason": "Showcase input still from groups/longitudinal-reading/presentation/native-mri-trace/native-trace.json projected at payload.input.visits[0].poster.",
+      "source_sha256": "57f228be0fe9a7b9fb65be3eda26dd7a2c5ef919a8f701c22eac3c0de7638fab"
+    },
+    "presentation/showcase/media/4c-longitudinal-ct/br037-step-15.webp": {
+      "sha256": "6b025a5d769a2fa7525273653fc41d234fca0512b801daa1268fd233fda1972e",
+      "reason": "Showcase recorded image. groups/longitudinal-reading/presentation/native-mri-trace/native-trace.json, attempt-6c8ee6d062c12e5b435afa42, step 15, delivered-step-15-1.png.",
+      "source_sha256": "bd0dde1637698d1f164473fd2b4d581c98983a76af22da9761017e9a3431a40a"
+    },
+    "presentation/showcase/media/4c-longitudinal-ct/br037-step-18.webp": {
+      "sha256": "a43e0cdf71e8a1a69641ee95dd9cde709aa1076572b3ed333fb778bdfdc899d6",
+      "reason": "Showcase recorded image. groups/longitudinal-reading/presentation/native-mri-trace/native-trace.json, attempt-6c8ee6d062c12e5b435afa42, step 18, delivered-step-18-1.png.",
+      "source_sha256": "ace35d019a226a1eb147a10b2f7df9e07b4753af947aa60fd757d5ff75407187"
+    },
+    "presentation/showcase/media/4c-longitudinal-ct/br037-step-22.webp": {
+      "sha256": "b5225c872318e43cadbccf94420b44b18f67494afceb08d7ca4e515ea87687b1",
+      "reason": "Showcase recorded image. groups/longitudinal-reading/presentation/native-mri-trace/native-trace.json, attempt-6c8ee6d062c12e5b435afa42, step 22, delivered-step-22-1.png.",
+      "source_sha256": "43762cfa527ab8b8fae3331588662a05abdab6bafc44603c1969cf5589b8cc55"
+    },
+    "presentation/showcase/media/4a-landmarks/br039-input.webp": {
+      "sha256": "58e2e220c74296d6cfab1fb0c3d93c4c7ae055ec2ef91fac1c81c63fc034034e",
+      "reason": "Showcase input still from groups/anatomical-landmarks/presentation/native-landmark-trace/native-trace.json projected at payload.input.poster.",
+      "source_sha256": "6c113dfe89129cb365189e0d5d5ed7fa9cefc942006f67fd69a56d8c5f0701e0"
+    },
+    "presentation/showcase/media/4a-landmarks/br039-step-11.webp": {
+      "sha256": "941b6206641899973e001dff7fb6701f86c1792da242ada5aac87f068d767ff5",
+      "reason": "Showcase recorded image. groups/anatomical-landmarks/presentation/native-landmark-trace/native-trace.json, attempt-824eaf2afb12f840a722b998, step 11, delivered-step-11-1.png.",
+      "source_sha256": "e3e1b8a262d565d0a942cedc904dce9434ac6219771c7aca65f97fcdf31b617e"
+    },
+    "presentation/showcase/media/4a-landmarks/br039-step-24.webp": {
+      "sha256": "00f5e5439ecedf2ae142df20f4dd3a2278a6de9552dab055d5623498fdd3c17e",
+      "reason": "Showcase recorded image. groups/anatomical-landmarks/presentation/native-landmark-trace/native-trace.json, attempt-824eaf2afb12f840a722b998, step 24, delivered-step-24-1.png.",
+      "source_sha256": "750f198d5fdf1cafca909fd7ab9f536aeec71cd9ca34a356efecad2ce0d11487"
+    },
+    "presentation/showcase/media/4a-landmarks/br039-step-33.webp": {
+      "sha256": "854da91f656a2ec3ad88bf94dcf26b45d182b5e75d05378701ee2288cc2fcda6",
+      "reason": "Showcase recorded image. groups/anatomical-landmarks/presentation/native-landmark-trace/native-trace.json, attempt-824eaf2afb12f840a722b998, step 33, delivered-step-33-1.png.",
+      "source_sha256": "04469bf244fc90be00dc19ba2e3a8b079ec20bb32b2bd0335ee02ca7c3f4ae67"
     }
   }
 }

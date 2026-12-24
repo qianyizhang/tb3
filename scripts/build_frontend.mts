@@ -37,8 +37,10 @@ try {
     'restoration-export',
     'native-trace-export',
     'explorer-served',
+    'showcase',
   ]) {
     const served = entry === 'explorer-served';
+    const moduleEntry = served || entry === 'showcase';
     const dependencies = entryDependencies(root, inputs);
     const result = await build({
       configFile: false,
@@ -56,7 +58,7 @@ try {
         lib: {
           entry: path.join(root, `presentation/frontend/${served ? 'explorer' : entry}.tsx`),
           name: `TB3${entry.replaceAll('-', '')}`,
-          formats: served ? ['es'] : ['iife'],
+          formats: moduleEntry ? ['es'] : ['iife'],
           fileName: () => entry + '.js',
           cssFileName: entry,
         },

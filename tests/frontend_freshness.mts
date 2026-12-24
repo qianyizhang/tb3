@@ -88,7 +88,7 @@ test('real build scopes freshness, preserves evidence, and rejects incomplete pu
     `,
     );
     write('presentation/frontend/explainer-export.tsx', 'import "./explorer";');
-    for (const entry of ['overview', 'restoration-export', 'native-trace-export'])
+    for (const entry of ['overview', 'restoration-export', 'native-trace-export', 'showcase'])
       write(
         `presentation/frontend/${entry}.tsx`,
         'import {shared} from "./shared"; console.log(shared);',
@@ -125,11 +125,12 @@ test('real build scopes freshness, preserves evidence, and rejects incomplete pu
     }
     write('presentation/frontend/unimported.ts', 'export const unused = 2;');
     write('presentation/task-explorer/pack/source.json', '{"source":2}');
-    for (const entry of ['overview', 'restoration-export', 'native-trace-export']) check(entry);
+    for (const entry of ['overview', 'restoration-export', 'native-trace-export', 'showcase'])
+      check(entry);
     build();
     const rebuilt = receipt();
     assert.notDeepEqual(rebuilt.entries.explorer, first.entries.explorer);
-    for (const entry of ['overview', 'restoration-export', 'native-trace-export'])
+    for (const entry of ['overview', 'restoration-export', 'native-trace-export', 'showcase'])
       assert.deepEqual(
         rebuilt.entries[entry],
         first.entries[entry],

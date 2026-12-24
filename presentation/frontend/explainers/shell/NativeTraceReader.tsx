@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { ReaderProps } from '../../explainer';
-import type { NativeTraceView, NativeTracePlan } from '../../contracts.generated';
+import type { BilingualText, NativeTraceView, NativeTracePlan } from '../../contracts.generated';
 import { useFramePlayer } from '../player/use-frame-player';
 import { CtTraceStage } from '../native/CtTraceStage';
 import { MraTraceStage } from '../native/MraTraceStage';
@@ -224,7 +224,14 @@ function TraceEvidence({
 }
 
 /** One shared clock and evidence shell; adapters own only native image geometry. */
-export function NativeTraceReader({ entry, plan, view, capture, captureReady }: ReaderProps) {
+export function NativeTraceReader({
+  entry,
+  plan,
+  view,
+  capture,
+  captureReady,
+  chapterNotes,
+}: ReaderProps & { chapterNotes?: Record<string, BilingualText> }) {
   if (!plan || plan.recipe !== 'native-trace-v1' || !view || view.family !== 'native-trace')
     throw new Error('Native trace requires its canonical plan and selected view');
   const player = useFramePlayer(entry, plan, adapter);
@@ -255,6 +262,7 @@ export function NativeTraceReader({ entry, plan, view, capture, captureReady }: 
     };
   });
   const hiddenReference = beat.reference && !referenceShown;
+  const note = chapterNotes?.[beat.id];
   return (
     <div
       className={`scene-player ${styles.reader}`}
@@ -310,11 +318,17 @@ export function NativeTraceReader({ entry, plan, view, capture, captureReady }: 
           </span>
           <div>
             <h4 data-scene-title>{beat.caption}</h4>
-            <p>
-              {hiddenReference
-                ? 'The saved answer is still visible. Reveal the evaluator evidence to compare it with the private reference.'
-                : beat.narration}
-            </p>
+            {note && !hiddenReference ? (
+              <p lang={locale} data-chapter-note={beat.id}>
+                {locale === 'zh-CN' ? note.zh : note.en}
+              </p>
+            ) : (
+              <p>
+                {hiddenReference
+                  ? 'The saved answer is still visible. Reveal the evaluator evidence to compare it with the private reference.'
+                  : beat.narration}
+              </p>
+            )}
           </div>
         </header>
         {beat.reference && (

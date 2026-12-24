@@ -4124,6 +4124,174 @@ class OverviewData(TypedDict):
     local_media: bool
 
 
+class BilingualText(TypedDict):
+    en: str
+    zh: str
+
+
+ShowcaseVerdict = Literal["solved", "boosted", "partial", "breaks"]
+ShowcaseStepStatus = Literal["orient", "on_track", "pivot", "drift", "break", "pass", "gt"]
+
+
+class ShowcaseHero(TypedDict):
+    eyebrow: BilingualText
+    title: BilingualText
+    lede: BilingualText
+    featured_task: str
+    feature_caption: BilingualText
+    reading_note: BilingualText
+
+
+class ShowcaseFrontierCell(TypedDict):
+    task_id: str
+    label: BilingualText
+    metric: BilingualText
+    verdict: ShowcaseVerdict
+
+
+class ShowcaseFrontierRow(TypedDict):
+    ladder_id: str
+    number: str
+    domain: BilingualText
+    solved: ShowcaseFrontierCell
+    harder: ShowcaseFrontierCell
+    breaks: ShowcaseFrontierCell
+
+
+class ShowcaseTakeaway(TypedDict):
+    id: str
+    label: BilingualText
+    title: BilingualText
+    summary: BilingualText
+    ladder_ids: list[str]
+
+
+class ShowcaseLink(TypedDict):
+    label: BilingualText
+    path: str
+    url: str
+
+
+class ShowcaseTrace(TypedDict):
+    id: str
+    story_id: str
+    ladder_id: str
+    task_id: str
+    modalities: list[str]
+    verdict: ShowcaseVerdict
+    model: str
+    title: BilingualText
+    strategy: BilingualText
+    summary: BilingualText
+    notes: dict[str, BilingualText]
+    poster_url: str
+    replay: ShowcaseTrajectory
+    resource_url: NotRequired[str]
+    beats_count: int
+    provenance: list[ShowcaseLink]
+
+
+class ShowcaseTable(TypedDict):
+    caption: BilingualText
+    headers: list[BilingualText]
+    rows: list[list[BilingualText]]
+
+
+class ShowcaseStoryboardFrame(TypedDict):
+    step: str
+    phase: BilingualText
+    status: ShowcaseStepStatus
+    image_url: NotRequired[str]
+    alt: BilingualText
+    action: BilingualText
+    observation: BilingualText
+    signal: BilingualText
+
+
+class ShowcaseTrajectory(TypedDict):
+    id: str
+    label: BilingualText
+    model: str
+    verdict: ShowcaseVerdict
+    outcome_badge: BilingualText
+    strategy: BilingualText
+    frames: list[ShowcaseStoryboardFrame]
+
+
+class ShowcaseFigure(TypedDict):
+    image_url: str
+    caption: BilingualText
+
+
+class ShowcaseTask(TypedDict):
+    context: list[ShowcaseFigure]
+    id: str
+    code: str
+    verdict: ShowcaseVerdict
+    title: BilingualText
+    hypothesis: BilingualText
+    input_brief: BilingualText
+    gt_brief: BilingualText
+    input_image_url: str
+    input_caption: BilingualText
+    gt_image_url: str
+    gt_caption: BilingualText
+    metrics: ShowcaseTable
+    trace_ids: list[str]
+    trajectories: list[ShowcaseTrajectory]
+    takeaway: BilingualText
+
+
+class ShowcaseLadder(TypedDict):
+    id: str
+    number: str
+    modalities: list[str]
+    title: BilingualText
+    short_title: BilingualText
+    hypothesis: BilingualText
+    summary: BilingualText
+    hero_image_url: str
+    trace_ids: list[str]
+    tasks: list[ShowcaseTask]
+    limits: list[BilingualText]
+    dataset_ids: list[str]
+    provenance: list[ShowcaseLink]
+
+
+class ShowcaseDatasetPanel(TypedDict):
+    role: Literal["input", "reference", "metadata"]
+    caption: BilingualText
+    image_url: NotRequired[str]
+    text: NotRequired[str]
+
+
+class ShowcaseDataset(TypedDict):
+    id: str
+    title: BilingualText
+    modality: BilingualText
+    summary: BilingualText
+    sample_unit: BilingualText
+    image_description: BilingualText
+    annotation_description: BilingualText
+    reference_note: BilingualText
+    terms_note: BilingualText
+    ladder_ids: list[str]
+    preview_url: NotRequired[str]
+    panels: list[ShowcaseDatasetPanel]
+    links: list[ShowcaseLink]
+
+
+class ShowcaseData(TypedDict):
+    schema_version: Literal[2]
+    source_base_url: str
+    hero: ShowcaseHero
+    frontier: list[ShowcaseFrontierRow]
+    takeaways: list[ShowcaseTakeaway]
+    traces: list[ShowcaseTrace]
+    ladders: list[ShowcaseLadder]
+    datasets: list[ShowcaseDataset]
+
+
 ALIASES = {
     name: globals()[name]
     for name in (
@@ -4135,6 +4303,8 @@ ALIASES = {
         "StoryPlan",
         "NativeTraceView",
         "ExplainerView",
+        "ShowcaseVerdict",
+        "ShowcaseStepStatus",
     )
 }
 MODELS = {name: model for name, model in list(globals().items()) if is_typeddict(model)}
@@ -4200,9 +4370,12 @@ def validate_native_trace_view(data: Document) -> NativeTraceView:
     return cast(NativeTraceView, data)
 
 
-def validate_payload(data: Document, surface: Literal["explorer", "overview"]) -> Document:
+def validate_payload(
+    data: Document, surface: Literal["explorer", "overview", "showcase"]
+) -> Document:
     """Validate the emitted boundary, retaining additional scientific source fields."""
-    _validate(data, ExplorerData if surface == "explorer" else OverviewData, surface)
+    model = {"explorer": ExplorerData, "overview": OverviewData, "showcase": ShowcaseData}[surface]
+    _validate(data, model, surface)
     return data
 
 
