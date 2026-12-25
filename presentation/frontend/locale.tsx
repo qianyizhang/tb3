@@ -3,14 +3,20 @@ import type { ExplorerData } from './types';
 
 export type Locale = 'en' | 'zh-CN';
 const STORAGE_KEY = 'tb3-presentation-language';
-const valid = (value: string | null): value is Locale => value === 'en' || value === 'zh-CN';
+function normalizeLocale(value: string | null): Locale | null {
+  if (!value) return null;
+  const lower = value.trim().toLowerCase();
+  if (lower === 'zh' || lower === 'zh-cn' || lower.startsWith('zh-')) return 'zh-CN';
+  if (lower === 'en' || lower.startsWith('en-')) return 'en';
+  return null;
+}
 
 function preferredLocale(): Locale {
-  const query = new URLSearchParams(location.search).get('lang');
-  if (valid(query)) return query;
+  const query = normalizeLocale(new URLSearchParams(location.search).get('lang'));
+  if (query) return query;
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (valid(stored)) return stored;
+    const stored = normalizeLocale(localStorage.getItem(STORAGE_KEY));
+    if (stored) return stored;
   } catch {
     // Local file copies can disable storage; browser language still works.
   }

@@ -11,7 +11,13 @@ import type {
 import { useLocale } from '../locale';
 import { TraceHost } from './TraceHost';
 import { TrajectoryStoryboard } from './TrajectoryStoryboard';
-import { VERDICT_META, verdictLabel, type ShortLocale } from './status';
+import {
+  formatModelLabel,
+  modalityLabel,
+  VERDICT_META,
+  verdictLabel,
+  type ShortLocale,
+} from './status';
 
 interface LightboxImage {
   url: string;
@@ -122,7 +128,7 @@ function LadderCard({ ladder }: { ladder: ShowcaseLadder }) {
           <div className="sc-pills">
             {ladder.modalities.map((mod) => (
               <span className="sc-pill" key={mod}>
-                {mod}
+                {modalityLabel(mod, shortLocale)}
               </span>
             ))}
           </div>
@@ -186,7 +192,7 @@ export function OverviewView({ data }: { data: ShowcaseData }) {
               <span aria-hidden="true">→</span>
             </a>
             <a className="sc-btn" href="#/traces">
-              {ui('Inspect 5 interactive traces', '体验 5 个交互轨迹')}
+              {ui('Inspect 5 interactive traces', '查看 5 条交互轨迹')}
             </a>
           </div>
         </div>
@@ -205,7 +211,7 @@ export function OverviewView({ data }: { data: ShowcaseData }) {
           <p>
             {ui(
               'Choose a result to compare the input, reference and recorded steps.',
-              '选择一项结果，对照输入、参考和运行步骤。',
+              '选择任一结果，对照输入、参考真值与运行步骤。',
             )}
           </p>
         </div>
@@ -220,7 +226,7 @@ export function OverviewView({ data }: { data: ShowcaseData }) {
             <thead>
               <tr>
                 <th scope="col">{ui('Capability Ladder', '能力阶梯')}</th>
-                <th scope="col">{ui('What worked', '已完成的部分')}</th>
+                <th scope="col">{ui('What worked', '已可胜任')}</th>
                 <th scope="col">{ui('Next challenge', '进阶挑战')}</th>
                 <th scope="col">{ui('What fell short', '仍有差距')}</th>
               </tr>
@@ -237,7 +243,7 @@ export function OverviewView({ data }: { data: ShowcaseData }) {
                       </span>
                     </a>
                   </th>
-                  <td data-col={ui('What worked', '已完成的部分')}>
+                  <td data-col={ui('What worked', '已可胜任')}>
                     <FrontierCellLink ladderId={row.ladder_id} cell={row.solved} />
                   </td>
                   <td data-col={ui('Next challenge', '进阶挑战')}>
@@ -255,7 +261,7 @@ export function OverviewView({ data }: { data: ShowcaseData }) {
 
       <section className="sc-section" aria-labelledby="takeaways-title">
         <div className="sc-section-head">
-          <h2 id="takeaways-title">{ui('What the runs revealed', '从运行中学到什么')}</h2>
+          <h2 id="takeaways-title">{ui('What the runs revealed', '运行揭示了什么')}</h2>
           <p>
             {ui(
               'What the retained trajectories reveal across modalities.',
@@ -311,13 +317,16 @@ export function OverviewView({ data }: { data: ShowcaseData }) {
                     <span aria-hidden="true">{VERDICT_META[trace.verdict].symbol}</span>
                     {verdictLabel(trace.verdict, shortLocale)}
                   </span>
-                  <span className="sc-model-pill sc-model-pill-dark">{trace.model}</span>
+                  <span className="sc-model-pill sc-model-pill-dark">
+                    {formatModelLabel(trace.model, shortLocale)}
+                  </span>
                 </div>
                 <h3>{pick(trace.title)}</h3>
                 <p className="sc-trace-strategy">{pick(trace.strategy)}</p>
                 <span className="sc-trace-meta">
-                  {trace.modalities.join(' · ')} · {trace.beats_count}{' '}
-                  {trace.resource_url ? ui('chapters →', '章节 →') : ui('steps →', '步 →')}
+                  {trace.modalities.map((mod) => modalityLabel(mod, shortLocale)).join(' · ')} ·{' '}
+                  {trace.beats_count}{' '}
+                  {trace.resource_url ? ui('chapters →', '章 →') : ui('steps →', '步 →')}
                 </span>
               </div>
             </a>
@@ -338,7 +347,7 @@ export function LaddersIndexView({ data }: { data: ShowcaseData }) {
         <p>
           {ui(
             'Choose a question to compare inputs, reference evidence and recorded steps.',
-            '按阶梯深入每类影像任务，对比原始输入、盲评真值、定量指标与智能体分步求解轨迹。',
+            '按阶梯深入每类影像任务，对比原始输入、参考真值、定量指标与智能体分步求解轨迹。',
           )}
         </p>
       </div>
@@ -382,12 +391,12 @@ function TaskArticle({
 
       <div
         className="sc-brief-grid"
-        aria-label={ui('Input and ground truth brief', '输入与盲评真值对照')}
+        aria-label={ui('Input and ground truth brief', '输入与参考真值对照')}
       >
         <figure className="sc-brief-card">
           <div className="sc-brief-head">
             <span className="sc-brief-kicker">{ui('Task & Input', '任务与输入')}</span>
-            <span className="sc-brief-tag">{ui('Available during run', '提供给智能体')}</span>
+            <span className="sc-brief-tag">{ui('Available during run', '运行时可见')}</span>
           </div>
           <p className="sc-brief-text">{pick(task.input_brief)}</p>
           <button
@@ -413,7 +422,7 @@ function TaskArticle({
         <figure className="sc-brief-card sc-brief-card-gt">
           <div className="sc-brief-head">
             <span className="sc-brief-kicker sc-brief-kicker-gt">
-              {ui('Reference & scoring', '盲评真值与评分')}
+              {ui('Reference & scoring', '参考真值与评分')}
             </span>
             <span className="sc-gt-pill">
               <span aria-hidden="true">◆</span> {ui('Post-run review', '事后复核')}
@@ -428,12 +437,12 @@ function TaskArticle({
               onClick={() =>
                 onOpenImage(
                   task.gt_image_url,
-                  `${task.code} · ${ui('Reference & scoring', '盲评真值与评分')}`,
+                  `${task.code} · ${ui('Reference & scoring', '参考真值与评分')}`,
                   pick(task.gt_caption),
                 )
               }
               aria-label={
-                ui('Enlarge ground truth visual: ', '放大查看盲评真值图像：') +
+                ui('Enlarge ground truth visual: ', '放大查看参考真值图像：') +
                 pick(task.gt_caption)
               }
             >
@@ -570,7 +579,7 @@ export function LadderDetailView({
   ladder: ShowcaseLadder;
   taskId?: string;
 }) {
-  const { pick, ui } = useText();
+  const { pick, ui, shortLocale } = useText();
   const [lightboxImage, setLightboxImage] = useState<LightboxImage | null>(null);
   const openImage = useCallback((url: string, alt: string, caption: string) => {
     setLightboxImage({ url, alt, caption });
@@ -617,7 +626,7 @@ export function LadderDetailView({
           <div className="sc-pills">
             {ladder.modalities.map((mod) => (
               <span className="sc-pill" key={mod}>
-                {mod}
+                {modalityLabel(mod, shortLocale)}
               </span>
             ))}
           </div>
@@ -750,7 +759,7 @@ export function LadderDetailView({
         ) : (
           <a href="#/traces">
             <small>{ui('Interactive traces', '交互轨迹')} →</small>
-            <strong>{ui('Explore all 5 traces', '体验全部 5 个交互轨迹')}</strong>
+            <strong>{ui('Explore all 5 traces', '查看全部 5 条交互轨迹')}</strong>
           </a>
         )}
       </nav>
@@ -770,11 +779,11 @@ export function TracesView({ data, traceId }: { data: ShowcaseData; traceId?: st
     <div className="sc-traces-page" data-active-trace={active.id}>
       <div className="sc-page-intro">
         <p className="sc-eyebrow">{ui('Recorded runs', '运行记录')}</p>
-        <h1>{ui('Interactive traces', '交互式轨迹查看器')}</h1>
+        <h1>{ui('Interactive traces', '交互轨迹')}</h1>
         <p>
           {ui(
             'Follow the recorded method. Open the task for scoring and a separate reference comparison.',
-            '查看求解过程，打开对应任务查看评分和参考对照图。',
+            '逐步回看求解过程；进入对应任务可查看评分与参考对照图。',
           )}
         </p>
       </div>
@@ -792,13 +801,17 @@ export function TracesView({ data, traceId }: { data: ShowcaseData; traceId?: st
             }}
           >
             <span className="sc-trace-pick-top">
-              <small>{trace.modalities.join(' · ')}</small>
+              <small>
+                {trace.modalities.map((mod) => modalityLabel(mod, shortLocale)).join(' · ')}
+              </small>
               <span className={`sc-verdict-dot sc-verdict-${trace.verdict}`} aria-hidden="true">
                 {VERDICT_META[trace.verdict].symbol}
               </span>
             </span>
             <strong>{pick(trace.title)}</strong>
-            <span className="sc-trace-pick-model">{trace.model}</span>
+            <span className="sc-trace-pick-model">
+              {formatModelLabel(trace.model, shortLocale)}
+            </span>
           </button>
         ))}
       </div>
@@ -810,7 +823,7 @@ export function TracesView({ data, traceId }: { data: ShowcaseData; traceId?: st
               <span aria-hidden="true">{VERDICT_META[active.verdict].symbol}</span>
               {verdictLabel(active.verdict, shortLocale)}
             </span>
-            <span className="sc-model-pill">{active.model}</span>
+            <span className="sc-model-pill">{formatModelLabel(active.model, shortLocale)}</span>
           </div>
           <h2>{pick(active.title)}</h2>
           <p>{pick(active.summary)}</p>
@@ -871,7 +884,7 @@ export function DatasetsView({ data, datasetId }: { data: ShowcaseData; datasetI
         <div className="sc-dataset-detail">
           <h1>{ui('Dataset not found', '未找到该数据集')}</h1>
           <p>
-            <a href="#/datasets">← {ui('Back to all active datasets', '返回活跃数据集列表')}</a>
+            <a href="#/datasets">← {ui('Back to all active datasets', '返回数据集列表')}</a>
           </p>
         </div>
       );
@@ -920,9 +933,7 @@ export function DatasetsView({ data, datasetId }: { data: ShowcaseData; datasetI
 
         {refPanels.length > 0 && (
           <details className="sc-drawer">
-            <summary>
-              {ui('Reveal ground truth / source reference', '按需展开参考标注 / 真值')}
-            </summary>
+            <summary>{ui('Reveal ground truth / source reference', '展开参考标注与真值')}</summary>
             <div className="sc-drawer-body">
               <p>{pick(dataset.reference_note)}</p>
               <div className="sc-figures">
@@ -954,7 +965,7 @@ export function DatasetsView({ data, datasetId }: { data: ShowcaseData; datasetI
 
         <div className="sc-meta-grid">
           <div className="sc-meta-box">
-            <h2>{ui('Sample unit', '单个样本单位')}</h2>
+            <h2>{ui('Sample unit', '样本单位')}</h2>
             <p>{pick(dataset.sample_unit)}</p>
           </div>
           <div className="sc-meta-box">
@@ -1024,7 +1035,7 @@ export function DatasetsView({ data, datasetId }: { data: ShowcaseData; datasetI
     ['ct', 'CT / CBCT', 'CT / CBCT'],
     ['mri', 'MRI / MRA', 'MRI / MRA'],
     ['ultrasound', 'Ultrasound', '超声'],
-    ['pathology', 'Histopathology', '数字病理'],
+    ['pathology', 'Histopathology', '显微病理'],
   ];
 
   return (
@@ -1068,29 +1079,35 @@ export function DatasetsView({ data, datasetId }: { data: ShowcaseData; datasetI
         </div>
       </div>
 
-      <div className="sc-dataset-grid">
-        {filtered.map((dataset) => (
-          <a
-            className="sc-dataset-card"
-            href={`#/datasets/${encodeURIComponent(dataset.id)}`}
-            key={dataset.id}
-            data-dataset-card={dataset.id}
-          >
-            {dataset.preview_url && (
-              <div className="sc-dataset-thumb">
-                <img loading="lazy" src={dataset.preview_url} alt={pick(dataset.title)} />
+      {filtered.length > 0 ? (
+        <div className="sc-dataset-grid">
+          {filtered.map((dataset) => (
+            <a
+              className="sc-dataset-card"
+              href={`#/datasets/${encodeURIComponent(dataset.id)}`}
+              key={dataset.id}
+              data-dataset-card={dataset.id}
+            >
+              {dataset.preview_url && (
+                <div className="sc-dataset-thumb">
+                  <img loading="lazy" src={dataset.preview_url} alt={pick(dataset.title)} />
+                </div>
+              )}
+              <div className="sc-dataset-body">
+                <div className="sc-pills">
+                  <span className="sc-pill">{pick(dataset.modality)}</span>
+                </div>
+                <h3>{pick(dataset.title)}</h3>
+                <p>{pick(dataset.summary)}</p>
               </div>
-            )}
-            <div className="sc-dataset-body">
-              <div className="sc-pills">
-                <span className="sc-pill">{pick(dataset.modality)}</span>
-              </div>
-              <h3>{pick(dataset.title)}</h3>
-              <p>{pick(dataset.summary)}</p>
-            </div>
-          </a>
-        ))}
-      </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <p className="sc-empty-state" role="status">
+          {ui('No matching datasets.', '没有匹配的数据集。')}
+        </p>
+      )}
     </div>
   );
 }

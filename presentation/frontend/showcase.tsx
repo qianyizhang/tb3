@@ -2,7 +2,7 @@ import './showcase/showcase.css';
 import { Component, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { ShowcaseData } from './contracts.generated';
-import { LanguageSwitch, LocaleProvider, useLocale } from './locale';
+import { LocaleProvider, useLocale } from './locale';
 import {
   DatasetsView,
   LadderDetailView,
@@ -35,7 +35,7 @@ function parseHash(hash: string): Route {
 }
 
 function ShowcaseApp() {
-  const { locale } = useLocale();
+  const { locale, setLocale } = useLocale();
   const isZh = locale === 'zh-CN';
   const [data, setData] = useState<ShowcaseData>();
   const [failed, setFailed] = useState(false);
@@ -85,8 +85,16 @@ function ShowcaseApp() {
   }, []);
 
   useEffect(() => {
-    if (!data) return;
+    const description = isZh
+      ? '沿着五条医学影像能力阶梯，检验编程智能体在 3D CT、MRI、冠脉造影、数字病理与心脏超声中的真实能力边界。'
+      : 'Follow the search for a medical imaging benchmark task that challenges AI agents across 3D CT, MRI, and pathology.';
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+
     const base = isZh ? 'TB3 医学影像研究展示' : 'TB3 Medical Showcase';
+    if (!data) {
+      document.title = base;
+      return;
+    }
     if (route.page === 'ladders' && route.id) {
       const ladder = data.ladders.find((s) => s.id === route.id);
       if (ladder) {
@@ -99,11 +107,13 @@ function ShowcaseApp() {
       return;
     }
     if (route.page === 'traces') {
-      document.title = `${isZh ? '交互轨迹' : 'Interactive Traces'} · ${base}`;
+      const trace = route.id ? data.traces.find((t) => t.id === route.id) : undefined;
+      document.title = `${trace ? (isZh ? trace.title.zh : trace.title.en) : isZh ? '交互轨迹' : 'Interactive Traces'} · ${base}`;
       return;
     }
     if (route.page === 'datasets') {
-      document.title = `${isZh ? '数据集' : 'Datasets'} · ${base}`;
+      const dataset = route.id ? data.datasets.find((d) => d.id === route.id) : undefined;
+      document.title = `${dataset ? (isZh ? dataset.title.zh : dataset.title.en) : isZh ? '数据集' : 'Datasets'} · ${base}`;
       return;
     }
     document.title = base;
@@ -145,7 +155,17 @@ function ShowcaseApp() {
           </a>
         </nav>
         <div className="sc-tools">
-          <LanguageSwitch />
+          <a className="sc-back-link" href="https://qianyizhang.github.io/">
+            {isZh ? '← 项目索引' : '← Projects'}
+          </a>
+          <button
+            type="button"
+            className="sc-lang-btn"
+            aria-label={isZh ? 'Switch language to English' : '切换为中文'}
+            onClick={() => setLocale(isZh ? 'en' : 'zh-CN')}
+          >
+            {isZh ? 'EN' : '中文'}
+          </button>
         </div>
       </header>
 
@@ -186,7 +206,7 @@ function ShowcaseApp() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              {isZh ? '图像来源和许可' : 'Image credits and licenses'} ↗
+              {isZh ? '图像来源与许可' : 'Image credits and licenses'} ↗
             </a>
           )}
           <p>
@@ -206,6 +226,17 @@ function ShowcaseApp() {
   );
 }
 
+function ShowcaseBoundaryFallback() {
+  const { locale } = useLocale();
+  const isZh = locale === 'zh-CN';
+  return (
+    <main className="sc-main" role="alert">
+      <h1>{isZh ? '无法显示展示页面' : 'Unable to display the showcase'}</h1>
+      <p>{isZh ? '请刷新页面重试。' : 'Reload the page to try again.'}</p>
+    </main>
+  );
+}
+
 class ShowcaseBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -215,14 +246,7 @@ class ShowcaseBoundary extends Component<{ children: ReactNode }, { failed: bool
     console.error('Showcase render error', error, info.componentStack);
   }
   render() {
-    return this.state.failed ? (
-      <main className="sc-main" role="alert">
-        <h1>Unable to display the showcase</h1>
-        <p>Reload the page to try again.</p>
-      </main>
-    ) : (
-      this.props.children
-    );
+    return this.state.failed ? <ShowcaseBoundaryFallback /> : this.props.children;
   }
 }
 

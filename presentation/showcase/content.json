@@ -11,7 +11,7 @@
     },
     "lede": {
       "en": "We gave agents scans and a Python shell. When a task worked, we made it harder. Could they still follow a vessel without a mask, or find every lesion across two scans?",
-      "zh": "给智能体医学影像和 Python 终端。每当它解出一项任务，就再增加难度。撤掉掩膜，还能追踪血管吗？对照两次扫描，能找到所有病灶吗？"
+      "zh": "我们给智能体提供医学影像与 Python 终端。每当它解出一项任务，就进一步提高难度：撤掉掩膜，还能追踪血管吗？对照两次扫描，能找全所有病灶吗？"
     },
     "reading_note": {
       "en": "Selected research cases. Scores describe individual runs and do not establish clinical performance. Sol, Terra and Astra are model aliases.",
@@ -147,7 +147,7 @@
         "task_id": "task-3c-dental-cbct",
         "label": {
           "en": "Trace small dental canals",
-          "zh": "牙科细管"
+          "zh": "追踪牙科细管"
         },
         "metric": {
           "en": "0.185 Dice with example",
@@ -276,7 +276,7 @@
       },
       "summary": {
         "en": "One large liver lesion contributed most of the foreground. Follow-up Dice was 0.891 even though 13 of 15 instances were missed.",
-        "zh": "大肝脏病灶占据大部分前景。随访漏掉了 15 个实例中的 13 个，Dice 仍达 0.891。"
+        "zh": "单个大型肝脏病灶占据了大部分前景。随访漏掉了 15 个病灶实例中的 13 个，Dice 仍高达 0.891。"
       },
       "ladder_ids": [
         "localization-longitudinal"
@@ -290,7 +290,7 @@
       },
       "title": {
         "en": "A tool depends on its prompts",
-        "zh": "工具依赖提示的位置"
+        "zh": "工具效果取决于提示位置"
       },
       "summary": {
         "en": "With LiteMedSAM, stomach Dice rose from 0.664 to 0.888 in one pair. The right adrenal dropped from 0.312 to 0.196.",
@@ -497,7 +497,7 @@
       },
       "summary": {
         "en": "The repair recovered 198 of 200 missing voxels. A separate unchanged control received 244 extra voxels.",
-        "zh": "修复找回 200 个缺失体素中的 198 个。另一未改动对照却新增 244 个体素。"
+        "zh": "修复找回了 200 个缺失体素中的 198 个，但在另一例无断口对照中误增了 244 个体素。"
       },
       "provenance": [
         {
@@ -552,7 +552,7 @@
         },
         "reference": {
           "en": "The repair recovered 198 of 200 missing voxels. A separate unchanged control received 244 extra voxels.",
-          "zh": "修复找回 200 个缺失体素中的 198 个。另一未改动对照却新增 244 个体素。"
+          "zh": "修复找回了 200 个缺失体素中的 198 个，但在另一例无断口对照中误增了 244 个体素。"
         }
       },
       "poster": "presentation/showcase/media/2a-mask-repair/br026-input.webp",
@@ -983,7 +983,7 @@
       },
       "summary": {
         "en": "Terra estimated 21.3 → 20.0 mm. A separate run with a misleading cue estimated 23.9 → 17.4 mm on the same images.",
-        "zh": "Terra 估计直径由 21.3 变为 20.0 mm。另一次带误导提示的运行在同一影像上估计为 23.9 到 17.4 mm。"
+        "zh": "Terra 估计直径由 21.3 mm 变为 20.0 mm；另一次带误导提示的运行在同一影像上估计为 23.9 mm 降至 17.4 mm。"
       },
       "provenance": [
         {
@@ -1042,7 +1042,7 @@
         },
         "reference": {
           "en": "Terra estimated 21.3 → 20.0 mm. A separate run with a misleading cue estimated 23.9 → 17.4 mm on the same images.",
-          "zh": "Terra 估计直径由 21.3 变为 20.0 mm。另一次带误导提示的运行在同一影像上估计为 23.9 到 17.4 mm。"
+          "zh": "Terra 估计直径由 21.3 mm 变为 20.0 mm；另一次带误导提示的运行在同一影像上估计为 23.9 mm 降至 17.4 mm。"
         }
       },
       "poster": "presentation/showcase/media/4c-longitudinal-ct/br037-input.webp",
@@ -1119,7 +1119,7 @@
           },
           "signal": {
             "en": "Terra estimated 21.3 → 20.0 mm. A separate run with a misleading cue estimated 23.9 → 17.4 mm on the same images.",
-            "zh": "Terra 估计直径由 21.3 变为 20.0 mm。另一次带误导提示的运行在同一影像上估计为 23.9 到 17.4 mm。"
+            "zh": "Terra 估计直径由 21.3 mm 变为 20.0 mm；另一次带误导提示的运行在同一影像上估计为 23.9 mm 降至 17.4 mm。"
           }
         }
       ]
@@ -1195,11 +1195,11 @@
               },
               {
                 "en": "RMS",
-                "zh": "均方根"
+                "zh": "RMS 误差"
               },
               {
                 "en": "Maximum",
-                "zh": "最大值"
+                "zh": "最大误差"
               },
               {
                 "en": "Time",
@@ -1349,7 +1349,7 @@
                 },
                 {
                   "en": "Solved",
-                  "zh": "已攻克"
+                  "zh": "通过"
                 }
               ],
               [
@@ -1486,7 +1486,7 @@
                   },
                   "signal": {
                     "en": "On track: correctly identifies that rigid alignment alone is insufficient.",
-                    "zh": "在轨信号：准确观察到纯刚性对齐无法抵消呼吸形变。"
+                    "zh": "进展顺利：准确识别出纯刚性对齐无法抵消呼吸形变。"
                   }
                 },
                 {
@@ -1511,7 +1511,7 @@
                   },
                   "signal": {
                     "en": "Drift begins: 2D appearance similarity rewards plausible-looking wrong vessels.",
-                    "zh": "开始漂移：2D 灰度相似度会奖励外观雷同的错误血管分叉。"
+                    "zh": "开始偏离：2D 灰度相似度会误把外观雷同的错误血管分叉当成高分匹配。"
                   }
                 },
                 {
@@ -1536,7 +1536,7 @@
                   },
                   "signal": {
                     "en": "Break: final prediction misses at 12.73 mm RMS / 32.20 mm max error.",
-                    "zh": "失效：最终提交误差高达 12.73 mm RMS、最大单点偏差 32.20 mm。"
+                    "zh": "关键失效：最终提交误差达 12.73 mm RMS，最大单点误差 32.20 mm。"
                   }
                 }
               ]
@@ -1562,7 +1562,7 @@
                   "step": "Step 21",
                   "phase": {
                     "en": "3D Patch Matrix",
-                    "zh": "3D 块多法比对"
+                    "zh": "3D 块匹配对比"
                   },
                   "status": "pivot",
                   "image": "presentation/showcase/media/1b-deform-lung/br028-s021-3dpatch.webp",
@@ -1798,7 +1798,7 @@
                 },
                 {
                   "en": "Solved",
-                  "zh": "已攻克"
+                  "zh": "通过"
                 }
               ],
               [
@@ -1928,7 +1928,7 @@
                 },
                 {
                   "en": "0% (1 mm)",
-                  "zh": "0% (1 mm)"
+                  "zh": "0%（1 mm 内）"
                 },
                 {
                   "en": "Valid file, missed the coronary route entirely",
@@ -1946,7 +1946,7 @@
                 },
                 {
                   "en": "80.6% (1 mm)",
-                  "zh": "80.6% (1 mm)"
+                  "zh": "80.6%（1 mm 内）"
                 },
                 {
                   "en": "Followed wrong distal fork R-PLA (98.6% match to R-PLA at 1 mm)",
@@ -2829,7 +2829,7 @@
           "verdict": "boosted",
           "input_brief": {
             "en": "Produce ten named masks from one CT. One Astra run could also call LiteMedSAM with a box on each slice.",
-            "zh": "从一套 CT 输出十个具名掩膜。一次 Astra 运行还可逐层框选并调用 LiteMedSAM。"
+            "zh": "从一套 CT 输出十个指定器官的掩膜。一次 Astra 运行还可逐层框选并调用 LiteMedSAM。"
           },
           "input_image": "presentation/showcase/media/3b-ct-organs/astra-s009-coronal.webp",
           "input_caption": {
@@ -3550,7 +3550,7 @@
           "code": "4A",
           "title": {
             "en": "Locate named vertebrae",
-            "zh": "定位具名椎骨"
+            "zh": "定位指定椎体"
           },
           "hypothesis": {
             "en": "Can the agent tell when a requested point is outside the scan?",
@@ -4870,7 +4870,7 @@
       "limits": [
         {
           "en": "Clinical surface references measure cavity function. Only the simulation supplies material motion. Replays reuse a saved executable.",
-          "zh": "临床表面用于评估心腔功能。组织运动真值仅来自模拟。回放复用已有程序。"
+          "zh": "临床表面参考用于评估心腔功能；组织点运动真值仅来自模拟实验；回放则复用已保存的程序。"
         }
       ],
       "dataset_ids": [
@@ -4883,14 +4883,14 @@
         {
           "label": {
             "en": "BR-031-cardiac-agent",
-            "zh": "BR-031-cardiac-agent"
+            "zh": "BR-031 · 心脏智能体"
           },
           "path": "docs/research-rounds/BR-031-cardiac-agent-results.md"
         },
         {
           "label": {
             "en": "BR-032-real-echo",
-            "zh": "BR-032-real-echo"
+            "zh": "BR-032 · 临床超声"
           },
           "path": "docs/research-rounds/BR-032-real-echo-results.md"
         },

@@ -1,5 +1,15 @@
 name: Publish TB3 Medical Showcase
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'presentation/frontend/showcase.tsx'
+      - 'presentation/frontend/showcase/**'
+      - 'presentation/frontend/locale.tsx'
+      - 'presentation/frontend/explainers/shell/NativeTraceReader.tsx'
+      - 'presentation/showcase/**'
+      - 'src/tb3_medical/presentation/showcase.py'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
   contents: read

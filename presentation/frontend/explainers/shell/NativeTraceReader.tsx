@@ -290,7 +290,7 @@ export function NativeTraceReader({
       )}
       <nav
         className={styles.chapters}
-        aria-label="Trace chapters"
+        aria-label={locale === 'zh-CN' ? '轨迹章节' : 'Trace chapters'}
         lang={locale}
         style={{ '--native-chapters': plan.beats.length } as CSSProperties}
       >

@@ -34,6 +34,15 @@ export function TraceHost({
   return <NativeHost trace={trace} url={trace.resource_url} fallback={replay} />;
 }
 
+function formatTraceError(message: string, isZh: boolean): string {
+  if (!isZh) return message;
+  const responseMatch = /^Trace response (\d+)$/.exec(message);
+  if (responseMatch) return `轨迹响应异常（${responseMatch[1]}）`;
+  if (message === 'Incompatible trace') return '轨迹数据格式不兼容';
+  if (message === 'Unable to load trace') return '轨迹加载失败';
+  return message;
+}
+
 function NativeHost({
   trace,
   url,
@@ -102,8 +111,10 @@ function NativeHost({
       {error ? (
         <div className="sc-trace-error" role="alert">
           {ui('Unable to load interactive trace: ', '无法加载交互轨迹：')}
-          {error}
-          <button onClick={() => setRetry((n) => n + 1)}>{ui('Retry', '重试')}</button>
+          {formatTraceError(error, isZh)}
+          <button type="button" onClick={() => setRetry((n) => n + 1)}>
+            {ui('Retry', '重试')}
+          </button>
           {fallback}
         </div>
       ) : !resource ? (

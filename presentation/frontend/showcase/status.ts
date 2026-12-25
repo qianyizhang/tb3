@@ -24,7 +24,12 @@ export const STEP_STATUS_META: Record<
   drift: { en: 'Drift', zh: '开始偏离', symbol: '△', tone: 'warn' },
   break: { en: 'Break', zh: '关键失效', symbol: '✕', tone: 'bad' },
   pass: { en: 'Pass', zh: '验证通过', symbol: '✓', tone: 'good' },
-  gt: { en: 'Reference', zh: '盲评真值', symbol: '◆', tone: 'gt' },
+  gt: { en: 'Reference', zh: '参考真值', symbol: '◆', tone: 'gt' },
+};
+
+const MODALITY_ZH: Record<string, string> = {
+  '4D US': '4D 超声',
+  Mesh: '三维网格',
 };
 
 export function pickText(text: BilingualText, locale: ShortLocale): string {
@@ -37,4 +42,12 @@ export function verdictLabel(verdict: ShowcaseVerdict, locale: ShortLocale): str
 
 export function stepStatusLabel(status: ShowcaseStepStatus, locale: ShortLocale): string {
   return STEP_STATUS_META[status][locale];
+}
+
+export function modalityLabel(modality: string, locale: ShortLocale): string {
+  return locale === 'zh' ? (MODALITY_ZH[modality] ?? modality) : modality;
+}
+
+export function formatModelLabel(model: string, locale: ShortLocale): string {
+  return locale === 'zh' ? model.replace(/(\d+)\s+steps\b/g, '$1 步') : model;
 }

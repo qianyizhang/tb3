@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from 'react';
 import type { ShowcaseTrajectory } from '../contracts.generated';
 import {
+  formatModelLabel,
   pickText,
   STEP_STATUS_META,
   stepStatusLabel,
@@ -92,7 +93,7 @@ export function TrajectoryStoryboard({
                   </span>
                 </span>
                 <span className="sc-traj-tab-meta">
-                  <span className="sc-model-pill">{item.model}</span>
+                  <span className="sc-model-pill">{formatModelLabel(item.model, locale)}</span>
                   <span>
                     {item.frames.length} {ui('steps', '步')}
                   </span>
@@ -107,7 +108,7 @@ export function TrajectoryStoryboard({
         <div className="sc-strategy-strip">
           <div className="sc-strategy-head">
             <div className="sc-strategy-badges">
-              <span className="sc-model-pill">{traj.model}</span>
+              <span className="sc-model-pill">{formatModelLabel(traj.model, locale)}</span>
               <span className={`sc-verdict sc-verdict-${traj.verdict}`}>
                 <span aria-hidden="true">{VERDICT_META[traj.verdict].symbol}</span>
                 {pick(traj.outcome_badge)}
@@ -134,7 +135,7 @@ export function TrajectoryStoryboard({
             <div
               className="sc-timeline-rail"
               role="group"
-              aria-label={ui('Trajectory checkpoints', '轨迹检查点')}
+              aria-label={ui('Trajectory checkpoints', '轨迹关键步骤')}
             >
               {frames.map((item, idx) => {
                 const active = idx === safeFrameIndex;
@@ -171,7 +172,7 @@ export function TrajectoryStoryboard({
             onKeyDown={handleStageKeyDown}
             aria-label={ui(
               'Trajectory visual stage. Use Left and Right arrow keys to step between frames.',
-              '轨迹视觉舞台。可使用左右方向键切换步骤。',
+              '轨迹展示区。可使用左右方向键切换步骤。',
             )}
           >
             {imageUrl && (
@@ -192,7 +193,7 @@ export function TrajectoryStoryboard({
                       )
                     }
                   >
-                    {ui('Enlarge ↗', '放大查看 ↗')}
+                    {ui('Enlarge ↗', '放大 ↗')}
                   </button>
                 </div>
 

@@ -24,6 +24,46 @@ DEFAULT_CONTENT = "presentation/showcase/content.json"
 DEFAULT_GITHUB_BLOB_BASE = "https://github.com/qianyizhang/tb3/blob/main/"
 _DATA_IMAGE_RE = re.compile(r"data:image/(png|jpeg|webp|gif);base64,([A-Za-z0-9+/=]+)")
 
+DATASET_LINK_LABELS_ZH: dict[str, str] = {
+    "Clinical adaptation receipt": "临床适配记录",
+    "Clinical source selection and terms": "临床来源选样与条款",
+    "Dataset article": "数据集论文",
+    "Derived graph release": "衍生图结构发布页",
+    "Expanded Sol diagnostic cases": "扩展 Sol 诊断病例",
+    "Legacy DOI cited by dataset article": "数据集论文引用的旧版 DOI",
+    "Local source review and recovery": "本地来源复核与恢复",
+    "Material-reference audit": "材料参考审查",
+    "Native release": "原生发布页",
+    "Native source audit": "原生来源审查",
+    "Official AeroPath repository": "AeroPath 官方仓库",
+    "Official dataset": "官方数据集",
+    "Official release": "官方发布页",
+    "Official repository": "官方仓库",
+    "Original collection": "原始数据集合",
+    "Original dataset DOI": "原始数据集 DOI",
+    "Original source": "原始来源",
+    "Pinned community re-host": "固定社区镜像",
+    "Pinned data mirror": "固定数据镜像",
+    "Pinned release": "固定版本发布页",
+    "Pinned sample manifest": "固定样本清单",
+    "Pinned source audit": "固定来源审查",
+    "Project source": "项目来源",
+    "Reference and control limitations": "参考标注与对照局限",
+    "Reference and terms review": "参考标注与条款复核",
+    "Retained descriptive result": "保留的描述性结果",
+    "Second test case: source-driven selection and GT review": "第二测试病例 · 来源选样与真值复核",
+    "Selected-file receipt": "选样文件记录",
+    "Selected-member hashes and geometry audit": "所选样本哈希与几何审查",
+    "Source and contamination notes": "来源与污染说明",
+    "Source authority": "原始权威来源",
+    "Source curation receipt": "来源整理记录",
+    "Source integrity and errata": "来源完整性与勘误",
+    "Source project": "来源项目",
+    "Source terms and reference scope": "来源条款与参考范围",
+    "TopCoW release": "TopCoW 发布页",
+    "Verified pinned source terms and historical correction": "已核验的固定来源条款与历史更正",
+}
+
 
 def _github_url(base: str, relative: str) -> str:
     return base.rstrip("/") + "/" + relative.lstrip("/")
@@ -474,10 +514,11 @@ def build(
         for link in record.get("links", []):
             path_str = str(link.get("path") or "")
             label_str = str(link.get("label") or path_str)
+            label_zh = DATASET_LINK_LABELS_ZH.get(label_str, label_str)
             if path_str.startswith(("https://", "http://")):
                 links_out.append(
                     {
-                        "label": {"en": label_str, "zh": label_str},
+                        "label": {"en": label_str, "zh": label_zh},
                         "path": path_str,
                         "url": path_str,
                     }
@@ -485,7 +526,7 @@ def build(
             elif path_str and storage.inside(root, path_str).is_file():
                 links_out.append(
                     {
-                        "label": {"en": label_str, "zh": label_str},
+                        "label": {"en": label_str, "zh": label_zh},
                         "path": path_str,
                         "url": _github_url(source_base_url, path_str),
                     }
@@ -542,6 +583,8 @@ def build(
         "  <head>\n"
         '    <meta charset="utf-8" />\n'
         '    <meta name="viewport" content="width=device-width, initial-scale=1" />\n'
+        '    <meta name="description" content="Follow the search for a medical imaging benchmark task that challenges AI agents across 3D CT, MRI, and pathology." />\n'
+        "    <link rel=\"icon\" type=\"image/svg+xml\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f9f8f4'/%3E%3Crect x='4' y='4' width='24' height='24' rx='4' fill='none' stroke='%230f625c' stroke-width='2'/%3E%3Cpath d='M16 9v14M9 16h14' stroke='%230f625c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E\" />\n"
         "    <title>TB3 Medical Showcase</title>\n"
         f"    {css_tag}\n"
         "  </head>\n"

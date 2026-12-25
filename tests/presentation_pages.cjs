@@ -72,11 +72,31 @@ withBrowser(async (browser) => {
     assert.equal(await page.locator('.sc-frontier-cell').count(), data.ladders.length * 3);
     await verifyLoadedImages(page, 'overview');
 
-    // Verify EN -> zh-CN switch renders full Chinese showcase copy.
-    await page.locator('.language-switch select').selectOption('zh-CN');
+    // Verify EN -> zh-CN switch renders full Chinese showcase copy, metadata, and localized labels.
+    await page.locator('.sc-lang-btn').click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
+    assert.equal(await page.title(), 'TB3 医学影像研究展示');
+    assert.match(
+      (await page.locator('meta[name="description"]').getAttribute('content')) || '',
+      /医学影像能力阶梯/,
+    );
+    assert.equal(await page.locator('.sc-back-link').textContent(), '← 项目索引');
+    assert.equal(await page.locator('.sc-lang-btn').textContent(), 'EN');
     const zhHero = await page.locator('#hero-title').textContent();
     assert.match(zhHero || '', /医学影像/);
-    await page.locator('.language-switch select').selectOption('en');
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      'zh overview mobile overflow',
+    );
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.locator('.sc-lang-btn').click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+    assert.equal(await page.title(), 'TB3 Medical Showcase');
+    assert.match(
+      (await page.locator('meta[name="description"]').getAttribute('content')) || '',
+      /medical imaging benchmark task/,
+    );
 
     await page.locator('.sc-feature').click();
     const featured = page.locator(`[data-task="${data.hero.featured_task}"]`);
@@ -193,6 +213,46 @@ withBrowser(async (browser) => {
     await page.locator('.sc-dataset-card').first().click();
     await page.waitForSelector('.sc-dataset-detail[data-dataset]');
     await verifyLoadedImages(page, 'dataset-detail');
+
+    // 5. Verify ?lang=zh query normalization and Chinese views across ladders, traces, and datasets.
+    await page.goto(base + '?lang=zh#/ladders/cardiac-physics');
+    await page.waitForSelector('article[data-ladder="cardiac-physics"]');
+    assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
+    assert.match(await page.title(), /心脏运动 · TB3 医学影像研究展示/);
+    const ladder5Pills = await page.locator('.sc-ladder-header .sc-pill').allTextContents();
+    assert.deepEqual(ladder5Pills, ['4D 超声', '三维网格']);
+
+    await page.goto(base + '?lang=zh#/ladders/spatial-registration?task=task-1b-deform-lung');
+    await page.waitForSelector('[data-task="task-1b-deform-lung"] .sc-model-pill');
+    const lungModelText = await page
+      .locator('[data-task="task-1b-deform-lung"] .sc-model-pill')
+      .first()
+      .textContent();
+    assert.match(lungModelText || '', /77 步/);
+    assert.doesNotMatch(lungModelText || '', /\bsteps\b/);
+
+    await page.goto(base + '?lang=zh#/traces/br019-native-trace');
+    await page.waitForSelector('[data-active-trace="br019-native-trace"]');
+    assert.match(await page.title(), /BR-019 · 恢复斜切面 · TB3 医学影像研究展示/);
+
+    await page.goto(base + '?lang=zh#/datasets/dataset-verse');
+    await page.waitForSelector('.sc-dataset-detail[data-dataset="dataset-verse"]');
+    assert.match(await page.title(), /VerSe 椎骨 CT · TB3 医学影像研究展示/);
+    const verseLinks = await page.locator('.sc-dataset-detail .sc-link-chip').allTextContents();
+    assert.ok(
+      verseLinks.some((text) => text.includes('原始权威来源')),
+      'dataset link labels should be translated in zh-CN',
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      'zh dataset detail mobile overflow',
+    );
+    await page.setViewportSize({ width: 1280, height: 900 });
+
+    await page.goto(base + '?lang=en#/');
+    await page.waitForSelector('#hero-title');
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
 
     const retry = await context.newPage();
     if (data.traces[0].resource_url) {
