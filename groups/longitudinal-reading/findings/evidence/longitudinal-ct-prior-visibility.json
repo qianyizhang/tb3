@@ -1,0 +1,343 @@
+{
+  "schema_version": 1,
+  "kind": "evidence_manifest",
+  "targets": [
+    "longitudinal-ct-case02-astra-medium"
+  ],
+  "record_refs": [
+    {
+      "id": "attempt-0bfc98d7e82d4525",
+      "kind": "attempt",
+      "path": "groups/longitudinal-reading/experiments/longitudinal-ct-case02-astra-medium/attempts/attempt-0bfc98d7e82d4525.json",
+      "sha256": "35860ed9ffdd8dbe4892e9681e9eb7a65b6446b327bad2658c2a4f873cecd98f"
+    },
+    {
+      "id": "attempt-81f13e4ef1d0421a",
+      "kind": "attempt",
+      "path": "groups/longitudinal-reading/experiments/longitudinal-ct-case02-astra-medium/attempts/attempt-81f13e4ef1d0421a.json",
+      "sha256": "cdf081c6a62666f0036c5e5925f4e8293a88466339a92bd2a74c5fef829e866e"
+    },
+    {
+      "id": "attempt-92800845745342f4",
+      "kind": "attempt",
+      "path": "groups/longitudinal-reading/experiments/longitudinal-ct-case02-astra-medium/attempts/attempt-92800845745342f4.json",
+      "sha256": "389b20eba004f5d984e6917f33cdd3cd1f8d14bb266c89ffeaffb3174af0e6b2"
+    },
+    {
+      "id": "dataset-longitudinal-ct",
+      "kind": "dataset",
+      "path": "datasets/longitudinal-ct.json",
+      "sha256": "32f1a1139c1f088b665092abb4335c4519c69096fc4f24dc76a51664463e9777"
+    },
+    {
+      "id": "execution-114262f69b254df4",
+      "kind": "evaluation",
+      "path": "groups/longitudinal-reading/experiments/longitudinal-ct-case02-astra-medium/evaluations/execution-114262f69b254df4.json",
+      "sha256": "65b8a8ecf393fbc19c1de822e4c785b640aa55767204f109e5e8097b21568e74"
+    },
+    {
+      "id": "execution-2831048bf705464f",
+      "kind": "evaluation",
+      "path": "groups/longitudinal-reading/experiments/longitudinal-ct-case02-astra-medium/evaluations/execution-2831048bf705464f.json",
+      "sha256": "73f8befbcd08ec193d4ca57cb3ee95d31ea58dd58c301afb00f6ccf2eb82d10c"
+    },
+    {
+      "id": "execution-820319dfdd134ff9",
+      "kind": "evaluation",
+      "path": "groups/longitudinal-reading/experiments/longitudinal-ct-case02-astra-medium/evaluations/execution-820319dfdd134ff9.json",
+      "sha256": "663d3804b23a8c13e472d982ffe127c0203e9205e99307c663434d9035b2e885"
+    },
+    {
+      "id": "observation-4c223cad99e272792617a903",
+      "kind": "evaluation",
+      "path": "groups/longitudinal-reading/experiments/longitudinal-ct-case02-astra-medium/evaluations/observation-4c223cad99e272792617a903.json",
+      "sha256": "6b6a7931ecf474769d0e15bb848aa4d28473fc3f9d99eb092c49ee5f299aba71"
+    },
+    {
+      "id": "observation-55dd342121ecc7a0bf823e6c",
+      "kind": "evaluation",
+      "path": "groups/longitudinal-reading/experiments/longitudinal-ct-case02-astra-medium/evaluations/observation-55dd342121ecc7a0bf823e6c.json",
+      "sha256": "9836ab05ed66d31f0de5ca636606a167542393d64bea25618c66070897c19536"
+    },
+    {
+      "id": "observation-72a74bfe3a975398de1ba5e8",
+      "kind": "evaluation",
+      "path": "groups/longitudinal-reading/experiments/longitudinal-ct-case02-astra-medium/evaluations/observation-72a74bfe3a975398de1ba5e8.json",
+      "sha256": "caa0b2d097eb5b367bf2dcb41f7f40d4af9dc25fbae0aa99e696bebf16d63d29"
+    },
+    {
+      "id": "longitudinal-ct-case02-astra-medium",
+      "kind": "experiment",
+      "path": "groups/longitudinal-reading/experiments/longitudinal-ct-case02-astra-medium/experiment.toml",
+      "sha256": "de870ee2e56d5ed53a57bfd59d8a460cd0d6c4e2a4b5dafaa74157a248881707"
+    },
+    {
+      "id": "freeze-aa46862b8eb4bba735e496df",
+      "kind": "freeze",
+      "path": "groups/longitudinal-reading/experiments/longitudinal-ct-case02-astra-medium/freezes/freeze-aa46862b8eb4bba735e496df.json",
+      "sha256": "5743053187993fe99234131e00fdb1ebce218f9756a94058023fa0c92a2f65d2"
+    },
+    {
+      "id": "longitudinal-reading",
+      "kind": "group",
+      "path": "groups/longitudinal-reading/group.json",
+      "sha256": "48c60c5cba2485235ccea4b16fd1dbacb6c97e5973cadb0f0a5806e92c3a7bc3"
+    }
+  ],
+  "findings": [],
+  "experiments": [
+    {
+      "id": "longitudinal-ct-case02-astra-medium",
+      "group_id": "longitudinal-reading",
+      "title": "Second image-only CT case: persistent and new lesions \u2014 Astra medium",
+      "method": null,
+      "current": {
+        "experiment_stage": "draft",
+        "assessment": "not_assessed",
+        "attention": false,
+        "review_flags": []
+      },
+      "contracts": [
+        {
+          "freeze_id": "freeze-aa46862b8eb4bba735e496df",
+          "case": "default",
+          "created_at": "2026-09-22T03:26:03.086513+00:00",
+          "task_digest": "e12f6fc10c83c8dfb2bc4ca3bd4cfffc90811bdb7249ad8ddedcf55655b1083a",
+          "snapshot_path": ".local/freezes/e12f6fc10c83c8dfb2bc4ca3bd4cfffc90811bdb7249ad8ddedcf55655b1083a/task",
+          "roles": {
+            "environment": [
+              {
+                "path": "environment/Dockerfile",
+                "sha256": "ecacf71f2b1365deb40f9f6f9e6c495fba4d8be1cbb131cbacde16e104d446b3"
+              },
+              {
+                "path": "environment/docker-compose.yaml",
+                "sha256": "e8541c90c19542cffc12fe045b2961355d5592af13d7789521879f556af4dd5f"
+              },
+              {
+                "path": "task.toml",
+                "sha256": "e02775248a24114bd89e7af352863ef4c94291eb02e0365e8544551df2bb4f1c"
+              }
+            ],
+            "input": [
+              {
+                "path": "environment/data/baseline.nii.gz",
+                "sha256": "01389bb85db149faec37d64209dbc78caa18aeba3ad91aeb3c410b1c023494ad"
+              },
+              {
+                "path": "environment/data/followup.nii.gz",
+                "sha256": "11fca9d904d0171a3e474a07b285cbb8c5917c3f83d3792a3a6182553ec4a385"
+              }
+            ],
+            "instruction": [
+              {
+                "path": "instruction.md",
+                "sha256": "86554310fb2891ec78aa94767b810022128de1f011eba089490d703f52b17571"
+              }
+            ],
+            "reference": [
+              {
+                "path": "solution/reference/baseline_instances.nii.gz",
+                "sha256": "698fb1f3e8ad7989045e59827001b2457f9fe82021b09c286d741ceef2d8dbc4"
+              },
+              {
+                "path": "solution/reference/events.json",
+                "sha256": "4bf21839cac26d1b7b3843f159e7f264e33adb50a38e9b72857b1f05978a04c0"
+              },
+              {
+                "path": "solution/reference/followup_instances.nii.gz",
+                "sha256": "c04f8d651d3cad5760dd305a3388744edf0a7b9c2f7f66b4f3748d0c073e27e6"
+              },
+              {
+                "path": "solution/reference/report.md",
+                "sha256": "a5a8ea2f7c174b1b3346baa2b6545bcefb0938e77685900eb61796f4186104eb"
+              },
+              {
+                "path": "solution/solve.sh",
+                "sha256": "0d00db43cca8635ca047f300a0913f2b8b76a585522e32a1683dbbc6bf0340f2"
+              },
+              {
+                "path": "tests/reference/baseline_instances.nii.gz",
+                "sha256": "698fb1f3e8ad7989045e59827001b2457f9fe82021b09c286d741ceef2d8dbc4"
+              },
+              {
+                "path": "tests/reference/events.json",
+                "sha256": "4bf21839cac26d1b7b3843f159e7f264e33adb50a38e9b72857b1f05978a04c0"
+              },
+              {
+                "path": "tests/reference/followup_instances.nii.gz",
+                "sha256": "c04f8d651d3cad5760dd305a3388744edf0a7b9c2f7f66b4f3748d0c073e27e6"
+              },
+              {
+                "path": "tests/reference/report.md",
+                "sha256": "a5a8ea2f7c174b1b3346baa2b6545bcefb0938e77685900eb61796f4186104eb"
+              }
+            ],
+            "evaluator": [
+              {
+                "path": "tests/Dockerfile",
+                "sha256": "3a45fed08e956831d014824759925a0a3c745a9a2192c94f86a0983d7fd4fd32"
+              },
+              {
+                "path": "tests/score.py",
+                "sha256": "c5dcbe1208592b5eeac93d06d80be571f1cab038d730edb289e736892fa145a6"
+              },
+              {
+                "path": "tests/test.sh",
+                "sha256": "95c8f5717fef5e658dba6f5c75b7bed2a658fdc6e61b627550ed54b6099c0a2e"
+              }
+            ]
+          }
+        }
+      ],
+      "observations": [
+        {
+          "evaluation_id": "observation-55dd342121ecc7a0bf823e6c",
+          "attempt_id": "attempt-81f13e4ef1d0421a",
+          "evaluation_kind": "result",
+          "agent": "oracle",
+          "model": null,
+          "reasoning_effort": null,
+          "execution_state": "completed",
+          "outcome": "pass",
+          "reward": 1.0,
+          "partial": false,
+          "source_classification": "control_pass",
+          "task_digest": "e12f6fc10c83c8dfb2bc4ca3bd4cfffc90811bdb7249ad8ddedcf55655b1083a",
+          "collected_at": "2026-09-22T03:27:31.066335+00:00",
+          "timing": {
+            "total": 86.899,
+            "setup": 0.0,
+            "agent": 0.231,
+            "verifier": 62.277
+          },
+          "usage": {
+            "n_input_tokens": null,
+            "n_cache_tokens": null,
+            "n_output_tokens": null
+          }
+        },
+        {
+          "evaluation_id": "observation-4c223cad99e272792617a903",
+          "attempt_id": "attempt-0bfc98d7e82d4525",
+          "evaluation_kind": "result",
+          "agent": "nop",
+          "model": null,
+          "reasoning_effort": null,
+          "execution_state": "completed",
+          "outcome": "fail",
+          "reward": 0.0,
+          "partial": false,
+          "source_classification": "control_fail",
+          "task_digest": "e12f6fc10c83c8dfb2bc4ca3bd4cfffc90811bdb7249ad8ddedcf55655b1083a",
+          "collected_at": "2026-09-22T03:28:22.289409+00:00",
+          "timing": {
+            "total": 49.762,
+            "setup": 0.0,
+            "agent": 0.0,
+            "verifier": 25.333
+          },
+          "usage": {
+            "n_input_tokens": null,
+            "n_cache_tokens": null,
+            "n_output_tokens": null
+          }
+        },
+        {
+          "evaluation_id": "observation-72a74bfe3a975398de1ba5e8",
+          "attempt_id": "attempt-92800845745342f4",
+          "evaluation_kind": "result",
+          "agent": "codex",
+          "model": "openai/gpt-6-astra",
+          "reasoning_effort": "medium",
+          "execution_state": "completed",
+          "outcome": "pass",
+          "reward": 1.0,
+          "partial": false,
+          "source_classification": "model_pass",
+          "task_digest": "e12f6fc10c83c8dfb2bc4ca3bd4cfffc90811bdb7249ad8ddedcf55655b1083a",
+          "collected_at": "2026-09-22T03:46:51.300521+00:00",
+          "timing": {
+            "total": 1090.437,
+            "setup": 0.311,
+            "agent": 1022.309,
+            "verifier": 38.701
+          },
+          "usage": {
+            "n_input_tokens": 6594160.0,
+            "n_cache_tokens": 6357120.0,
+            "n_output_tokens": 19203.0
+          }
+        }
+      ]
+    }
+  ],
+  "comparability": {
+    "status": "agent_decision_required",
+    "observed_task_digests": [
+      "e12f6fc10c83c8dfb2bc4ca3bd4cfffc90811bdb7249ad8ddedcf55655b1083a"
+    ],
+    "same_observed_task_digest": true,
+    "note": "Digest equality supports byte-level task identity only. The explaining agent must still assess endpoints, conditions and scientific comparability."
+  },
+  "artifacts": {
+    "declared_by_record_kind": {
+      "attempt": 0,
+      "dataset": 0,
+      "evaluation": 114,
+      "experiment": 0,
+      "freeze": 0,
+      "group": 0
+    },
+    "selected_pointers": [
+      {
+        "source_record": "observation-72a74bfe3a975398de1ba5e8",
+        "label": "Agent trajectory (raw, local)",
+        "path": ".local/attempts/attempt-92800845745342f4/job/task__Hq6FNdV/agent/trajectory.json",
+        "expected_sha256": "8aa35586d8667663e16424c80a54fcf18fb5596d0837702dc0551332dbe41be5",
+        "availability": "present",
+        "digest_matches": true
+      },
+      {
+        "source_record": "observation-72a74bfe3a975398de1ba5e8",
+        "label": "Submitted artifact: answer/report.md",
+        "path": ".local/attempts/attempt-92800845745342f4/job/task__Hq6FNdV/artifacts/app/answer/report.md",
+        "expected_sha256": "5bbc8a336b08621133486366ee38963f0ea1ac574f06fd54ca1a6ed5f1c669bc",
+        "availability": "present",
+        "digest_matches": true
+      },
+      {
+        "source_record": "observation-72a74bfe3a975398de1ba5e8",
+        "label": "Trial result (raw, local)",
+        "path": ".local/attempts/attempt-92800845745342f4/job/task__Hq6FNdV/result.json",
+        "expected_sha256": "7438c2e8210ecc79146a03dd0da0d760e5f35080abf7824dfdc7a9cfafd33f15",
+        "availability": "present",
+        "digest_matches": true
+      },
+      {
+        "source_record": "observation-72a74bfe3a975398de1ba5e8",
+        "label": "Reward artifact",
+        "path": ".local/attempts/attempt-92800845745342f4/job/task__Hq6FNdV/verifier/reward.txt",
+        "expected_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+        "availability": "present",
+        "digest_matches": true
+      },
+      {
+        "source_record": "observation-72a74bfe3a975398de1ba5e8",
+        "label": "Verifier cases",
+        "path": ".local/attempts/attempt-92800845745342f4/job/task__Hq6FNdV/verifier/test-stdout.txt",
+        "expected_sha256": "b7759fc7f81e58dcb7104c6159db26450dc4576d84437332635519212e31bb6d",
+        "availability": "present",
+        "digest_matches": true
+      }
+    ],
+    "selection_note": "All finding/review/issue evidence plus high-signal model result, score, report and trace pointers are listed. Control and full submitted-artifact declarations remain available through pinned record references."
+  },
+  "interpretation_boundaries": [
+    "Decide whether differing task, instruction, scorer, reference or input digests are comparable.",
+    "Interpret metric meaning and clinical or anatomical significance.",
+    "Attribute failures across data, reference, instruction, tool, reasoning and infrastructure.",
+    "Question ground truth without relabeling or rewriting frozen scores.",
+    "Choose source-derived views and distinguish them from conceptual drawings."
+  ]
+}

@@ -34,6 +34,10 @@ new lesions; the revised image-only contract is retained.
 3/22 instances and 2/15 exact events despite foreground Dice 0.799/0.891;
 one reported vessel exclusion falls inside a missed new reference lesion.
 
+[Could the new liver findings be seen on the prior CT?](findings/longitudinal-ct-prior-visibility.md)
+Cued review of all eight sites, including a possible prior correlate near a rib,
+a wrong-site control and a proposed blinded reporting task.
+
 [Clinical-context study](findings/longitudinal-ct-context-hypothesis.md): supplying
 verified broad context recovers the same three instances; explicit recognition
 disagreement and incomplete rendered coverage remain distinct explanations.

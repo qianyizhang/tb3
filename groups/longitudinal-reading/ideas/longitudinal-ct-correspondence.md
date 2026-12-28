@@ -301,3 +301,17 @@ before seeing solver answers and leave disputed findings open. See the
 [RECIST reader variability review](https://pmc.ncbi.nlm.nih.gov/articles/PMC11306910/).
 Reopen for a pilot after defining coverage rules, testing plausible wrong-site
 controls and selecting an explicit study scope. No treatment verdict is implied.
+
+### Prior visibility audit, 2026-12-28
+
+The user requested comprehensive analysis. The assistant chose report revision
+as the proposed endpoint. [Cued audit, images and pilot design](../findings/longitudinal-ct-prior-visibility.md)
+found one possible match (8), three without a convincing separate correlate in
+the reviewed region (10, 11, 13) and four indeterminate (9, 12, 14, 15). No
+definite revision is supported. A +16 mm j shift at 10 reuses persistent 5.
+Only 2/4 source forward projections hit the corresponding persistent liver mask.
+This audit cannot supply a blinded baseline read or a clinical reference.
+
+Keep this pair for development. Reopen for scoring after independent readers
+lock their findings, assess local comparability, verify mimic controls and
+adjudicate each site. No change to existing scores or authorization for a trial.
