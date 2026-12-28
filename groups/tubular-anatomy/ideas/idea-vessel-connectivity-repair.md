@@ -79,3 +79,12 @@ counts and all 12 frozen verifier checks reproduce. The saved 198-voxel addition
 recovers 198 of 200 authored deletions with no other edits. This adds an explanation,
 not a new trial, task promotion or user research decision. V01 remains calibration;
 V02's reference dispute and the reopening conditions above remain unresolved.
+
+## Paired case 012 · Circle of Willis first
+
+The user selected Circle of Willis reconstruction before distal pathways.
+The [native CTA/MRA audit](../findings/topcow012-collaterals.md) supports
+an anterior crossing and a conditional basilar route. Two posterior tracks
+need junction review. The ACA strand has no demonstrated second endpoint.
+This assistant assessment leaves V02 under review and the original repair
+idea parked. No launch or promotion was requested.
