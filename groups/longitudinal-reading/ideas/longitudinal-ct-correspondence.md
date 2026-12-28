@@ -274,3 +274,30 @@ structural; four saved-output diagnostics and exact original replay demonstrate
 that boundary without changing rewards. Suggested surgery remains unadjudicated.
 No further model attempt or clinical conclusion is selected here. Reopen only
 with relevant individual records or a separately selected study condition.
+
+## Was the finding already visible? 2026-12-28
+
+Assistant proposal from the [paired-scan discussion](codex://threads/01a2bc13-d537-7271-82f3-38a496df4c71).
+The user invited ideas with provisional references. No study was selected.
+
+The [second CT pilot](../findings/longitudinal-ct-case02-astra-medium.md)
+localized 3 of 22 visit-level instances. Give the reader the follow-up finding
+to isolate a different question. Would a claim of interval appearance survive
+review of the same anatomy on the prior scan?
+
+Use the [121-day pair](../examples/longitudinal-ct-case02-selection.md).
+Lock a baseline-only read before revealing the follow-up points in shuffled
+order, mixing eight source-new findings with seven persistent controls. Require
+native slice evidence, local landmarks, a prior search region in RAS mm and
+an assessment of coverage and contrast. Separate prospectively marked,
+visible only on review, no convincing correlate and technically indeterminate.
+Record the strongest competing explanation and the resulting report wording.
+
+Score persistent matches against hidden masks, track false claims of interval
+appearance and report abstentions separately. Compare with registration alone.
+Keep source event agreement separate from retrospective visibility. An automated
+back-projection cannot prove absence. Freeze an independent provisional review
+before seeing solver answers and leave disputed findings open. See the
+[RECIST reader variability review](https://pmc.ncbi.nlm.nih.gov/articles/PMC11306910/).
+Reopen for a pilot after defining coverage rules, testing plausible wrong-site
+controls and selecting an explicit study scope. No treatment verdict is implied.
