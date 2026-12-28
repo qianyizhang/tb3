@@ -53,3 +53,12 @@ and always-smaller baseline remain explicit. This is an assistant explanation un
 the user's presentation-enhancement request, not a new user research decision.
 No trial, score revision, clinical adjudication or measurement rerun occurred;
 existing reopening conditions remain unchanged.
+
+## Paired discovery and reconciliation pilot
+
+The user requested trying both approaches. The [V1/V2 audit](../findings/ispy2-paired-extent-audit.md)
+reproduced both P03 source maps and identified a possible pre-existing separate
+focus. Ask whether including it changes extent, and predict its persistence on
+the next scan. Keep source percentages exclusive to the reconciliation arm.
+The analysis was retrospective. No new model attempt, clinical adjudication or
+promotion decision occurred. The absolute-diameter and fresh-case limits remain.
