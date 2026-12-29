@@ -234,3 +234,18 @@ and a recurring small lung focus. Different rib, vertebra and lung lobe
 labels remain unresolved even with similar coordinates. The adrenal gap
 persists. Seek independent spatial adjudication before clinical grading.
 These two authorized reads are complete. No further runs follow from this entry.
+
+## Five scans over 638 days — 2026-12-30
+
+User authorization — Apply the seven-scan design to a separate series,
+with five isolated reports and one independent dated joint report.
+The user approved private OpenAI processing, bounded infrastructure
+recovery and continued use of GPT-6.3 Astra high with extra credits.
+The [study protocol](../experiments/ct-span-v1/protocol.md) records the
+scope delegated to [the study owner](codex://threads/01a2c2ac-d8fc-70d1-8377-6bc53751fb8c).
+
+Assistant observation — The [completed comparison](../findings/ct-span-v1-results.md)
+found more exact points in the pooled reports and explicit time links in
+the joint report. Some identities remain disputed. Seek independent
+landmark review before treating those links as established. The six
+diagnostic reads are complete.
