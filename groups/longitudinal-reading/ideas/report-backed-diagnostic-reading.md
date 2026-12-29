@@ -6,7 +6,7 @@ group_id = "longitudinal-reading"
 title = "Read complete examinations against private clinical reports"
 idea_state = "parked"
 source = "codex://threads/01a0e024-3705-7a91-9181-d237131801fa"
-next_action = "Seek independent blinded localization and confirm series identity, patient-side orientation, dates and measurement conventions before admitting any private CT-RATE cases. No model trial is authorized."
+next_action = "Seek independent blinded localization and confirm series identity, patient-side orientation, dates and measurement conventions before admitting any private CT-RATE cases. The separate four-read pilot is complete. No further trials are authorized."
 +++
 
 # Read complete examinations against private clinical reports
@@ -146,3 +146,15 @@ plaque interpretation provisional. Report-guided search cannot estimate
 unaided detection or human omission rates. No reference correction, case
 admission or model trial follows. Private source hashes, native coordinates,
 measurements and views are in `.local/ct-rate-discovery/volumes/`.
+
+## Uncued single-exam pilot — 2026-12-29
+
+User decision — Run four blinded reads, without hints. The user explicitly
+authorized selected CT views and measurements to OpenAI Codex for these reads.
+Keep the source reports, identifiers, fifth exam and reference private.
+
+Assistant observation — The [separate diagnostic pilot](../findings/ct-open-read-v1-results.md)
+produced four spontaneous names and four coarse slice matches. Repeated
+collarbone observations and discrepant renal interpretations merit independent
+review. Require matched negatives and adjudicated locations before estimating
+performance. Historical BR-018 remains parked and unchanged.

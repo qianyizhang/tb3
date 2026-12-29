@@ -10,6 +10,8 @@ Use `uv run med list --group longitudinal-reading` from the repository root. The
 
 [Data sources](sources.json) · [Retained examples](examples/README.md) · [Methods](methods/README.md)
 
+[Four blinded CT reads](findings/ct-open-read-v1-results.md) distinguish spontaneous reporting, localization and interpretation on a selected single-patient series.
+
 [Longitudinal-CT data/GT review](examples/longitudinal-ct-review-20260922.md) ·
 [Proposed lesion-correspondence task](presentation/briefs/longitudinal-ct-correspondence.md)
 
