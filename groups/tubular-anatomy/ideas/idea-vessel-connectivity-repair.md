@@ -88,3 +88,12 @@ an anterior crossing and a conditional basilar route. Two posterior tracks
 need junction review. The ACA strand has no demonstrated second endpoint.
 This assistant assessment leaves V02 under review and the original repair
 idea parked. No launch or promotion was requested.
+
+## Case 012 · Removing endpoint guidance
+
+The [image-only extraction follow-up](../findings/topcow012-discovery.md)
+qualifies the earlier tip-based graph. The lower candidate persists more
+often than the upper one. CTA loses visible basilar trunk signal below
+the earlier starting point, while MRA shows a continuous trunk. Review
+the source segment and the junctions separately before assigning basilar
+access. This assistant finding leaves the repair decision and V02 unchanged.
