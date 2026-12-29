@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "kind": "finding",
+  "analysis_kind": "audit",
+  "id": "topcow012-interval",
+  "group_id": "tubular-anatomy",
+  "title": "TopCoW 012 · What explains the basilar contrast gap?",
+  "claim": "Native CTA shows a focal basilar contrast gap while both carotids enhance. TopBrain labels separate the CTA trunk into two components. Scan order, interval change and regional contrast delay remain unresolved.",
+  "experiment_ids": [
+    "tubular-anatomy-br026",
+    "tubular-anatomy-br030"
+  ],
+  "evidence": [
+    {
+      "path": "groups/tubular-anatomy/findings/evidence/topcow012-collaterals.json",
+      "sha256": "cc1a2b5665a912064b523d7ef620f2a446664ea8a6f4d8e2dca4f21e2cea7f3f"
+    },
+    {
+      "path": "groups/tubular-anatomy/findings/evidence/topcow012-interval.json",
+      "sha256": "e405fe01837b4538fd562298177599d4024ba78bcd88ca9c889c95a0c761797d"
+    }
+  ],
+  "limitations": [
+    "Same patient and shared image sources. No dated acquisition, treatment or delayed-phase confirmation for 012.",
+    "Post-hoc source audit. Neither occlusion nor recanalization is adjudicated."
+  ],
+  "links": [
+    {
+      "label": "Analysis report",
+      "path": "groups/tubular-anatomy/findings/topcow012-interval.md"
+    }
+  ]
+}

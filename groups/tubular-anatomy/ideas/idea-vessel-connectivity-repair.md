@@ -97,3 +97,11 @@ often than the upper one. CTA loses visible basilar trunk signal below
 the earlier starting point, while MRA shows a continuous trunk. Review
 the source segment and the junctions separately before assigning basilar
 access. This assistant finding leaves the repair decision and V02 unchanged.
+
+## Case 012 · Source timing and contrast
+
+The [metadata and contrast audit](../findings/topcow012-interval.md) finds
+a focal CTA signal deficit without registration and matching split basilar
+labels in TopBrain. Clock fields lack dates. Keep interval change and
+regional contrast delay open until delayed images or dated angiographic
+evidence can separate them. The original repair outcome remains unchanged.
