@@ -70,6 +70,7 @@ def run(
     batch_id: str,
     jobs: int,
     retries: int,
+    transport_retries: int | None = None,
     resume: bool,
     launch: bool,
     executable: str,
@@ -84,6 +85,16 @@ def run(
         raise MedicalError("Use positive concurrency and zero to two preflight retries")
     folder = storage.inside(root, Path(".local/batches") / core.identifier(batch_id))
 
+    manifest = folder / "plan.json"
+    # A legacy batch never authorized replacements after inference began.
+    legacy = (
+        resume and manifest.exists() and "transport_retries" not in storage.read_object(manifest)
+    )
+    if transport_retries is None:
+        transport_retries = 0 if legacy else 2
+    if transport_retries not in range(3):
+        raise MedicalError("Use zero to two transport retries")
+    transport_budget = transport_retries
     environment = execute.agent_environment(root, agent_env_file)
 
     def invoke(
@@ -122,6 +133,8 @@ def run(
         "harbor": executable,
         "explicit_colima_route": runtime.selected(),
     }
+    if not legacy or transport_budget:
+        plan["transport_retries"] = transport_budget
     if not launch:
         return {**plan, "executes": False}
 
@@ -158,7 +171,16 @@ def run(
                     last = history[-1]
                     if last["execution_state"] == "completed":
                         return save("completed")
-                    if len(history) > retries or not last["retryable_preflight"]:
+                    if last.get("retryable_transport"):
+                        allowed = (
+                            sum(bool(r.get("retryable_transport")) for r in history)
+                            <= transport_budget
+                        )
+                    elif last["retryable_preflight"]:
+                        allowed = sum(bool(r["retryable_preflight"]) for r in history) <= retries
+                    else:
+                        allowed = False
+                    if not allowed:
                         return save("blocked")
                     # Check original proof again before starting another attempt.
                     proof = recover(root, last["attempt_id"], previews[case])
@@ -180,7 +202,6 @@ def run(
 
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     with runtime.exclusive(folder / "owner.lock"), runtime.lease("batch", batch_id):
-        manifest = folder / "plan.json"
         if resume:
             if any(not (folder / f"{case}.state.json").is_file() for case in cases):
                 raise MedicalError(

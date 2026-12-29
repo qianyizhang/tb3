@@ -143,8 +143,11 @@ scientific or visual acceptance.
    the declared Harbor executable. A fresh attempt is recorded before execution;
    runtime config/logs/payloads stay under `.local/attempts/`. There is one attempt
    per launch. [Batch execution](../src/tb3_medical/runs/batch.py) uses that
-   same path for each case, checkpoints the queue and only retries proven
-   pre-inference transport failures with an explicit budget.
+   same path for each case and checkpoints separate budgets for catalog
+   failures and interrupted turns. The [solver wrapper](../src/tb3_medical/experiments/codex_preflight.py)
+   owns WebSocket fallback detection and stops only its own client group.
+   Harbor collection retains the stop evidence. The batch runner checks it
+   before [replacing a read](workflow.md#websocket-fallback).
    [Runtime coordination](../src/tb3_medical/runs/runtime.py) owns cooperative
    leases, storage admission and read-only route diagnostics.
    See the [operating guide](workflow.md#shared-colima).

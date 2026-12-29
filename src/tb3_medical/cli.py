@@ -183,6 +183,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--case", action="append", required=True)
     p.add_argument("--jobs", type=int, default=1)
     p.add_argument("--preflight-retries", type=int, default=0)
+    p.add_argument(
+        "--transport-retries",
+        type=int,
+        choices=range(3),
+        help="Fresh reads after watchdog-confirmed HTTPS fallback without an answer (default 2 for new batches, 0 for legacy plans)",
+    )
     p.add_argument("--execute", action="store_true")
     p.add_argument("--resume", action="store_true")
     p.add_argument("--model", required=True)
@@ -449,6 +455,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 batch_id=args.id,
                 jobs=args.jobs,
                 retries=args.preflight_retries,
+                transport_retries=args.transport_retries,
                 resume=args.resume,
                 launch=args.execute,
                 executable=args.harbor,

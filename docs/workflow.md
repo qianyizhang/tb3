@@ -115,10 +115,12 @@ these locks. Never infer that a daemon is idle from a container count alone.
 
 ### Independent case batches
 
-Plan a set of explicitly authorized cases for the same model and effort:
+Use a batch even for one case when automatic replacement is authorized.
+Plan the cases with the same model and effort. Include replacement reads
+in the budget. Pass `--transport-retries 0` for a strict one-read limit.
 
 ```sh
-uv run med batch my-study --id audit-01 --case a --case b --jobs 2 --model openai/MODEL --effort high --diagnostic --harbor /path/to/harbor --agent-env-file /private/path/profile.json
+uv run med batch my-study --id audit-01 --case a --case b --jobs 2 --transport-retries 2 --model openai/MODEL --effort high --diagnostic --harbor /path/to/harbor --agent-env-file /private/path/profile.json
 ```
 
 The default prints a plan only. Follow the [launch rulebook](#local-codex-launch-rulebook)
@@ -128,11 +130,19 @@ controls and stores its own collected evidence. Results include per-case
 attempt IDs and counts. Batch exit is nonzero if any case remains blocked,
 pending or unresolved. A verifier failure is a completed execution.
 
-Retries default to zero. Only if authorized, set `--preflight-retries 1` or
-`2` to allow that many extra attempts per case. Each needs an exact transient
-preflight diagnostic, verified unchanged task and evidence, and no session
-or answer files. An unknown interruption, model turn, verifier outcome or
-older unstructured error never authorizes another attempt.
+Each case has two independent retry budgets. Both are bounded to 0–2.
+
+| Option | New batch default | Required evidence |
+| --- | --- | --- |
+| `--preflight-retries` | 0 | Exact transient catalog rejection before inference, with no session or answer files |
+| `--transport-retries` | 2 | [Watchdog stop](#websocket-fallback) after a confirmed fallback, without an answer |
+
+Each replacement starts a fresh session with the same frozen task and model
+settings. Keep the original attempts, exposures and costs. A replacement
+after a turn has started consumes an additional read. Never count the
+interrupted attempt as a negative finding or a model failure. A normal
+verifier failure, an unknown interruption or an old unmarked log cannot
+trigger replacement. Existing plans without a transport budget retain zero.
 
 Resume with the same command and `--execute --resume`. The local plan and
 case checkpoints under `.local/batches/ID/` bind the selected inputs and
@@ -206,6 +216,31 @@ after Harbor stages auth and before sending the instruction.
   disk-blocked checkpoint is historical. Neither check qualifies a newly
   built wrapper.
 
+#### WebSocket fallback
+
+The generated solver watches the live JSON stream from `codex exec --json`.
+Use `/app/answer/` for deliverables and keep scratch work elsewhere. For
+custom output paths adapt and qualify the wrapper before enabling retries.
+Earlier images keep their original behavior. Rebuild a new task revision and
+verify with a bounded synthetic image before medical use.
+
+| Signal | Action |
+| --- | --- |
+| Reconnecting, a closed WebSocket or a slow command | Keep monitoring. These alone never stop a read. |
+| Active turn emits an `item.completed` error starting with `Falling back from WebSockets to HTTPS transport.` | After a half-second check for a pending completion, stop the solver process group if there is no answer. Harbor stays up to collect evidence. |
+| Answer already present or output status uncertain | Allow up to 180 seconds from detection, bounded by the original timeout. A second warning cannot extend the grace period. Preserve output for review if the grace period expires. |
+| Turn completes | Let the verifier and collection finish. Never replace a completed turn. |
+
+The wrapper writes `TB3_CODEX_TRANSPORT_DEGRADED` in `agent/codex.txt` only
+when it stops a client. Collection records an infrastructure error with
+`no_verdict` even if Harbor ran the verifier. For replacement, require a
+single bound trial, the original log with the structured fallback and final
+`answer=absent` marker, no completed turn or saved answer, and unchanged
+input and evidence hashes. A timeout on its own is ineligible. Inspect
+`failure_reason` and `retryable_transport` on the attempt result. A single
+`med run` stops early but leaves replacement to the operator. In a batch,
+let the checkpoint owner handle replacement and never start a second writer.
+
 #### Authentication and network
 
 | Setting | Rule |
@@ -265,6 +300,7 @@ This starts a model. Add `--preview` for validation without inference.
 | Network unreachable | Compose isolation and whether an agent override replaced the sidecar proxy |
 | Model rejected / metadata missing | Exact client version and route used by the failing attempt |
 | `TB3_CODEX_PREFLIGHT_FAILED` at start of `agent/codex.txt` | Inspect the reason locally. Collection records an execution error even if Harbor continued to the verifier and wrote a zero reward. |
+| `TB3_CODEX_TRANSPORT_DEGRADED` | Follow the [WebSocket fallback rule](#websocket-fallback) and inspect the remaining batch budget. |
 | Turn completes but no reward | Verifier image, test script and output permissions |
 
 Retain execution errors and fix the failing layer before retrying. These errors

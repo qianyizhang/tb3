@@ -35,7 +35,23 @@ elif args == ["debug", "models"]:
                            {"slug": "hidden", "visibility": "hide"}]}
         Path("models_cache.json").write_text("SECRET" if mode == "bad" else json.dumps(data))
 else:
-    Path("forwarded").write_text(json.dumps(args))
+    Path(__file__).with_name("forwarded").write_text(json.dumps(args))
+    if mode in ("stall", "finish", "reconnect", "done"):
+        import time
+        def emit(**data):
+            print(json.dumps(data), flush=True)
+        emit(type="turn.started")
+        emit(type="error", message="Reconnecting... 2/5 (websocket closed by server)")
+        message = "Falling back from WebSockets to HTTPS transport. stream disconnected before completion"
+        emit(type="item.completed", item={"type":"agent_message","message":message})
+        if mode != "reconnect":
+            emit(type="item.completed", item={"type":"error", "severity":"warning","message":message})
+        if mode == "stall":
+            time.sleep(30)
+        if mode in ("finish","reconnect"):
+            time.sleep(.8)
+        emit(type="turn.completed")
+        time.sleep(.6)
 """
 
 
@@ -64,6 +80,49 @@ class CodexPreflightTests(unittest.TestCase):
             text=True,
             timeout=10,
         )
+
+    def test_json_stream_stops_silent_client_and_preserves_original_events(self):
+        result = self.invoke("exec", "--json", "--model", "target", mode="stall")
+        self.assertEqual(result.returncode, 75, result.stderr)
+        self.assertIn('"type": "turn.started"', result.stdout)
+        self.assertIn("Falling back from WebSockets to HTTPS transport.", result.stdout)
+        log = self.home / "codex.txt"
+        log.write_text(result.stdout)
+        self.assertEqual(codex_preflight.transport_stop(log), "absent")
+
+    def test_reconnect_quoted_warning_and_completed_turn_do_not_trigger(self):
+        for mode in ("reconnect", "done"):
+            with self.subTest(mode=mode):
+                result = self.invoke("exec", "--json", "--model", "target", mode=mode)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("turn.completed", result.stdout)
+                self.assertNotIn(codex_preflight.STOP, result.stdout)
+                (self.home / "models_cache.json").unlink()
+
+    def test_answer_gets_bounded_grace_even_on_silent_stream(self):
+        folder = self.home / "answer"
+        folder.mkdir()
+        (folder / "report.md").write_text("partial answer")
+        script = """from pathlib import Path
+import runpy, sys
+client = Path(sys.argv[1])
+watch = runpy.run_path(str(client.with_name("codex")))["watch"]
+raise SystemExit(watch(client, ['exec', '--json'], Path(sys.argv[2]), float(sys.argv[3])))
+"""
+        for mode, grace, code in (("stall", 0.1, 75), ("finish", 3, 0)):
+            result = subprocess.run(
+                [sys.executable, "-c", script, self.home / "codex-original", folder, str(grace)],
+                env={**os.environ, "MODE": mode},
+                capture_output=True,
+                text=True,
+                timeout=6,
+            )
+            self.assertEqual(result.returncode, code, result.stderr)
+            if code:
+                self.assertIn("answer=present", result.stdout)
+            else:
+                self.assertIn("turn.completed", result.stdout)
+                self.assertNotIn(codex_preflight.STOP, result.stdout)
 
     def test_harbor_command_preserved(self):
         args = [

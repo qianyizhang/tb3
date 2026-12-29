@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict
 
 from . import storage
 from .errors import MedicalError
-from .experiments.codex_preflight import FAILURE
+from .experiments.codex_preflight import FAILURE, transport_stop
 from .storage import sha as sha256
 from .types import Document
 
@@ -29,6 +29,7 @@ type TrialClassification = Literal[
     "model_pass",
     "model_failure_candidate",
 ]
+TRANSPORT_LOG = "Codex transport_degraded (raw, local)"
 SMOKE_JOBS = ".local/smoke-jobs.json"
 
 
@@ -434,6 +435,12 @@ def import_trial(root: Path, source: Path) -> ImportedTrial:
             classification = "execution_error"
             warnings.append("Codex preflight failed before dispatch. Inspect the local agent log.")
             evidence.append(evidence_file(root, log, "Codex preflight error (raw, local)"))
+        elif transport_stop(log):
+            classification = "execution_error"
+            warnings.append(
+                "Codex transport_degraded. Watchdog stopped the turn after HTTPS fallback."
+            )
+            evidence.append(evidence_file(root, log, TRANSPORT_LOG))
     if result.get("step_results"):
         warnings.append(
             "Multi-step trial requires explicit analysis; top-level reward is not classified."

@@ -15,7 +15,7 @@ from typing import Literal
 from .. import core as c
 from .. import harbor, storage
 from ..errors import MedicalError
-from ..experiments.codex_preflight import FAILURE, TRANSIENT
+from ..experiments.codex_preflight import FAILURE, TRANSIENT, has_answer, transport_stop
 from ..experiments.controls import ExperimentAssessment
 from ..experiments.tasks import (
     FrozenTask,
@@ -507,7 +507,8 @@ def launch_result(out: Path, receipt: Document, observations: list[Document]) ->
         and row.get("partial") is False
         and row.get("outcome") in {"pass", "fail"}
     )
-    return {
+    transport = any(e["label"] == harbor.TRANSPORT_LOG for e in row.get("evidence", []))
+    result: Document = {
         **receipt,
         "launcher_state": receipt["execution_state"],
         "observation_state": row.get("execution_state"),
@@ -523,6 +524,33 @@ def launch_result(out: Path, receipt: Document, observations: list[Document]) ->
             and transient_preflight(out)
         ),
     }
+    if transport:
+        result["failure_reason"] = "transport_degraded"
+        result["retryable_transport"] = bool(
+            bound
+            and receipt["execution_state"] == "completed"
+            and row.get("execution_state") == "error"
+            and row.get("agent") == "codex"
+            and row.get("finished_at")
+            and row.get("partial") is False
+            and row.get("exception_type") in (None, "NonZeroAgentExitCodeError")
+            and row.get("reward") != 1
+            and stopped_without_answer(out)
+        )
+    return result
+
+
+def stopped_without_answer(out: Path) -> bool:
+    trials = list((out / "job").glob("*/result.json"))
+    if len(trials) != 1:
+        return False
+    trial = trials[0].parent
+    log = trial / "agent/codex.txt"
+    return (
+        log.is_file()
+        and transport_stop(log) == "absent"
+        and not has_answer(trial / "artifacts/app/answer")
+    )
 
 
 def transient_preflight(out: Path) -> bool:

@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import json
 import os
+import selectors
+import signal
 import socket
 import subprocess
 import sys
@@ -131,6 +133,147 @@ def check(client: Path, model: str) -> str:
     )
 
 
+# This file is copied verbatim into solver images. Keep it stdlib-only.
+FALLBACK = "Falling back from WebSockets to HTTPS transport."
+STOP = "TB3_CODEX_TRANSPORT_DEGRADED "
+ANSWER = Path("/app/answer")
+GRACE_SECONDS = 180
+
+
+def event_kind(line: bytes) -> str:
+    """Only trust the structured client event, never quoted tool or model text."""
+    if not line.startswith(b"{"):
+        return ""
+    try:
+        event = json.loads(line)
+    except (ValueError, RecursionError):
+        return ""
+    if not isinstance(event, dict):
+        return ""
+    kind = event.get("type")
+    if kind in ("turn.started", "turn.completed", "turn.failed"):
+        return str(kind)
+    item = event.get("item")
+    if kind == "item.completed" and isinstance(item, dict) and item.get("type") == "error":
+        message = item.get("message")
+        if isinstance(message, str) and message.startswith(FALLBACK):
+            return "fallback"
+    return ""
+
+
+def has_answer(folder: Path) -> bool:
+    """Treat uncertain or inaccessible output as protected against replacement."""
+    try:
+        if folder.is_symlink():
+            return True
+        if not folder.exists():
+            return False
+        for path in folder.iterdir():
+            if path.is_symlink() or path.is_dir() or path.stat().st_size:
+                return True
+    except OSError:
+        return True
+    return False
+
+
+def stop_client(process: subprocess.Popen[bytes]) -> None:
+    """Signal only the new process group created by this wrapper."""
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+        try:
+            process.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            pass
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    process.wait()
+
+
+def watch(
+    client: Path, args: list[str], folder: Path = ANSWER, grace: float = GRACE_SECONDS
+) -> int:
+    """Relay JSONL live. A monotonic deadline also works when the client goes silent."""
+    deadline = None
+    protected = False
+    active = False
+    pending = b""
+    with (
+        subprocess.Popen(
+            [client, *args], stdout=subprocess.PIPE, start_new_session=True
+        ) as process,
+        selectors.DefaultSelector() as selector,
+    ):
+        assert process.stdout is not None
+        selector.register(process.stdout, selectors.EVENT_READ)
+        try:
+            while True:
+                remaining = None if deadline is None else deadline - time.monotonic()
+                if remaining is not None and remaining <= 0:
+                    if process.poll() is not None:
+                        return process.returncode
+                    if not protected and has_answer(folder):
+                        protected = True
+                        deadline = time.monotonic() + grace
+                        continue
+                    stop_client(process)
+                    status = "present" if protected or has_answer(folder) else "absent"
+                    print(f"\n{STOP}answer={status}", flush=True)
+                    return 75
+                if not selector.select(remaining):
+                    continue
+                chunk = os.read(process.stdout.fileno(), 65536)
+                if not chunk:
+                    if deadline is None:
+                        return process.wait()
+                    try:
+                        return process.wait(timeout=max(0, deadline - time.monotonic()))
+                    except subprocess.TimeoutExpired:
+                        continue
+                sys.stdout.buffer.write(chunk)
+                sys.stdout.buffer.flush()
+                *lines, pending = (pending + chunk).split(b"\n")
+                # Large tool results pass through without accumulating the entire line.
+                if len(pending) > 65536:
+                    pending = b" "
+                for line in lines:
+                    kind = event_kind(line)
+                    if kind == "turn.started":
+                        active = True
+                    elif kind in ("turn.completed", "turn.failed"):
+                        active = False
+                        deadline = None
+                    elif active and kind == "fallback" and deadline is None:
+                        protected = has_answer(folder)
+                        deadline = time.monotonic() + (grace if protected else 0.5)
+        finally:
+            if process.poll() is None:
+                stop_client(process)
+
+
+def transport_stop(log: Path) -> str | None:
+    """Require a stopped single turn and a final wrapper marker for retry evidence."""
+    with log.open("rb") as stream:
+        stream.seek(max(0, log.stat().st_size - 128))
+        tail = stream.read().splitlines()
+        if not tail or not tail[-1].startswith(STOP.encode()):
+            return None
+        stream.seek(0)
+        started = fallback = False
+        for line in stream:
+            kind = event_kind(line)
+            if kind == "turn.started" and not started:
+                started = True
+            elif kind == "fallback" and started:
+                fallback = True
+            elif kind:
+                return None
+        for status in ("absent", "present"):
+            if fallback and tail[-1] == f"{STOP}answer={status}".encode():
+                return status
+    return None
+
+
 def main() -> int:
     client = Path(__file__).with_name("codex-original")
     args = sys.argv[1:]
@@ -146,6 +289,8 @@ def main() -> int:
         if args[0] == "preflight":
             print(status)
             return 0
+        if "--json" in args[: args.index("--") if "--" in args else len(args)]:
+            return watch(client, args)
     os.execv(client, [str(client), *args])
 
 

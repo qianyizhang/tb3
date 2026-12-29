@@ -22,6 +22,17 @@ MARKER = (
 )
 
 
+DROP = '{"type":"turn.started"}\n{"type":"item.completed","item":{"type":"error","message":"Falling back from WebSockets to HTTPS transport. stream disconnected before completion"}}\n'
+STOPPED = "TB3_CODEX_TRANSPORT_DEGRADED answer=absent\n"
+
+
+def degraded(argv, **kwargs):
+    proc = rejected(argv, **kwargs)
+    log = Path(argv[-1]).parent / "job/trial/agent/codex.txt"
+    log.write_text(DROP + STOPPED)
+    return proc
+
+
 def rejected(argv, **kwargs):
     proc = fake_harbor(argv, **kwargs)
     log = Path(argv[-1]).parent / "job/trial/agent/codex.txt"
@@ -74,6 +85,107 @@ class LaunchTests(unittest.TestCase):
                 err.getvalue() + output.getvalue(),
             )
         return json.loads(output.getvalue()) if output.getvalue() else err.getvalue()
+
+    def test_transport_replacement_uses_fresh_attempt_and_independent_budgets(self):
+        self.assertEqual(self.invoke(*self.batch)["transport_retries"], 2)
+        sequence = iter([degraded, rejected, degraded, fake_harbor])
+        self.proc.side_effect = lambda *a, **kw: next(sequence)(*a, **kw)
+        result = self.invoke(*self.batch, "--execute")
+        history = result["cases"][0]["attempts"]
+        self.assertEqual(len({a["attempt_id"] for a in history}), 4)
+        self.assertEqual(history[0]["failure_reason"], "transport_degraded")
+        self.assertEqual(history[0]["outcome"], "no_verdict")
+        self.assertTrue(history[0]["retryable_transport"])
+        self.assertTrue(history[1]["retryable_preflight"])
+        self.assertEqual(history[-1]["outcome"], "fail")
+        self.assertEqual(self.invoke(*self.batch, "--execute", "--resume"), result)
+        self.assertEqual(self.proc.call_count, 4)
+
+    def test_transport_budget_is_bounded_and_does_not_reset_on_resume(self):
+        self.proc.side_effect = degraded
+        args = [*self.batch, "--execute"]
+        result = self.invoke(*args, code=1)
+        self.assertEqual(result["counts"]["blocked"], 1)
+        self.assertEqual(self.invoke(*args, "--resume", code=1), result)
+        self.assertEqual(self.proc.call_count, 3)
+        self.assertIn(
+            "original batch", self.invoke(*args, "--resume", "--transport-retries", "1", code=1)
+        )
+        self.assertEqual(self.proc.call_count, 3)
+
+    def test_stopped_run_without_budget_and_legacy_plan(self):
+        self.proc.side_effect = degraded
+        args = [*self.batch, "--execute", "--transport-retries", "0"]
+        result = self.invoke(*args, code=1)
+        self.assertEqual(result["counts"]["blocked"], 1)
+        plan = self.root / ".local/batches/blind/plan.json"
+        saved = storage.read(plan)
+        del saved["transport_retries"]
+        storage.atomic_write(plan, saved)
+        self.assertEqual(self.invoke(*self.batch, "--execute", "--resume", code=1), result)
+        self.assertEqual(self.proc.call_count, 1)
+
+    def test_transport_proof_required_and_protected_output_prevents_retry(self):
+        for mode in (
+            "unmarked",
+            "completed",
+            "protected",
+            "artifact",
+            "timeout",
+            "passed",
+            "partial",
+            "mismatch",
+        ):
+
+            def scenario(argv, mode=mode, **kwargs):
+                proc = degraded(argv, **kwargs)
+                trial = Path(argv[-1]).parent / "job/trial"
+                log = trial / "agent/codex.txt"
+                if mode == "unmarked":
+                    log.write_text(DROP)
+                elif mode == "completed":
+                    log.write_text(DROP + '{"type":"turn.completed"}\n' + STOPPED)
+                elif mode == "protected":
+                    log.write_text(DROP + STOPPED.replace("absent", "present"))
+                elif mode == "artifact":
+                    answer = trial / "artifacts/app/answer/report.md"
+                    answer.parent.mkdir(parents=True)
+                    answer.write_text("submitted")
+                else:
+                    p = trial / "result.json"
+                    row = storage.read(p)
+                    if mode == "timeout":
+                        row["exception_info"] = {"exception_type": "AgentTimeoutError"}
+                    elif mode == "passed":
+                        row["verifier_result"]["rewards"]["reward"] = 1
+                    elif mode == "partial":
+                        row["finished_at"] = None
+                    else:
+                        row["task_checksum"] = "b" * 64
+                    storage.atomic_write(p, row)
+                return proc
+
+            with self.subTest(mode=mode):
+                self.proc.side_effect = scenario
+                args = ["batch", *self.args, "--case", "default", "--id", mode, "--execute"]
+                result = self.invoke(*args, code=0 if mode in ("completed", "unmarked") else 1)
+                history = result["cases"][0]["attempts"]
+                self.assertEqual(len(history), 1)
+                self.assertFalse(history[0].get("retryable_transport"))
+
+    def test_log_changed_before_replacement_blocks_dispatch(self):
+        self.proc.side_effect = degraded
+        real = execute.launch_result
+
+        def change(folder, receipt, rows):
+            result = real(folder, receipt, rows)
+            (folder / "job/trial/agent/codex.txt").write_text("changed")
+            return result
+
+        with patch.object(execute, "launch_result", side_effect=change):
+            result = self.invoke(*self.batch, "--execute", code=1)
+        self.assertEqual(result["counts"]["unresolved"], 1)
+        self.assertEqual(self.proc.call_count, 1)
 
     def test_launcher_success_is_not_a_verdict(self):
         self.proc.side_effect = rejected
