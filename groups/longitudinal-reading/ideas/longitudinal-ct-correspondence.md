@@ -315,3 +315,14 @@ This audit cannot supply a blinded baseline read or a clinical reference.
 Keep this pair for development. Reopen for scoring after independent readers
 lock their findings, assess local comparability, verify mimic controls and
 adjudicate each site. No change to existing scores or authorization for a trial.
+
+### CT boundary alignment, 2026-12-29
+
+The user requested one computational follow-up. The assistant's
+[fixed deformation audit](../findings/longitudinal-ct-anatomy.md) recovered
+3/4 persistent liver identities versus 2/4 for the better translation, with
+median error 5.02 versus 10.05 mm. The extra hit on 3 disappeared with stronger
+smoothing. Control 2 still missed. None of the eight prior judgments changed.
+Keep 8 provisional pending independent capsule and internal landmark review.
+The analysis used source centers only after fitting. No blind read, new model
+trial or clinical adjudication was performed.

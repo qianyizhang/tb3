@@ -1,0 +1,40 @@
+{
+  "schema_version": 2,
+  "kind": "finding",
+  "analysis_kind": "audit",
+  "id": "longitudinal-ct-anatomy",
+  "group_id": "longitudinal-reading",
+  "title": "Does anatomical alignment change the prior CT comparison?",
+  "claim": "A fixed boundary deformation recovered 3/4 persistent liver identities with 5.02 mm median centroid error, versus 2/4 and 10.05 mm for the better translation. Stronger smoothing lost the extra hit. No prior-visibility category changed across eight source-new sites.",
+  "experiment_ids": [
+    "longitudinal-ct-case02-astra-medium"
+  ],
+  "evidence": [
+    {
+      "path": "groups/longitudinal-reading/findings/evidence/longitudinal-ct-prior-visibility.json",
+      "sha256": "e3a15a4d4c96129c6461a8b6b77c105eb7da88bac2a54d415e141c83be85e657"
+    },
+    {
+      "path": "groups/longitudinal-reading/methods/longitudinal-ct-case02/anatomy_field.py",
+      "sha256": "5619d2a4840a4b18bd2ac7b11cbe97ce2a3022fa938122be2f2f22bd67325e74"
+    },
+    {
+      "path": "groups/longitudinal-reading/methods/longitudinal-ct-case02/anatomy_review.py",
+      "sha256": "52a05dda15d773dfa50edee42115417156d8e8872e88aebbc7e7c94b12f267f5"
+    }
+  ],
+  "limitations": [
+    "One exposed CT pair. The fit used CT only, with follow-up centers and masks available for post-hoc evaluation.",
+    "Thresholded boundaries cannot resolve the liver capsule or vessel identity. Control 2 missed despite low return error. No independent clinical adjudication."
+  ],
+  "links": [
+    {
+      "label": "Anatomy review",
+      "path": "groups/longitudinal-reading/findings/longitudinal-ct-anatomy.md"
+    },
+    {
+      "label": "Previous visibility audit",
+      "path": "groups/longitudinal-reading/findings/longitudinal-ct-prior-visibility.md"
+    }
+  ]
+}
