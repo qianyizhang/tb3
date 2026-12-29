@@ -1,6 +1,6 @@
 # Feedback ledger: explain-medical-evidence
 
-- Current skill version: `1.1.1`
+- Current skill version: `1.2.0`
 - Canonical source: `skills/explain-medical-evidence/`
 
 ## Active lessons
@@ -56,3 +56,18 @@
   table in the shared rulebook.
 - Status: `resolved` — instruction repair; behavioral recovery not yet established.
 - Resolved in version: `1.1.0`
+
+### MED-EXPLAIN-2026-002
+
+- Date: 2026-12-29
+- Source task or artifact: [Skill scope review](codex://threads/01a2c11b-d4e4-7432-9f81-3cd3ed6535b2)
+- Invoked skill version: `1.1.1`
+- Kind: `user_feedback`
+- Scope: Skill selection and evidence interpretation.
+- Observation: The user chose to keep the skill and simplify its workflow.
+- Evidence: The previous instructions mixed evidence review, presentation
+  choices and experiment record creation even for early exploration.
+- Candidate change: Make exploration optional, delegate presentation and record
+  mechanics, and retain explicit inspection, source locators and competing causes.
+- Status: `resolved` in the instructions. Behavioral impact remains unmeasured.
+- Resolved in version: `1.2.0`
