@@ -98,3 +98,21 @@ reports differed from prior-based arithmetic by over one percentage point.
 Keep such discrepancies open for review. The private screen, draft text
 exercise and checks live under `.local/ct-rate-discovery/`. Keep this material
 separate from image solvers and the historical BR-018 protocol.
+
+### Independent audit of the proposed longitudinal labels — 2026-12-29
+
+Actor: assistant, verifying the user-supplied Agy analysis against the same
+training file. In 308 matched patients the original aortic text search hit
+3 reports with the second most common opening and 69 with selected other
+openings. Accepting plaque or atheroma before the aorta as well as after it
+changed those counts to 78 and 70. Explicit calcification wording still
+differed (3 and 69). Neither result measures human false negatives or proves
+that the opening caused the difference.
+
+Of six apparent aortic changes, two used the descending measurement for the
+ascending aorta, two had a range of 5 mm but endpoint differences of 0–1 mm,
+and two retained differences of 5–7 mm in scan-letter order. Require verified
+dates, vessel segment and measurement geometry before scoring progression.
+Use text discrepancies and compatible opposite-side descriptions as paired
+review controls. Keep clinical corrections unresolved pending independent
+evidence. The private audit is in `.local/ct-rate-discovery/verification/`.
