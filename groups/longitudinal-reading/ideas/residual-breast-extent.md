@@ -62,3 +62,11 @@ focus. Ask whether including it changes extent, and predict its persistence on
 the next scan. Keep source percentages exclusive to the reconciliation arm.
 The analysis was retrospective. No new model attempt, clinical adjudication or
 promotion decision occurred. The absolute-diameter and fresh-case limits remain.
+
+## Distant enhancement and persistence check
+
+The [four-visit P03 follow-up](../findings/ispy2-paired-extent-followup.md)
+contradicted the original persistence prediction at both later visits.
+Two large branch neighborhoods accounted for about 38% of the matched distant
+increase. Keep extent, enhancement and correspondence separate in future tasks.
+The retrospective measurements do not resolve tissue identity or change prior scores.
