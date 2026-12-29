@@ -263,3 +263,29 @@ All original attempt, result, freeze and artifact references were identical.
 The [seven-scan study](../findings/ct-seven-v1-results.md) and
 [638-day study](../findings/ct-span-v1-results.md) are complete. Their
 unresolved image correspondences remain open for independent review.
+
+## Did a missing coordinate mean a missed finding? — 2026-12-30
+
+Assistant audit at the [user's request](codex://threads/01a2c274-eda8-7a63-ae3d-4930e45569c2).
+The [five-scan comparison](../findings/ct-span-v1-results.md) counted 16/29
+joint point matches. The other 13 observations came from five sites. In the
+[joint attempt](../experiments/ct-span-v1/attempts/attempt-6cb47824f95a499a.json),
+the reader selected eight of those observations for width measurements
+(trace lines 410–413). All eight were within 3.8 mm of a locked center.
+Report line 36 groups the three C observations by region. The final report
+does not individually track those eight. Two other observations appeared
+as centered candidate images (202, 571) and three had nearby automated
+detections (209). Exposure alone cannot establish recognition or rejection.
+
+The [seven-scan comparison](../findings/ct-seven-v1-results.md) counted 17/18.
+The [joint reader](../experiments/ct-seven-v1/attempts/attempt-c7580f78a29f4c26.json)
+inspected the remaining G site (476–480), sampled its density (697–700)
+and described it by slice range (report line 51). Both instructions allowed
+ranges. The samples differ in size and composition, and the pooled single
+readers had more time in total. These checks concern location reporting.
+They leave identity, clinical significance and original counts unchanged.
+
+Private evidence and replay are in `.local/ct-joint-trace-audit/`. To
+separate detection from reporting prospectively, lock each reader's own
+candidate list and dispositions before narrative synthesis, then compare it
+with an independent image review. No new trial or clinical grade.
