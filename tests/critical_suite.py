@@ -13,6 +13,7 @@ MODULES = [
     "test_doc_links",
     "test_skill_checks",
     "test_medical",
+    "test_codex_preflight",
     "test_methods",
     "test_workflow_refinements",
     "test_harbor_import",

@@ -47,6 +47,17 @@ are placeholders. Implement them for the intended study; controls are required
 before a nondiagnostic model launch. No hand-authored freeze, plan or dependency
 graph is needed.
 
+New tasks default to the local Linux ARM64 image
+`tb3-longitudinal-runtime:codex-0.180.0` and a 3600-second agent timeout.
+Build the generated `environment/Dockerfile` with `environment/` as its context.
+It installs the [preflight entry point](../src/tb3_medical/experiments/codex_preflight.py)
+alongside the original web-search-disabled launcher. Using the bare base image
+directly skips this step. Keep the generated files together when adding data,
+Compose isolation or a separate verifier. A custom preparation method that
+replaces the Dockerfile must explicitly adopt the new runtime and check.
+Leave existing experiments and frozen tasks pinned. To migrate, create a new
+revision and repeat route verification and controls.
+
 For an authorized study, replace the example model and runtime paths:
 
 ```sh
@@ -77,11 +88,43 @@ Keep secrets out of authored records.
    default attempt timeout remains one hour (3600 seconds). If quota cannot be
    read, report that limitation and use the otherwise authorized settings.
 2. Inspect the solver image, Codex version, `task.toml` and
-   `environment/docker-compose.yaml` when present. Host success does not verify
-   container execution.
+   `environment/docker-compose.yaml` when present. Check the requested model
+   in the [solver catalog](#solver-catalog) with the intended login and transport.
+   Neither a host listing nor an offline `--preview` verifies the container.
 3. For a new or repaired route, run one bounded toy with the same image, network,
    capabilities and verifier arrangement. Require a completed turn, correct
    shell-produced answer and passing verifier before the medical attempt.
+   For an imaging route, check that the solver opened the synthetic image.
+
+#### Solver catalog
+
+Check the local base before building. The ARM64 image used on 2026-12-29 had
+ID `sha256:47dfd115c9965f3f91c64216699ab1df1bc5b689995141acf74ad6a216b3fa79`.
+It extends `tb3-longitudinal-runtime:validated-v1` with the Linux ARM64 Codex
+0.180.0 binaries under `/opt/codex`. The tag is local to the Docker daemon.
+If missing, obtain the verified image or qualify a replacement before launch.
+Do not silently fall back to the old client.
+
+```sh
+docker image inspect tb3-longitudinal-runtime:codex-0.180.0 --format '{{.Id}}'
+```
+
+For a catalog-only check, run `codex preflight --model openai/MODEL` **inside
+the built solver** with the intended transport and a fresh, private
+`CODEX_HOME` containing the staged login. Discard that home after the check.
+This command sends no inference prompt. Harbor supplies a fresh home for each
+trial. The generated launcher repeats the check automatically on `codex exec`
+after Harbor stages auth and before sending the instruction.
+
+- With ChatGPT login, the launcher requires the pinned client, successful
+  `codex login status` and an exact visible model slug in a newly fetched
+  `models_cache.json`. A stale cache or bundled `codex debug models` output
+  cannot establish access. The model and effort are forwarded unchanged.
+- With API-key auth, it checks the client and local login only. Verify model
+  access on that provider's route separately.
+- On 2026-12-29 the generated solver listed `gpt-6.3-astra` and `gpt-6.2-sol`
+  with the tested ChatGPT login and rejected a nonexistent slug. Inference and
+  image handling still require the authorized toy above.
 
 #### Authentication and network
 
@@ -141,6 +184,7 @@ This starts a model. Add `--preview` for validation without inference.
 | Missing key / 401 | Selected auth method and whether the solver can read the uploaded credential |
 | Network unreachable | Compose isolation and whether an agent override replaced the sidecar proxy |
 | Model rejected / metadata missing | Exact client version and route used by the failing attempt |
+| `TB3_CODEX_PREFLIGHT_FAILED` at start of `agent/codex.txt` | Inspect the reason locally. Collection records an execution error even if Harbor continued to the verifier and wrote a zero reward. |
 | Turn completes but no reward | Verifier image, test script and output permissions |
 
 Retain execution errors and fix the failing layer before retrying. These errors

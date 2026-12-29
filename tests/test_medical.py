@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -38,6 +39,15 @@ class MedicalTests(unittest.TestCase):
         )
         tasks.new(self.root, "g", "study", "Study")
         (self.root / "proof.txt").write_text("review proof")
+
+    def test_new_solver_pins_runtime_and_freezes_preflight(self):
+        task = tasks.task_validate(self.root, "study")
+        dockerfile = (task.directory / "environment/Dockerfile").read_text()
+        self.assertTrue(dockerfile.startswith("FROM tb3-longitudinal-runtime:codex-0.180.0\n"))
+        self.assertIn("COPY --chmod=755 codex_preflight.py /usr/local/bin/codex", dockerfile)
+        self.assertIn("environment/codex_preflight.py", task.file_hashes)
+        config = tomllib.loads((task.directory / "task.toml").read_text())
+        self.assertEqual(config["agent"]["timeout_sec"], 3600)
 
     def test_validated_task_names_resolved_inputs(self):
         validated = tasks.task_validate(self.root, "study")

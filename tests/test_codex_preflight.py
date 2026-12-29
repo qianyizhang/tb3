@@ -1,0 +1,114 @@
+"""Exercise the solver entry point with a local stand-in, no model or Docker."""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from tb3_medical.experiments import codex_preflight
+
+CLIENT = """#!/usr/bin/env python3
+import json, os, sys
+from pathlib import Path
+mode = os.environ["MODE"]
+args = sys.argv[1:]
+if args == ["--version"]:
+    print("codex-cli 0.155.1" if mode == "old" else "codex-cli 0.180.0")
+elif args == ["login", "status"]:
+    print("API key" if mode == "key" else "ChatGPT", "SECRET", file=sys.stderr)
+    sys.exit(int(mode == "unauthenticated"))
+elif args == ["debug", "models"]:
+    print("SECRET")
+    if mode != "fallback":
+        data = {"client_version": "0.180.0", "fetched_at": "2026-12-29T00:00:00Z",
+                "models": [{"slug": "target", "visibility": "list"},
+                           {"slug": "hidden", "visibility": "hide"}]}
+        Path("models_cache.json").write_text("SECRET" if mode == "bad" else json.dumps(data))
+else:
+    Path("forwarded").write_text(json.dumps(args))
+"""
+
+
+class CodexPreflightTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.home = Path(temp.name)
+        self.wrapper = self.home / "codex"
+        shutil.copyfile(codex_preflight.__file__, self.wrapper)
+        client = self.home / "codex-original"
+        client.write_text(CLIENT)
+        client.chmod(0o700)
+        self.forwarded = self.home / "forwarded"
+
+    def invoke(self, *args, mode="normal"):
+        return subprocess.run(
+            [sys.executable, self.wrapper, *args],
+            cwd=self.home,
+            env={
+                "PATH": str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
+                "CODEX_HOME": str(self.home),
+                "MODE": mode,
+            },
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+
+    def test_harbor_command_preserved(self):
+        args = [
+            "exec",
+            "--model",
+            "target",
+            "--json",
+            "-c",
+            'model_reasoning_effort="high"',
+            "--",
+            "read images --model other",
+        ]
+        result = self.invoke(*args)
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (0, "", ""))
+        self.assertEqual(json.loads(self.forwarded.read_text()), args)
+
+    def test_catalog_only_and_stale_cache(self):
+        result = self.invoke("preflight", "--model", "openai/target")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("fresh ChatGPT catalog", result.stdout)
+        stale = self.invoke("exec", "--model", "target")
+        self.assertEqual(stale.returncode, 1)
+        self.assertIn("existing model cache", stale.stderr)
+        self.assertFalse(self.forwarded.exists())
+
+    def test_preflight_rejects_without_forwarding_or_leaking(self):
+        for mode, slug in (
+            ("old", "target"),
+            ("unauthenticated", "target"),
+            ("fallback", "target"),
+            ("bad", "target"),
+            ("normal", "hidden"),
+            ("normal", "another"),
+            ("normal", ""),
+        ):
+            with self.subTest(mode=mode, slug=slug):
+                (self.home / "models_cache.json").unlink(missing_ok=True)
+                args = ["--model", slug] if slug else []
+                result = self.invoke("exec", *args, "--", "--model", "target", mode=mode)
+                self.assertEqual(result.returncode, 1)
+                self.assertTrue(result.stderr.startswith("TB3_CODEX_PREFLIGHT_FAILED "))
+                self.assertNotIn("SECRET", result.stdout + result.stderr)
+                self.assertFalse(self.forwarded.exists())
+
+    def test_api_key_does_not_claim_chatgpt_visibility(self):
+        result = self.invoke("preflight", "--model", "custom", mode="key")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("catalog unchecked", result.stdout)
+        self.assertFalse((self.home / "models_cache.json").exists())
+        self.assertFalse(self.forwarded.exists())
+
+    def test_version_does_not_require_login(self):
+        result = self.invoke("--version", mode="unauthenticated")
+        self.assertEqual(result.stdout.strip(), "codex-cli 0.180.0")

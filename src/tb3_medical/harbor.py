@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict
 
 from . import storage
 from .errors import MedicalError
+from .experiments.codex_preflight import FAILURE
 from .storage import sha as sha256
 from .types import Document
 
@@ -423,6 +424,16 @@ def import_trial(root: Path, source: Path) -> ImportedTrial:
     task_id = (machine_label(result["task_name"]) or "unknown").rsplit("/", 1)[-1]
     reward = number(obj(obj(result.get("verifier_result")).get("rewards")).get("reward"))
     classification = classify(result)
+    # Harbor pipes Codex through tee. A preflight exit can otherwise look like
+    # a completed attempt with a verifier score, even without a model turn.
+    log = trial_dir / "agent/codex.txt"
+    if agent.get("name") == "codex" and log.is_file():
+        with log.open("rb") as stream:
+            failed = stream.read(len(FAILURE)) == FAILURE.encode()
+        if failed:
+            classification = "execution_error"
+            warnings.append("Codex preflight failed before dispatch. Inspect the local agent log.")
+            evidence.append(evidence_file(root, log, "Codex preflight error (raw, local)"))
     if result.get("step_results"):
         warnings.append(
             "Multi-step trial requires explicit analysis; top-level reward is not classified."

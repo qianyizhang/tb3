@@ -16,6 +16,7 @@ from .. import core as c
 from .. import storage
 from ..errors import MedicalError
 from ..types import Document, Pathish
+from . import codex_preflight
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,9 +94,17 @@ def new(root: Pathish, group: str, key: str, title: str) -> Document:
         (task / folder).mkdir(parents=True)
     (task / "instruction.md").write_text("# Task\n\nDescribe the requested deliverable.\n")
     (task / "task.toml").write_text(
-        'version = "1.0"\n[agent]\ntimeout_sec = 600.0\n[verifier]\ntimeout_sec = 60.0\n[environment]\nbuild_timeout_sec = 600.0\ncpus = 1\nmemory_mb = 2048\nstorage_mb = 4096\n'
+        'version = "1.0"\n[agent]\ntimeout_sec = 3600.0\n[verifier]\ntimeout_sec = 60.0\n[environment]\nbuild_timeout_sec = 600.0\ncpus = 1\nmemory_mb = 2048\nstorage_mb = 4096\n'
     )
-    (task / "environment/Dockerfile").write_text("FROM python:3.12-slim\nWORKDIR /app\n")
+    environment = task / "environment"
+    shutil.copyfile(codex_preflight.__file__, environment / "codex_preflight.py")
+    (environment / "Dockerfile").write_text(
+        f"FROM {codex_preflight.IMAGE}\n"
+        "WORKDIR /app\n"
+        "RUN mv /usr/local/bin/codex /usr/local/bin/codex-original\n"
+        "COPY --chmod=755 codex_preflight.py /usr/local/bin/codex\n"
+        f'RUN test "$(codex --version)" = "codex-cli {codex_preflight.CLIENT_VERSION}"\n'
+    )
     for name in ("tests/test.sh", "solution/solve.sh"):
         (task / name).write_text(
             '#!/bin/sh\nset -eu\necho "Implement the verifier/oracle before qualification" >&2\nexit 1\n'
