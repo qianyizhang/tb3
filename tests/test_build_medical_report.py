@@ -90,3 +90,79 @@ class ReportBuilderTests(unittest.TestCase):
         self.case["runs"].append(self.case["runs"][0])
         self.assertIn("distinct ID", self.build(success=False))
         self.assertFalse(self.target.exists())
+
+    def test_flat_prices_keep_precision_and_tier_needs_threshold(self):
+        rate = self.case["rates"]["demo"]
+        rate.pop("threshold")
+        rate["standard"]["cached"] = 0.075
+        rate["long"] = rate["standard"]
+        self.assertIn("threshold", self.build(success=False))
+        rate.pop("long")
+        self.assertIn("$0.075", self.build())
+
+    def test_sections_dates_terms_and_raw_text(self):
+        for exam, day in zip(self.case["exams"], ("2026-01-01", "2026-01-08"), strict=True):
+            exam["date"] = day
+        self.case["findings"][0]["section"] = "Upper field"
+        self.case["takeaway"] = "A [marker|spot] appears."
+        self.case["exams"][0]["original"]["text"] = "[marker|spot]"
+        self.assertIn("spot", self.build(success=False))
+        self.case["glossary"] = {"spot": {"term": "Marker", "definition": "A test object."}}
+        page = self.build()
+        for text in (
+            'href="#section-1"',
+            "+7d",
+            'href="#term-0"',
+            "<pre>[marker|spot]</pre>",
+            'href="#series"',
+        ):
+            self.assertIn(text, page)
+
+    def test_non_square_markers_and_lazy_slices(self):
+        import struct
+        import zlib
+
+        def chunk(tag, content):
+            return (
+                struct.pack(">I", len(content))
+                + tag
+                + content
+                + struct.pack(">I", zlib.crc32(tag + content))
+            )
+
+        def png(width):
+            return (
+                b"\x89PNG\r\n\x1a\n"
+                + chunk(b"IHDR", struct.pack(">IIBBBBB", width, 100, 8, 0, 0, 0, 0))
+                + chunk(b"IDAT", zlib.compress(bytes((width + 1) * 100)))
+                + chunk(b"IEND", b"")
+            )
+
+        (self.root / "view.png").write_bytes(png(200))
+        (self.root / "next.png").write_bytes(png(220))
+        cell = next(iter(self.case["findings"][0]["exams"].values()))
+        cell["metric"] = "13 mm"
+        cell["view"] = {
+            "file": "view.png",
+            "source": "Test",
+            "alt": "Test",
+            "marks": [
+                {"kind": "arrow", "at": [50, 50], "legend": "region"},
+                {"kind": "box", "at": [70, 45], "radius": 6, "legend": "second", "color": "cyan"},
+                {"kind": "circle", "at": [20, 35], "radius": 7, "legend": "third"},
+            ],
+            "slices": [{"offset": 1, "source": "</script>", "file": "next.png"}],
+        }
+        self.assertIn("dimensions", self.build(success=False))
+        (self.root / "next.png").write_bytes(png(200))
+        page = self.build()
+        for text in (
+            'viewBox="0 0 200 100"',
+            'cx="40.0"',
+            'width="12.0"',
+            "13 mm",
+            r"\u003c/script>",
+            "Cyan box",
+        ):
+            self.assertIn(text, page)
+        self.assertNotIn('preserveAspectRatio="none"', page)

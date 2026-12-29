@@ -43,7 +43,12 @@ def price(calls, rates):
         counts = [a + b for a, b in zip(counts, values, strict=True)]
         if not rates:
             continue
-        tier = "long" if sum(values[:3]) > rates["threshold"] else "standard"
+        threshold = rates.get("threshold")
+        if threshold is None and "long" in rates:
+            raise ValueError("A long rate needs an input threshold")
+        if threshold is not None and (type(threshold) is not int or threshold < 0):
+            raise ValueError("Invalid input threshold")
+        tier = "long" if threshold is not None and sum(values[:3]) > threshold else "standard"
         if tier not in rates:
             raise ValueError(f"Missing {tier} rate for this request")
         for n, key in zip(values, BUCKETS, strict=True):
@@ -70,7 +75,12 @@ def rate_note(model, card):
         raise ValueError("Provide an HTTPS pricing source")
 
     def row(tier):
-        return " / ".join(f"${Decimal(str(card[tier][key])):,.2f}" for key in BUCKETS)
+        prices = []
+        for key in BUCKETS:
+            value = Decimal(str(card[tier][key]))
+            precision = max(2, -value.as_tuple().exponent)
+            prices.append(f"${value:,.{precision}f}")
+        return " / ".join(prices)
 
     long = (
         f" Above {card['threshold']:,} input tokens per request, {row('long')}."
@@ -157,5 +167,5 @@ def cost_panel(runs, rates, note=""):
     <div class="cost-grid" role="region" aria-label="Time and token cost by run" tabindex="0"><table>
     <thead><tr><th>Read</th><th>Model</th><th>Time</th><th>Uncached</th><th>Cached</th><th>Writes</th><th>Output</th><th>Est. USD</th></tr></thead>
     <tbody>{"".join(lines)}</tbody></table></div>
-    <p>Active wall time counts overlapping runs once and excludes idle gaps. Summed runtime adds each run. Estimates use unrounded token costs before display. Actual billing may differ.</p>
+    <p>Active wall time counts overlapping runs once and excludes idle gaps. Summed runtime adds each run. Totals use unrounded durations and token costs. Displayed rows may differ by rounding. Actual billing may differ.</p>
     <p>{escape(note)}</p>{pricing}</details>"""

@@ -2,11 +2,19 @@
 
 ## Active lessons
 
-The initial design keeps missing matches separate from negative readings,
-marks only the tracked part of a mixed claim and labels approximate image
-regions. Rate cards and private evidence stay with the case.
+Reserve crimson for a specific coverage gap. Apply the same rule to each
+reader. Disclose summary selection. Keep adjacent planes separate from center
+measurements. Use source aspect ratios and an inspectable static fallback.
 
 ## History
 
-Append material feedback with date, source, invoked version, observed issue,
-scope, decision and resolution version. Keep medical data and raw logs local.
+### 2026-12-29 · Report audit
+
+- Source · Review of the private longitudinal report and the portable scaffold.
+- Invoked version · 1.0.0
+- Observation · A blanket phrase rule overemphasized incidental omissions.
+  Non-square crops distorted the starter arrow. The first scaffold omitted
+  strip controls, structured terms and adjacent views.
+- Resolution · 1.1.0 adds contextual cue guidance, linked scope, native-aspect
+  overlays, synchronized controls and a slice contract. Review new cases for
+  clinically meaningful gaps without treating omissions as adjudicated errors.
