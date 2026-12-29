@@ -1,0 +1,30 @@
+{
+  "schema_version": 2,
+  "kind": "finding",
+  "analysis_kind": "comparison",
+  "id": "ct-series-read-v1-results",
+  "group_id": "longitudinal-reading",
+  "title": "Five independent CT reads compared with a single dated series read",
+  "claim": "The uncued joint reader distinguished two lung and pleural trends, tracked an additional small focus, and described bilateral urinary dilation. The source-reported adrenal finding went unflagged across all six answers.",
+  "experiment_ids": [
+    "ct-open-read-v1",
+    "ct-series-read-v1"
+  ],
+  "evidence": [
+    {
+      "path": "groups/longitudinal-reading/findings/evidence/ct-series-read-v1-results.json",
+      "sha256": "b4669f66b361ecce41fb032ef8c31964562baf0870a32ed5b5e7f437d45a2ac9"
+    }
+  ],
+  "limitations": [
+    "One selected training patient and no independent clinical adjudication.",
+    "A–D used a different model version from E and the series. The reward checks report delivery only.",
+    "Trace extraction excludes three malformed lines. The saved answers and image-tool counts were verified."
+  ],
+  "links": [
+    {
+      "label": "Analysis report",
+      "path": "groups/longitudinal-reading/findings/ct-series-read-v1-results.md"
+    }
+  ]
+}

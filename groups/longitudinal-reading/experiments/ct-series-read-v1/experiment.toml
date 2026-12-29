@@ -1,0 +1,21 @@
+schema_version = 2
+kind = "experiment"
+id = "ct-series-read-v1"
+group_id = "longitudinal-reading"
+title = "Uncued five-study CT comparison and independent final exam"
+experiment_stage = "draft"
+assessment = "not_assessed"
+historical = false
+protocol = "protocol.md"
+
+[[tasks]]
+id = "toy"
+task_path = ".local/ct-series-read-v1/toy/task"
+
+[[tasks]]
+id = "hazel"
+task_path = ".local/ct-series-read-v1/hazel/task"
+
+[[tasks]]
+id = "oak"
+task_path = ".local/ct-series-read-v1/oak/task"

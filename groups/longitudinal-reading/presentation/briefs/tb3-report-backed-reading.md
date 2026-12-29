@@ -10,7 +10,7 @@ describes the reference, not report assistance to the solver.
 
 The [separate image-only pilot](../../experiments/ct-open-read-v1/protocol.md)
 uses one volume per session without pre-exam context. Its diagnostic attempts
-belong to that experiment alone. The symbolic illustration below still
+belong to that experiment alone. The [five-study comparison](../../findings/ct-series-read-v1-results.md) adds two independently authorized reads under a separate protocol. The symbolic illustration below still
 describes BR-018.
 
 ## Value

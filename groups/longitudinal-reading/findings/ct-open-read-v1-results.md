@@ -87,3 +87,12 @@ For a future study, include unseen patients and matched negatives, lock
 landmarks and tolerances before reading, and ask independent readers to
 adjudicate disputed sites without seeing the agent's interpretation.
 That study would require separate authorization.
+
+## Subsequent comparison — 2026-12-29
+
+The E holdout applied to the original four sessions. A separately authorized
+[follow-up](ct-series-read-v1-results.md) added E and a dated series read.
+The original manifest pins a previous version of `datasets/ct-rate.json`.
+Subsequent experiment registrations changed that registry. Use the
+[combined manifest](evidence/ct-series-read-v1-results.json) to verify the
+current records. The original answer hashes and outcome records remain intact.

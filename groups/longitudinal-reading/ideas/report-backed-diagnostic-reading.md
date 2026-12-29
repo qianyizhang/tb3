@@ -216,3 +216,17 @@ The corrected synthetic route passed. A full Colima data disk blocked the
 second medical image build. No medical inference had started at that point.
 Resume only with adequate storage, verified isolated inputs and the authorized
 model. Keep conclusions provisional pending answer lock and source comparison.
+
+## Five individual reads and one dated comparison — 2026-12-29
+
+User authorization — Add an independent E session and a five-volume session
+with study dates and technical metadata, without clinical cues. The user
+approved sensitive model-selected views and measurements for both sessions
+and accepted GPT-6.3 Astra. The original A–D reads remain unchanged.
+
+Assistant observation — The [six-read comparison](../findings/ct-series-read-v1-results.md)
+finds distinct lung and pleural trends, closer agreement on urinary anatomy,
+and a recurring small lung focus. Different rib, vertebra and lung lobe
+labels remain unresolved even with similar coordinates. The adrenal gap
+persists. Seek independent spatial adjudication before clinical grading.
+These two authorized reads are complete. No further runs follow from this entry.
