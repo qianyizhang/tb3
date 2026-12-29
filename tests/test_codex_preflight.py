@@ -23,7 +23,13 @@ elif args == ["login", "status"]:
     sys.exit(int(mode == "unauthenticated"))
 elif args == ["debug", "models"]:
     print("SECRET")
-    if mode != "fallback":
+    count = Path("count")
+    n = int(count.read_text())+1 if count.exists() else 1
+    count.write_text(str(n))
+    if mode == "revoked":
+        print("401 Unauthorized SECRET",file=sys.stderr)
+        sys.exit(0)
+    if mode != "fallback" and (mode != "transient" or n>1):
         data = {"client_version": "0.180.0", "fetched_at": "2026-12-29T00:00:00Z",
                 "models": [{"slug": "target", "visibility": "list"},
                            {"slug": "hidden", "visibility": "hide"}]}
@@ -74,6 +80,36 @@ class CodexPreflightTests(unittest.TestCase):
         self.assertEqual((result.returncode, result.stdout, result.stderr), (0, "", ""))
         self.assertEqual(json.loads(self.forwarded.read_text()), args)
 
+    def test_transient_catalog_recovers_in_one_home(self):
+        result = self.invoke("exec", "--model", "target", mode="transient")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual((self.home / "count").read_text(), "2")
+        self.assertEqual(json.loads(self.forwarded.read_text()), ["exec", "--model", "target"])
+
+    def test_catalog_rejection_is_not_retried(self):
+        result = self.invoke("exec", "--model", "target", mode="revoked")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual((self.home / "count").read_text(), "1")
+        self.assertNotIn("SECRET", result.stderr)
+        self.assertIn("authentication rejected", result.stderr)
+        self.assertFalse(self.forwarded.exists())
+
+    def test_proxy_readiness_and_permanent_failures(self):
+        from unittest.mock import patch
+
+        with (
+            patch.dict(os.environ, {"https_proxy": "http://transport:3128"}),
+            patch.object(
+                codex_preflight.socket, "create_connection", side_effect=OSError("SECRET")
+            ) as connect,
+        ):
+            self.assertFalse(codex_preflight.transport_ready())
+            connect.assert_called_once_with(("transport", 3128), timeout=2)
+        result = self.invoke("exec", "--model", "hidden")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual((self.home / "count").read_text(), "1")
+        self.assertFalse(self.forwarded.exists())
+
     def test_catalog_only_and_stale_cache(self):
         result = self.invoke("preflight", "--model", "openai/target")
         self.assertEqual(result.returncode, 0)
@@ -99,6 +135,8 @@ class CodexPreflightTests(unittest.TestCase):
                 result = self.invoke("exec", *args, "--", "--model", "target", mode=mode)
                 self.assertEqual(result.returncode, 1)
                 self.assertTrue(result.stderr.startswith("TB3_CODEX_PREFLIGHT_FAILED "))
+                if mode == "fallback":
+                    self.assertIn("reason=missing_cache probes=3 elapsed_ms=", result.stderr)
                 self.assertNotIn("SECRET", result.stdout + result.stderr)
                 self.assertFalse(self.forwarded.exists())
 

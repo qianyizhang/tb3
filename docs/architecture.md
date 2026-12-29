@@ -142,7 +142,12 @@ scientific or visual acceptance.
    controls for a nondiagnostic model run, freezes exact task bytes and launches
    the declared Harbor executable. A fresh attempt is recorded before execution;
    runtime config/logs/payloads stay under `.local/attempts/`. There is one attempt
-   per launch and no automatic retry.
+   per launch. [Batch execution](../src/tb3_medical/runs/batch.py) uses that
+   same path for each case, checkpoints the queue and only retries proven
+   pre-inference transport failures with an explicit budget.
+   [Runtime coordination](../src/tb3_medical/runs/runtime.py) owns cooperative
+   leases, storage admission and read-only route diagnostics.
+   See the [operating guide](workflow.md#shared-colima).
 3. **Collect and assess:** collection retains attempt identity and appends changed
    observations; collecting the unchanged latest result is a no-op. Execution
    errors and partial results remain distinct from scorer failure. Issues and

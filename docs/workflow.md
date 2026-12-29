@@ -12,7 +12,7 @@ uv run med show anatomical-landmarks-br040
 `uv run med` uses the installed package. With `.venv` activated, use `med` directly.
 It discovers `workbench.toml` from the current directory; use
 `med --root /path/to/workspace ...` from elsewhere. Inspection does not download
-scans or start a model. Model execution requires an explicit `med run`.
+scans or start a model. Model execution requires an explicit `med run` without preview or `med batch --execute`.
 
 ## Find and capture ideas
 
@@ -50,6 +50,7 @@ graph is needed.
 New tasks default to the local Linux ARM64 image
 `tb3-longitudinal-runtime:codex-0.180.0` and a 3600-second agent timeout.
 Build the generated `environment/Dockerfile` with `environment/` as its context.
+On shared Colima use the [guarded build](#shared-colima).
 It installs the [preflight entry point](../src/tb3_medical/experiments/codex_preflight.py)
 alongside the original web-search-disabled launcher. Using the bare base image
 directly skips this step. Keep the generated files together when adding data,
@@ -73,6 +74,73 @@ assigns a fresh attempt and records the condition. Run records go under
 one attempt with no automatic retry. Harbor, Docker and provider routing are
 separately managed optional runtimes; maintenance and inspection never install them.
 Keep secrets out of authored records.
+
+A launch exits zero for a single, complete, checksum-bound verifier pass **or
+fail**. Read `outcome` for the verdict. Infrastructure errors, missing, partial,
+ambiguous or unbound observations exit nonzero. The JSON separates
+`launcher_state`, `observation_state` and effective `execution_state`. Raw
+`execution.json` still describes Harbor alone. Keep `collected` IDs for audit.
+Callers must save stdout even when the command exits nonzero.
+
+### Shared Colima
+
+Start with `uv run med doctor`. This reports the selected Docker route alongside
+default Colima disk space, base identity, running container count, cooperative
+owners, recent model conditions and errors. A null probe means unknown.
+It does not inspect credentials, test entitlement or send a prompt.
+
+For the default profile, explicitly select `DOCKER_CONTEXT=colima` or the
+default Colima socket via `DOCKER_HOST` for Harbor. Only explicit selections
+enable disk admission on launches. Other Docker routes keep their own policies.
+For an authorized build, use:
+
+```sh
+uv run med runtime build path/to/task/environment --reserve-mib 2048
+```
+
+This builds on default Colima with networking disabled for build steps and
+returns the image ID. Pin that ID in the prepared task. Budget three copies of
+the context plus the requested margin (default 2 GiB). Launches budget three
+copies of the task plus 1 GiB. These estimates cover typical staging and
+extraction. Increase the margin for expansive layers. Nothing prunes caches,
+changes quota or starts Colima.
+
+Builds, individual launches and the full batch queue hold per-user leases
+in the shared OS temporary directory. Concurrent reservations count against
+free space. OS locks expire on process exit. For an explicitly authorized
+shutdown, `uv run med runtime stop` requires exclusive access and zero running
+containers. Check other owners first. Raw Docker commands, older supervisors,
+other users and processes with a different temporary directory do not share
+these locks. Never infer that a daemon is idle from a container count alone.
+
+### Independent case batches
+
+Plan a set of explicitly authorized cases for the same model and effort:
+
+```sh
+uv run med batch my-study --id audit-01 --case a --case b --jobs 2 --model openai/MODEL --effort high --diagnostic --harbor /path/to/harbor --agent-env-file /private/path/profile.json
+```
+
+The default prints a plan only. Follow the [launch rulebook](#local-codex-launch-rulebook)
+before adding `--execute`. Keep the staged login available until all workers
+exit. Concurrency defaults to one. Each case uses the ordinary single-launch
+controls and stores its own collected evidence. Results include per-case
+attempt IDs and counts. Batch exit is nonzero if any case remains blocked,
+pending or unresolved. A verifier failure is a completed execution.
+
+Retries default to zero. Only if authorized, set `--preflight-retries 1` or
+`2` to allow that many extra attempts per case. Each needs an exact transient
+preflight diagnostic, verified unchanged task and evidence, and no session
+or answer files. An unknown interruption, model turn, verifier outcome or
+older unstructured error never authorizes another attempt.
+
+Resume with the same command and `--execute --resume`. The local plan and
+case checkpoints under `.local/batches/ID/` bind the selected inputs and
+settings. Restore the same authorized credential and transport separately.
+Resume checks completed receipts and reconciles collected work. It never
+replenishes retry budgets. Inspect unresolved attempts with `med runs show`
+and [collect](#collect-and-inspect) existing results before further action.
+Do not assign a new batch ID to bypass a blocked or uncertain attempt.
 
 ### Local Codex launch rulebook
 
@@ -120,11 +188,23 @@ after Harbor stages auth and before sending the instruction.
   `codex login status` and an exact visible model slug in a newly fetched
   `models_cache.json`. A stale cache or bundled `codex debug models` output
   cannot establish access. The model and effort are forwarded unchanged.
+  New wrappers check a configured HTTPS proxy's TCP readiness and allow
+  up to three catalog probes in the same home with one- and two-second
+  backoffs for proxy unavailability, missing cache or timeout. Invalid
+  login, version, catalog or slug stops dispatch. Catalog-only success and
+  exhausted transient checks report probe count and elapsed
+  milliseconds. No retry sends an inference prompt.
 - With API-key auth, it checks the client and local login only. Verify model
   access on that provider's route separately.
 - On 2026-12-29 the generated solver listed `gpt-6.3-astra` and `gpt-6.2-sol`
   with the tested ChatGPT login and rejected a nonexistent slug. Inference and
   image handling still require the authorized toy above.
+  The [five-scan protocol](../groups/longitudinal-reading/experiments/ct-series-read-v1/protocol.md)
+  records later synthetic image delivery with that earlier wrapper.
+  The [seven-scan study](../groups/longitudinal-reading/experiments/ct-seven-v1/protocol.md)
+  resumed after the default profile grew from 50 to 100 GiB. The initial
+  disk-blocked checkpoint is historical. Neither check qualifies a newly
+  built wrapper.
 
 #### Authentication and network
 
