@@ -214,8 +214,12 @@ tracks before comparison. Local registration shifted by up to 8 mm when
 changing the neighborhood, so nearby structures remain alternative matches.
 The corrected synthetic route passed. A full Colima data disk blocked the
 second medical image build. No medical inference had started at that point.
-Resume only with adequate storage, verified isolated inputs and the authorized
-model. Keep conclusions provisional pending answer lock and source comparison.
+The user approved disk expansion and scoped recovery. The
+[completed comparison](../findings/ct-seven-v1-results.md) found 18 of
+18 sampled full points in the pooled single reads and 17 in the joint
+report, with the last location given by slice range. One temporal link
+has two plausible candidates. Keep it open pending independent spatial
+review. No additional reads are planned.
 
 ## Five individual reads and one dated comparison — 2026-12-29
 
