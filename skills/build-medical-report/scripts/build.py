@@ -3,11 +3,13 @@
 import argparse
 import json
 import re
+from collections import Counter
 from datetime import date
 from html import escape
 from pathlib import Path
 from string import Template
 
+from comparison import location_row, location_summary, reading_costs, trace_row
 from costs import cost_panel
 from views import picture
 
@@ -72,17 +74,18 @@ def glossary_links(glossary):
     )
 
 
-def originals(label, docs):
+def originals(label, docs, costs):
     columns = []
     for role, doc in docs:
         regions = "".join(
             f"<details><summary>{escape(region)}</summary><p>{escape(text)}</p></details>"
             for region, text in doc.get("regions", {}).items()
         )
+        meta = costs[doc["run_id"]] if "run_id" in doc else ""
         columns.append(
-            f"<div><h3>{role}</h3><p>{escape(doc['impression'])}</p>{regions}<details><summary>Verbatim text</summary><pre>{escape(doc['text'])}</pre></details></div>"
+            f"<div><h3>{role}</h3>{meta}<h4>Impression</h4><p>{escape(doc['impression'])}</p>{regions}<details><summary>Verbatim text</summary><pre>{escape(doc['text'])}</pre></details></div>"
         )
-    return f'<summary>{escape(label)}</summary><div class="columns">{"".join(columns)}</div>'
+    return f'<summary>{escape(label)}</summary><div class="columns">{"".join(columns)}</div><a class="return" href="#summary">Back to summary ↑</a>'
 
 
 def render(data, root):
@@ -101,6 +104,10 @@ def render(data, root):
     series = data.get("series")
     if series and len(exams) < 2:
         raise ValueError("A series read requires at least two exams")
+    costs = reading_costs(data.get("runs", []), data.get("rates", {}))
+    counts = {"solo": Counter()}
+    if series:
+        counts["series"] = Counter()
     context = []
     sources = []
     for i, e in enumerate(exams):
@@ -108,10 +115,10 @@ def render(data, root):
             f'<div><a href="#read-{i}">{escape(e["label"])}</a><p>{terms(e["emphasis"])}</p></div>'
         )
         cols = [("Original", e["original"]), ("Solo", e["solo"])]
-        sources.append(f'<details id="read-{i}">{originals(e["label"], cols)}</details>')
+        sources.append(f'<details id="read-{i}">{originals(e["label"], cols, costs)}</details>')
     if series:
         sources.append(
-            f'<details id="series">{originals("Series answer", [("Series", series)])}</details>'
+            f'<details id="series">{originals("Series answer", [("Series", series)], costs)}</details>'
         )
     rows = []
     panels = {}
@@ -133,7 +140,10 @@ def render(data, root):
         cells = f["exams"]
         if set(cells) != set(labels):
             raise ValueError(f"{title} needs one entry per exam label")
-        head = "".join(f'<th scope="col">{escape(k)}</th>' for k in labels)
+        head = "".join(
+            f'<th scope="col" data-date="{escape(e.get("date", ""))}"><a href="#read-{index}">{escape(e["label"])}</a></th>'
+            for index, e in enumerate(exams)
+        )
         matrix = []
         toggle = ""
         if any(c.get("view") for c in cells.values()):
@@ -151,8 +161,10 @@ def render(data, root):
             matrix.append(f'<tr><th scope="row">{role.title()}</th>{entries}</tr>')
         if series:
             matrix.append(
-                f'<tr><th scope="row">Series</th><td colspan="{len(labels)}">{rich(f["series"])}</td></tr>'
+                f'<tr><th scope="row"><a href="#series">Series</a></th><td colspan="{len(labels)}">{rich(f["series"])}</td></tr>'
             )
+        matrix.append(location_row(cells, labels, counts))
+        matrix.append(trace_row(cells, labels, counts))
         group = f.get("section", "Other") if grouped else ""
         panels.setdefault(
             group, []
@@ -187,6 +199,13 @@ def render(data, root):
         context="".join(context),
         series="<th>Series</th>" if series else "",
         cost=cost_panel(data.get("runs", []), data.get("rates", {}), data.get("cost_note", "")),
+        point_check=location_summary(counts, data.get("point_rule", "")),
+        trace_note=(
+            '<p class="limit">Trace checks show intermediate work. A displayed candidate alone cannot establish recognition. Only the final answers contribute to reported point counts.</p>'
+            if any("trace" in c for f in findings for c in f["exams"].values())
+            else ""
+        ),
+        coverage=f"{len(rows)} {'finding' if len(rows) == 1 else 'findings'} · {len(exams)} {'exam' if len(exams) == 1 else 'exams'}",
         rows="".join(rows),
         panels="".join(blocks),
         timeline=timeline(exams),

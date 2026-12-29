@@ -155,6 +155,14 @@ class ReportBuilderTests(unittest.TestCase):
         }
         self.assertIn("dimensions", self.build(success=False))
         (self.root / "next.png").write_bytes(png(200))
+        cell["view"]["locator"] = {
+            "file": "view.png",
+            "box": [90, 5, 15, 15],
+            "source": "z 17",
+            "alt": "Whole",
+        }
+        self.assertIn("locator box", self.build(success=False))
+        cell["view"]["locator"]["box"] = [10, 20, 30, 40]
         page = self.build()
         for text in (
             'viewBox="0 0 200 100"',
@@ -163,6 +171,121 @@ class ReportBuilderTests(unittest.TestCase):
             "13 mm",
             r"\u003c/script>",
             "Cyan box",
+            '"box":[20.0,20.0,60.0,40.0]',
+            'data-locator="1"',
         ):
             self.assertIn(text, page)
         self.assertNotIn('preserveAspectRatio="none"', page)
+
+    def audit(self, path):
+        result = subprocess.run(
+            [sys.executable, str(SKILL / "scripts/audit.py"), str(path), "--series", "--strict"],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return result.returncode, json.loads(result.stdout)
+
+    def test_audits_the_rendered_report_and_ignores_inert_json(self):
+        page = self.build()
+        code, report = self.audit(self.target)
+        self.assertEqual(code, 0, report)
+        self.assertEqual(report["structured_readings"], 3)
+        data = "data:image/png;base64," + "A" * 300
+        broken = self.root / "custom.html"
+        broken.write_text(
+            f'<h1>Study</h1><a href="#absent">Missing</a><article id="site"></article><details id="original-a"><summary>A</summary><pre>private</pre></details><dialog><img alt=""></dialog><script type="application/json">"{data}"</script>'
+        )
+        code, report = self.audit(broken)
+        self.assertEqual(code, 1)
+        self.assertEqual(report["issues"], ["Unresolved local fragment"])
+        self.assertIn("comparison before first panel", report["review"])
+        self.assertIn("structured original readings", report["review"])
+        self.assertEqual(report["directly_linked"], 0)
+        broken.write_text(
+            page.replace("</body>", f'<script>const frames=["{data}"]</script></body>')
+        )
+        self.assertIn("Image bytes inside executable JavaScript", self.audit(broken)[1]["issues"])
+
+    def test_point_check_needs_explicit_paired_classification_and_sampling_rule(self):
+        a, b = self.case["findings"][0]["exams"].values()
+        a["location"] = {"solo": "point"}
+        self.assertIn("reader roles", self.build(success=False))
+        a["location"]["series"] = "range"
+        b["location"] = {"solo": "point", "series": "point"}
+        self.case.pop("point_rule", None)
+        self.assertIn("point rule", self.build(success=False))
+        self.case["point_rule"] = "Both points and ranges accepted. Only explicit points counted."
+        page = self.build()
+        self.assertIn("Solo 2/2", page)
+        self.assertIn("Series 1/2", page)
+        self.assertIn("Slice range (1)", page)
+
+    def test_omitted_site_date_and_attempt_binding(self):
+        a, b = self.case["findings"][0]["exams"].values()
+        a["location"] = {"solo": "description", "series": "disputed"}
+        b.pop("location", None)
+        self.case["point_rule"] = "One selected marker."
+        self.case["series"]["run_id"] = "unknown"
+        self.assertIn("unknown", self.build(success=False))
+        self.case["series"]["run_id"] = "demo-3"
+        page = self.build()
+        self.assertIn("Series 0/1", page)
+        self.assertIn("Outside sample", page)
+        self.assertIn("27,000 tokens", page)
+        self.assertIn('href="#read-1"', page)
+
+    def test_intermediate_measurement_does_not_change_final_point_count(self):
+        cell = next(iter(self.case["findings"][0]["exams"].values()))
+        cell["location"] = {"solo": "point", "series": "group"}
+        self.case["point_rule"] = "One selected observation. Ranges were also allowed."
+        cell["trace"] = {"series": {"stage": "measured", "note": "Measured a nearby marker."}}
+        self.assertIn("source locator", self.build(success=False))
+        cell["trace"]["series"]["source"] = "Synthetic step 3"
+        page = self.build()
+        self.assertIn("Series 0/1", page)
+        self.assertIn("Series · Measured", page)
+        self.assertIn("Regional or grouped description", page)
+        self.assertIn("Synthetic step 3", page)
+
+    def test_audit_locates_broken_attribute_without_disclosing_label(self):
+        self.target.write_text(
+            '<h1>Example</h1>\n<img alt="Private phrase <a class="term">word</a>" src="data:image/png;base64,AAAA">\n<h4>Reading</h4>'
+        )
+        code, result = self.audit(self.target)
+        self.assertEqual(code, 1)
+        self.assertEqual(
+            result["example_lines"]["Link markup inside image or accessible label"], [2]
+        )
+        self.assertEqual(result["example_lines"]["Skipped heading level"], [3])
+        self.assertNotIn("Private phrase", json.dumps(result))
+
+    def test_worked_series_has_separate_trace_and_usable_links(self):
+        self.case = json.loads((SKILL / "assets/series.json").read_text())
+        page = self.build()
+        self.assertIn("Solo 3/3", page)
+        self.assertIn("Series 2/3", page)
+        self.assertIn("Simulated measurement log", page)
+        code, result = self.audit(self.target)
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["reading_cards"], 4)
+
+    def test_baseline_compares_distinct_images_including_lazy_data(self):
+        original = self.root / "before.html"
+        original.write_text(
+            '<div id="keep"></div><img alt="one" src="data:image/png;base64,YQ==">' * 2
+            + '<script type="application/json">"data:image/png;base64,Yg=="</script>'
+        )
+        self.target.write_text('<img alt="one" src="data:image/png;base64,YQ==">')
+        command = [
+            sys.executable,
+            str(SKILL / "scripts/audit.py"),
+            str(self.target),
+            "--baseline",
+            str(original),
+        ]
+        result = json.loads(subprocess.check_output(command, cwd=self.root))
+        self.assertEqual(result["removed_ids"], 1)
+        self.assertEqual(result["baseline_images"], 2)
+        self.assertEqual(result["missing_images"], 1)

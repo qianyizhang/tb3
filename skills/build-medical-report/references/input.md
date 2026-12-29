@@ -66,12 +66,47 @@ The paired slider uses only shared offsets. Neighbors display their own
 source without central marks or measurements. Preserve specialist viewers
 for registered projections or other richer measurement behavior.
 
+For a whole-slice toggle add `locator` inside each participating view.
+Include `file`, `alt`, `source` and `box` as [left, top, width, height] in
+percent of that overview. The dashed amber rectangle shows the central
+crop footprint. Check the box against the original plane. The switch appears
+only when both selected views have a locator. The template loads locator
+and adjacent pixels on demand and resets to center when switching views.
+Keep asymmetric navigation in existing viewers that support it.
+
+## Location and trace evidence
+
+The [series example](../assets/series.json) illustrates an optional comparison
+of final-answer locations. Use one finding per selected site. Set top-level
+`point_rule` to the selection, tolerance and allowed response formats.
+For each eligible finding/exam cell supply `location` with a `solo` value and
+a `series` value if a series answer exists. Use `point` only for a verified
+matching triple. Other categories are `range`, `group`, `description`,
+`unmatched` and `disputed`. Classify the location, independently of whether
+the proposed longitudinal identity is plausible. Reserve `disputed` here for
+a disputed point match. Leave open temporal links in the assessment.
+
+The builder counts each explicit cell once and uses the same denominator for
+both roles. Omit the field outside the selected sample, including supporting
+views of a site already counted. Verify the result against the retained match
+ledger. If a reader did not complete, omit the comparison or use a clearly
+labeled separate table. Never convert a missing run into an unmatched point.
+
+Optional `trace` in the same cell is separate. For each reviewed role specify
+`stage` (`measured`, `inspected`, `displayed` or `automated`), an exact
+`source` locator and a factual `note`. Check the trace and answer before
+asserting any omission. Automated selection and image exposure cannot
+establish recognition. Trace entries never change the final point count.
+
 ## Cost and time
 
 Use session receipts and the matching attempt. Record one unique `id`, a
 display `label`, optional `group`, exact `model`, and timezone-aware ISO
 `start` and `end` per run. Keep a consistent timing boundary and state it
-in `cost_note`. Active time is the union of intervals. Summed time is their
+in `cost_note`. Set `run_id` on each solo or series document to its matching
+run ID to display the corresponding time, model, token count and estimate.
+Include only the declared scope in `runs`. Keep separate subtotals for excluded
+qualification or interrupted work in the cost note or ledger. Active time is the union of intervals. Summed time is their
 sum. Describe exclusions, including setup, retries or preparation as relevant.
 
 Each `calls` entry holds **disjoint** token counts. For inclusive input,
@@ -89,3 +124,33 @@ apply the threshold to a session total. The renderer supports this two-tier
 schedule. For unsupported pricing or unknown tier splits, omit that rate card,
 retain observed tokens and explain the gap. Omit `calls` for unavailable usage.
 For no run data omit `runs`. A partial dollar estimate states priced coverage.
+
+
+## Delivery checks
+
+Run `python3.12 scripts/audit.py CASE.html --series` from the skill directory
+for a series comparison. For a revision add `--baseline PRIOR.html` to
+compare IDs and unique embedded base64 image bytes, including the off-center
+bank. Duplicated images count once. A deliberately changed crop can be valid
+after inspection. Confirm source bindings separately because byte sets cannot
+detect swapped panels. Omit `--series` otherwise. The command reports counts
+and check names with up to five example line numbers per local markup issue,
+without printing source text. Insert term links only while rendering authored
+prose. Global replacements across serialized HTML can split image tags, alter
+verbatim text or put links in accessible names. Issues return a nonzero exit
+status. `--strict` also fails on review items. A custom layout may need manual
+review because the parser looks for English table headings, named articles,
+reading cards with nested disclosures and the standard cost markup.
+
+- Before the first image, check the source summary, links, scope, filter
+  counts, time and cost. Jump from a disputed row to its evidence and back.
+- At the strip, check one early baseline, one specific gap and one disputed
+  link where present. Inline colors should apply only to the relevant claim.
+- Compare two nonconsecutive dates, switch the order, open the whole slice,
+  return to the crop and inspect a neighbor. The displayed dates, source
+  coordinates, day difference, guide meaning and captions must follow selection.
+- Open a term and a full answer by keyboard. Test reload, active navigation,
+  local scrolling, mark state, offline behavior and static access to evidence.
+
+A structural check cannot establish medical correctness, honest coverage,
+image binding, accessible interaction or equivalence of two measurements.

@@ -30,12 +30,26 @@ function reveal() {
 window.addEventListener('hashchange', reveal);
 window.addEventListener('load', reveal);
 document.addEventListener('scroll', highlight, { passive: true });
-all('.context a,.series-link').forEach(
+all('.context a,.series-link,.matrix th a').forEach(
   (a) =>
     (a.onclick = () => {
       get(a.hash).open = true;
     }),
 );
+for (const box of all('.scroll,.cost-grid')) {
+  const tip = document.createElement('span');
+  tip.className = 'scrolltip';
+  box.before(tip);
+  function update() {
+    const left = box.scrollLeft > 2,
+      right = box.scrollWidth - box.clientWidth - box.scrollLeft > 2;
+    tip.hidden = !left && !right;
+    tip.textContent = (left ? '← ' : '') + 'Scroll sideways for more' + (right ? ' →' : '');
+  }
+  new ResizeObserver(update).observe(box);
+  box.addEventListener('scroll', update, { passive: true });
+  update();
+}
 for (const dialog of all('dialog')) {
   get('.close', dialog).onclick = () => dialog.close();
   dialog.onclick = (e) => {
@@ -72,6 +86,29 @@ const dialog = get('#compare'),
   pair = get('.pair', dialog),
   slider = get('[type=range]', dialog),
   marks = get('[type=checkbox]', dialog);
+const overview = get('#overview'),
+  center = get('#center');
+function showOverview(image, caption, locator) {
+  const { url, alt, source, w, h, box } = locator;
+  const img = get('img', image);
+  img.src = url;
+  img.alt = alt;
+  img.width = w;
+  img.height = h;
+  get('svg', image)?.remove();
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+  svg.setAttribute('aria-hidden', 'true');
+  const rect = document.createElementNS(svg.namespaceURI, 'rect');
+  ['x', 'y', 'width', 'height'].forEach((key, i) => rect.setAttribute(key, box[i]));
+  rect.setAttribute('fill', 'none');
+  rect.setAttribute('stroke', '#ffcf55');
+  rect.setAttribute('stroke-width', Math.min(w, h) * 0.007);
+  rect.setAttribute('stroke-dasharray', Math.min(w, h) * 0.02);
+  svg.append(rect);
+  image.append(svg);
+  caption.textContent = source + ' · Dashed amber box · Central crop';
+}
 let stacks;
 function adjacent() {
   if (!stacks) stacks = JSON.parse(get('#slice-data').textContent);
@@ -99,10 +136,17 @@ for (const button of all('.zoom')) {
     pair.replaceChildren();
     const selectTile = (select) => tiles[select.selectedIndex];
     const selected = () => all('select', pair).map(selectTile);
-    const frames = (tile) => adjacent()[tile.dataset.index];
+    const frames = (tile) => tile.dataset.offsets.split(',').filter(Boolean).map(Number);
+    const headFor = (tile) => get('thead tr', panel).cells[tile.parentElement.cellIndex];
+    let whole = false;
     let offsets;
     function draw() {
       const offset = offsets[Number(slider.value)];
+      slider.parentElement.hidden = center.hidden = whole || offsets.length === 1;
+      marks.parentElement.hidden = !whole && !selected().some((t) => get('svg', t));
+      overview.setAttribute('aria-pressed', String(whole));
+      overview.textContent = whole ? 'Show crop' : 'Whole view';
+      center.disabled = offset === 0;
       if (offset !== 0 && document.activeElement === marks) slider.focus();
       marks.disabled = offset !== 0;
       get('output', dialog).textContent =
@@ -111,8 +155,9 @@ for (const button of all('.zoom')) {
         const tile = selectTile(select);
         const image = get('.image', tile).cloneNode(true);
         const caption = tile.nextElementSibling.cloneNode(true);
-        if (offset !== 0) {
-          const [url, source] = frames(tile)[offset];
+        if (whole) showOverview(image, caption, adjacent()[tile.dataset.index].locator);
+        else if (offset !== 0) {
+          const [url, source] = adjacent()[tile.dataset.index].slices[offset];
           get('img', image).src = url;
           get('img', image).alt = tile.dataset.label + ' · ' + source;
           get('svg', image)?.remove();
@@ -121,23 +166,44 @@ for (const button of all('.zoom')) {
         const holder = get('.holder', select.parentElement);
         holder.replaceChildren(image);
         const metric = get('strong', tile);
-        if (metric && offset === 0) holder.append(metric.cloneNode(true));
-        holder.append(caption);
+        if (metric && offset === 0 && !whole) holder.append(metric.cloneNode(true));
+        const link = get('a', headFor(tile)).cloneNode(true);
+        link.textContent = 'Read ' + tile.dataset.label + ' ↗';
+        link.onclick = () => {
+          dialog.close();
+          get(link.hash).open = true;
+        };
+        holder.append(caption, link);
       }
     }
     function reset() {
       const views = selected();
+      overview.hidden = views.some((t) => t.dataset.locator !== '1');
+      if (overview.hidden) whole = false;
+      const days = views.map((t) => Date.parse(headFor(t).dataset.date));
+      const gap = (days[1] - days[0]) / 86400000;
+      get('.gap-days', dialog).textContent =
+        views.length === 1
+          ? ''
+          : views[0] === views[1]
+            ? 'Same exam'
+            : Number.isFinite(gap)
+              ? views[1].dataset.label +
+                ' vs ' +
+                views[0].dataset.label +
+                ' · ' +
+                (gap > 0 ? '+' : '') +
+                gap +
+                (Math.abs(gap) === 1 ? ' day' : ' days')
+              : '';
       offsets = [
         0,
-        ...Object.keys(frames(views[0]))
-          .map(Number)
-          .filter((n) => views.every((t) => Object.hasOwn(frames(t), n))),
+        ...frames(views[0]).filter((n) => views.every((t) => frames(t).includes(n))),
       ].sort((a, b) => a - b);
       slider.min = 0;
       slider.max = offsets.length - 1;
       slider.value = offsets.indexOf(0);
-      slider.parentElement.hidden = offsets.length === 1;
-      marks.parentElement.hidden = !views.some((t) => get('svg', t));
+
       draw();
     }
     for (const pos of tiles.length === 1 ? [0] : idx ? [idx - 1, idx] : [0, 1]) {
@@ -152,6 +218,11 @@ for (const button of all('.zoom')) {
       fig.append(select, holder);
       pair.append(fig);
     }
+    center.onclick = reset;
+    overview.onclick = () => {
+      whole = !whole;
+      reset();
+    };
     slider.oninput = draw;
     marks.checked = !panel.classList.contains('unmarked');
     marks.onchange = () => setMarks(panel, marks.checked);

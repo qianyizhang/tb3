@@ -15,7 +15,9 @@
 <h2>What the original reports emphasize</h2>
 $timeline<div class="context">$context</div>$series_link
 <p class="limit">$limits</p>
+$point_check$trace_note
 $cost
+<p class="key">$coverage · Choose a finding to see the evidence.</p>
 <div class="filters" role="group" aria-label="Filter comparisons">$filters<span class="sr" role="status"></span></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Comparison summary"><table><thead><tr><th>Finding</th><th>Original</th><th>Solo</th>$series<th>Assessment</th></tr></thead><tbody>$rows</tbody></table></div>
 </section>
@@ -27,8 +29,8 @@ $panels</section>$glossary
 <a href="#summary">Back to summary ↑</a>
 </main>
 <dialog id="compare" aria-labelledby="pair"><button type="button" class="close">Close ×</button><h2 id="pair">Compare views</h2>
-<div class="controls"><label><input type="checkbox" checked> Show marks</label><label hidden>Nearby slices <input type="range" step="1"> <output></output></label></div>
-<div class="pair"></div><p class="limit"></p></dialog>
+<div class="controls"><label><input type="checkbox" checked> Show marks</label><button type="button" id="overview" aria-pressed="false" hidden>Whole view</button><label hidden>Nearby slices <input type="range" step="1"> <output></output></label><button type="button" id="center" hidden>Reset slice</button></div>
+<p class="gap-days" role="status"></p><div class="pair"></div><p class="limit"></p></dialog>
 <dialog id="definition" aria-labelledby="word"><button type="button" class="close">Close ×</button><h2 id="word">Definition</h2><p></p></dialog>
 <script type="application/json" id="slice-data">$stacks</script>
 <script>$script</script></body></html>

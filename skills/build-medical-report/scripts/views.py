@@ -118,7 +118,22 @@ def picture(cell, label, root, stacks):
         if (sw, sh) != (w, h):
             raise ValueError("Adjacent slices must match the center dimensions")
         frames[offset] = [url, entry["source"]]
+    locator = None
+    if "locator" in view:
+        item = view["locator"]
+        url, lw, lh = image_data(root, item["file"])
+        x, y, bw, bh = map(percent, item["box"])
+        if bw <= 0 or bh <= 0 or x + bw > 1 or y + bh > 1:
+            raise ValueError("The locator box must fit the overview")
+        locator = {
+            "url": url,
+            "source": item["source"],
+            "alt": item["alt"],
+            "w": lw,
+            "h": lh,
+            "box": [x * lw, y * lh, bw * lw, bh * lh],
+        }
     index = len(stacks)
-    stacks.append(frames)
+    stacks.append({"slices": frames, "locator": locator})
     note = escape(view["source"]) + (" · " + legend if legend else "")
-    return f'<button type="button" class="zoom" disabled data-index="{index}" data-label="{escape(label)}" aria-label="View {escape(label)}"><span class="image"><img width="{w}" height="{h}" src="{src}" alt="{escape(view["alt"])}">{svg}</span>{metric}</button><small>{note}</small>'
+    return f'<button type="button" class="zoom" disabled data-index="{index}" data-offsets="{",".join(map(str, frames))}" data-locator="{int(locator is not None)}" data-label="{escape(label)}" aria-label="View {escape(label)}"><span class="image"><img width="{w}" height="{h}" src="{src}" alt="{escape(view["alt"])}">{svg}</span>{metric}</button><small>{note}</small>'

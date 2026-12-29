@@ -442,12 +442,64 @@ figure,
   overflow-wrap: anywhere;
 }
 @media (max-width: 760px) {
-  .scroll:before {
-    content: 'Scroll horizontally for more columns →';
-    font-size: 14px;
-    color: #475969;
-  }
   .scroll:not(.matrix) table {
     min-width: 680px;
+  }
+}
+
+.point-check {
+  margin-block: 16px;
+  border-inline-start: 3px solid #548293;
+  padding-inline-start: 14px;
+}
+.point-check p {
+  margin-block: 4px;
+}
+.locations td,
+.return,
+.scrolltip,
+.holder a {
+  font-size: 14px;
+}
+.locations td,
+.scrolltip {
+  color: var(--sub);
+}
+.return,
+.holder a {
+  display: inline-block;
+  margin: 6px 0 12px;
+}
+.gap-days {
+  font-weight: 600;
+}
+.columns h4 {
+  margin: 12px 0 4px;
+}
+.matrix th[scope='row'] {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.matrix,
+.scroll,
+.cost-grid {
+  position: relative;
+}
+nav {
+  z-index: 3;
+}
+@media (max-width: 600px) {
+  .controls {
+    gap: 9px;
+  }
+  dialog {
+    padding: 12px;
+  }
+  .pair {
+    gap: 12px;
+  }
+  .matrix th[scope='row'] {
+    min-width: 68px;
   }
 }
