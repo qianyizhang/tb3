@@ -249,3 +249,17 @@ found more exact points in the pooled reports and explicit time links in
 the joint report. Some identities remain disputed. Seek independent
 landmark review before treating those links as established. The six
 diagnostic reads are complete.
+
+## Catalogue reconciliation — 2026-12-30
+
+Assistant decision during the [study handoff](codex://threads/01a2c274-eda8-7a63-ae3d-4930e45569c2).
+Registering the 638-day series changed the shared CT-RATE catalogue record.
+The open, series and seven-scan inventories pinned earlier catalogue versions.
+The span inventory preceded registration and omitted the dataset dependency.
+The original four inventories remain available at commit `b39f3424` under
+`groups/longitudinal-reading/findings/evidence/`. Recollecting the same
+targets changed only the dataset reference and its zero-artifact declaration.
+All original attempt, result, freeze and artifact references were identical.
+The [seven-scan study](../findings/ct-seven-v1-results.md) and
+[638-day study](../findings/ct-span-v1-results.md) are complete. Their
+unresolved image correspondences remain open for independent review.

@@ -70,3 +70,15 @@ contradicted the original persistence prediction at both later visits.
 Two large branch neighborhoods accounted for about 38% of the matched distant
 increase. Keep extent, enhancement and correspondence separate in future tasks.
 The retrospective measurements do not resolve tissue identity or change prior scores.
+
+## Four-visit report — 2026-12-30
+
+Assistant delivery under the [report request](codex://threads/01a2c274-eda8-7a63-ae3d-4930e45569c2).
+The private report at `.local/ispy2-p03-report/four-visits.html` brings the
+[paired audit](../findings/ispy2-paired-extent-audit.md) and
+[follow-up](../findings/ispy2-paired-extent-followup.md) together. The replay
+matched all four saved visit records byte for byte. Keep the original study
+regions separate from a fixed physical region mapped across visits. These give
+different changes beyond 25 mm (+1.570 and +1.535 cc respectively). Neither
+settles tissue identity. The two earlier model sessions saw only V1 and V2.
+No new MRI trial, score revision or clinical adjudication occurred.
