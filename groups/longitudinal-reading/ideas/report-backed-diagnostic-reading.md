@@ -6,7 +6,7 @@ group_id = "longitudinal-reading"
 title = "Read complete examinations against private clinical reports"
 idea_state = "parked"
 source = "codex://threads/01a0e024-3705-7a91-9181-d237131801fa"
-next_action = "Seek independent blinded localization and confirm series identity, patient-side orientation, dates and measurement conventions before admitting any private CT-RATE cases. The separate four-read pilot is complete. No further trials are authorized."
+next_action = "Seek independent blinded localization and confirm series identity, patient-side orientation, dates and measurement conventions before admitting any private CT-RATE cases. Keep BR-018 parked. Separate uncued studies have their own scoped authorizations and protocols."
 +++
 
 # Read complete examinations against private clinical reports
@@ -200,3 +200,19 @@ open pending independent review of the layers and acquisition differences.
 The [original reads](../findings/ct-open-read-v1-results.md) remain frozen.
 Private comparison, native points, report texts and verification are in
 `.local/ct-longitudinal/`. No E solver answer or new trial was added.
+
+## Seven-exam uncued study — 2026-12-29
+
+User decision — Run seven isolated single-exam reads and one comprehensive
+longitudinal read at GPT-6.3 Astra high for a different training series.
+The [protocol](../experiments/ct-seven-v1/protocol.md) records the approved
+source and exposure boundary. This does not reopen BR-018.
+
+Assistant observation — All seven files matched the gated source checksums
+and acquisition metadata. A private image-only review recorded seven candidate
+tracks before comparison. Local registration shifted by up to 8 mm when
+changing the neighborhood, so nearby structures remain alternative matches.
+The corrected synthetic route passed. A full Colima data disk blocked the
+second medical image build. No medical inference had started at that point.
+Resume only with adequate storage, verified isolated inputs and the authorized
+model. Keep conclusions provisional pending answer lock and source comparison.
