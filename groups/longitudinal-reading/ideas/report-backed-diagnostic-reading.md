@@ -116,3 +116,15 @@ dates, vessel segment and measurement geometry before scoring progression.
 Use text discrepancies and compatible opposite-side descriptions as paired
 review controls. Keep clinical corrections unresolved pending independent
 evidence. The private audit is in `.local/ct-rate-discovery/verification/`.
+
+### Text-only benchmark pilot — 2026-12-29
+
+Actor: user requested the text-only audit first. Actor: assistant built the
+[private paired audit](../methods/report-audit/README.md) using 12 distinct
+training patients, two claims per patient and source-linked citations.
+The reference covers what the English text establishes. Correct clinical
+findings, notification histories, pathology and scan chronology remain
+unverified. Before promotion, collect independent blind reviews, resolve
+citation alternatives and reserve unseen patients. This pilot changes the
+input boundary for its own task only. BR-018 stays parked with reports hidden
+from image solvers. No model trial was requested.

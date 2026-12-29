@@ -9,6 +9,7 @@ execution or scientific validity.
 
 ## Method guides
 
+- [Text-only report audit and paired controls](report-audit/README.md)
 - [Second-pair selection](longitudinal-ct-case02/README.md)
 - [Image-only baseline](longitudinal-ct-image-only/README.md)
 - [Revised image-only task](longitudinal-ct-image-only-v2/README.md)
