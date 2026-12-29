@@ -7,7 +7,7 @@ import json
 import re
 import shutil
 import subprocess
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -15,6 +15,7 @@ from typing import Literal
 from .. import core as c
 from .. import harbor, storage
 from ..errors import MedicalError
+from ..experiments.codex_preflight import FAILURE, TRANSIENT, has_answer, transport_stop
 from ..experiments.controls import ExperimentAssessment
 from ..experiments.tasks import (
     FrozenTask,
@@ -25,6 +26,7 @@ from ..experiments.tasks import (
     tree_digest,
 )
 from ..types import Document, Pathish, Records
+from . import runtime
 
 
 @dataclass(frozen=True, slots=True)
@@ -337,11 +339,18 @@ def run(
     agent_env_file: Pathish | None = None,
     diagnostic: bool = False,
     preview: bool = False,
+    expected_digest: str | None = None,
+    expected_env: dict[str, str] | None = None,
+    on_attempt: Callable[[str], None] | None = None,
 ) -> Document:
     if agent == "codex" and not model:
         raise MedicalError("Name the model condition")
     agent_env = agent_environment(root, agent_env_file)
+    if expected_env is not None and agent_env != expected_env:
+        raise MedicalError("Agent settings changed during batch dispatch")
     validated = task_validate(root, experiment, case)
+    if expected_digest is not None and tree_digest(validated.file_hashes) != expected_digest:
+        raise MedicalError("Task changed after batch planning")
     if preview:
         return {
             "experiment_id": experiment,
@@ -355,9 +364,45 @@ def run(
             "executes": False,
             "agent_env_keys": sorted(agent_env),
         }
-    frozen = _prepare_launch(root, validated, agent, diagnostic=diagnostic)
-    checksum = harbor_checksum(executable, frozen.snapshot_path)
+    reserve = 0
+    if runtime.selected():
+        size = sum((validated.directory / name).stat().st_size for name in validated.file_hashes)
+        reserve = 3 * size + 1024 * runtime.MIB
+    with runtime.lease("run", experiment, reserve=reserve):
+        frozen = _prepare_launch(root, validated, agent, diagnostic=diagnostic)
+        checksum = harbor_checksum(executable, frozen.snapshot_path)
+        return _launch(
+            root,
+            validated,
+            agent,
+            executable,
+            frozen,
+            checksum,
+            agent_env,
+            model,
+            effort,
+            diagnostic,
+            on_attempt,
+        )
+
+
+def _launch(
+    root: Pathish,
+    validated: ValidatedTask,
+    agent: str,
+    executable: str,
+    frozen: FrozenTask,
+    checksum: str,
+    agent_env: dict[str, str],
+    model: str | None,
+    effort: str | None,
+    diagnostic: bool,
+    on_attempt: Callable[[str], None] | None,
+) -> Document:
+    experiment = validated.experiment["id"]
     identity = c.uid("attempt")
+    if on_attempt is not None:
+        on_attempt(identity)
     out = Path(root) / ".local/attempts" / identity
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
     attempt = {
@@ -443,5 +488,86 @@ def run(
         }
         storage.write_new(c.local_run_path(root, evaluation), evaluation)
     sources = [str(p.relative_to(root)) for p in sorted((out / "job").glob("*/result.json"))]
-    receipt["collected"] = [r["id"] for r in collect(root, experiment, sources)]
-    return receipt
+    observations = collect(root, experiment, sources)
+    return launch_result(out, receipt, observations)
+
+
+def launch_result(out: Path, receipt: Document, observations: list[Document]) -> Document:
+    """Leave the raw process receipt intact. A launch expects exactly one bound verdict."""
+    row = observations[0] if len(observations) == 1 else {}
+    bound = (
+        row.get("attempt_id") == receipt["attempt_id"]
+        and row.get("freeze_checksum_verified") is True
+        and receipt.get("frozen_payload_unchanged") is True
+    )
+    complete = (
+        receipt["execution_state"] == "completed"
+        and bound
+        and row.get("execution_state") == "completed"
+        and row.get("partial") is False
+        and row.get("outcome") in {"pass", "fail"}
+    )
+    transport = any(e["label"] == harbor.TRANSPORT_LOG for e in row.get("evidence", []))
+    result: Document = {
+        **receipt,
+        "launcher_state": receipt["execution_state"],
+        "observation_state": row.get("execution_state"),
+        "execution_state": "completed" if complete else "error",
+        "outcome": row["outcome"] if complete else "no_verdict",
+        "collected": [item["id"] for item in observations],
+        "retryable_preflight": bool(
+            bound
+            and receipt["execution_state"] == "completed"
+            and row.get("execution_state") == "error"
+            and row.get("agent") == "codex"
+            and row.get("partial") is False
+            and transient_preflight(out)
+        ),
+    }
+    if transport:
+        result["failure_reason"] = "transport_degraded"
+        result["retryable_transport"] = bool(
+            bound
+            and receipt["execution_state"] == "completed"
+            and row.get("execution_state") == "error"
+            and row.get("agent") == "codex"
+            and row.get("finished_at")
+            and row.get("partial") is False
+            and row.get("exception_type") in (None, "NonZeroAgentExitCodeError")
+            and row.get("reward") != 1
+            and stopped_without_answer(out)
+        )
+    return result
+
+
+def stopped_without_answer(out: Path) -> bool:
+    trials = list((out / "job").glob("*/result.json"))
+    if len(trials) != 1:
+        return False
+    trial = trials[0].parent
+    log = trial / "agent/codex.txt"
+    return (
+        log.is_file()
+        and transport_stop(log) == "absent"
+        and not has_answer(trial / "artifacts/app/answer")
+    )
+
+
+def transient_preflight(out: Path) -> bool:
+    """Only a single exact launcher diagnostic and no solver artifacts permit retry."""
+    trials = list((out / "job").glob("*/result.json"))
+    if len(trials) != 1:
+        return False
+    trial = trials[0].parent
+    log = trial / "agent/codex.txt"
+    if not log.is_file() or log.stat().st_size > 256:
+        return False
+    marker = (
+        re.escape(FAILURE + TRANSIENT)
+        + r" reason=(?:missing_cache|proxy_unavailable|catalog_timeout) probes=\d+ elapsed_ms=\d+\n?"
+    )
+    return re.fullmatch(marker.encode(), log.read_bytes()) is not None and not any(
+        f.is_file()
+        for folder in ("artifacts", "agent/sessions")
+        for f in (trial / folder).rglob("*")
+    )

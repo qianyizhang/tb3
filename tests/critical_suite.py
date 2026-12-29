@@ -14,6 +14,7 @@ MODULES = [
     "test_skill_checks",
     "test_medical",
     "test_codex_preflight",
+    "test_orchestration",
     "test_methods",
     "test_workflow_refinements",
     "test_harbor_import",
