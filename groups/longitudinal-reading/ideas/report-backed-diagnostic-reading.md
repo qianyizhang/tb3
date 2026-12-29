@@ -6,7 +6,7 @@ group_id = "longitudinal-reading"
 title = "Read complete examinations against private clinical reports"
 idea_state = "parked"
 source = "codex://threads/01a0e024-3705-7a91-9181-d237131801fa"
-next_action = "Review the authorized symbolic protocol explainer with its top source-gap warning. Real-case admission remains a separate unresolved dependency; no model trial is authorized."
+next_action = "Check the private CT-RATE shortlist against authorized CT volumes, including reconstruction, orientation, slice mapping and comparator identity, before considering case admission. No model trial is authorized."
 +++
 
 # Read complete examinations against private clinical reports
@@ -66,3 +66,35 @@ bidirectional private-report concordance roles. It explicitly retains **zero
 admitted pairs and zero trials**, fallible report reference, and unexecuted
 controls. Visual acceptance is separate and remains pending until recorded in
 the explainer ledger. The real-case reopening conditions above still apply.
+
+## Training report screen — 2026-12-29
+
+Actor: user supplied the training CSV and requested exploratory case discovery.
+Actor: assistant screened the [CT-RATE](https://huggingface.co/datasets/ibrahimhamamci/CT-RATE)
+English reports independently of the earlier validation image access check.
+The local file SHA-256 is `e885df178fab09dfe7a0f2bdba121d5a4efe0c89d13db6f341a3bb3f8105ada7`.
+The upstream revision is unknown. This is a source screen, with no images
+reviewed, cases admitted or model trials run.
+
+All four report fields matched across reconstructions within each scan.
+47,149 rows represent 24,128 scan IDs from 20,000 patients. Group by patient
+before splitting. Of 330 scans with explicit series/image pointers, 17 had
+multiple distinct pointers, two or more size mentions, prior-study language
+and another scan for the patient. These filters can match unrelated facts.
+Scan letters alone cannot establish order or the identity of a cited prior.
+
+Of 113 prior-size mentions with two dimensions and another scan for that
+patient, five matched a size written in another Findings field. These are
+possible links only. A number-matching rule passed all five selected text
+queries and all five controls with the matching excerpt withheld. Keep this
+as a shortcut check. Require anatomical agreement using equal-size distractors
+before interpreting any success as evidence of site matching.
+
+Assistant recommendation: check each measurement against its named site and
+source before scoring sums. In four deliberately reordered text examples,
+assigning preselected measurements in mention order preserved all four totals
+but matched only 2 of 12 sites. One of seven single-comparator target percentage
+reports differed from prior-based arithmetic by over one percentage point.
+Keep such discrepancies open for review. The private screen, draft text
+exercise and checks live under `.local/ct-rate-discovery/`. Keep this material
+separate from image solvers and the historical BR-018 protocol.
