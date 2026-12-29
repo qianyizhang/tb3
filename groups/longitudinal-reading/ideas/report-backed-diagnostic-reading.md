@@ -158,3 +158,27 @@ produced four spontaneous names and four coarse slice matches. Repeated
 collarbone observations and discrepant renal interpretations merit independent
 review. Require matched negatives and adjudicated locations before estimating
 performance. Historical BR-018 remains parked and unchanged.
+
+## Study dates and collarbone follow-up — 2026-12-29
+
+User request — Check the held-out fifth study locally and establish the order.
+This is a post-read source audit. The fifth study remains outside the four
+[blinded attempts](../findings/ct-open-read-v1-results.md).
+
+Assistant finding — The official CT-RATE training metadata at revision
+`7d13bc33e987314ed0fbf285ae324fbcab6c99b3` provides `StudyDate` keyed by
+`VolumeName`. The [maintainer confirms its use for intervals](https://huggingface.co/datasets/ibrahimhamamci/CT-RATE/discussions/66).
+Across 47,149 rows, 2,638 training patients have multiple exam letters.
+Alphabetical order is strictly chronological in 2,634, tied without reversal
+in three and reversed at least once in one. Use dates for ordering and
+collapse reconstructions before counting studies.
+
+For this case all nine reconstruction rows support A through E in order.
+The two early and three later studies show a large separation in sampled
+left medial clavicle density, including E. The opposite side does not show
+the same increase. The separation persists across sample perturbations
+and alternate reconstructions. Scanner, pose and sampling differ between
+periods. Clinical cause, onset and disease activity remain under review.
+Reopen with matched intervening images, treatment history and independent
+musculoskeletal review. Private dates, native points, measurements, checks
+and the offline comparison are in `.local/ct-order/`. No new solver runs.
