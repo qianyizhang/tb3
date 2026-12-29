@@ -6,7 +6,7 @@ group_id = "longitudinal-reading"
 title = "Read complete examinations against private clinical reports"
 idea_state = "parked"
 source = "codex://threads/01a0e024-3705-7a91-9181-d237131801fa"
-next_action = "Check the private CT-RATE shortlist against authorized CT volumes, including reconstruction, orientation, slice mapping and comparator identity, before considering case admission. No model trial is authorized."
+next_action = "Seek independent blinded localization and confirm series identity, patient-side orientation, dates and measurement conventions before admitting any private CT-RATE cases. No model trial is authorized."
 +++
 
 # Read complete examinations against private clinical reports
@@ -128,3 +128,21 @@ unverified. Before promotion, collect independent blind reviews, resolve
 citation alternatives and reserve unseen patients. This pilot changes the
 input boundary for its own task only. BR-018 stays parked with reports hidden
 from image solvers. No model trial was requested.
+
+### Report-guided review of the selected training images — 2026-12-29
+
+Actor: user supplied 31 scan IDs and authorized checking alternate series for
+one non-chest file. Actor: assistant inspected samples from all 31 and retrieved
+one additional chest series from the official source. Each of the 32 volumes
+matched its report and [refined labels](https://huggingface.co/datasets/YYama0/CT-RATE-Refined)
+by filename. One original file covered the head despite a chest report.
+Check image coverage before grading. Refined labels describe report text.
+
+The private review found four left rib injury candidates in the alternate
+series, a similar right apical fold on five exams with only one explicit
+mention, and bright foci near the aortic arch in two scans with different
+report-derived labels. Keep the side, exact rib numbers, fold identity and
+plaque interpretation provisional. Report-guided search cannot estimate
+unaided detection or human omission rates. No reference correction, case
+admission or model trial follows. Private source hashes, native coordinates,
+measurements and views are in `.local/ct-rate-discovery/volumes/`.
