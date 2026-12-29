@@ -326,3 +326,14 @@ smoothing. Control 2 still missed. None of the eight prior judgments changed.
 Keep 8 provisional pending independent capsule and internal landmark review.
 The analysis used source centers only after fitting. No blind read, new model
 trial or clinical adjudication was performed.
+
+### Liver contour and vascular follow-up, 2026-12-29
+
+The user requested a test of capsule segmentation and vascular landmarks.
+The [same-case comparison](../findings/longitudinal-ct-capsule.md) retains 3/4
+identities. Control 2 improves but misses, 3 stays inside and 5 worsens.
+The darker area near 8 survives liver-edge exclusion, but similar surface
+depths at two sites 8.31 mm apart cannot establish identity. No category
+changes. The assistant recommends keeping the earlier field as the search aid.
+Reopen with independently paired internal branches or expert review of the
+posterior margin. No trial or source relabeling followed.
