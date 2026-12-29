@@ -182,3 +182,21 @@ periods. Clinical cause, onset and disease activity remain under review.
 Reopen with matched intervening images, treatment history and independent
 musculoskeletal review. Private dates, native points, measurements, checks
 and the offline comparison are in `.local/ct-order/`. No new solver runs.
+
+## Five-exam image and report comparison — 2026-12-29
+
+User request — Extend the collarbone review across chest and upper abdomen
+with matched images, source comparisons and plain-language explanations.
+
+Assistant observation — A posterior right lung sample was less dense in D
+than C and denser in E than D. The direction persisted for nine placements
+and in the D/E alternate reconstructions. This exploratory region cannot
+grade whole-lung disease. In D the agent and source describe trace right
+pleural fluid, yet the agent's point samples aerated lung on both
+reconstructions. A posterior offset reaches near-water density. Keep claim
+agreement distinct from point accuracy. Clinical interpretation remains
+open pending independent review of the layers and acquisition differences.
+
+The [original reads](../findings/ct-open-read-v1-results.md) remain frozen.
+Private comparison, native points, report texts and verification are in
+`.local/ct-longitudinal/`. No E solver answer or new trial was added.
