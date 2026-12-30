@@ -82,3 +82,10 @@ regions separate from a fixed physical region mapped across visits. These give
 different changes beyond 25 mm (+1.570 and +1.535 cc respectively). Neither
 settles tissue identity. The two earlier model sessions saw only V1 and V2.
 No new MRI trial, score revision or clinical adjudication occurred.
+
+## Remaining distant signal
+
+The [four-visit residual audit](../findings/ispy2-residual-signal.md) separates
+the remaining 0.954 cc increase into shape and kinetic patterns. Region 92
+passes the original cutoff only at V2, but the lower cutoff finds nearby
+signal on all visits. Keep tissue attribution open for independent review.
