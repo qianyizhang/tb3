@@ -3,6 +3,33 @@
   "taxonomy": "presentation/task-explorer/taxonomy.json",
   "entries": [
     {
+      "id": "tb3-cow-scratch-v1",
+      "repo": "TB3 medical workbench",
+      "repository_id": "tb3",
+      "owner_group": "tubular-anatomy",
+      "category": "segmentation",
+      "role": "task",
+      "agent_work": "direct",
+      "proposed": false,
+      "brief": "groups/tubular-anatomy/presentation/briefs/tb3-cow-scratch-v1.md",
+      "experiments": [
+        {
+          "id": "cow-scratch-v1",
+          "scope": "One blinded paired reconstruction with independent alignment and a shared label lookup."
+        }
+      ],
+      "operations": ["geometry", "correspondence"],
+      "illustration": {
+        "kind": "vessel_source_screen",
+        "subject": "brain-vessels",
+        "input": "Full CT and MR angiograms",
+        "output": "Return two native named maps and an alignment",
+        "caption": "Schematic only. The reader assigns the same class IDs in both images without supplied geometry or masks."
+      },
+      "nav_group": "Recover paths and topology",
+      "modalities": ["ct", "mri"]
+    },
+    {
       "id": "tb3-angiogram-pair",
       "repo": "TB3 medical workbench",
       "repository_id": "tb3",
