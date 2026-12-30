@@ -94,13 +94,17 @@ def new(root: Pathish, group: str, key: str, title: str) -> Document:
         (task / folder).mkdir(parents=True)
     (task / "instruction.md").write_text("# Task\n\nDescribe the requested deliverable.\n")
     (task / "task.toml").write_text(
-        'version = "1.0"\n[agent]\ntimeout_sec = 3600.0\n[verifier]\ntimeout_sec = 60.0\n[environment]\nbuild_timeout_sec = 600.0\ncpus = 1\nmemory_mb = 2048\nstorage_mb = 4096\n'
+        'version = "1.0"\nartifacts = ["/app/answer"]\n[agent]\ntimeout_sec = 3600.0\n[verifier]\ntimeout_sec = 60.0\n[environment]\nbuild_timeout_sec = 600.0\ncpus = 1\nmemory_mb = 2048\nstorage_mb = 4096\n'
     )
     environment = task / "environment"
+    # Let Docker's init forward TERM to the keepalive during Compose teardown.
+    for context in (environment, task / "tests"):
+        (context / "docker-compose.yaml").write_text("services:\n  main:\n    init: true\n")
     shutil.copyfile(codex_preflight.__file__, environment / "codex_preflight.py")
     (environment / "Dockerfile").write_text(
         f"FROM {codex_preflight.IMAGE}\n"
         "WORKDIR /app\n"
+        "RUN mkdir -p /app/answer /app/work\n"
         "RUN mv /usr/local/bin/codex /usr/local/bin/codex-original\n"
         "COPY --chmod=755 codex_preflight.py /usr/local/bin/codex\n"
         f'RUN test "$(codex --version)" = "codex-cli {codex_preflight.CLIENT_VERSION}"\n'
@@ -127,7 +131,16 @@ def task_spec(experiment: Document, case: str | None = None) -> Document:
 
 
 def task_validate(root: Pathish, experiment: str, case: str | None = None) -> ValidatedTask:
-    exp = c.lookup(root, experiment)
+    return validate_case(root, c.lookup(root, experiment), case)
+
+
+def validate_case(
+    root: Pathish,
+    exp: Document,
+    case: str | None,
+    *,
+    planning_hashes: dict[Path, dict[str, str]] | None = None,
+) -> ValidatedTask:
     if exp["kind"] != "experiment":
         raise MedicalError("Select an experiment")
     spec = task_spec(exp, case)
@@ -143,7 +156,11 @@ def task_validate(root: Pathish, experiment: str, case: str | None = None) -> Va
     if missing:
         raise MedicalError("Missing task inputs; prepare first: " + ", ".join(missing))
     tomllib.loads((task / "task.toml").read_text())
-    return ValidatedTask(exp, spec, task, task_files(task))
+    if planning_hashes is None:
+        return ValidatedTask(exp, spec, task, task_files(task))
+    if task not in planning_hashes:
+        planning_hashes[task] = task_files(task)
+    return ValidatedTask(exp, spec, task, planning_hashes[task])
 
 
 def freeze(root: Pathish, experiment: str, case: str | None = None) -> Document:

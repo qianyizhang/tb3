@@ -178,9 +178,9 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("--reserve-mib", type=int, default=2048)
     actions.add_parser("stop", help="Explicitly stop idle default Colima after checking leases")
     p = sub.add_parser("batch", help="Plan a bounded batch. Only --execute launches cases")
-    p.add_argument("experiment")
+    p.add_argument("experiment", help="Experiment ID, or status for read-only batch inspection")
     p.add_argument("--id", required=True)
-    p.add_argument("--case", action="append", required=True)
+    p.add_argument("--case", action="append")
     p.add_argument("--jobs", type=int, default=1)
     p.add_argument("--preflight-retries", type=int, default=0)
     p.add_argument(
@@ -191,8 +191,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--execute", action="store_true")
     p.add_argument("--resume", action="store_true")
-    p.add_argument("--model", required=True)
-    p.add_argument("--effort", required=True)
+    p.add_argument("--model")
+    p.add_argument("--effort")
     p.add_argument("--diagnostic", action="store_true")
     p.add_argument("--harbor", default="harbor")
     p.add_argument("--agent-env-file", type=Path)
@@ -447,7 +447,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                 if args.action == "build"
                 else runtime.stop()
             )
+        elif command == "batch" and args.experiment == "status" and not args.case:
+            if args.execute or args.resume:
+                raise MedicalError("Batch status is read-only")
+            result = batch.status(root, args.id)
         elif command == "batch":
+            if not (args.case and args.model and args.effort):
+                raise MedicalError("Batch planning requires --case, --model and --effort")
             result = batch.run(
                 root,
                 args.experiment,

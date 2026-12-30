@@ -55,6 +55,8 @@ Use [architecture](docs/architecture.md) for component boundaries and the
   Use [med batch](docs/workflow.md#independent-case-batches) for authorized
   WebSocket fallback recovery, including one-case queues. Set
   `--transport-retries 0` when the study limits reads to one per case.
+  Inspect `med batch status --id ID` and reconcile the original attempt before
+  resuming. Missing delivery evidence or inconsistent history blocks retries.
 - Preserve the requested model/effort and the task's declared proxy, networks and
   capabilities. Host and container clients may differ.
 - In capability-restricted containers, stage auth as a fresh 0644 copy inside a

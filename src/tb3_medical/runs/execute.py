@@ -15,8 +15,7 @@ from typing import Literal
 from .. import core as c
 from .. import harbor, storage
 from ..errors import MedicalError
-from ..experiments.codex_preflight import FAILURE, TRANSIENT, has_answer, transport_stop
-from ..experiments.controls import ExperimentAssessment
+from ..experiments.controls import ExperimentAssessment, condition_matches
 from ..experiments.tasks import (
     FrozenTask,
     ValidatedTask,
@@ -26,7 +25,8 @@ from ..experiments.tasks import (
     tree_digest,
 )
 from ..types import Document, Pathish, Records
-from . import runtime
+from . import retry, runtime
+from .supervision import deadline, phase_seconds, run_harbor
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,7 +110,15 @@ def resolve_collection_binding(root: Path, rows: Records, source: Path) -> Colle
     frozen = rows[owned["freeze_id"]]
     unchanged = task_files(storage.inside(root, frozen["snapshot_path"])) == frozen["files"]
     digest = checksum = None
-    if receipt.get("frozen_payload_unchanged") and unchanged:
+    trials = list(
+        (storage.inside(root, owned["execution_path"]).parent / "job").glob("*/result.json")
+    )
+    if (
+        receipt.get("attempt_id") == owned["id"]
+        and trials == [source]
+        and receipt.get("frozen_payload_unchanged")
+        and unchanged
+    ):
         digest, checksum = frozen["task_digest"], receipt["harbor_task_checksum"]
     terminal = receipt.get("execution_state")
     # Normalize the extensible launcher receipt once, at its read boundary.
@@ -158,14 +166,16 @@ def evaluation_from_trial(
 
 def collect(root: Pathish, experiment: str, sources: Sequence[str]) -> list[Document]:
     root = Path(root).resolve()
-    exp = c.lookup(root, experiment)
+    rows = c.load(root)
+    exp = c.record_by_id(rows, experiment)
     if exp["kind"] != "experiment":
         raise MedicalError("Collect into an experiment")
     results = []
-    for source in sources:
+    for index, source in enumerate(sources):
+        if index:
+            rows = c.load(root)
         source_path = storage.inside(root, source)
         imported = harbor.import_trial(root, source_path)
-        rows = c.load(root)
         current_binding = resolve_collection_binding(root, rows, source_path)
         prior = next(
             (
@@ -196,6 +206,13 @@ def collect(root: Pathish, experiment: str, sources: Sequence[str]) -> list[Docu
             storage.write_new(c.local_run_path(root, attempt), attempt)
         verified = current_binding.verify(imported)
         state = resolve_observation_state(imported, current_binding.launcher_execution)
+        mismatch = current_binding.attempt_id is not None and not condition_matches(
+            rows[current_binding.attempt_id],
+            imported.model_dump(include={"agent", "model", "reasoning_effort"}),
+        )
+        if mismatch:
+            verified = None
+            state = ObservationState("error", "no_verdict", state.partial)
         proof = verified.proof if verified else ""
         latest = c.execution_observations(rows).get(identity)
         if latest and all(
@@ -230,6 +247,9 @@ def collect(root: Pathish, experiment: str, sources: Sequence[str]) -> list[Docu
             verified=verified,
             collected_at=c.now(),
         )
+        if mismatch:
+            row["failure_reason"] = "condition_mismatch"
+            row["warnings"].append("Agent, model or effort differs from the launch condition.")
         storage.write_new(c.local_run_path(root, row), row)
         results.append(row)
     return results
@@ -287,6 +307,7 @@ def harbor_checksum(executable: str, snapshot: Path) -> str:
             str(snapshot),
         ],
         text=True,
+        timeout=300,
     ).strip()
     if not harbor.checksum(digest):
         raise MedicalError("Could not establish the selected Harbor task checksum")
@@ -327,6 +348,28 @@ def _prepare_launch(
     return freeze_exact(root, validated)
 
 
+def preview_task(
+    validated: ValidatedTask,
+    agent: str,
+    model: str | None,
+    effort: str | None,
+    diagnostic: bool,
+    agent_env: dict[str, str],
+) -> Document:
+    return {
+        "experiment_id": validated.experiment["id"],
+        "case": validated.case["id"],
+        "agent": agent,
+        "model": model,
+        "reasoning_effort": effort,
+        "diagnostic": diagnostic,
+        "task_digest": tree_digest(validated.file_hashes),
+        "task_path": str(validated.directory),
+        "executes": False,
+        "agent_env_keys": sorted(agent_env),
+    }
+
+
 def run(
     root: Pathish,
     experiment: str,
@@ -341,7 +384,7 @@ def run(
     preview: bool = False,
     expected_digest: str | None = None,
     expected_env: dict[str, str] | None = None,
-    on_attempt: Callable[[str], None] | None = None,
+    on_attempt: Callable[[str], tuple[str, int]] | None = None,
 ) -> Document:
     if agent == "codex" and not model:
         raise MedicalError("Name the model condition")
@@ -352,18 +395,7 @@ def run(
     if expected_digest is not None and tree_digest(validated.file_hashes) != expected_digest:
         raise MedicalError("Task changed after batch planning")
     if preview:
-        return {
-            "experiment_id": experiment,
-            "case": validated.case["id"],
-            "agent": agent,
-            "model": model,
-            "reasoning_effort": effort,
-            "diagnostic": diagnostic,
-            "task_digest": tree_digest(validated.file_hashes),
-            "task_path": str(validated.directory),
-            "executes": False,
-            "agent_env_keys": sorted(agent_env),
-        }
+        return preview_task(validated, agent, model, effort, diagnostic, agent_env)
     reserve = 0
     if runtime.selected():
         size = sum((validated.directory / name).stat().st_size for name in validated.file_hashes)
@@ -397,12 +429,12 @@ def _launch(
     model: str | None,
     effort: str | None,
     diagnostic: bool,
-    on_attempt: Callable[[str], None] | None,
+    on_attempt: Callable[[str], tuple[str, int]] | None,
 ) -> Document:
     experiment = validated.experiment["id"]
     identity = c.uid("attempt")
-    if on_attempt is not None:
-        on_attempt(identity)
+    timeout = deadline(frozen.snapshot_path)
+    position = on_attempt(identity) if on_attempt else None
     out = Path(root) / ".local/attempts" / identity
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
     attempt = {
@@ -423,6 +455,8 @@ def _launch(
         "observed_at": c.now(),
         "execution_path": str((out / "execution.json").relative_to(root)),
     }
+    if position:
+        attempt["batch_id"], attempt["batch_index"] = position
     storage.write_new(c.local_run_path(root, attempt), attempt)
     config_agent: Document = {"name": agent, "env": agent_env, "kwargs": {}}
     if model:
@@ -447,19 +481,24 @@ def _launch(
         "execution_state": "running",
         "started_at": c.now(),
         "harbor_task_checksum": checksum,
+        "timeout_seconds": timeout,
     }
     storage.write_new(out / "execution.json", receipt)
     try:
         with (out / "launcher.log").open("x") as log:
-            process = subprocess.run(
+            process = run_harbor(
                 [executable, "run", "--config", str(out / "config.json")],
                 cwd=root,
                 stdout=log,
-                stderr=subprocess.STDOUT,
+                timeout=timeout,
             )
         receipt.update(
             execution_state="completed" if process.returncode == 0 else "error",
             exit_code=process.returncode,
+        )
+    except subprocess.TimeoutExpired:
+        receipt.update(
+            execution_state="error", error_type="TimeoutExpired", failure_reason="launcher_timeout"
         )
     except BaseException as exc:
         receipt.update(
@@ -469,6 +508,7 @@ def _launch(
         raise
     finally:
         receipt["finished_at"] = c.now()
+        receipt["phase_seconds"] = phase_seconds(out, receipt)
         receipt["frozen_payload_unchanged"] = frozen.unchanged()
         storage.atomic_write(out / "execution.json", receipt)
         key = c.uid("execution")
@@ -501,13 +541,22 @@ def launch_result(out: Path, receipt: Document, observations: list[Document]) ->
         and receipt.get("frozen_payload_unchanged") is True
     )
     complete = (
-        receipt["execution_state"] == "completed"
+        receipt["execution_state"] in ("completed", "interrupted")
         and bound
         and row.get("execution_state") == "completed"
         and row.get("partial") is False
         and row.get("outcome") in {"pass", "fail"}
     )
-    transport = any(e["label"] == harbor.TRANSPORT_LOG for e in row.get("evidence", []))
+    eligible = (
+        bound
+        and receipt["execution_state"] == "completed"
+        and row.get("execution_state") == "error"
+        and row.get("agent") == "codex"
+        and row.get("partial") is False
+        and bool(row.get("finished_at"))
+        and row.get("exception_type") in (None, "NonZeroAgentExitCodeError")
+        and row.get("reward") != 1
+    )
     result: Document = {
         **receipt,
         "launcher_state": receipt["execution_state"],
@@ -515,59 +564,23 @@ def launch_result(out: Path, receipt: Document, observations: list[Document]) ->
         "execution_state": "completed" if complete else "error",
         "outcome": row["outcome"] if complete else "no_verdict",
         "collected": [item["id"] for item in observations],
-        "retryable_preflight": bool(
-            bound
-            and receipt["execution_state"] == "completed"
-            and row.get("execution_state") == "error"
-            and row.get("agent") == "codex"
-            and row.get("partial") is False
-            and transient_preflight(out)
-        ),
+        "retryable_preflight": False,
     }
-    if transport:
-        result["failure_reason"] = "transport_degraded"
-        result["retryable_transport"] = bool(
-            bound
-            and receipt["execution_state"] == "completed"
-            and row.get("execution_state") == "error"
-            and row.get("agent") == "codex"
-            and row.get("finished_at")
-            and row.get("partial") is False
-            and row.get("exception_type") in (None, "NonZeroAgentExitCodeError")
-            and row.get("reward") != 1
-            and stopped_without_answer(out)
-        )
+    if complete or result.get("failure_reason"):
+        return result
+    if not row:
+        reason = "ambiguous_results" if observations else "missing_result"
+    elif not bound:
+        reason = row.get("failure_reason") or "unbound_result"
+    elif row["partial"]:
+        reason = "partial_result"
+    elif any(e["label"] == harbor.TRANSPORT_LOG for e in row["evidence"]):
+        reason = "transport_degraded"
+        result["retryable_transport"] = eligible and retry.stopped_without_answer(out, row)
+    elif eligible and retry.transient_preflight(out, row):
+        reason = "transient_preflight"
+        result["retryable_preflight"] = True
+    else:
+        reason = row.get("exception_type") or "no_verdict"
+    result["failure_reason"] = reason
     return result
-
-
-def stopped_without_answer(out: Path) -> bool:
-    trials = list((out / "job").glob("*/result.json"))
-    if len(trials) != 1:
-        return False
-    trial = trials[0].parent
-    log = trial / "agent/codex.txt"
-    return (
-        log.is_file()
-        and transport_stop(log) == "absent"
-        and not has_answer(trial / "artifacts/app/answer")
-    )
-
-
-def transient_preflight(out: Path) -> bool:
-    """Only a single exact launcher diagnostic and no solver artifacts permit retry."""
-    trials = list((out / "job").glob("*/result.json"))
-    if len(trials) != 1:
-        return False
-    trial = trials[0].parent
-    log = trial / "agent/codex.txt"
-    if not log.is_file() or log.stat().st_size > 256:
-        return False
-    marker = (
-        re.escape(FAILURE + TRANSIENT)
-        + r" reason=(?:missing_cache|proxy_unavailable|catalog_timeout) probes=\d+ elapsed_ms=\d+\n?"
-    )
-    return re.fullmatch(marker.encode(), log.read_bytes()) is not None and not any(
-        f.is_file()
-        for folder in ("artifacts", "agent/sessions")
-        for f in (trial / folder).rglob("*")
-    )

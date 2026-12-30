@@ -36,7 +36,7 @@ elif args == ["debug", "models"]:
         Path("models_cache.json").write_text("SECRET" if mode == "bad" else json.dumps(data))
 else:
     Path(__file__).with_name("forwarded").write_text(json.dumps(args))
-    if mode in ("stall", "finish", "reconnect", "done"):
+    if mode in ("stall", "finish", "reconnect", "done", "progress", "failed-command", "repeat"):
         import time
         def emit(**data):
             print(json.dumps(data), flush=True)
@@ -46,6 +46,11 @@ else:
         emit(type="item.completed", item={"type":"agent_message","message":message})
         if mode != "reconnect":
             emit(type="item.completed", item={"type":"error", "severity":"warning","message":message})
+        if mode in ("progress","failed-command","repeat"):
+            for _ in range(12 if mode=="repeat" else 1):
+                emit(type="item.completed",item={"type":"command_execution","status":"completed","exit_code":int(mode=="failed-command")})
+                time.sleep(.04)
+            time.sleep(.3)
         if mode == "stall":
             time.sleep(30)
         if mode in ("finish","reconnect"):
@@ -98,6 +103,33 @@ class CodexPreflightTests(unittest.TestCase):
                 self.assertIn("turn.completed", result.stdout)
                 self.assertNotIn(codex_preflight.STOP, result.stdout)
                 (self.home / "models_cache.json").unlink()
+
+    def test_successful_progress_extends_idle_wait_but_never_the_absolute_limit(self):
+        script = """from pathlib import Path
+import runpy, sys
+client=Path(sys.argv[1])
+watch=runpy.run_path(str(client.with_name("codex")))["watch"]
+raise SystemExit(watch(client, ["exec","--json"], client.parent/"answer",
+                       float(sys.argv[2]), initial_wait=.15, progress_wait=1))
+"""
+        for mode, cap, code in (
+            ("progress", 2, 0),
+            ("failed-command", 2, 75),
+            ("repeat", 0.25, 75),
+        ):
+            with self.subTest(mode=mode):
+                result = subprocess.run(
+                    [sys.executable, "-c", script, self.home / "codex-original", str(cap)],
+                    env={**os.environ, "MODE": mode},
+                    capture_output=True,
+                    timeout=5,
+                )
+                self.assertEqual(result.returncode, code, result.stderr)
+                log = self.home / "codex.txt"
+                log.write_bytes(result.stdout)
+                self.assertEqual(codex_preflight.transport_stop(log), "absent" if code else None)
+                if code == 0:
+                    self.assertIn(b"turn.completed", result.stdout)
 
     def test_answer_gets_bounded_grace_even_on_silent_stream(self):
         folder = self.home / "answer"

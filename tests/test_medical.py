@@ -48,6 +48,15 @@ class MedicalTests(unittest.TestCase):
         self.assertIn("environment/codex_preflight.py", task.file_hashes)
         config = tomllib.loads((task.directory / "task.toml").read_text())
         self.assertEqual(config["agent"]["timeout_sec"], 3600)
+        self.assertEqual(config["artifacts"], ["/app/answer"])
+        self.assertIn("mkdir -p /app/answer", dockerfile)
+        compose = task.directory / "environment/docker-compose.yaml"
+        self.assertIn("init: true", compose.read_text())
+        self.assertIn("environment/docker-compose.yaml", task.file_hashes)
+        self.assertIn("tests/docker-compose.yaml", task.file_hashes)
+        self.assertEqual(
+            (task.directory / "tests/docker-compose.yaml").read_text(), compose.read_text()
+        )
 
     def test_validated_task_names_resolved_inputs(self):
         validated = tasks.task_validate(self.root, "study")
@@ -226,7 +235,7 @@ class MedicalTests(unittest.TestCase):
     def test_run_records_stay_local_until_explicitly_retained(self):
         with (
             patch.object(execute, "harbor_checksum", return_value="a" * 64),
-            patch.object(execute.subprocess, "run", side_effect=fake_harbor),
+            patch.object(execute, "run_harbor", side_effect=fake_harbor),
         ):
             receipt = self.run_fake()
         attempt_id = receipt["attempt_id"]
@@ -265,7 +274,7 @@ class MedicalTests(unittest.TestCase):
     def test_diagnostic_then_controls_then_explicit_qualification(self):
         with (
             patch.object(execute, "harbor_checksum", return_value="a" * 64),
-            patch.object(execute.subprocess, "run", side_effect=fake_harbor) as launch,
+            patch.object(execute, "run_harbor", side_effect=fake_harbor) as launch,
         ):
             with self.assertRaises(MedicalError):
                 self.run_fake("codex", model="test/model")
@@ -298,7 +307,7 @@ class MedicalTests(unittest.TestCase):
 
         with (
             patch.object(execute, "harbor_checksum", return_value="a" * 64),
-            patch.object(execute.subprocess, "run", side_effect=interrupted),
+            patch.object(execute, "run_harbor", side_effect=interrupted),
         ):
             with self.assertRaises(KeyboardInterrupt):
                 self.run_fake()
@@ -329,7 +338,7 @@ class MedicalTests(unittest.TestCase):
 
         with (
             patch.object(execute, "harbor_checksum", return_value="a" * 64),
-            patch.object(execute.subprocess, "run", side_effect=interrupted),
+            patch.object(execute, "run_harbor", side_effect=interrupted),
         ):
             with self.assertRaises(KeyboardInterrupt):
                 self.run_fake()
@@ -353,7 +362,7 @@ class MedicalTests(unittest.TestCase):
 
         with (
             patch.object(execute, "harbor_checksum", return_value="a" * 64),
-            patch.object(execute.subprocess, "run", side_effect=collect_running),
+            patch.object(execute, "run_harbor", side_effect=collect_running),
         ):
             receipt = self.run_fake()
         final = c.lookup(self.root, receipt["collected"][0])

@@ -50,6 +50,13 @@ graph is needed.
 New tasks default to the local Linux ARM64 image
 `tb3-longitudinal-runtime:codex-0.180.0` and a 3600-second agent timeout.
 Build the generated `environment/Dockerfile` with `environment/` as its context.
+The scaffold creates `/app/work` for scratch files and declares `/app/answer`
+for collection. Compose overrides under `environment/` and `tests/` set
+`services.main.init: true` to forward shutdown signals and reap children.
+Harbor loads the second override for a separate verifier. Preserve the init
+setting when adding services. Map any required task environment variables
+explicitly in Compose. Keep solver credentials and proxies out of the
+verifier. Qualify the complete topology before using it for new reads.
 On shared Colima use the [guarded build](#shared-colima).
 It installs the [preflight entry point](../src/tb3_medical/experiments/codex_preflight.py)
 alongside the original web-search-disabled launcher. Using the bare base image
@@ -81,6 +88,28 @@ ambiguous or unbound observations exit nonzero. The JSON separates
 `launcher_state`, `observation_state` and effective `execution_state`. Raw
 `execution.json` still describes Harbor alone. Keep `collected` IDs for audit.
 Callers must save stdout even when the command exits nonzero.
+
+A managed trial must match the declared agent, model and reasoning effort.
+A mismatch yields `condition_mismatch` and `no_verdict`. Inspect the task and
+Harbor configuration before proceeding. A mismatched result cannot supply a
+control or qualify a read.
+
+The outer Harbor deadline adds the agent and verifier timeouts, the solver
+build allowance, a separate verifier build allowance when applicable and
+300 seconds for orchestration. The generated single-step task allows 4560
+seconds in total. This leaves the inner agent timeout unchanged. On expiry
+the launcher signals its own process group, allows up to ten seconds for
+graceful exit, then kills remaining members. `launcher_timeout` never
+authorizes a retry. Check the daemon and attempt directory for lingering
+work before recovery. A stopped host process cannot prove container exit.
+
+Read `timeout_seconds` and `phase_seconds` in new execution receipts.
+`launcher` includes the whole Harbor process. `handoff` spans agent finish
+to verifier start, including artifact transfer and solver shutdown in
+separate mode. `verifier` includes the verifier environment lifecycle.
+Missing phase timestamps give null or absent durations. Compare equivalent
+toys and inspect both handoff and verification before tuning teardown.
+Keep the separate verifier and the declared networks and capabilities.
 
 ### Shared Colima
 
@@ -137,6 +166,14 @@ Each case has two independent retry budgets. Both are bounded to 0–2.
 | `--preflight-retries` | 0 | Exact transient catalog rejection before inference, with no session or answer files |
 | `--transport-retries` | 2 | [Watchdog stop](#websocket-fallback) after a confirmed fallback, without an answer |
 
+Both retry paths require a single bound trial, a terminal receipt and a
+hash-verified Harbor `artifacts/manifest.json` confirming collection of the
+standard answer directory or its parent. The answer directory must be
+present and empty. A failed transfer, missing or malformed manifest,
+conflicting session completion or uncertain delivery blocks replacement.
+The manifest is metadata. For a preflight retry, any other artifact file
+or session file still vetoes dispatch.
+
 Each replacement starts a fresh session with the same frozen task and model
 settings. Keep the original attempts, exposures and costs. A replacement
 after a turn has started consumes an additional read. Never count the
@@ -144,13 +181,29 @@ interrupted attempt as a negative finding or a model failure. A normal
 verifier failure, an unknown interruption or an old unmarked log cannot
 trigger replacement. Existing plans without a transport budget retain zero.
 
-Resume with the same command and `--execute --resume`. The local plan and
-case checkpoints under `.local/batches/ID/` bind the selected inputs and
-settings. Restore the same authorized credential and transport separately.
-Resume checks completed receipts and reconciles collected work. It never
-replenishes retry budgets. Inspect unresolved attempts with `med runs show`
-and [collect](#collect-and-inspect) existing results before further action.
-Do not assign a new batch ID to bypass a blocked or uncertain attempt.
+Inspect a batch without credentials or a launch lease with
+`uv run med batch status --id audit-01`. The summary shows checkpoint
+status, the latest visible phase, last file activity, attempt count,
+replacement budgets and failure reasons. A replacement counts when it
+starts. File timestamps can lag a running container. Confirm process ownership
+before acting on apparent inactivity.
+
+For interrupted or blocked work:
+
+1. Inspect the attempt with `med runs show`. Once the writer has stopped,
+   [collect](#collect-and-inspect) any final result from the same trial.
+2. Restore the authorized credential and transport. Repeat the original
+   batch command with `--execute --resume` and all original settings.
+   Resume verifies the latest observation of the sole trial, its files,
+   receipt, frozen task and launch condition. A verified final verdict
+   can close a previously missing or partial result, including one collected
+   after a keyboard interruption. This keeps the original launcher receipt.
+3. New attempts record batch ID and position independently of the mutable
+   checkpoints in `.local/batches/ID/`. Missing, shortened, reordered or
+   conflicting history stops dispatch. Resume reconciles earlier plans
+   without indexed attempts but cannot dispatch fresh work from them.
+   Investigate unresolved evidence with the study owner. Never edit a
+   checkpoint or choose a fresh batch ID to replenish a budget.
 
 ### Local Codex launch rulebook
 
@@ -221,13 +274,15 @@ after Harbor stages auth and before sending the instruction.
 The generated solver watches the live JSON stream from `codex exec --json`.
 Use `/app/answer/` for deliverables and keep scratch work elsewhere. For
 custom output paths adapt and qualify the wrapper before enabling retries.
-Earlier images keep their original behavior. Rebuild a new task revision and
+Earlier images keep their original behavior, including the previous half-second
+wait where applicable. Rebuild a new task revision and
 verify with a bounded synthetic image before medical use.
 
 | Signal | Action |
 | --- | --- |
 | Reconnecting, a closed WebSocket or a slow command | Keep monitoring. These alone never stop a read. |
-| Active turn emits an `item.completed` error starting with `Falling back from WebSockets to HTTPS transport.` | After a half-second check for a pending completion, stop the solver process group if there is no answer. Harbor stays up to collect evidence. |
+| Active turn emits an `item.completed` error starting with `Falling back from WebSockets to HTTPS transport.` | Wait five seconds for progress or completion when no answer is present. On expiry stop the solver process group and leave Harbor to collect evidence. |
+| Successful command completion after fallback | A structured completed command with exit code zero gives another 30 seconds of idle time. Failed commands and repeated warnings add no time. All grace ends within 180 seconds of the first fallback or at the original timeout, whichever is earlier. |
 | Answer already present or output status uncertain | Allow up to 180 seconds from detection, bounded by the original timeout. A second warning cannot extend the grace period. Preserve output for review if the grace period expires. |
 | Turn completes | Let the verifier and collection finish. Never replace a completed turn. |
 

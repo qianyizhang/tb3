@@ -29,6 +29,7 @@ type TrialClassification = Literal[
     "model_pass",
     "model_failure_candidate",
 ]
+ARTIFACT_MANIFEST = "Harbor artifact manifest (raw, local)"
 TRANSPORT_LOG = "Codex transport_degraded (raw, local)"
 SMOKE_JOBS = ".local/smoke-jobs.json"
 
@@ -441,6 +442,9 @@ def import_trial(root: Path, source: Path) -> ImportedTrial:
                 "Codex transport_degraded. Watchdog stopped the turn after HTTPS fallback."
             )
             evidence.append(evidence_file(root, log, TRANSPORT_LOG))
+        manifest = trial_dir / "artifacts/manifest.json"
+        if (failed or any(item.label == TRANSPORT_LOG for item in evidence)) and manifest.is_file():
+            evidence.append(evidence_file(root, manifest, ARTIFACT_MANIFEST))
     if result.get("step_results"):
         warnings.append(
             "Multi-step trial requires explicit analysis; top-level reward is not classified."

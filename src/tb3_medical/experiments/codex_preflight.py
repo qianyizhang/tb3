@@ -138,6 +138,8 @@ FALLBACK = "Falling back from WebSockets to HTTPS transport."
 STOP = "TB3_CODEX_TRANSPORT_DEGRADED "
 ANSWER = Path("/app/answer")
 GRACE_SECONDS = 180
+INITIAL_WAIT = 5
+PROGRESS_WAIT = 30
 
 
 def event_kind(line: bytes) -> str:
@@ -154,6 +156,14 @@ def event_kind(line: bytes) -> str:
     if kind in ("turn.started", "turn.completed", "turn.failed"):
         return str(kind)
     item = event.get("item")
+    if (
+        kind == "item.completed"
+        and isinstance(item, dict)
+        and item.get("type") == "command_execution"
+        and item.get("status") == "completed"
+        and item.get("exit_code") == 0
+    ):
+        return "progress"
     if kind == "item.completed" and isinstance(item, dict) and item.get("type") == "error":
         message = item.get("message")
         if isinstance(message, str) and message.startswith(FALLBACK):
@@ -191,10 +201,17 @@ def stop_client(process: subprocess.Popen[bytes]) -> None:
 
 
 def watch(
-    client: Path, args: list[str], folder: Path = ANSWER, grace: float = GRACE_SECONDS
+    client: Path,
+    args: list[str],
+    folder: Path = ANSWER,
+    grace: float = GRACE_SECONDS,
+    *,
+    initial_wait: float = INITIAL_WAIT,
+    progress_wait: float = PROGRESS_WAIT,
 ) -> int:
     """Relay JSONL live. A monotonic deadline also works when the client goes silent."""
     deadline = None
+    limit = 0.0
     protected = False
     active = False
     pending = b""
@@ -214,7 +231,7 @@ def watch(
                         return process.returncode
                     if not protected and has_answer(folder):
                         protected = True
-                        deadline = time.monotonic() + grace
+                        deadline = limit
                         continue
                     stop_client(process)
                     status = "present" if protected or has_answer(folder) else "absent"
@@ -245,7 +262,11 @@ def watch(
                         deadline = None
                     elif active and kind == "fallback" and deadline is None:
                         protected = has_answer(folder)
-                        deadline = time.monotonic() + (grace if protected else 0.5)
+                        now = time.monotonic()
+                        limit = now + grace
+                        deadline = limit if protected else min(limit, now + initial_wait)
+                    elif kind == "progress" and deadline is not None and not protected:
+                        deadline = min(limit, time.monotonic() + progress_wait)
         finally:
             if process.poll() is None:
                 stop_client(process)
@@ -266,7 +287,7 @@ def transport_stop(log: Path) -> str | None:
                 started = True
             elif kind == "fallback" and started:
                 fallback = True
-            elif kind:
+            elif kind and kind != "progress":
                 return None
         for status in ("absent", "present"):
             if fallback and tail[-1] == f"{STOP}answer={status}".encode():
