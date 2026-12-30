@@ -89,3 +89,11 @@ The [four-visit residual audit](../findings/ispy2-residual-signal.md) separates
 the remaining 0.954 cc increase into shape and kinetic patterns. Region 92
 passes the original cutoff only at V2, but the lower cutoff finds nearby
 signal on all visits. Keep tissue attribution open for independent review.
+
+## Four-exam reading design
+
+The user invoked the series-study workflow for the [MRI discussion](codex://threads/01a2bc66-93dd-7f90-b5f6-f9ff2b359781).
+The [new protocol](../experiments/mr-series-v1/protocol.md) separates isolated
+reports from dated linkage on the same images. The operator has seen prior
+findings. Preserve the earlier withheld-visit boundary until fresh processing
+is authorized. No change to clinical adjudication or promotion criteria.
