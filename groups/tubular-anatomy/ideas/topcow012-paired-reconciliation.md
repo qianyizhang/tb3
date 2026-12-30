@@ -45,3 +45,14 @@ the source-specific structural routes in both conditions. The paired reader
 added causal alternatives but omitted the focal neck measurements. This
 reporting pilot leaves the proposed segmentation and verifier tasks open.
 The held-out controls above remain necessary before a general claim.
+
+### Does comparison displace local characterization?
+
+The [trace audit](../findings/cow-pair-v1-results.md#trace-audit-of-the-proposed-trade-off)
+found numeric samples near all four solo neck measurements before the joint
+draft. Keep sampling, explicit recognition, measurement and inclusion in
+the report separate. As a future control, compare free joint reading with
+a joint read that locks per-scan observations before comparison, alongside
+pooled solos. Match total budgets, preselect disputed and ordinary sites
+on unseen pairs and assess linkage and local coverage separately. This is
+an assistant proposal. No new reads are authorized.

@@ -65,6 +65,55 @@ The paired reader received neck projections at line 286 and described
 tortuosity without these focal measurements. The contour and its cause
 lack independent adjudication. Treat this as a reporting difference.
 
+## Trace audit of the proposed trade-off
+
+**The paired reader sampled all four neck regions but stopped short of
+reporting focal widths.** This retrospective comparison supports a difference
+in local characterization. Whether comparison displaced that work is
+unresolved. Line numbers below refer to the saved session JSONL for each
+reader. The private companion is `.local/cow-pair-v1/audit/index.html`.
+
+| Observable action | CTA solo | MRA solo | Paired |
+| --- | --- | --- | --- |
+| Full-field, single-plane axial survey | 311 planes, lines 49–89 | 174 planes, lines 45–84 | 12 CTA and 8 MRA planes, lines 183 and 428 |
+| Neck follow-up | Bilateral axial, sagittal and surface views, 399, 409, 511 | Bilateral axial, oblique and rotating views, 144, 160, 359, 368 | Projections, 286. Right-sided series k 0–19, 295. Low slabs, 183 and 327 |
+| Width at each carotid bend | Right 7.5, left 6.9 mm, 416 | Right and left 7.4 mm, 351 | No comparable widths in draft or final |
+
+The survey count excludes cropped views and projections. Paired lines 31
+and 84 covered both full volumes in 16- and 15-plane slabs. A returned
+montage cannot establish how many slices the reader interpreted. One
+repeated image at paired line 255 matched line 228 byte for byte. The
+requested rendering subsequently arrived at 263. Keep all 90 returns.
+
+Paired lines 235 and 554–557 used connected regions above a signal
+threshold in four neck boxes. Replaying all 44 sampled planes reproduced
+the 82 returned components. Choosing the nearest intensity-weighted center
+to each solo measurement **afterward** gave distances of 0.54 and 0.78 mm
+on CTA, 1.38 and 0.17 mm on MRA (right, left). No registration is needed
+within a scan. These are ordinary vessel samples. Their pixel counts are
+sensitive to obliquity and threshold. They do not establish recognition or
+diagnosis. The two carotid paragraphs at 637 already used tortuosity alone
+for neck shape and survived final edits unchanged.
+
+**Comparison was substantive.** At 435 the paired reader fitted 13 landmark
+pairs and mapped 31 MR levels to CTA windows along the basilar course.
+All 31 sample rows reproduced. At 458 it also tested the native signal
+without relying on that transform. The same reader retained detailed
+intracranial widths and all eight route judgments. The two vertebral
+severity gaps affected both conditions. At paired line 302 the MRA search
+required signal above 180. The entire 9 × 9 patch around the published
+k 6 point peaks at 177.99. That pass could not select a pixel in the patch.
+Other displayed views still covered it.
+
+**Diagnostic comparison only.** Paired execution took 19 min 56 s versus
+30 min 24 s summed across solos. No reader reached its one-hour limit.
+Only the paired prompt required explicit reconciliation. The carotid
+sites were selected after seeing the answers, not sampled independently.
+Neither the trace nor the two solo opinions adjudicate the contours.
+Private replay in `audit/replay.py` checks the original trace and view
+hashes. Its `results.json` SHA-256 is
+`1148bd67b2f76c34552198d7d58c513986bf7bdf3ecea276cbb5ad6d8876ef69`.
+
 ## Execution
 
 All three reports passed file delivery, with 78, 80 and 90 image returns
