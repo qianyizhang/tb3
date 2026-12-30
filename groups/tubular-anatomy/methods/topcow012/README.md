@@ -30,3 +30,48 @@ shasum -a 256 "$out/interval.json"
 ```
 
 Compare that digest with the [receipt](../../findings/evidence/topcow012-interval.json). The local JSON includes source clock fields, both label version hashes, native extents and per-slice values. The [finding](../../findings/topcow012-interval.md) documents the inference limits. The profile uses the extended TA36 classes 1, 4/35, 6/36 and 25. Basilar centroids on either side define the CTA-only control, with nearest-integer centers and no limit on intensities inside the square. The duplicated-patch check compares fixed i 129–147 and j 157–179 inclusive. The figure uses native axial planes and zero-based indices with an intensity window of 0–460. All derivatives stay local.
+
+## Paired arterial rig
+
+Open `.artifacts/topcow012-viewer/index.html` locally. The [atlas](../../findings/topcow012-atlas.md)
+owns the six published grades and their provenance. The [paired-map idea](../../ideas/topcow012-paired-reconciliation.md)
+records the design boundary. No model outputs or trial code enter this viewer.
+
+Start at **Basilar gap** and drag across either straightened strip. Switch the 3D surfaces
+between CTA and MRA while leaving the MRA guide selected. Click a vessel in **Whole tree**
+to move both sections to a nearby guide station. Clicking a section moves off the guide.
+**Recenter** returns to the nearest station. Choose **All six sites** for the exact published
+coordinates. Site 5 tests the CTA boundary. At **Left P1 split**, use **Vessel profile**
+to switch between three paths per scan. Their numbers are local to each graph.
+
+### Local rebuild and checks
+
+Use the interpreter above with VTK 9.5.2, the retained `runs/topcow012-atlas/inventory.json`
+and its original files. Run from the repository root with the existing Node dependencies
+and disposable browser harness. Choose a fresh direct child of `.artifacts` so the links
+to the atlas and route scenarios resolve. The browser check creates the static fallback
+`start.png`, additional views and the samples for the independent numerical check.
+
+```sh
+rig=groups/tubular-anatomy/methods/topcow012/rig
+out=.artifacts/topcow012-viewer
+.venv-br030/bin/python "$rig/build.py" "$out"
+node "$rig/check.mjs" "$out"
+.venv-br030/bin/python "$rig/numerics.py" "$out"
+```
+
+The [builder](rig/build.py) verifies the inventory and input hashes and reconstructs
+the [BR-030 fit](../../../../docs/evidence/br030-adjudication.json) from landmark nodes.
+It embeds both complete compressed NIfTI images, masks and display geometry. Keep the
+HTML and screenshots private. The 3D surfaces are smoothed and simplified. Measurements
+use the native arrays. Each guide follows one connected skeleton piece or a published
+P1 path. Its normalized distance runs from 0 to 1 on that piece only. The two rigid
+fits show sensitivity to landmark selection. Neither establishes local accuracy.
+
+The [browser check](rig/check.mjs) exercises picking, the linked sections, profiles,
+empty entries, edge markers and the fallback. The [numerical check](rig/numerics.py)
+recomputes the anterior fit and checks scanner coordinates, fit displacement, trilinear
+intensities and nearest-label section diameters at the sampled cursor positions.
+The connected central mask area gives an equivalent circular diameter. Sections
+touching the sampling window or field boundary have no width. A reference comparison
+describes changes in this proxy only. It cannot assign a clinical grade.

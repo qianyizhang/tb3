@@ -56,3 +56,17 @@ a joint read that locks per-scan observations before comparison, alongside
 pooled solos. Match total budgets, preselect disputed and ordinary sites
 on unseen pairs and assess linkage and local coverage separately. This is
 an assistant proposal. No new reads are authorized.
+
+### Explore the pair from a 3D vessel map
+
+The [user requested an interactive prototype](codex://threads/01a2bc66-8b0e-7071-ba61-5db5b83f773b).
+The [local rig and replay](../methods/topcow012/README.md#paired-arterial-rig)
+use the first 36 TB56 class IDs as a shared index. Each scan keeps its own surfaces,
+components and guide choices. On the MRA basilar guide, inspect the two native
+signals through CTA k 87–100 without adding a CTA edge. The two rigid fits move
+the opening MRA point by 4.42 mm. Try the left vertebral boundary marker before
+assuming a cross-scan match. Right Pcom has no guide in either mask.
+
+This assistant prototype provides navigation for one annotated pair. A general
+variant graph, validated local correspondences and calibrated uncertainty remain
+open. The viewer supplies no new adjudication or model result.
