@@ -95,5 +95,10 @@ signal on all visits. Keep tissue attribution open for independent review.
 The user invoked the series-study workflow for the [MRI discussion](codex://threads/01a2bc66-93dd-7f90-b5f6-f9ff2b359781).
 The [new protocol](../experiments/mr-series-v1/protocol.md) separates isolated
 reports from dated linkage on the same images. The operator has seen prior
-findings. Preserve the earlier withheld-visit boundary until fresh processing
-is authorized. No change to clinical adjudication or promotion criteria.
+findings. The user subsequently authorized four visits for this separate condition.
+[All five reports arrived](../findings/mr-series-v1-results.md). Each
+condition localized all 11 selected observations. The joint reader explicitly
+linked the later outer finding to earlier tissue. A replay shows how volume
+outside its selected components explains the opposing early trends. The
+operator's review was retrospective. The earlier task, clinical adjudication
+and promotion criteria remain unchanged.

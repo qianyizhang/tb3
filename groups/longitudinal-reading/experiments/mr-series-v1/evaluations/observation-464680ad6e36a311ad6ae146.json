@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "id": "observation-464680ad6e36a311ad6ae146",
+  "job": "job",
+  "trial_name": "task__rAFt6Bu",
+  "task_id": "task",
+  "agent": "codex",
+  "model": "openai/gpt-6.3-astra",
+  "reasoning_effort": "high",
+  "agent_version": null,
+  "backend": "docker",
+  "harbor_version": "0.14.0",
+  "execution_mode": "harbor",
+  "reward": 1.0,
+  "started_at": "2026-12-30T06:17:33.760242Z",
+  "finished_at": "2026-12-30T06:29:54.558966Z",
+  "timing": {
+    "total": 740.799,
+    "setup": 0.185,
+    "agent": 724.71,
+    "verifier": 2.008
+  },
+  "usage": {
+    "n_input_tokens": 5772774.0,
+    "n_cache_tokens": 5634984.0,
+    "n_output_tokens": 18820.0
+  },
+  "cases": [],
+  "exception_type": null,
+  "evidence": [
+    {
+      "label": "Trial result (raw, local)",
+      "path": ".local/attempts/attempt-bb809f0195044667/job/task__rAFt6Bu/result.json",
+      "sha256": "758273944351f533a81fac2447e4a20c5ff608e975e2b912f5a7be392a4cabb9"
+    },
+    {
+      "label": "Verifier cases",
+      "path": ".local/attempts/attempt-bb809f0195044667/job/task__rAFt6Bu/verifier/test-stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "Reward artifact",
+      "path": ".local/attempts/attempt-bb809f0195044667/job/task__rAFt6Bu/verifier/reward.txt",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "label": "Agent trajectory (raw, local)",
+      "path": ".local/attempts/attempt-bb809f0195044667/job/task__rAFt6Bu/agent/trajectory.json",
+      "sha256": "e96fd19e6568c986c3f3b5ecc30f4013bec70719110be1e114658b5ae95b789d"
+    },
+    {
+      "label": "Submitted artifact: answer/report.md",
+      "path": ".local/attempts/attempt-bb809f0195044667/job/task__rAFt6Bu/artifacts/app/answer/report.md",
+      "sha256": "af18a59b45f441c8f4edb3803ad102fedd1559cd6b082a5700b4fd23e470282c"
+    },
+    {
+      "label": "Submitted artifact: answer/right-breast.png",
+      "path": ".local/attempts/attempt-bb809f0195044667/job/task__rAFt6Bu/artifacts/app/answer/right-breast.png",
+      "sha256": "e9c980455959500b0b892b53cf1656fac669e8fb51df3eca4474630d16eeb2d5"
+    },
+    {
+      "label": "Harbor lock (raw, local)",
+      "path": ".local/attempts/attempt-bb809f0195044667/job/lock.json",
+      "sha256": "9e495f23c73da9cdcb68add056251bf8fc891108ee85d88cabade9428eef3da8"
+    }
+  ],
+  "task_checksum": "b0d736747e35e2bcd0c507a4e4101ba195d3d785bba127d5bdd528a5cce01a89",
+  "task_sha256": null,
+  "checksum_kind": "harbor.task_checksum",
+  "warnings": [
+    "Verifier output has no single supported JSON case summary; inspect raw evidence."
+  ],
+  "source_result": ".local/attempts/attempt-bb809f0195044667/job/task__rAFt6Bu/result.json",
+  "source_sha256": "758273944351f533a81fac2447e4a20c5ff608e975e2b912f5a7be392a4cabb9",
+  "evidence_sha256": "3b9c4aa6269a7e579d483add1c8c4a846c4fbf59bc2b40a5289ab7ff64388a08",
+  "kind": "evaluation",
+  "evaluation_kind": "result",
+  "attempt_id": "attempt-bb809f0195044667",
+  "experiment_id": "mr-series-v1",
+  "group_id": "longitudinal-reading",
+  "collected_at": "2026-12-30T06:29:55.845754+00:00",
+  "execution_state": "completed",
+  "outcome": "pass",
+  "partial": false,
+  "task_digest": "6c5e3e269f3e50b6307cabba49e11b0df5033c2942f2bab2019185c9bdd15040",
+  "freeze_checksum_verified": true,
+  "source_classification": "model_pass"
+}

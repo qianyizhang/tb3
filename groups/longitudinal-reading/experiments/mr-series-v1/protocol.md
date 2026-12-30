@@ -45,9 +45,16 @@ unresolved. No complete adjudicated lesion inventory is available. The joint
 reader has one time budget for four exams. This selected case cannot establish
 clinical accuracy or the causal effect of access to the series.
 
-## Status
+## Execution and outcome
 
-Local preparation only. The earlier study did not authorize sending the
-last two visits. Confirm the new processing scope, model and effort before
-dispatch. Keep both replacement budgets at zero unless explicitly changed.
-See the private ledger in `.local/mr-series-v1/`.
+The user authorized private OpenAI processing of all four visits in this
+[new study](codex://threads/01a2c54a-173b-7dc0-ad1c-8498ddc6f2d4).
+Use GPT-6.3 Astra high with 3,600 seconds per medical read. One synthetic
+qualification had 240 seconds. Both retry limits were zero. One worker ran
+the cases serially with 3 GiB per solo and 5 GiB for the series. All five
+reports and the qualification passed delivery on their original attempts.
+
+The [comparison](../../findings/mr-series-v1-results.md) records the selected
+points and explains the opposing early volume changes. See the private
+ledger and standalone report under `.local/mr-series-v1/`. No follow-up
+or publication is authorized by this protocol.
