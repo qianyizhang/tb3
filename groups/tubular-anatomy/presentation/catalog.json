@@ -3,6 +3,33 @@
   "taxonomy": "presentation/task-explorer/taxonomy.json",
   "entries": [
     {
+      "id": "tb3-angiogram-pair",
+      "repo": "TB3 medical workbench",
+      "repository_id": "tb3",
+      "owner_group": "tubular-anatomy",
+      "category": "reporting",
+      "role": "task",
+      "agent_work": "direct",
+      "proposed": false,
+      "brief": "groups/tubular-anatomy/presentation/briefs/tb3-angiogram-pair.md",
+      "experiments": [
+        {
+          "id": "cow-pair-v1",
+          "scope": "Two single angiograms and an unordered joint read of the same images. Separate synthetic delivery control."
+        }
+      ],
+      "operations": ["geometry", "correspondence"],
+      "illustration": {
+        "kind": "vessel_source_screen",
+        "subject": "brain-vessels",
+        "input": "Full CT or MR angiograms, alone or together",
+        "output": "Trace possible paths after loss of one supply artery",
+        "caption": "Schematic only. The reader must find the vessels in each native image. No route or mask is supplied."
+      },
+      "nav_group": "Recover paths and topology",
+      "modalities": ["ct", "mri"]
+    },
+    {
       "id": "tb3-vessel-source-screen",
       "repo": "TB3 medical workbench",
       "repository_id": "tb3",

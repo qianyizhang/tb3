@@ -5,7 +5,7 @@ id = "topcow012-paired-reconciliation"
 group_id = "tubular-anatomy"
 title = "Reconcile two vascular maps without erasing a discrepancy"
 idea_state = "exploring"
-next_action = "Calibrate correspondence on withheld pairs before treating any pass criterion as evidence of paired reasoning. No trial queued."
+next_action = "Calibrate correspondence on withheld pairs before treating any pass criterion as evidence of paired reasoning. The unordered case 012 pilot is complete. No further trial queued."
 source = "https://zenodo.org/records/25041249"
 +++
 
@@ -34,3 +34,14 @@ Local worked examples and replay instructions are in `.artifacts/topcow012-desig
 ## Reopen when
 
 Use unexposed pairs with different reference patterns, randomized native positions and blinded IDs. Compare paired reads against CTA-only, MRA-only and independent single-scan reads plus deterministic fusion with equal budgets. Include control pairs in which the relationship holds and pairs in which it changes. Require the solver's joint answers to respond when only one input changes. Use synthetic edits as verifier controls only. Set tolerances using held-out variation and reader agreement before qualification. Keep treatment, scan order, lesion identity and flow outside the hard key.
+
+
+## Unordered pilot
+
+The [user](codex://threads/01a2c6b2-dbb3-7a41-a2b9-c54c530d9994) approved
+two independent reads and one paired read of 012, one synthetic check and
+no replacements. [Results](../findings/cow-pair-v1-results.md) preserve
+the source-specific structural routes in both conditions. The paired reader
+added causal alternatives but omitted the focal neck measurements. This
+reporting pilot leaves the proposed segmentation and verifier tasks open.
+The held-out controls above remain necessary before a general claim.
