@@ -2,6 +2,8 @@
 
 **The released CTA shows focal loss of basilar enhancement. The pair cannot distinguish a change in patency between examinations from delayed or incomplete contrast filling during CTA.** This is a post-hoc diagnostic audit of the [previous finding](topcow012-discovery.md). Keep the two source states separate for collateral reasoning.
 
+**Reference update.** The [updated source audit](topcow012-atlas.md) completes the earlier truncated inventory and identifies two published CTA basilar occlusion markers. Those image-specific grades do not adjudicate interval change.
+
 ## Case evidence
 
 The [TopCoW release](https://zenodo.org/records/15692630) and [challenge description](https://topcow24.grand-challenge.org/data/) establish a Zurich stroke-center cohort and one CTA and one time-of-flight MRA per patient. The [TopCoW paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC13496301/) required assessable Circle of Willis anatomy on at least one modality. Pairing does not establish simultaneous acquisition.

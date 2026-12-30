@@ -4,6 +4,8 @@
 
 This is a post-hoc, single-pair diagnostic audit. The analyst had seen the images, labels and previous paths. Separate image-only extractions were frozen before opening reference inputs for this comparison. They used a broad manually placed crop, no vessel seeds, no endpoint pairs and no gap repair. The counts measure sensitivity to six thresholds and two grids on the same data. They are neither independent observations nor probabilities.
 
+**Reference update.** The [later reference inventory](topcow012-atlas.md) found matching left P1 fenestration flags in both companion graphs. The image-only stability counts below are unchanged.
+
 ## What changes the graph?
 
 Keep the left cervical ICA occluded, the distal left ICA and left Pcom open, both A1 segments and Acom present, and the right Pcom outside the graph. The targets are left M1 and A2. Count either upper branch as the upper alternative only if both junctions are real.

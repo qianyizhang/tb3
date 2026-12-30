@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "kind": "finding",
+  "analysis_kind": "audit",
+  "id": "topcow012-atlas",
+  "group_id": "tubular-anatomy",
+  "title": "TopCoW 012 · Reference atlas and published site grades",
+  "claim": "TopBrain TB56 grades two basilar CTA sites as occlusion in 012. MRA lists only severe left vertebral stenosis. Both companion graphs flag left P1 fenestration and a fetal-type left PCA.",
+  "experiment_ids": [
+    "tubular-anatomy-br026",
+    "tubular-anatomy-br030"
+  ],
+  "evidence": [
+    {
+      "path": "groups/tubular-anatomy/findings/evidence/topcow012-collaterals.json",
+      "sha256": "cc1a2b5665a912064b523d7ef620f2a446664ea8a6f4d8e2dca4f21e2cea7f3f"
+    },
+    {
+      "path": "groups/tubular-anatomy/findings/evidence/topcow012-atlas.json",
+      "sha256": "4d86a47a2e4d24171818cc65ca1ec6c76879a83616680832e1fc5e4e9a1bc821"
+    }
+  ],
+  "limitations": [
+    "Three CTA sites are outside their matching vessel masks. Grade coordinates are preserved.",
+    "Annotations describe the same two scans. The files do not establish exam order, treatment, interval reopening or flow."
+  ],
+  "links": [
+    {
+      "label": "Analysis report",
+      "path": "groups/tubular-anatomy/findings/topcow012-atlas.md"
+    }
+  ]
+}

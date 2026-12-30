@@ -105,3 +105,12 @@ a focal CTA signal deficit without registration and matching split basilar
 labels in TopBrain. Clock fields lack dates. Keep interval change and
 regional contrast delay open until delayed images or dated angiographic
 evidence can separate them. The original repair outcome remains unchanged.
+
+## Case 012 · Published reference inventory
+
+The [paired reference atlas](../findings/topcow012-atlas.md) adds the
+December TopBrain grades and both centerline variant records. Reuse these
+image-specific judgments separately from the clinical history question.
+Three CTA points fall outside their matching masks. Review the original
+locations before any scoring decision. This is an assistant source audit.
+The user requested reference review before further task design.
