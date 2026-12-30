@@ -70,3 +70,54 @@ assuming a cross-scan match. Right Pcom has no guide in either mask.
 This assistant prototype provides navigation for one annotated pair. A general
 variant graph, validated local correspondences and calibrated uncertainty remain
 open. The viewer supplies no new adjudication or model result.
+
+### Provisional mask review v1
+
+The [user](codex://threads/01a2c797-ef7b-7c91-986f-bdcc66bd3341) requested a polished
+working reference and a search for jointly missed or misleading labels. This
+assistant review used the published [atlas](../findings/topcow012-atlas.md) and
+paired images. It predates inspection of blind predictions. Keep the release as
+a separate evaluation target and report this pair-specific sensitivity analysis
+separately. No independent clinical adjudication or change to an earlier score.
+
+| Target and published class | Added voxels | Median signal inside / adjacent background | Lower / higher cutoff counts |
+| --- | ---: | ---: | ---: |
+| CTA left M2 (19) | 103 | 111 / 66 | 120 / 86 |
+| CTA left M3 (20) | 189 | 119 / 65 | 220 / 103 |
+| MRA right M1 (5) | 232 | 125 / 92 | 265 / 196 |
+
+These are same-class extensions in the release taxonomy. Signal is in each
+scan's own units. Native 6- and 26-connected component counts and Euler numbers
+stayed unchanged for the three edited classes. All published foreground and
+the [basilar discrepancy](../findings/topcow012-discovery.md) are intact.
+The counts depend on the chosen corridors and thresholds. They do not establish
+complete branches, branch identity or a detection rate.
+
+**Held for review.** MRA left M1 loses most of its connected extension at
+115 instead of 112 (18 versus 335 voxels). Two other thin tracks have signal
+in both images outside both annotations. The posterior track approaches
+different named segments depending on scan and adjacency. The anterior
+midline track has uncertain side of origin. Neither has a reliable parent.
+Keep those masks separate. CTA left SCA, right AICA and left AChA lack
+convincing continuous support for wholesale transfer. The original ACA
+dispute remains open. No clear deletion emerged from the sampled weak
+centerlines. Signal alone cannot verify vessel type or rule out a false link.
+
+**Replay.** From the repository root, use the [rig](../methods/topcow012/README.md#paired-arterial-rig)
+geometry and [script](../methods/topcow012/refine.py) with the same imaging environment
+and a fresh output path.
+
+```sh
+.venv-br030/bin/python groups/tubular-anatomy/methods/topcow012/refine.py \
+  .artifacts/topcow012-viewer/geometry.json .artifacts/cow-refine-v1/reference
+```
+
+The mask review and static comparison are local in `.artifacts/cow-refine-v1/`.
+The manifest SHA-256 is `de93470ea114f668c51ff3691430ea6d1bf8a5db256530331e218586bfc206ef`.
+For the named extensions, use selected opposite-scan guide sections to delimit
+a 1.15 mm search. Keep the largest face-connected native component extending
+the class into background at CTA 95 or MRA 112. Check ±5 or ±3 respectively.
+The adjacent shell uses unlabeled 26-neighbors. A separate search for bright
+unlabeled components identified the two review tracks. Inspect native planes,
+branch origins and competing venous assignments with an independent reader
+before promoting any disputed segment or using this as a definitive key.
