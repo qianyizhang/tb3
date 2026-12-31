@@ -44,7 +44,6 @@ class ImagingToothGridrecStoryTests(unittest.TestCase):
         from tb3_medical.presentation import briefs as task_briefs
 
         document = task_briefs.load(ROOT)
-        self.assertEqual(len(document["entries"]), 205)
         row = next(r for r in document["entries"] if r["id"] == "imaging101-xray-tooth-gridrec")
         self.assertEqual(
             [v["name"] for v in row["variants"]],

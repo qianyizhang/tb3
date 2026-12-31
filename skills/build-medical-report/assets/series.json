@@ -1,0 +1,64 @@
+{
+  "title": "Did the same marker move?",
+  "scope": "Synthetic phantom · three exams · four blinded reads",
+  "takeaway": "The series reader followed a bright [marker|marker] across three dates. A second nearby marker makes the last link uncertain.",
+  "limits": "The readers saw no original reports or prior answers. The series reader alone received dates. These invented records illustrate the workflow.",
+  "point_rule": "One selected position per exam. A matching x, y, z within 3 mm counted. The prompt also allowed a slice range. The counts describe final point reporting only.",
+  "exams": [
+    {
+      "label": "A", "date": "2026-01-01",
+      "emphasis": "One marker is visible on the left.",
+      "original": {"impression":"One left marker.","text":"Single marker in the left field."},
+      "solo": {"run_id":"solo-a","impression":"One on the left.","regions":{"Left field":"Point (10, 22, 8)."},"text":"Left marker at (10, 22, 8)."}
+    },
+    {
+      "label": "B", "date": "2026-01-05",
+      "emphasis": "The marker appears higher.",
+      "original":{"impression":"Higher position.","text":"Left marker slightly higher than before."},
+      "solo":{"run_id":"solo-b","impression":"One on the left.","text":"Left marker at (10, 19, 8)."}
+    },
+    {
+      "label": "C", "date": "2026-02-02",
+      "emphasis": "Two nearby markers are now visible. The report does not identify the original one.",
+      "original":{"impression":"Two markers.","text":"Two adjacent left markers."},
+      "solo":{"run_id":"solo-c","impression":"Two close together.","text":"Left markers at (10, 18, 8) and (14, 18, 8)."}
+    }
+  ],
+  "series":{"run_id":"series","impression":"The reader favors a continuous track.","regions":{"Left field":"The reader uses a range for B and gives points for A and C."},"text":"One marker rises from A (10, 22, 8) to B slices 7–9. At C I favor (10, 18, 8) as its continuation. A second marker lies nearby."},
+  "findings":[
+    {
+      "section":"Left field","title":"Position reporting","status":"gap",
+      "original":"The reports describe one marker, then two.",
+      "solo":"Each exam has a full point.",
+      "series":["Two full points. ",{"cue":"uncertain","text":"B has a permitted range."}],
+      "assessment":"B lacks a final triple. Its range includes the selected level.",
+      "limit":"The range satisfies the task. A point alone cannot prove identity.",
+      "check":"Selected positions are (10, 22, 8), (10, 19, 8) and (10, 18, 8). Each reported matching point coincides with the selected position.",
+      "exams":{
+        "A":{"original":"One marker","solo":"Point at z 8","location":{"solo":"point","series":"point"}},
+        "B":{"original":"Higher","solo":"Point at z 8","location":{"solo":"point","series":"range"},"trace":{"series":{"stage":"measured","note":"Measured the center at (10, 19, 8).","source":"Simulated measurement log · step 4"}}},
+        "C":{"original":"Two markers","solo":"Two points","location":{"solo":"point","series":"point"}}
+      }
+    },
+    {
+      "section":"Left field","title":"Identity over time","status":"warning",
+      "original":"No identity assigned in C.","solo":"Readers saw one date each.",
+      "series":[{"cue":"tracked","text":"Links A to B."}," ",{"cue":"uncertain","text":"Favors one of two candidates in C."}],
+      "assessment":"Either C marker could be the earlier one.",
+      "limit":"This interpretation reuses the sites above and contributes no additional points.",
+      "check":"The markers lie four pixels apart. There is no independent identity label.",
+      "exams":{"A":{"original":"Baseline","solo":"One site"},"B":{"original":"Higher","solo":"One site"},"C":{"original":"Two sites","solo":"Two sites"}}
+    }
+  ],
+  "method":"Synthetic text only. There are no patient images. The separate location and identity questions use the same three exams.",
+  "glossary":{"marker":{"term":"Marker","definition":"A visible object placed in a test phantom."}},
+  "notes":{"Solo prompt":"Locate each marker by x, y, z or slice range.","Series prompt":"Locate the markers by x, y, z or slice range and compare them across dates."},
+  "runs":[
+    {"id":"solo-a","label":"A","group":"Solo","model":"demo","start":"2026-03-01T10:00:00Z","end":"2026-03-01T10:03:00Z","calls":[{"input":10000,"cached":0,"write":0,"output":1000}]},
+    {"id":"solo-b","label":"B","group":"Solo","model":"demo","start":"2026-03-01T10:00:00Z","end":"2026-03-01T10:04:00Z","calls":[{"input":10000,"cached":0,"write":0,"output":1000}]},
+    {"id":"solo-c","label":"C","group":"Solo","model":"demo","start":"2026-03-01T10:04:00Z","end":"2026-03-01T10:06:00Z","calls":[{"input":10000,"cached":0,"write":0,"output":1000}]},
+    {"id":"series","label":"A–C","group":"Series","model":"demo","start":"2026-03-01T10:08:00Z","end":"2026-03-01T10:12:00Z","calls":[{"input":20000,"cached":0,"write":0,"output":2000}]}
+  ],
+  "cost_note":"Illustrative rates and times for four completed sessions.",
+  "rates":{"demo":{"source":"https://example.org/","checked":"synthetic","standard":{"input":2,"cached":0.5,"write":2.5,"output":10}}}
+}

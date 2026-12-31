@@ -20,9 +20,18 @@ independent feedback before mirroring. CI needs only canonical sources.
 
 The authoring workflow has separate owners: `design-medical-study` prepares a
 question and protocol; `author-task-brief` explains the task;
-`explain-medical-evidence` interprets retained results; `author-task-story` creates
-canonical interactive explanations. [Babysit](../.codex/skills/babysit/SKILL.md)
+`explain-medical-evidence` interprets retained results.
+[Build Medical Report](../skills/build-medical-report/SKILL.md) turns reviewed
+single-exam or longitudinal evidence into a private offline comparison with
+time and token costs. `author-task-story` creates canonical interactive explanations.
+[Babysit](../.codex/skills/babysit/SKILL.md)
 handles authorized pickup, monitoring and resumption of an existing TB3 job.
+
+[Run Series Study](../.codex/skills/run-series-study/SKILL.md) is local to TB3
+and requires explicit invocation with `$run-series-study`. It coordinates one
+blinded read per exam, one dated joint read, independent review and the private
+report. Use its [CT recipe](../.codex/skills/run-series-study/references/ct-recipe.md)
+to check prepared inputs without dispatching a reader.
 
 The evidence skill has maintenance review cases. Packaging checks and case
 definitions alone establish packaging and documented expectations. New agent

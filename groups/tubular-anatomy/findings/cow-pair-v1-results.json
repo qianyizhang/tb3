@@ -1,0 +1,28 @@
+{
+  "schema_version": 2,
+  "kind": "finding",
+  "analysis_kind": "comparison",
+  "id": "cow-pair-v1-results",
+  "group_id": "tubular-anatomy",
+  "title": "Which collateral routes depend on the basilar trunk?",
+  "claim": "Both independent reports and the paired report preserved the eight source-to-target judgments across CTA and MRA. Pairing added explicit alternatives for the signal difference. Neither condition reproduced all published vertebral grades.",
+  "experiment_ids": [
+    "cow-pair-v1"
+  ],
+  "evidence": [
+    {
+      "path": "groups/tubular-anatomy/findings/evidence/cow-pair-v1-results.json",
+      "sha256": "76f1cdd90fd0735ca356f42300dbe1adefc885b418e06bbc2973fea069c90877"
+    }
+  ],
+  "limitations": [
+    "One selected training pair with retrospective reference review and no verified acquisition order, treatment history or clinical adjudication.",
+    "A nearby coordinate need not identify the graded lesion. The pooled readers had twice the time allowance."
+  ],
+  "links": [
+    {
+      "label": "Comparison and trace checks",
+      "path": "groups/tubular-anatomy/findings/cow-pair-v1-results.md"
+    }
+  ]
+}

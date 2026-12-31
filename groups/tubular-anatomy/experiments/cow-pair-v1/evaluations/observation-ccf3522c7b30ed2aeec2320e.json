@@ -1,0 +1,83 @@
+{
+  "schema_version": 2,
+  "id": "observation-ccf3522c7b30ed2aeec2320e",
+  "job": "job",
+  "trial_name": "task__UXNiien",
+  "task_id": "task",
+  "agent": "codex",
+  "model": "openai/gpt-6.3-astra",
+  "reasoning_effort": "high",
+  "agent_version": null,
+  "backend": "docker",
+  "harbor_version": "0.14.0",
+  "execution_mode": "harbor",
+  "reward": 1.0,
+  "started_at": "2026-12-30T11:32:20.464767Z",
+  "finished_at": "2026-12-30T11:33:09.689603Z",
+  "timing": {
+    "total": 49.225,
+    "setup": 0.203,
+    "agent": 33.551,
+    "verifier": 1.974
+  },
+  "usage": {
+    "n_input_tokens": 41058.0,
+    "n_cache_tokens": 38670.0,
+    "n_output_tokens": 277.0
+  },
+  "cases": [],
+  "exception_type": null,
+  "evidence": [
+    {
+      "label": "Trial result (raw, local)",
+      "path": ".local/attempts/attempt-e2ecd2f37c294dc1/job/task__UXNiien/result.json",
+      "sha256": "2a34c96b28914ba0a113d5d6c1eb3daca64239e83b698bc6116f75e1d03af1a3"
+    },
+    {
+      "label": "Verifier cases",
+      "path": ".local/attempts/attempt-e2ecd2f37c294dc1/job/task__UXNiien/verifier/test-stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "Reward artifact",
+      "path": ".local/attempts/attempt-e2ecd2f37c294dc1/job/task__UXNiien/verifier/reward.txt",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "label": "Agent trajectory (raw, local)",
+      "path": ".local/attempts/attempt-e2ecd2f37c294dc1/job/task__UXNiien/agent/trajectory.json",
+      "sha256": "b66a792be1a295b5112278072e1374e12b01afa5a81a8eda1a5b4f830a2cce86"
+    },
+    {
+      "label": "Submitted artifact: answer/report.md",
+      "path": ".local/attempts/attempt-e2ecd2f37c294dc1/job/task__UXNiien/artifacts/app/answer/report.md",
+      "sha256": "cab03e90f5e8bd39599272b6b9cde27acba552fc8bd795524a80ad5c811daa6e"
+    },
+    {
+      "label": "Harbor lock (raw, local)",
+      "path": ".local/attempts/attempt-e2ecd2f37c294dc1/job/lock.json",
+      "sha256": "1d911fd4c03b262fa55ae6f3faf56d7ceed8223fa3980e8cd6f703d546b60ebf"
+    }
+  ],
+  "task_checksum": "43a0f408342a32484ea353dd3aab53e159d16786adaa174d0591e2597e62329c",
+  "task_sha256": null,
+  "checksum_kind": "harbor.task_checksum",
+  "warnings": [
+    "Verifier output has no single supported JSON case summary; inspect raw evidence."
+  ],
+  "source_result": ".local/attempts/attempt-e2ecd2f37c294dc1/job/task__UXNiien/result.json",
+  "source_sha256": "2a34c96b28914ba0a113d5d6c1eb3daca64239e83b698bc6116f75e1d03af1a3",
+  "evidence_sha256": "c637e423509a3ca0f8043183a6b77981b21426e80810fd6769058ae328b1818a",
+  "kind": "evaluation",
+  "evaluation_kind": "result",
+  "attempt_id": "attempt-e2ecd2f37c294dc1",
+  "experiment_id": "cow-pair-v1",
+  "group_id": "tubular-anatomy",
+  "collected_at": "2026-12-30T11:33:10.091628+00:00",
+  "execution_state": "completed",
+  "outcome": "pass",
+  "partial": false,
+  "task_digest": "6c5c3f4d49d968bfd625cc7d77a52f10e30c58121c7e48430fe40f5cb6d333d6",
+  "freeze_checksum_verified": true,
+  "source_classification": "model_pass"
+}

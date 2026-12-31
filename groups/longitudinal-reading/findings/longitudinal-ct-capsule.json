@@ -1,0 +1,44 @@
+{
+  "schema_version": 2,
+  "kind": "finding",
+  "analysis_kind": "audit",
+  "id": "longitudinal-ct-capsule",
+  "group_id": "longitudinal-reading",
+  "title": "Do liver contours and internal vascular landmarks resolve the prior match?",
+  "claim": "In one exposed CT pair, adding sparse liver contours and three tentative internal landmarks preserved 3/4 correct liver identities. The original candidate at 8 retained 11 HU local contrast after excluding the surface margin. None of eight prior-visibility categories changed.",
+  "experiment_ids": [
+    "longitudinal-ct-case02-astra-medium"
+  ],
+  "evidence": [
+    {
+      "path": "groups/longitudinal-reading/findings/evidence/longitudinal-ct-prior-visibility.json",
+      "sha256": "e3a15a4d4c96129c6461a8b6b77c105eb7da88bac2a54d415e141c83be85e657"
+    },
+    {
+      "path": "groups/longitudinal-reading/methods/longitudinal-ct-case02/capsule_map.py",
+      "sha256": "9f73115c312598e95bad3694b938c3e206009848dfcbdbda1e5f9a4ca7ae15e8"
+    },
+    {
+      "path": "groups/longitudinal-reading/methods/longitudinal-ct-case02/capsule_review.py",
+      "sha256": "b078fce389536afefe0d23febf06536533c26d1b8e86e80ba7fb74747259a5f0"
+    },
+    {
+      "path": "groups/longitudinal-reading/methods/longitudinal-ct-case02/capsule_slices.py",
+      "sha256": "a111879cc9efd5e229d2de128d1658c34cfb1e74f091cd299890319e0aa01961"
+    }
+  ],
+  "limitations": [
+    "Provisional portal-region landmarks and sparse box-prompted liver estimates lack independent clinical confirmation.",
+    "No prospective read. Local depths do not establish lesion identity, biological onset or reportability."
+  ],
+  "links": [
+    {
+      "label": "Surface and vascular analysis",
+      "path": "groups/longitudinal-reading/findings/longitudinal-ct-capsule.md"
+    },
+    {
+      "label": "Prior boundary deformation",
+      "path": "groups/longitudinal-reading/findings/longitudinal-ct-anatomy.md"
+    }
+  ]
+}

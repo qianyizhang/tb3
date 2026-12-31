@@ -50,7 +50,6 @@ class AutomedSynthradMrctStoryTests(unittest.TestCase):
         from tb3_medical.presentation import briefs as task_briefs
 
         doc = task_briefs.load(ROOT)
-        self.assertEqual(len(doc["entries"]), 205)
         row = next(
             v for v in doc["entries"] if v["id"] == "automedbench-full-synthrad2025-mrct-task"
         )

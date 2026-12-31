@@ -1,0 +1,83 @@
+{
+  "schema_version": 2,
+  "id": "observation-ca871cfb4af25b4b7f7c5baa",
+  "job": "job",
+  "trial_name": "task__Za7uJ5m",
+  "task_id": "task",
+  "agent": "codex",
+  "model": "openai/gpt-6.3-astra",
+  "reasoning_effort": "high",
+  "agent_version": null,
+  "backend": "docker",
+  "harbor_version": "0.14.0",
+  "execution_mode": "harbor",
+  "reward": 1.0,
+  "started_at": "2026-12-29T12:41:55.007080Z",
+  "finished_at": "2026-12-29T12:59:33.979764Z",
+  "timing": {
+    "total": 1058.973,
+    "setup": 0.218,
+    "agent": 1023.189,
+    "verifier": 11.972
+  },
+  "usage": {
+    "n_input_tokens": 5473598.0,
+    "n_cache_tokens": 5335129.0,
+    "n_output_tokens": 9289.0
+  },
+  "cases": [],
+  "exception_type": null,
+  "evidence": [
+    {
+      "label": "Trial result (raw, local)",
+      "path": ".local/attempts/attempt-7657a968bc6d4c72/job/task__Za7uJ5m/result.json",
+      "sha256": "a7920cee32bd9e1ebd041eafef1b999b4170dd521b3762650d3140d2f85d1597"
+    },
+    {
+      "label": "Verifier cases",
+      "path": ".local/attempts/attempt-7657a968bc6d4c72/job/task__Za7uJ5m/verifier/test-stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "Reward artifact",
+      "path": ".local/attempts/attempt-7657a968bc6d4c72/job/task__Za7uJ5m/verifier/reward.txt",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "label": "Agent trajectory (raw, local)",
+      "path": ".local/attempts/attempt-7657a968bc6d4c72/job/task__Za7uJ5m/agent/trajectory.json",
+      "sha256": "8f9e6236346f8fe4edfb7ceca1c03ba4eb28f1e5389d779f7681cf31836c18f1"
+    },
+    {
+      "label": "Submitted artifact: answer/report.md",
+      "path": ".local/attempts/attempt-7657a968bc6d4c72/job/task__Za7uJ5m/artifacts/app/answer/report.md",
+      "sha256": "b21bf91d2232aeb9bcad30112b2608a44c7a0cf1c2fee3b7c987442ca92c3a4c"
+    },
+    {
+      "label": "Harbor lock (raw, local)",
+      "path": ".local/attempts/attempt-7657a968bc6d4c72/job/lock.json",
+      "sha256": "181cbe14bf96ff1f27796ccf905d7f261245fe3285cf5e798919736763f36606"
+    }
+  ],
+  "task_checksum": "941c74b6b8fa18ea7b1173a7bd8d5493190b61774391070c8061c96ad33d499e",
+  "task_sha256": null,
+  "checksum_kind": "harbor.task_checksum",
+  "warnings": [
+    "Verifier output has no single supported JSON case summary; inspect raw evidence."
+  ],
+  "source_result": ".local/attempts/attempt-7657a968bc6d4c72/job/task__Za7uJ5m/result.json",
+  "source_sha256": "a7920cee32bd9e1ebd041eafef1b999b4170dd521b3762650d3140d2f85d1597",
+  "evidence_sha256": "a4f1295923dae451ca221edfe242749bdd326b71fb3cbad80660427737451cba",
+  "kind": "evaluation",
+  "evaluation_kind": "result",
+  "attempt_id": "attempt-7657a968bc6d4c72",
+  "experiment_id": "ct-seven-v1",
+  "group_id": "longitudinal-reading",
+  "collected_at": "2026-12-29T12:59:34.596134+00:00",
+  "execution_state": "completed",
+  "outcome": "pass",
+  "partial": false,
+  "task_digest": "b40911aacb2cc38f2cdf0d29087e6250bff8deb99ee60a01a55af6bd9e09a944",
+  "freeze_checksum_verified": true,
+  "source_classification": "model_pass"
+}
