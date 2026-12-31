@@ -7,12 +7,6 @@ export {
   contextPixel,
 } from '../presentation/frontend/task-visuals/ct-context';
 export {
-  historySource,
-  historyReference,
-  historySelection,
-  historyIndex,
-} from '../presentation/frontend/task-visuals/history-sourcing';
-export {
   mriInputs,
   mriOutput,
   mriReference,
@@ -30,14 +24,6 @@ export {
   localizedPixel,
   localizedIndex,
 } from '../presentation/frontend/task-visuals/localized-ct';
-export {
-  cavityCases,
-  cavityOutputs,
-  cavityReferences,
-  cavitySelection,
-  cavitySectionPath,
-  decodeCavity,
-} from '../presentation/frontend/task-visuals/clinical-cavity';
 export {
   revisedSource,
   revisedViews,

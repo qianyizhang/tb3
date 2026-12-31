@@ -290,7 +290,7 @@ def build(root, out):
             "pulp_gates": audit["pulp_gates"],
         },
     )
-    license_path = pin(Path("presentation/task-explorer/clinical-cavity/DATA-LICENSE.txt"))
+    license_path = pin(Path("presentation/assets/CC-BY-NC-SA-4.0.txt"))
     assert license_path.read_text().startswith(
         "Attribution-NonCommercial-ShareAlike 4.0 International"
     )

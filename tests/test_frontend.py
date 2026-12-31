@@ -46,7 +46,7 @@ class FrontendTests(unittest.TestCase):
         identities = {entry: frontend.identity(self.root, entry) for entry in frontend.ENTRIES}
         for name in (
             "presentation/frontend/unimported.ts",
-            "presentation/task-explorer/cardiac-material/source.json",
+            "presentation/task-explorer/mask-mechanics/source.json",
             "presentation/assets/teaching-fixtures/new/route.json",
             "groups/test/presentation/stories/new.story.md",
             "groups/g/presentation/stories/new.story.md",

@@ -57,7 +57,8 @@ authoring module to inspect a record.
 | `dicom-anatomy-audit`, `revisions/br004-single`, `revisions/br004-sol` | Recover the eight-case task, individual versions and scope corrections from Git. The registration source reader still imports `dicom-anatomy-audit/authoring/fetch_sources.py`. |
 | `revisions/anatomy-history`, `revisions/br015`, `registration`, `registration-reconstruction`, `vessel-repair`, `longitudinal-reading` | Retired retrospective and BR-015/019/020/026/037 authoring sources. Dated links in round records, group histories and reproduction provenance resolve at the original revision. |
 | `mr-frame-association`, `revisions/br011` | Dataset fixtures, story compilation and source checks. |
-| `dicom-label-audit`, `dicom-triplanar-svg`, `revisions/br012`, `brain-routing`, `cardiac-reconstruction`, `registration-deformation` | Source audits, teaching-asset rebuilds or dataset preview provenance. The BR-003 audit reads all 42 files across both DICOM packages, including both copies of each archive. |
+| `dicom-label-audit`, `dicom-triplanar-svg` | BR-003 retired with the [historical audit](#retired-walkthroughs). Use the original probe tree above for the 42 frozen files, including both archive copies. |
+| `revisions/br012`, `brain-routing`, `cardiac-reconstruction`, `registration-deformation` | Source audits, teaching-asset rebuilds or dataset preview provenance. |
 | `airway-routing`, `semantic-landmarks`, `vessel-geometry`, `revisions/br016`, `revisions/br017` | Current readers link reproduction guides. BR-017 reconstruction also imports `revisions/br013` and `revisions/br014`. |
 
 The [BR-004 protocol](../groups/anatomy-audit/experiments/br004/protocol.md)
@@ -65,6 +66,26 @@ links the original study. The restored files matched all 241 hash entries
 across its three freezes, including repeated cases, and all seven authoring
 hashes in the [BR-026 freeze](evidence/br026-freeze.json). This verifies
 source recovery only. Scores and observation history are unchanged.
+
+## Retired walkthroughs
+
+Use revision `97bb3e7a0a88f64bc38953c9367298fce6a60719` for the full
+[BR-003 source study](../groups/anatomy-audit/findings/history-sourcing-calibration.md)
+audit, the historical ledger and the five [cardiac](../groups/cardiac-motion/README.md)
+players for BR-025, BR-027, BR-029, BR-032 and BR-034. To inspect a receipt
+without restoring a checkout, run
+
+```sh
+git show 97bb3e7a:presentation/EXPLAINER-LEDGER.json | less
+```
+
+Use `git archive` into a fresh directory for related files. The original
+campaign bundle `.local/artifact-migration-20261002/source.bundle` at
+`3ddaebfc4ce85b2e8c10a4f54ac3763ff01b4177` also contains the ledger,
+player assets and frozen DICOM packages. Its BR-003 story uses the earlier
+local analysis locator. The later version points to the archive manifest.
+Keep the original research terms, review receipts and Git history. Git does
+not restore local runs, acquired scans or private inspections.
 
 ## Shared store and retired working copies
 

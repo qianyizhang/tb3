@@ -1,9 +1,6 @@
 # Research walkthroughs
 
-The Workbench renders group-owned stories. The [review ledger](EXPLAINER-LEDGER.json)
-preserves dated acceptance receipts cited by research records. It is frozen
-at campaign closeout and does not select work. Refer to revision `d4adcf97`
-for the original production workflow, scope and source-specific decisions.
+The Workbench renders group-owned stories. The [historical ledger and retired walkthroughs](../docs/archive-index.md#retired-walkthroughs) remain recoverable in Git. The BR-003 source study and five cardiac studies now use static illustrations and source-linked results. The BR-031 material-motion and BR-035 mask-to-mechanics players remain interactive.
 
 ## Owners
 
@@ -53,7 +50,6 @@ for the original production workflow, scope and source-specific decisions.
 | Mixed tissue | Retained M02 CT with supplied host/donor outlines; author-only region and LPS witness revealed explicitly; whole/partial/unchanged/focused conditions stay distinct |
 | Respiratory correspondence | Actual oblique CT, calibrated source/target sections, source-depth contracts, ordered historical output and separate numerical/visual judgments |
 | Registration postmortem | Retained composition repairs, calibrated search boxes, actual CT patch objective and separate author controls/fresh repeats |
-| Clinical cavity | Actual EchoXFlow frames, supplied initial surface, saved tracking, private reference reveal, volume/EF gates and distinct static/shift controls |
 | Dental contract v3 | Same-target F018 pair; saved example transfer, explicit target-reference reveal, five exact pulp refinement stages, fixed canal search crop and complete-axis silhouettes; original metrics and development-case limits |
 | Segmentation calibration | One public CT; fixed reference-derived slices and boxes, all 116 saved tool masks, input/output/reference separation, per-organ box sensitivity, cached encode/decode denominators and distinct CPU/MPS disagreement |
 | Aneurysm localization | Full native MRA, discrete slabs and sections, returned point, weak-region matching, reference miss and source-assisted negative |
@@ -196,15 +192,7 @@ A build checks presentation behavior only.
 `longitudinal-ct-revised-v1` explains revised inclusion/instance rules and broad supplied context through [audited native views](task-explorer/longitudinal-ct-revised/NOTICE.md). Twelve closed scenes separate two full CT pairs, generic rules, retained partition changes, volume dominance, all size strata, exact context fields, reported exclusions, accepted-focus contours, complete event denominators and qualified comparisons. `view` advances three native sections in each comparison; `output` and `reference` preserve saved-answer and private-label boundaries. Report-selected exclusions appear before their reference reveal. Shared CT drawing helpers retain native scale and orientation. All three saved-score sets replay exactly; no clinical adjudication, new inference or causal context effect is implied.
 
 
-`clinical-cavity-v1` advances `phase` through discrete acquired frames; `helper`,
-`output` and `reference` control separate reveals. Native paired surfaces use the
-same fixed input bounds within each case. The no-GPU player retains synchronized
-calibrated sections, volume curves and all chapters. Source positions use float32
-for display (maximum audited error below 0.000002 mm); curves and grades retain
-original float64 values. Dashed sections join existing intersection endpoints.
-Static images with a responsive executable and static initialization against a
-moving reference are different controls. See the [source notice](task-explorer/clinical-cavity/NOTICE.md)
-and [canonical story](../groups/cardiac-motion/presentation/stories/clinical-cavity-adaptation.story.md).
+
 
 `ct-organ-v1` uses seventeen actual CT sections and saved masks/prompts from the
 four completed single-case conditions. Its `view` channel selects discrete native

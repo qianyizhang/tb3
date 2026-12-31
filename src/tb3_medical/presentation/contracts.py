@@ -1132,32 +1132,6 @@ class CtContextPlan(ExpansionPlan):
     beats: list[CtContextBeat]
 
 
-class HistorySourcingChannels(TypedDict):
-    view: tuple[float, float]
-    output: tuple[float, float]
-    reference: tuple[float, float]
-
-
-class HistorySourcingBeat(ExpansionBeat):
-    channels: HistorySourcingChannels
-    scene: Literal[
-        "retrieval",
-        "excerpts",
-        "classification",
-        "candidates",
-        "lineage",
-        "controls",
-        "reference",
-        "gap",
-        "limits",
-    ]
-
-
-class HistorySourcingPlan(ExpansionPlan):
-    recipe: Literal["history-sourcing-v1"]
-    beats: list[HistorySourcingBeat]
-
-
 class MriImporterChannels(TypedDict):
     view: tuple[float, float]
     output: tuple[float, float]
@@ -1428,51 +1402,6 @@ class NamedLandmarksPlan(ExpansionPlan):
     beats: list[NamedLandmarksBeat]
 
 
-class CardiacContourChannels(TypedDict):
-    phase: tuple[float, float]
-    helper: tuple[float, float]
-    output: tuple[float, float]
-    reference: tuple[float, float]
-
-
-class CardiacContourBeat(ExpansionBeat):
-    channels: CardiacContourChannels
-    scene: Literal["inputs", "views", "reconstruct", "withheld", "curves", "depth", "limits"]
-
-
-class CardiacContourPlan(ExpansionPlan):
-    recipe: Literal["cardiac-contour-v1"]
-    beats: list[CardiacContourBeat]
-
-
-class CardiacRealEchoChannels(TypedDict):
-    phase: tuple[float, float]
-    planes: tuple[float, float]
-    output: tuple[float, float]
-    alternative: tuple[float, float]
-    review: tuple[float, float]
-    control: tuple[float, float]
-
-
-class CardiacRealEchoBeat(ExpansionBeat):
-    channels: CardiacRealEchoChannels
-    scene: Literal[
-        "inputs",
-        "geometry",
-        "interpretation",
-        "reconstruction",
-        "alternatives",
-        "review",
-        "controls",
-        "limits",
-    ]
-
-
-class CardiacRealEchoPlan(ExpansionPlan):
-    recipe: Literal["cardiac-real-echo-v1"]
-    beats: list[CardiacRealEchoBeat]
-
-
 class MaskMechanicsChannels(TypedDict):
     phase: tuple[float, float]
     condition: tuple[float, float]
@@ -1557,79 +1486,6 @@ AutomedSegBPancreasOarChannels = TypedDict(
         "reference": tuple[float, float],
     },
 )
-
-
-class CardiacMaterialChannels(TypedDict):
-    phase: tuple[float, float]
-    helper: tuple[float, float]
-    output: tuple[float, float]
-    reference: tuple[float, float]
-
-
-class CardiacMaterialBeat(ExpansionBeat):
-    channels: CardiacMaterialChannels
-    scene: Literal[
-        "inputs", "initial", "tracking", "tetra", "strain", "comparison", "controls", "limits"
-    ]
-
-
-class CardiacMaterialPlan(ExpansionPlan):
-    recipe: Literal["cardiac-material-v1"]
-    beats: list[CardiacMaterialBeat]
-
-
-class CardiacAnchorChannels(TypedDict):
-    phase: tuple[float, float]
-    helper: tuple[float, float]
-    output: tuple[float, float]
-    reference: tuple[float, float]
-
-
-class CardiacAnchorBeat(ExpansionBeat):
-    channels: CardiacAnchorChannels
-    scene: Literal[
-        "inputs",
-        "anchors",
-        "tracking-one",
-        "tracking-two",
-        "surface",
-        "reference",
-        "comparison",
-        "limits",
-    ]
-
-
-class CardiacAnchorPlan(ExpansionPlan):
-    recipe: Literal["cardiac-anchor-v1"]
-    beats: list[CardiacAnchorBeat]
-
-
-class ClinicalCavityChannels(TypedDict):
-    phase: tuple[float, float]
-    helper: tuple[float, float]
-    output: tuple[float, float]
-    reference: tuple[float, float]
-
-
-class ClinicalCavityBeat(ExpansionBeat):
-    channels: ClinicalCavityChannels
-    scene: Literal[
-        "inputs",
-        "initial",
-        "tracking",
-        "reference",
-        "patient",
-        "preserved",
-        "static",
-        "shift",
-        "judgment",
-        "output",
-    ]
-
-
-class ClinicalCavityPlan(ExpansionPlan):
-    recipe: Literal["clinical-cavity-v1"]
-    beats: list[ClinicalCavityBeat]
 
 
 class RespiratoryChannels(TypedDict):
@@ -1725,7 +1581,6 @@ StoryPlan = (
     | ResectPlan
     | RegistrationAnalysisPlan
     | CtContextPlan
-    | HistorySourcingPlan
     | MriImporterPlan
     | LocalizedCtPlan
     | AneurysmPlan
@@ -1735,13 +1590,8 @@ StoryPlan = (
     | DentalOriginalPlan
     | CtOrganPlan
     | NamedLandmarksPlan
-    | CardiacContourPlan
-    | CardiacRealEchoPlan
     | MaskMechanicsPlan
     | ReportReadingPlan
-    | CardiacMaterialPlan
-    | CardiacAnchorPlan
-    | ClinicalCavityPlan
     | RespiratoryPlan
     | CurationPlan
     | MaskScreenPlan
@@ -1750,6 +1600,7 @@ StoryPlan = (
 
 
 class Illustration(TypedDict):
+    static_only: NotRequired[bool]
     story_id: NotRequired[str]
     kind: str
     input: str

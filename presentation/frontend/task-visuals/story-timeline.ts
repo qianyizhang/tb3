@@ -40,17 +40,7 @@ export function sampleStory(plan: StoryPlan, requested: number) {
         reference: channel(b.channels.reference),
       });
     }
-    case 'history-sourcing-v1': {
-      const b = plan.beats[index];
-      return Object.freeze({
-        ...common,
-        recipe: plan.recipe,
-        scene: b.scene,
-        view: b.channels.view[0] + (b.channels.view[1] - b.channels.view[0]) * progress,
-        output: channel(b.channels.output),
-        reference: channel(b.channels.reference),
-      });
-    }
+
     case 'mri-importer-v1': {
       const b = plan.beats[index];
       return Object.freeze({
@@ -161,32 +151,7 @@ export function sampleStory(plan: StoryPlan, requested: number) {
         reference: channel(b.channels.reference),
       });
     }
-    case 'cardiac-contour-v1': {
-      const b = plan.beats[index];
-      return Object.freeze({
-        ...common,
-        recipe: plan.recipe,
-        scene: b.scene,
-        phase: b.channels.phase[0] + (b.channels.phase[1] - b.channels.phase[0]) * progress,
-        helper: channel(b.channels.helper),
-        output: channel(b.channels.output),
-        reference: channel(b.channels.reference),
-      });
-    }
-    case 'cardiac-real-echo-v1': {
-      const b = plan.beats[index];
-      return Object.freeze({
-        ...common,
-        recipe: plan.recipe,
-        scene: b.scene,
-        phase: b.channels.phase[0] + (b.channels.phase[1] - b.channels.phase[0]) * progress,
-        planes: channel(b.channels.planes),
-        output: channel(b.channels.output),
-        alternative: channel(b.channels.alternative),
-        review: channel(b.channels.review),
-        control: channel(b.channels.control),
-      });
-    }
+
     case 'cardiac-mask-mechanics-v1': {
       const b = plan.beats[index];
       return Object.freeze({
@@ -213,43 +178,6 @@ export function sampleStory(plan: StoryPlan, requested: number) {
       });
     }
 
-    case 'cardiac-material-v1': {
-      const b = plan.beats[index];
-      return Object.freeze({
-        ...common,
-        recipe: plan.recipe,
-        scene: b.scene,
-        phase: b.channels.phase[0] + (b.channels.phase[1] - b.channels.phase[0]) * progress,
-        helper: channel(b.channels.helper),
-        output: channel(b.channels.output),
-        reference: channel(b.channels.reference),
-      });
-    }
-    case 'cardiac-anchor-v1': {
-      const b = plan.beats[index];
-      return Object.freeze({
-        ...common,
-        recipe: plan.recipe,
-        scene: b.scene,
-        phase: b.channels.phase[0] + (b.channels.phase[1] - b.channels.phase[0]) * progress,
-        helper: channel(b.channels.helper),
-        output: channel(b.channels.output),
-        reference: channel(b.channels.reference),
-      });
-    }
-    case 'clinical-cavity-v1': {
-      const b = plan.beats[index];
-      return Object.freeze({
-        ...common,
-        recipe: plan.recipe,
-        scene: b.scene,
-        // Physical phase progresses linearly; reveal channels retain smooth easing.
-        phase: b.channels.phase[0] + (b.channels.phase[1] - b.channels.phase[0]) * progress,
-        helper: channel(b.channels.helper),
-        output: channel(b.channels.output),
-        reference: channel(b.channels.reference),
-      });
-    }
     case 'tiger-context-v1': {
       const b = plan.beats[index];
       return Object.freeze({

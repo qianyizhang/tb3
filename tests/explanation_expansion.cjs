@@ -25,12 +25,6 @@ const { loadFrontend } = require('./frontend_bundle.cjs');
     landmarkWorld,
     landmarkProjection,
     landmarkSelection,
-    cavityCases,
-    cavityOutputs,
-    cavityReferences,
-    cavitySelection,
-    cavitySectionPath,
-    decodeCavity,
     revisedSource,
     revisedViews,
     revisedRef,
@@ -143,26 +137,6 @@ const { loadFrontend } = require('./frontend_bundle.cjs');
     residualM,
     level0Point,
   } = await loadFrontend('expansion_fixture.mjs');
-  const stitched = cavitySectionPath([
-    [
-      [1, 0],
-      [1, 1],
-    ],
-    [
-      [0, 0],
-      [1, 0],
-    ],
-    [
-      [0, 1],
-      [0, 0],
-    ],
-    [
-      [1, 1],
-      [0, 1],
-    ],
-  ]);
-  assert.equal((stitched.match(/M/g) || []).length, 1);
-  assert.equal((stitched.match(/L/g) || []).length, 4);
   const {
     dentalSelection,
     dentalSource,
@@ -246,53 +220,6 @@ const { loadFrontend } = require('./frontend_bundle.cjs');
     assert.equal(contextSelection(sampleStory(cp, f)).reference, false);
   assert.equal(contextSelection(sampleStory(cp, contextRevealBeat.endFrame - 1)).reference, true);
   assert.equal(contextSelection(sampleStory(cp, 0)).output, false);
-  const { historySource, historyReference, historySelection } =
-    await loadFrontend('expansion_fixture.mjs');
-  const historyPlan = plans.find((p) => p.recipe === 'history-sourcing-v1');
-  assert.ok(historyPlan);
-  const counts = historySource.counts;
-  assert.equal(
-    counts.indexed_records - counts.automatic_reviews - counts.other_long_titles,
-    counts.navigable_records,
-  );
-  assert.equal(new Set(historySource.excerpts.map((e) => e.raw_record_sha256)).size, 8);
-  assert.equal(new Set(historySource.excerpts.map((e) => e.session_id)).size, 6);
-  assert.equal(historySource.candidates[4].task, null);
-  assert.equal(historySource.candidates[4].endpoint, 'Not tested');
-  assert.equal(historyReference.tasks.length, 4);
-  assert.equal(
-    historyReference.tasks.reduce((n, t) => n + t.source_files, 0),
-    76,
-  );
-  for (const t of historyReference.tasks) {
-    assert.equal(t.trials.length, 3);
-    assert.ok(t.trials.every((r) => r.task_checksum === t.task_checksum));
-    assert.equal(t.trials.find((r) => r.agent === 'codex').reward, 1);
-    assert.equal(t.trials.find((r) => r.agent === 'oracle').reward, 1);
-    assert.equal(t.trials.find((r) => r.agent === 'nop').reward, 0);
-  }
-  for (const [scene, key, count] of [
-    ['excerpts', 'excerpt', 8],
-    ['candidates', 'candidate', 5],
-    ['lineage', 'task', 4],
-    ['controls', 'task', 4],
-  ]) {
-    const b = historyPlan.beats.find((b) => b.scene === scene),
-      seen = new Set();
-    for (let f = b.startFrame; f < b.endFrame; f++)
-      seen.add(historySelection(sampleStory(historyPlan, f))[key]);
-    assert.deepEqual(
-      [...seen],
-      Array.from({ length: count }, (_, i) => i),
-    );
-  }
-  const historyReveal = historyPlan.beats.find((b) => b.scene === 'reference');
-  for (let f = 0; f <= historyReveal.startFrame; f++)
-    assert.equal(historySelection(sampleStory(historyPlan, f)).reference, false);
-  assert.equal(
-    historySelection(sampleStory(historyPlan, historyReveal.endFrame - 1)).reference,
-    true,
-  );
   const { mriInputs, mriOutput, mriSelection, mriSlot, mriPoint, mriCorners, mriGray } =
     await loadFrontend('expansion_fixture.mjs');
   const mrPlan = plans.find((p) => p.recipe === 'mri-importer-v1');
@@ -785,72 +712,6 @@ const { loadFrontend } = require('./frontend_bundle.cjs');
     [...visitedSlices],
     Array.from(landmarkSource.views['partial-sweep'], (p) => p.index),
   );
-  const cavityPlan = plans.find((p) => p.recipe === 'clinical-cavity-v1');
-  assert.ok(cavityPlan);
-  const inputState = sampleStory(cavityPlan, 0);
-  assert.equal(inputState.output, 0);
-  assert.equal(inputState.helper, 0);
-  assert.equal(cavitySelection(inputState).reveal, false);
-  for (const key of ['primary', 'patient', 'preserved']) {
-    const data = cavityCases[key],
-      output = cavityOutputs[key].mesh;
-    assert.equal(data.frames, { primary: 18, patient: 35, preserved: 48 }[key]);
-    assert.equal(output.frames, data.frames);
-    assert.equal(cavityReferences[key].mesh.frames, data.frames);
-    assert.deepEqual(decodeCavity(output).frames[0], decodeCavity(data.initial).frames[0]);
-    const beat = cavityPlan.beats.find(
-      (b) => b.scene === { primary: 'tracking', patient: 'patient', preserved: 'preserved' }[key],
-    );
-    const visited = new Set();
-    for (let frame = beat.startFrame; frame < beat.endFrame; frame++) {
-      const selection = cavitySelection(sampleStory(cavityPlan, frame));
-      visited.add(selection.imageFrame);
-      assert.equal(selection.frame, selection.imageFrame);
-      assert.equal(selection.refFrame, selection.imageFrame);
-      for (const plane of data.planes)
-        assert.ok(plane.frames[selection.imageFrame].png.startsWith('data:image/png;base64,'));
-    }
-    assert.equal(visited.size, data.frames, 'Every native frame must appear');
-  }
-  const original = decodeCavity(cavityOutputs.primary.mesh);
-  for (const scene of ['static', 'shift']) {
-    const beat = cavityPlan.beats.find((b) => b.scene === scene);
-    const visited = new Set();
-    for (let frame = beat.startFrame; frame < beat.endFrame; frame++) {
-      const selection = cavitySelection(sampleStory(cavityPlan, frame));
-      const expected = scene === 'static' ? 0 : (selection.frame - 5 + 18) % 18;
-      assert.equal(selection.imageFrame, expected);
-      assert.deepEqual(
-        decodeCavity(selection.output).frames[selection.frame],
-        original.frames[expected],
-      );
-      assert.equal(
-        selection.output.volume_ml[selection.frame],
-        cavityOutputs.primary.mesh.volume_ml[expected],
-      );
-      assert.equal(
-        selection.reveal,
-        false,
-        'Clinical reference must not masquerade as a counterfactual control',
-      );
-      visited.add(selection.frame);
-    }
-    assert.equal(visited.size, 18);
-  }
-  const revealBeat = cavityPlan.beats.find((b) => b.id === 'reveal');
-  assert.equal(cavitySelection(sampleStory(cavityPlan, revealBeat.startFrame)).reveal, false);
-  assert.equal(cavitySelection(sampleStory(cavityPlan, revealBeat.endFrame - 1)).reveal, true);
-  const cavityParent = new Group(),
-    cavityContent = nativeFactory(cavityPlan)(cavityParent);
-  cavityContent.update(sampleStory(cavityPlan, revealBeat.startFrame));
-  const beforeRevealScale = cavityParent.children[0].scale.toArray();
-  cavityContent.update(sampleStory(cavityPlan, revealBeat.endFrame - 1));
-  assert.deepEqual(
-    cavityParent.children[0].scale.toArray(),
-    beforeRevealScale,
-    'Reference reveal must not change the displayed mm scale',
-  );
-  cavityContent.dispose();
   const baseline = JSON.parse(
     fs.readFileSync(path.join(__dirname, 'fixtures/story-baseline.json')),
   );

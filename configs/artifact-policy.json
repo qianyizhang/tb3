@@ -52,26 +52,6 @@
       "sha256": "75a1019c49670008d33d457a85d811ed7402d983a595576aa9a3b55e974216a1",
       "reason": "Source-derived post-hoc HiESD source, coarse XML reference and Astra medium output comparison; grid, display palette and limits are documented in the WSI Astra diagnostic synthesis report."
     },
-    "probes/dicom-triplanar-svg/environment/data.tar.gz": {
-      "sha256": "5f0d0ced8131181c009410c40b78a52de0c49d551bfd7152fcd49dc829108918",
-      "reason": "Required derived DICOM fixture or independently computed verifier mask truth for BR-003; source license, transformations and exact provenance in docs/evidence/br003-medical-source.json and the probe authoring/notes.md."
-    },
-    "probes/dicom-triplanar-svg/tests/data.tar.gz": {
-      "sha256": "5f0d0ced8131181c009410c40b78a52de0c49d551bfd7152fcd49dc829108918",
-      "reason": "Required derived DICOM fixture or independently computed verifier mask truth for BR-003; source license, transformations and exact provenance in docs/evidence/br003-medical-source.json and the probe authoring/notes.md."
-    },
-    "probes/dicom-triplanar-svg/tests/expected.npz": {
-      "sha256": "76d6e5d5f898812c10d33fbc7064f9eefa206e239769f6ca342900fe0afeeef7",
-      "reason": "Required derived DICOM fixture or independently computed verifier mask truth for BR-003; source license, transformations and exact provenance in docs/evidence/br003-medical-source.json and the probe authoring/notes.md."
-    },
-    "probes/dicom-label-audit/environment/data.tar.gz": {
-      "sha256": "3c439a7e4b6108b772a45d4d13da6e178bbb8ee0c048836dd5155270b2075d3e",
-      "reason": "Required derived DICOM fixture or independently computed verifier mask truth for BR-003; source license, transformations and exact provenance in docs/evidence/br003-medical-source.json and the probe authoring/notes.md."
-    },
-    "probes/dicom-label-audit/tests/data.tar.gz": {
-      "sha256": "3c439a7e4b6108b772a45d4d13da6e178bbb8ee0c048836dd5155270b2075d3e",
-      "reason": "Required derived DICOM fixture or independently computed verifier mask truth for BR-003; source license, transformations and exact provenance in docs/evidence/br003-medical-source.json and the probe authoring/notes.md."
-    },
     "groups/registration/presentation/sources/registration-figures.json": {
       "sha256": "b7635e63e55dd09defd330308763c95d774b6809f1fc03dd9cee24be69bd00b1",
       "reason": "Authored portable report with attributed derived CT figures; see site/README.md, site/provenance.json and site/registration-provenance.json. No raw sessions or native arrays. Relocated exact bytes; presentation/relocations.json and presentation/assets.json retain source attribution."
@@ -231,42 +211,6 @@
     "presentation/task-explorer/mixed-tissue/sagittal.png": {
       "sha256": "710ff5ed1fd3f2840085bb73ab53125fb483d2d90919f369d759fb154251fdfa",
       "reason": "Licensed BR-017 M02 source-derived CT teaching slice, explicitly reference-centred; native coordinate derivation, source hashes and reference boundary in presentation/task-explorer/mixed-tissue/manifest.json and NOTICE.md. Full volumes remain local."
-    },
-    "presentation/task-explorer/clinical-cavity/source.json": {
-      "sha256": "a806d0c02522343ff0459a34b0558db53896af1cba7aaeba44777b102e14f237",
-      "reason": "Required source-derived clinical-cavity teaching fixture: selected audited EchoXFlow sections or retained surface sequences under CC BY-NC-SA 4.0. Attribution, calibration, reference roles and rebuild provenance are in the adjacent manifest and notices. Full acquisition volumes and raw trials remain local."
-    },
-    "presentation/task-explorer/clinical-cavity/output.json": {
-      "sha256": "63c2d80e88b40da50973b1575e8a91d6303341fc5bc571b3bde84dfe94690c29",
-      "reason": "Required source-derived clinical-cavity teaching fixture: selected audited EchoXFlow sections or retained surface sequences under CC BY-NC-SA 4.0. Attribution, calibration, reference roles and rebuild provenance are in the adjacent manifest and notices. Full acquisition volumes and raw trials remain local."
-    },
-    "presentation/task-explorer/clinical-cavity/reference.json": {
-      "sha256": "49f51426267c4e37af541ea9f29554c60d02d0994690e3a3a0717dbd4e5d2ecf",
-      "reason": "Required source-derived clinical-cavity teaching fixture: selected audited EchoXFlow sections or retained surface sequences under CC BY-NC-SA 4.0. Attribution, calibration, reference roles and rebuild provenance are in the adjacent manifest and notices. Full acquisition volumes and raw trials remain local."
-    },
-    "presentation/EXPLAINER-LEDGER.json": {
-      "sha256": "b49bd1ef3d95de7f87de3891c8bb3f22356d0da00087e984f31a6282b1bff3ef",
-      "reason": "Frozen review evidence and receipt digests for accepted group walkthroughs. Review scope and campaign closeout are recoverable at d4adcf97. No production service reads this ledger."
-    },
-    "presentation/task-explorer/cardiac-anchor/source.json": {
-      "sha256": "9f45dbeee15672b72f2d57ce05e14d055ffd0e578d3bef4ce52e302ba2c95a74",
-      "reason": "Retained source-derived FeEcho4D anchor teaching data. Source, native coordinates, solver/reference roles and permitted use are in the adjacent manifest and NOTICE; original acquisition remains local."
-    },
-    "presentation/task-explorer/cardiac-contour/source.json": {
-      "sha256": "831f78ac0c51b66e34b49dec173552261c858b03579d45f411127256f95431ab",
-      "reason": "Retained source-derived FeEcho4D contour teaching data. Source, native coordinates, solver/reference roles and permitted use are in the adjacent manifest and NOTICE; original acquisition remains local."
-    },
-    "presentation/task-explorer/cardiac-material/source.json": {
-      "sha256": "8af677d74a4d7999190d40b8b19707bef4efebc013329ed1994ab916b7f6c580",
-      "reason": "Retained STRAUS synthetic material teaching data. Source, transforms, answer/reference roles and permitted use are in the adjacent manifest and NOTICE; raw simulation remains local."
-    },
-    "presentation/task-explorer/cardiac-real-echo/review.json": {
-      "sha256": "10c01b6785e3364a4f4a99fb869d1273d66918ba716bee5ed9da51baef2a23af",
-      "reason": "Retained EchoSlicer teaching data and withheld image-only review record. Source, calibration, role boundaries and license status are in the adjacent manifest and NOTICE; raw acquisition remains local."
-    },
-    "presentation/task-explorer/cardiac-real-echo/source.json": {
-      "sha256": "aca7a3cbb388ea7d105a51fa08445a58dcf724c22b1fb7ed015b86c7fed356db",
-      "reason": "Retained EchoSlicer teaching data and withheld image-only review record. Source, calibration, role boundaries and license status are in the adjacent manifest and NOTICE; raw acquisition remains local."
     },
     "presentation/task-explorer/mask-mechanics/output.json": {
       "sha256": "1cce52f025b9d0fb5574d60561b5c6cce34c5fe32ec6aab1d452a4221ed69e4b",

@@ -26,10 +26,9 @@ The assistant reviewed captured playback across the complete 148-second silent
 video, its transitions, desktop/mobile layouts, Explorer navigation and no-GPU
 reveal/reset. Full decoding separately verified all 3,552 frames. Local receipts are retained under
 `.local/explainers/completion-20260927/026-acceptance.json` and referenced by the
-[completion ledger](../../../presentation/EXPLAINER-LEDGER.json). This accepts the
+[historical completion ledger](../../../docs/archive-index.md#retired-walkthroughs). This accepts the
 teaching explanation only. Original scores, clinical/reference disputes and the
-source-review reopening conditions below remain unchanged. V2 and v3 retain their
-own unfinished entries; remote delivery remains pending at program level.
+source-review reopening conditions below remain unchanged. The recorded scope covered the original task only.
 
 ## Original-contract explainer preparation — assistant, 2026-09-28
 

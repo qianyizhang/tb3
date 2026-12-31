@@ -7,7 +7,7 @@ scope and handoff; it does not restart a paused goal or authorize a new run.
 
 ## Scope and baseline
 
-The [historical ledger](EXPLAINER-LEDGER.json) preserves the original review.
+The [historical ledger](../docs/archive-index.md#retired-walkthroughs) preserves the original review.
 The earlier 154/154 core acceptance is separate from this enhancement pass.
 Exclusions remain in force and original acceptance receipts remain unchanged.
 

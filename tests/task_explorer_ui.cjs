@@ -92,6 +92,10 @@ async function checkExplorer(browser, input, report) {
       }
       if (e.illustration) {
         await page.locator('.task-picture.conceptual').waitFor();
+        if (e.illustration.static_only) {
+          assert.equal(await page.locator('.scene-static').count(), 1, e.id);
+          assert.equal(e.illustration.story_id, undefined);
+        }
         if (await page.locator('.scene-static').count()) {
           assert.equal(
             await page.locator('.scene-static').getAttribute('data-scene'),
@@ -283,7 +287,7 @@ async function checkExplorer(browser, input, report) {
       }
       assert.ok((await page.locator('.preview-unavailable').innerText()).includes('unavailable'));
     }
-    // The completed catalogue now binds the cardiac and dental entries to stories.
+    // Test the generic moving mesh separately from the static study summaries.
     // Exercise the retained legacy player in an explicit derived fixture, without
     // requiring production content to remain unmigrated or weakening these checks.
     const legacyData = structuredClone(data);
@@ -294,6 +298,7 @@ async function checkExplorer(browser, input, report) {
     );
     assert.ok(moving, 'A cardiac illustration is available for the legacy motion fixture');
     delete moving.illustration.story_id;
+    delete moving.illustration.static_only;
     delete legacyData.entries.find((e) => e.id === 'tb3-dental-v3').illustration.story_id;
     const legacyFile = resolve(dirname(report), 'legacy-scenes.html');
     fs.writeFileSync(

@@ -146,16 +146,7 @@ One selected source sequence, one actual model attempt and two format controls.
 The historical experiment's `not_assessed` label is not an absence of execution.
 The source audit verifies the native decode, frozen inventory, all 144 reslices,
 retained surfaces, altered-input artifacts and section/brightness computations.
-Selected native views and overlays are reviewed separately from full-cycle
-motion, integrated Explorer, mobile and no-GPU acceptance.
-
-The public project and release describe research availability, but the inspected
-repository/release metadata provide no explicit redistribution license. Raw and
-derived source assets remain local. A staged source-derived story and local pack
-now replay the actual public images, saved meshes and reader-only withheld images.
-They are a **draft for local noncommercial interpretation**; integration, export,
-mobile/no-GPU review and visual acceptance remain outstanding. Audit completion
-or a valid artifact reward alone does not count as explainer completion.
+The original repository and release metadata specified no explicit redistribution license. Raw and derived images stay local. The table above preserves the original format controls and changed-input replays.
 
 ## Sources
 

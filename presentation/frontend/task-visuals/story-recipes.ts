@@ -1,5 +1,4 @@
 import { reportSource } from './report-reading';
-import { createClinicalCavityPrefab } from './clinical-cavity-prefab';
 import type { StoryPlan } from '../types';
 import type { StoryState } from './story-timeline';
 import { createRoutePrefab } from './route-prefab';
@@ -19,9 +18,6 @@ export function showInlineNarration(state: StoryState): boolean {
   // The identity chapter reveals its reference midway through playback.
   return !(
     (state.recipe === 'ct-context-v1' && state.scene === 'reference' && state.reference <= 0.5) ||
-    (state.recipe === 'history-sourcing-v1' &&
-      state.scene === 'reference' &&
-      state.reference <= 0.5) ||
     (state.recipe === 'mri-importer-v1' && state.scene === 'reference' && state.reference <= 0.5) ||
     (state.recipe === 'localized-ct-v1' && state.scene === 'reference' && state.reference <= 0.5) ||
     (state.recipe === 'aneurysm-localization-v1' &&
@@ -36,17 +32,10 @@ export function showInlineNarration(state: StoryState): boolean {
 }
 export function isPlanarStory(plan: StoryPlan): boolean {
   return [
-    'cardiac-anchor-v1',
-
-    'cardiac-material-v1',
-
     'report-reading-v1',
     'cardiac-mask-mechanics-v1',
-    'cardiac-real-echo-v1',
-    'cardiac-contour-v1',
 
     'ct-context-v1',
-    'history-sourcing-v1',
     'mri-importer-v1',
     'localized-ct-v1',
     'aneurysm-localization-v1',
@@ -81,14 +70,11 @@ export function hasInteractiveProjection(plan: StoryPlan): boolean {
     'mask-screen-v1',
     'anatomy-curation-v1',
     'airway-repair-v1',
-    'clinical-cavity-v1',
     'respiratory-v1',
   ].includes(plan.recipe);
 }
 export function nativeFactory(plan: StoryPlan) {
   switch (plan.recipe) {
-    case 'clinical-cavity-v1':
-      return createClinicalCavityPrefab;
     case 'airway-repair-v1':
       return createAirwayRepairPrefab;
     case 'respiratory-v1':
@@ -122,17 +108,6 @@ export function storyPresentation(plan: StoryPlan): {
   legend: [string, string, (boolean | 'dotted')?][];
 } {
   switch (plan.recipe) {
-    case 'cardiac-real-echo-v1':
-      return {
-        heading: 'Interpret calibrated image planes and inspect saved geometry',
-        corner: 'EchoSlicer · one retained acquisition',
-        legend: [
-          ['#22d7e0', 'Saved primary surface'],
-          ['#f3ad73', 'Saved basal alternative'],
-          ['#9daec2', 'Static format control'],
-          ['#e7be5c', 'Withheld image-only review; no GT'],
-        ],
-      };
     case 'cardiac-mask-mechanics-v1':
       return {
         heading: 'Separate occupied shape from inferred material correspondence',
@@ -155,38 +130,6 @@ export function storyPresentation(plan: StoryPlan): {
         ],
       };
 
-    case 'cardiac-material-v1':
-      return {
-        heading: 'Track supplied material IDs through sparse image observations',
-        corner: 'STRAUS simulation · saved author methods',
-        legend: [
-          ['#9caaba', 'Supplied initial material body'],
-          ['#37b8ec', 'Saved video affine'],
-          ['#18c6d4', 'Saved tissue fit'],
-          ['#f4bc49', 'Reader-only simulator reference'],
-        ],
-      };
-    case 'cardiac-anchor-v1':
-      return {
-        heading: 'Recover motion between sparse contour anchors',
-        corner: 'Native FeEcho4D · retained feasibility study',
-        legend: [
-          ['#89a6e6', 'Supplied anchors · solid'],
-          ['#22d7e0', 'Saved reconstruction · solid'],
-          ['#ffbe4b', 'Reader-only comparator · solid'],
-        ],
-      };
-    case 'cardiac-contour-v1':
-      return {
-        heading: 'Rebuild a cavity from supplied contours',
-        corner: 'Native FeEcho4D · retained feasibility study',
-        legend: [
-          ['#8398ad', 'Supplied contours · solid'],
-          ['#18c6d4', 'Saved reconstruction · solid'],
-          ['#f4bc49', 'Withheld source mask · solid'],
-        ],
-      };
-
     case 'ct-context-v1':
       return {
         heading: 'What context can these CTs support?',
@@ -196,16 +139,7 @@ export function storyPresentation(plan: StoryPlan): {
           ['#ffc35b', 'Agent evidence region · dashed', true],
         ],
       };
-    case 'history-sourcing-v1':
-      return {
-        heading: 'From history to bounded task evidence',
-        corner: 'Eight retained excerpts · five candidate contracts · original outcomes',
-        legend: [
-          ['#c97b18', 'Selected record'],
-          ['#267f72', 'Verified provenance'],
-          ['#c97b18', 'Untested branch', true],
-        ],
-      };
+
     case 'mri-importer-v1':
       return {
         heading: 'Reconstruct MRI frame associations',
@@ -302,16 +236,7 @@ export function storyPresentation(plan: StoryPlan): {
           ['#54deaa', 'Private source point · plus'],
         ],
       };
-    case 'clinical-cavity-v1':
-      return {
-        heading: 'Clinical cavity · track, measure and test',
-        corner: 'EchoXFlow · local mm axes · discrete acquired frames · slowed playback',
-        legend: [
-          ['#8398ad', 'Supplied initial surface'],
-          ['#18c6d4', 'Saved output · solid section'],
-          ['#f4bc49', 'Private reference · dashed section', true],
-        ],
-      };
+
     case 'longitudinal-ct-revised-v1':
       return {
         heading: 'Revised CT · inclusion, partition and context',

@@ -1,12 +1,7 @@
 import { ReportReadingScene, ReportReadingOutput } from './report-reading-panels';
 import { MaskMechanicsScene, MaskMechanicsOutput } from './mask-mechanics-panels';
-import { CardiacRealEchoScene, CardiacRealEchoOutput } from './cardiac-real-echo-panels';
-import { CardiacMaterialScene, CardiacMaterialOutput } from './cardiac-material-panels';
-import { CardiacAnchorScene, CardiacAnchorOutput } from './cardiac-anchor-panels';
-import { CardiacContourScene, CardiacContourOutput } from './cardiac-contour-panels';
 
 import { CtContextScene, CtContextOutput } from './ct-context-panels';
-import { HistorySourcingScene, HistorySourcingOutput } from './history-sourcing-panels';
 import { MriImporterScene, MriImporterOutput } from './mri-importer-panels';
 import { LocalizedCtScene, LocalizedCtOutput } from './localized-ct-panels';
 import { AneurysmScene, AneurysmOutput } from './aneurysm-panels';
@@ -16,7 +11,6 @@ import { DentalV2Scene, DentalV2Output } from './dental-v2-panels';
 import { DentalOriginalScene, DentalOriginalOutput } from './dental-original-panels';
 import { CtOrganScene, CtOrganOutput } from './ct-organ-panels';
 import { NamedLandmarksScene, NamedLandmarksOutput } from './named-landmarks-panels';
-import { ClinicalCavityScene, ClinicalCavityOutput } from './clinical-cavity-panels';
 import { RevisedCtScene, RevisedCtOutput } from './longitudinal-ct-revised-panels';
 import { CtOriginalScene, CtOriginalOutput } from './longitudinal-ct-original-panels';
 import { MriScene, MriOutput } from './longitudinal-mri-panels';
@@ -146,7 +140,6 @@ export function OperationScene({
     return <RegistrationAnalysisScene state={state} />;
 
   if (state.recipe === 'ct-context-v1') return <CtContextScene state={state} />;
-  if (state.recipe === 'history-sourcing-v1') return <HistorySourcingScene state={state} />;
   if (state.recipe === 'mri-importer-v1') return <MriImporterScene state={state} />;
   if (state.recipe === 'localized-ct-v1') return <LocalizedCtScene state={state} />;
   if (state.recipe === 'aneurysm-localization-v1') return <AneurysmScene state={state} />;
@@ -156,14 +149,9 @@ export function OperationScene({
   if (state.recipe === 'dental-original-v1') return <DentalOriginalScene state={state} />;
   if (state.recipe === 'ct-organ-v1') return <CtOrganScene state={state} />;
   if (state.recipe === 'named-landmarks-v1') return <NamedLandmarksScene state={state} />;
-  if (state.recipe === 'cardiac-contour-v1') return <CardiacContourScene state={state} />;
-  if (state.recipe === 'cardiac-real-echo-v1') return <CardiacRealEchoScene state={state} />;
   if (state.recipe === 'cardiac-mask-mechanics-v1') return <MaskMechanicsScene state={state} />;
   if (state.recipe === 'report-reading-v1') return <ReportReadingScene state={state} />;
 
-  if (state.recipe === 'cardiac-material-v1') return <CardiacMaterialScene state={state} />;
-  if (state.recipe === 'cardiac-anchor-v1') return <CardiacAnchorScene state={state} />;
-  if (state.recipe === 'clinical-cavity-v1') return <ClinicalCavityScene state={state} />;
   if (state.recipe === 'respiratory-v1') return <RespiratoryScene state={state} />;
   if (state.recipe === 'anatomy-curation-v1') return <CurationScene state={state} />;
   if (state.recipe === 'mask-screen-v1') return <MaskScreenScene state={state} />;
@@ -384,7 +372,6 @@ export function OperationOutput({ plan, state }: { plan: StoryPlan; state: Story
     return <RegistrationAnalysisOutput state={state} />;
 
   if (state.recipe === 'ct-context-v1') return <CtContextOutput state={state} />;
-  if (state.recipe === 'history-sourcing-v1') return <HistorySourcingOutput state={state} />;
   if (state.recipe === 'mri-importer-v1') return <MriImporterOutput state={state} />;
   if (state.recipe === 'localized-ct-v1') return <LocalizedCtOutput state={state} />;
   if (state.recipe === 'aneurysm-localization-v1') return <AneurysmOutput state={state} />;
@@ -394,14 +381,9 @@ export function OperationOutput({ plan, state }: { plan: StoryPlan; state: Story
   if (state.recipe === 'dental-original-v1') return <DentalOriginalOutput state={state} />;
   if (state.recipe === 'ct-organ-v1') return <CtOrganOutput state={state} />;
   if (state.recipe === 'named-landmarks-v1') return <NamedLandmarksOutput state={state} />;
-  if (state.recipe === 'cardiac-contour-v1') return <CardiacContourOutput state={state} />;
-  if (state.recipe === 'cardiac-real-echo-v1') return <CardiacRealEchoOutput state={state} />;
   if (state.recipe === 'cardiac-mask-mechanics-v1') return <MaskMechanicsOutput state={state} />;
   if (state.recipe === 'report-reading-v1') return <ReportReadingOutput state={state} />;
 
-  if (state.recipe === 'cardiac-material-v1') return <CardiacMaterialOutput state={state} />;
-  if (state.recipe === 'cardiac-anchor-v1') return <CardiacAnchorOutput state={state} />;
-  if (state.recipe === 'clinical-cavity-v1') return <ClinicalCavityOutput state={state} />;
   if (state.recipe === 'respiratory-v1') return <RespiratoryOutput state={state} />;
   if (state.recipe === 'anatomy-curation-v1') return <CurationOutput state={state} />;
   if (state.recipe === 'mask-screen-v1') return <MaskScreenOutput state={state} />;

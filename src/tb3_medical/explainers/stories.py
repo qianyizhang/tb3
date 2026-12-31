@@ -37,12 +37,7 @@ CHANNELS = ("context", "route", "ribbon", "cursor", "unfold", "output")
 RECIPE_PACKS = {
     "report-reading-v1": "symbolic-report-reading-v1",
     "cardiac-mask-mechanics-v1": "retained-mask-mechanics-v1",
-    "cardiac-real-echo-v1": "retained-real-echo-v1",
-    "cardiac-material-v1": "retained-cardiac-material-v1",
-    "cardiac-anchor-v1": "retained-cardiac-anchor-v1",
-    "cardiac-contour-v1": "retained-cardiac-contour-v1",
     "ct-context-v1": "retained-ct-context-v1",
-    "history-sourcing-v1": "retained-history-sourcing-v1",
     "mri-importer-v1": "retained-mri-importer-v1",
     "localized-ct-v1": "retained-localized-ct-v1",
     "aneurysm-localization-v1": "retained-aneurysm-localization-v1",
@@ -52,7 +47,6 @@ RECIPE_PACKS = {
     "dental-original-v1": "retained-dental-original-v1",
     "ct-organ-v1": "retained-ct-organ-v1",
     "named-landmarks-v1": "retained-named-landmarks-v1",
-    "clinical-cavity-v1": "retained-clinical-cavity-v1",
     "longitudinal-ct-revised-v1": "retained-longitudinal-ct-revised-v1",
     "longitudinal-ct-original-v1": "retained-longitudinal-ct-original-v1",
     "longitudinal-mri-v1": "retained-longitudinal-mri-v1",
@@ -89,35 +83,10 @@ SOURCE_REFERENCE_PACKS = {
         "reference.json",
         {"source.json", "output.json", "reference.json", "NOTICE.md"},
     ),
-    "retained-real-echo-v1": (
-        "source-slices",
-        "review.json",
-        {"source.json", "output.json", "review.json", "NOTICE.md"},
-    ),
-    "retained-cardiac-material-v1": (
-        "source-slices",
-        "reference.json",
-        {"source.json", "output.json", "reference.json", "NOTICE.md"},
-    ),
-    "retained-cardiac-anchor-v1": (
-        "source-slices",
-        "reference.json",
-        {"source.json", "output.json", "reference.json", "NOTICE.md"},
-    ),
-    "retained-cardiac-contour-v1": (
-        "source-slices",
-        "reference.json",
-        {"source.json", "output.json", "reference.json", "NOTICE.md"},
-    ),
     "retained-ct-context-v1": (
         "source-slices",
         "reference.json",
         {"inputs.json", "output.json", "reference.json", "NOTICE.md", "DATA-LICENSE.txt"},
-    ),
-    "retained-history-sourcing-v1": (
-        "source-records",
-        "reference.json",
-        {"source.json", "reference.json", "NOTICE.md", "DATA-LICENSE.txt"},
     ),
     "retained-mri-importer-v1": (
         "source-slices",
@@ -199,11 +168,6 @@ SOURCE_REFERENCE_PACKS = {
             "AFIDS-CC0.txt",
             "VERSE-CC-BY-SA.txt",
         },
-    ),
-    "retained-clinical-cavity-v1": (
-        "source-slices",
-        "reference.json",
-        {"source.json", "output.json", "reference.json", "NOTICE.md", "DATA-LICENSE.txt"},
     ),
     "retained-longitudinal-ct-revised-v1": (
         "source-slices",
@@ -526,12 +490,6 @@ class CtContextChannels(Closed):
     reference: Pair
 
 
-class HistorySourcingChannels(Closed):
-    view: Pair
-    output: Pair
-    reference: Pair
-
-
 class MriImporterChannels(Closed):
     view: Pair
     output: Pair
@@ -596,22 +554,6 @@ class NamedLandmarksChannels(Closed):
     reference: Pair
 
 
-class CardiacContourChannels(Closed):
-    phase: Pair
-    helper: Pair
-    output: Pair
-    reference: Pair
-
-
-class CardiacRealEchoChannels(Closed):
-    phase: Pair
-    planes: Pair
-    output: Pair
-    alternative: Pair
-    review: Pair
-    control: Pair
-
-
 class MaskMechanicsChannels(Closed):
     phase: Pair
     condition: Pair
@@ -621,27 +563,6 @@ class MaskMechanicsChannels(Closed):
 
 
 class ReportReadingChannels(Closed):
-    phase: Pair
-    helper: Pair
-    output: Pair
-    reference: Pair
-
-
-class CardiacMaterialChannels(Closed):
-    phase: Pair
-    helper: Pair
-    output: Pair
-    reference: Pair
-
-
-class CardiacAnchorChannels(Closed):
-    phase: Pair
-    helper: Pair
-    output: Pair
-    reference: Pair
-
-
-class ClinicalCavityChannels(Closed):
     phase: Pair
     helper: Pair
     output: Pair
@@ -1034,32 +955,6 @@ class CtContextStory(Story[CtContextChannels]):
         return self
 
 
-class HistorySourcingBeat(ExpansionBeat[HistorySourcingChannels]):
-    scene: Literal[
-        "retrieval",
-        "excerpts",
-        "classification",
-        "candidates",
-        "lineage",
-        "controls",
-        "reference",
-        "gap",
-        "limits",
-    ]
-
-
-class HistorySourcingStory(Story[HistorySourcingChannels]):
-    recipe: Literal["history-sourcing-v1"]
-    beats: tuple[HistorySourcingBeat, ...]
-
-    @model_validator(mode="after")
-    def scene_cuts(self) -> Self:
-        for previous, current in zip(self.beats, self.beats[1:], strict=False):
-            if current.scene != previous.scene and current.cut != "intentional-cut":
-                raise ValueError("Changing source scenes requires an explicit cut")
-        return self
-
-
 class MriImporterBeat(ExpansionBeat[MriImporterChannels]):
     scene: Literal[
         "inputs",
@@ -1320,47 +1215,6 @@ class NamedLandmarksStory(Story[NamedLandmarksChannels]):
         return self
 
 
-class CardiacContourBeat(ExpansionBeat[CardiacContourChannels]):
-    scene: Literal["inputs", "views", "reconstruct", "withheld", "curves", "depth", "limits"]
-
-
-class CardiacContourStory(Story[CardiacContourChannels]):
-    recipe: Literal["cardiac-contour-v1"]
-    beats: tuple[CardiacContourBeat, ...]
-
-    @model_validator(mode="after")
-    def scene_cuts(self) -> Self:
-        for previous, current in zip(self.beats, self.beats[1:], strict=False):
-            if current.scene != previous.scene and current.cut != "intentional-cut":
-                raise ValueError("Changing source scenes requires an explicit cut")
-        return self
-
-
-class CardiacRealEchoBeat(ExpansionBeat[CardiacRealEchoChannels]):
-    scene: Literal[
-        "inputs",
-        "geometry",
-        "interpretation",
-        "reconstruction",
-        "alternatives",
-        "review",
-        "controls",
-        "limits",
-    ]
-
-
-class CardiacRealEchoStory(Story[CardiacRealEchoChannels]):
-    recipe: Literal["cardiac-real-echo-v1"]
-    beats: tuple[CardiacRealEchoBeat, ...]
-
-    @model_validator(mode="after")
-    def scene_cuts(self) -> Self:
-        for previous, current in zip(self.beats, self.beats[1:], strict=False):
-            if current.scene != previous.scene and current.cut != "intentional-cut":
-                raise ValueError("Changing source scenes requires an explicit cut")
-        return self
-
-
 class MaskMechanicsBeat(ExpansionBeat[MaskMechanicsChannels]):
     scene: Literal[
         "input-masks",
@@ -1395,76 +1249,6 @@ class ReportReadingBeat(ExpansionBeat[ReportReadingChannels]):
 class ReportReadingStory(Story[ReportReadingChannels]):
     recipe: Literal["report-reading-v1"]
     beats: tuple[ReportReadingBeat, ...]
-
-    @model_validator(mode="after")
-    def scene_cuts(self) -> Self:
-        for previous, current in zip(self.beats, self.beats[1:], strict=False):
-            if current.scene != previous.scene and current.cut != "intentional-cut":
-                raise ValueError("Changing source scenes requires an explicit cut")
-        return self
-
-
-class CardiacMaterialBeat(ExpansionBeat[CardiacMaterialChannels]):
-    scene: Literal[
-        "inputs", "initial", "tracking", "tetra", "strain", "comparison", "controls", "limits"
-    ]
-
-
-class CardiacMaterialStory(Story[CardiacMaterialChannels]):
-    recipe: Literal["cardiac-material-v1"]
-    beats: tuple[CardiacMaterialBeat, ...]
-
-    @model_validator(mode="after")
-    def scene_cuts(self) -> Self:
-        for previous, current in zip(self.beats, self.beats[1:], strict=False):
-            if current.scene != previous.scene and current.cut != "intentional-cut":
-                raise ValueError("Changing source scenes requires an explicit cut")
-        return self
-
-
-class CardiacAnchorBeat(ExpansionBeat[CardiacAnchorChannels]):
-    scene: Literal[
-        "inputs",
-        "anchors",
-        "tracking-one",
-        "tracking-two",
-        "surface",
-        "reference",
-        "comparison",
-        "limits",
-    ]
-
-
-class CardiacAnchorStory(Story[CardiacAnchorChannels]):
-    recipe: Literal["cardiac-anchor-v1"]
-    beats: tuple[CardiacAnchorBeat, ...]
-
-    @model_validator(mode="after")
-    def scene_cuts(self) -> Self:
-        for previous, current in zip(self.beats, self.beats[1:], strict=False):
-            if current.scene != previous.scene and current.cut != "intentional-cut":
-                raise ValueError("Changing source scenes requires an explicit cut")
-        return self
-
-
-class ClinicalCavityBeat(ExpansionBeat[ClinicalCavityChannels]):
-    scene: Literal[
-        "inputs",
-        "initial",
-        "tracking",
-        "reference",
-        "patient",
-        "preserved",
-        "static",
-        "shift",
-        "judgment",
-        "output",
-    ]
-
-
-class ClinicalCavityStory(Story[ClinicalCavityChannels]):
-    recipe: Literal["clinical-cavity-v1"]
-    beats: tuple[ClinicalCavityBeat, ...]
 
     @model_validator(mode="after")
     def scene_cuts(self) -> Self:
@@ -1556,7 +1340,6 @@ AnyStory = Annotated[
     | ResectStory
     | RegistrationAnalysisStory
     | CtContextStory
-    | HistorySourcingStory
     | MriImporterStory
     | LocalizedCtStory
     | AneurysmStory
@@ -1566,13 +1349,8 @@ AnyStory = Annotated[
     | DentalOriginalStory
     | CtOrganStory
     | NamedLandmarksStory
-    | CardiacContourStory
-    | CardiacRealEchoStory
     | MaskMechanicsStory
     | ReportReadingStory
-    | CardiacMaterialStory
-    | CardiacAnchorStory
-    | ClinicalCavityStory
     | RespiratoryStory
     | CurationStory
     | MaskScreenStory
@@ -1601,7 +1379,6 @@ ADAPTER: TypeAdapter[
     | ResectStory
     | RegistrationAnalysisStory
     | CtContextStory
-    | HistorySourcingStory
     | MriImporterStory
     | LocalizedCtStory
     | AneurysmStory
@@ -1611,13 +1388,8 @@ ADAPTER: TypeAdapter[
     | DentalOriginalStory
     | CtOrganStory
     | NamedLandmarksStory
-    | CardiacContourStory
-    | CardiacRealEchoStory
     | MaskMechanicsStory
     | ReportReadingStory
-    | CardiacMaterialStory
-    | CardiacAnchorStory
-    | ClinicalCavityStory
     | RespiratoryStory
     | CurationStory
     | MaskScreenStory
@@ -1748,7 +1520,6 @@ def parse_expansion(
     | ResectStory
     | RegistrationAnalysisStory
     | CtContextStory
-    | HistorySourcingStory
     | MriImporterStory
     | LocalizedCtStory
     | AneurysmStory
@@ -1758,13 +1529,8 @@ def parse_expansion(
     | DentalOriginalStory
     | CtOrganStory
     | NamedLandmarksStory
-    | CardiacContourStory
-    | CardiacRealEchoStory
     | MaskMechanicsStory
     | ReportReadingStory
-    | CardiacMaterialStory
-    | CardiacAnchorStory
-    | ClinicalCavityStory
     | RespiratoryStory
     | CurationStory
     | MaskScreenStory
@@ -1839,11 +1605,6 @@ def resolve_assets(root: Path, pack_id: str) -> tuple[str, dict[str, str]]:
         if not reference_file or reference_file not in required:
             raise ValueError("Reference asset classification is inconsistent")
         frame, data_license, label_license = {
-            "retained-real-echo-v1": (
-                "BR032-task-mm",
-                "LicenseRef-EchoSlicer-research-local-terms-unresolved",
-                "LicenseRef-EchoSlicer-research-local-terms-unresolved",
-            ),
             "retained-mask-mechanics-v1": (
                 "BR035-world-mm",
                 "LicenseRef-STRAUS-local-research-terms-unresolved",
@@ -1854,27 +1615,7 @@ def resolve_assets(root: Path, pack_id: str) -> tuple[str, dict[str, str]]:
                 "LicenseRef-TB3-symbolic-teaching",
                 "LicenseRef-TB3-symbolic-teaching",
             ),
-            "retained-cardiac-material-v1": (
-                "STRAUS-patient01-healthy-canonical",
-                "LicenseRef-STRAUS-local-noncommercial",
-                "LicenseRef-STRAUS-local-noncommercial",
-            ),
-            "retained-cardiac-anchor-v1": (
-                "FeEcho4D-native",
-                "LicenseRef-FeEcho4D-noncommercial-research",
-                "LicenseRef-FeEcho4D-noncommercial-research",
-            ),
-            "retained-cardiac-contour-v1": (
-                "FeEcho4D-native",
-                "LicenseRef-FeEcho4D-noncommercial-research",
-                "LicenseRef-FeEcho4D-noncommercial-research",
-            ),
             "retained-ct-context-v1": ("RAS", "CC-BY-NC-4.0", "CC-BY-NC-4.0"),
-            "retained-history-sourcing-v1": (
-                "source-record",
-                "LicenseRef-TB3-retained-records",
-                "LicenseRef-TB3-retained-records",
-            ),
             "retained-mri-importer-v1": (
                 "LPS",
                 "LicenseRef-TB3-authored-fixtures",
@@ -1911,11 +1652,6 @@ def resolve_assets(root: Path, pack_id: str) -> tuple[str, dict[str, str]]:
                 "LicenseRef-NamedLandmarkSources",
                 "LicenseRef-NamedLandmarkSources",
             ),
-            "retained-clinical-cavity-v1": (
-                "initial-cavity-local",
-                "CC-BY-NC-SA-4.0",
-                "CC-BY-NC-SA-4.0",
-            ),
             "retained-respiratory-v1": ("dataset-world", "CC-BY-4.0", "CC-BY-4.0"),
             "retained-registration-analysis-v1": ("dataset-world", "CC-BY-4.0", "CC-BY-4.0"),
         }.get(pack_id, ("LPS", "CC-BY-4.0", "Apache-2.0"))
@@ -1930,8 +1666,6 @@ def resolve_assets(root: Path, pack_id: str) -> tuple[str, dict[str, str]]:
                 != (
                     "none"
                     if pack_id == "symbolic-report-reading-v1"
-                    else "record"
-                    if pack_id == "retained-history-sourcing-v1"
                     else "voxel"
                     if pack_id
                     in {

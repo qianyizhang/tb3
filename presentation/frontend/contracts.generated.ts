@@ -4,7 +4,7 @@ export type TaskTab = "overview" | "requirements" | "examples" | "sources";
 export type BrowseView = "capability" | "repository";
 export type ResearchLane = "tasks" | "supporting" | "all";
 export type BriefField = "goal" | "value" | "raw" | "helpers" | "output" | "challenge" | "spec" | "tools" | "score" | "reference" | "families" | "gap" | "case_note";
-export type StoryPlan = RouteStoryPlan | NativeTracePlan | TopologyPlan | CorrespondencePlan | MaterialPlan | LongitudinalPlan | MultiscalePlan | EditPlan | AnatomyPlan | IdentityPlan | PrototypeIdentityPlan | LongitudinalCtRevisedPlan | LongitudinalCtOriginalPlan | LongitudinalMriPlan | TigerContextPlan | HubmapInventoryPlan | TopbrainScreenPlan | AirwayRepairPlan | VesselSourcePlan | ResectPilotPlan | ResectPlan | RegistrationAnalysisPlan | CtContextPlan | HistorySourcingPlan | MriImporterPlan | LocalizedCtPlan | AneurysmPlan | SegmentationCalibrationPlan | DentalV3Plan | DentalV2Plan | DentalOriginalPlan | CtOrganPlan | NamedLandmarksPlan | CardiacContourPlan | CardiacRealEchoPlan | MaskMechanicsPlan | ReportReadingPlan | CardiacMaterialPlan | CardiacAnchorPlan | ClinicalCavityPlan | RespiratoryPlan | CurationPlan | MaskScreenPlan | MixedTissuePlan;
+export type StoryPlan = RouteStoryPlan | NativeTracePlan | TopologyPlan | CorrespondencePlan | MaterialPlan | LongitudinalPlan | MultiscalePlan | EditPlan | AnatomyPlan | IdentityPlan | PrototypeIdentityPlan | LongitudinalCtRevisedPlan | LongitudinalCtOriginalPlan | LongitudinalMriPlan | TigerContextPlan | HubmapInventoryPlan | TopbrainScreenPlan | AirwayRepairPlan | VesselSourcePlan | ResectPilotPlan | ResectPlan | RegistrationAnalysisPlan | CtContextPlan | MriImporterPlan | LocalizedCtPlan | AneurysmPlan | SegmentationCalibrationPlan | DentalV3Plan | DentalV2Plan | DentalOriginalPlan | CtOrganPlan | NamedLandmarksPlan | MaskMechanicsPlan | ReportReadingPlan | RespiratoryPlan | CurationPlan | MaskScreenPlan | MixedTissuePlan;
 export type NativeTraceView = CtTraceView | MraTraceView | LandmarkTraceView | MriTraceView | CoronaryTraceView | WsiTraceView;
 export type ExplainerView = CtTraceView | MraTraceView | LandmarkTraceView | MriTraceView | CoronaryTraceView | WsiTraceView;
 export type ShowcaseVerdict = "solved" | "boosted" | "partial" | "breaks";
@@ -1403,42 +1403,6 @@ export interface CtContextPlan {
   recipe: "ct-context-v1";
   beats: Array<CtContextBeat>;
 }
-export interface HistorySourcingChannels {
-  view: [number, number];
-  output: [number, number];
-  reference: [number, number];
-}
-export interface HistorySourcingBeat {
-  id: string;
-  frames: number;
-  caption: string;
-  narration: string;
-  visual: string;
-  cut: "continuous" | "intentional-cut";
-  startFrame: number;
-  endFrame: number;
-  channels: HistorySourcingChannels;
-  scene: "retrieval" | "excerpts" | "classification" | "candidates" | "lineage" | "controls" | "reference" | "gap" | "limits";
-}
-export interface HistorySourcingPlan {
-  schema: 2;
-  id: string;
-  title: string;
-  locale: "en";
-  purpose: string;
-  scope: string;
-  asset_pack: string;
-  source_class: "procedural-teaching" | "source-derived-teaching" | "symbolic-protocol";
-  reference_policy: "no-reference-assets" | "reader-reference-reveal";
-  fps: number;
-  source_locators: Array<string>;
-  durationFrames: number;
-  source_sha256: string;
-  asset_manifest_sha256: string;
-  dependencies: Record<string, string>;
-  recipe: "history-sourcing-v1";
-  beats: Array<HistorySourcingBeat>;
-}
 export interface MriImporterChannels {
   view: [number, number];
   output: [number, number];
@@ -1773,82 +1737,6 @@ export interface NamedLandmarksPlan {
   recipe: "named-landmarks-v1";
   beats: Array<NamedLandmarksBeat>;
 }
-export interface CardiacContourChannels {
-  phase: [number, number];
-  helper: [number, number];
-  output: [number, number];
-  reference: [number, number];
-}
-export interface CardiacContourBeat {
-  id: string;
-  frames: number;
-  caption: string;
-  narration: string;
-  visual: string;
-  cut: "continuous" | "intentional-cut";
-  startFrame: number;
-  endFrame: number;
-  channels: CardiacContourChannels;
-  scene: "inputs" | "views" | "reconstruct" | "withheld" | "curves" | "depth" | "limits";
-}
-export interface CardiacContourPlan {
-  schema: 2;
-  id: string;
-  title: string;
-  locale: "en";
-  purpose: string;
-  scope: string;
-  asset_pack: string;
-  source_class: "procedural-teaching" | "source-derived-teaching" | "symbolic-protocol";
-  reference_policy: "no-reference-assets" | "reader-reference-reveal";
-  fps: number;
-  source_locators: Array<string>;
-  durationFrames: number;
-  source_sha256: string;
-  asset_manifest_sha256: string;
-  dependencies: Record<string, string>;
-  recipe: "cardiac-contour-v1";
-  beats: Array<CardiacContourBeat>;
-}
-export interface CardiacRealEchoChannels {
-  phase: [number, number];
-  planes: [number, number];
-  output: [number, number];
-  alternative: [number, number];
-  review: [number, number];
-  control: [number, number];
-}
-export interface CardiacRealEchoBeat {
-  id: string;
-  frames: number;
-  caption: string;
-  narration: string;
-  visual: string;
-  cut: "continuous" | "intentional-cut";
-  startFrame: number;
-  endFrame: number;
-  channels: CardiacRealEchoChannels;
-  scene: "inputs" | "geometry" | "interpretation" | "reconstruction" | "alternatives" | "review" | "controls" | "limits";
-}
-export interface CardiacRealEchoPlan {
-  schema: 2;
-  id: string;
-  title: string;
-  locale: "en";
-  purpose: string;
-  scope: string;
-  asset_pack: string;
-  source_class: "procedural-teaching" | "source-derived-teaching" | "symbolic-protocol";
-  reference_policy: "no-reference-assets" | "reader-reference-reveal";
-  fps: number;
-  source_locators: Array<string>;
-  durationFrames: number;
-  source_sha256: string;
-  asset_manifest_sha256: string;
-  dependencies: Record<string, string>;
-  recipe: "cardiac-real-echo-v1";
-  beats: Array<CardiacRealEchoBeat>;
-}
 export interface MaskMechanicsChannels {
   phase: [number, number];
   condition: [number, number];
@@ -1943,117 +1831,6 @@ export interface AutomedSegBPancreasOarChannels {
   view: [number, number];
   class: [number, number];
   reference: [number, number];
-}
-export interface CardiacMaterialChannels {
-  phase: [number, number];
-  helper: [number, number];
-  output: [number, number];
-  reference: [number, number];
-}
-export interface CardiacMaterialBeat {
-  id: string;
-  frames: number;
-  caption: string;
-  narration: string;
-  visual: string;
-  cut: "continuous" | "intentional-cut";
-  startFrame: number;
-  endFrame: number;
-  channels: CardiacMaterialChannels;
-  scene: "inputs" | "initial" | "tracking" | "tetra" | "strain" | "comparison" | "controls" | "limits";
-}
-export interface CardiacMaterialPlan {
-  schema: 2;
-  id: string;
-  title: string;
-  locale: "en";
-  purpose: string;
-  scope: string;
-  asset_pack: string;
-  source_class: "procedural-teaching" | "source-derived-teaching" | "symbolic-protocol";
-  reference_policy: "no-reference-assets" | "reader-reference-reveal";
-  fps: number;
-  source_locators: Array<string>;
-  durationFrames: number;
-  source_sha256: string;
-  asset_manifest_sha256: string;
-  dependencies: Record<string, string>;
-  recipe: "cardiac-material-v1";
-  beats: Array<CardiacMaterialBeat>;
-}
-export interface CardiacAnchorChannels {
-  phase: [number, number];
-  helper: [number, number];
-  output: [number, number];
-  reference: [number, number];
-}
-export interface CardiacAnchorBeat {
-  id: string;
-  frames: number;
-  caption: string;
-  narration: string;
-  visual: string;
-  cut: "continuous" | "intentional-cut";
-  startFrame: number;
-  endFrame: number;
-  channels: CardiacAnchorChannels;
-  scene: "inputs" | "anchors" | "tracking-one" | "tracking-two" | "surface" | "reference" | "comparison" | "limits";
-}
-export interface CardiacAnchorPlan {
-  schema: 2;
-  id: string;
-  title: string;
-  locale: "en";
-  purpose: string;
-  scope: string;
-  asset_pack: string;
-  source_class: "procedural-teaching" | "source-derived-teaching" | "symbolic-protocol";
-  reference_policy: "no-reference-assets" | "reader-reference-reveal";
-  fps: number;
-  source_locators: Array<string>;
-  durationFrames: number;
-  source_sha256: string;
-  asset_manifest_sha256: string;
-  dependencies: Record<string, string>;
-  recipe: "cardiac-anchor-v1";
-  beats: Array<CardiacAnchorBeat>;
-}
-export interface ClinicalCavityChannels {
-  phase: [number, number];
-  helper: [number, number];
-  output: [number, number];
-  reference: [number, number];
-}
-export interface ClinicalCavityBeat {
-  id: string;
-  frames: number;
-  caption: string;
-  narration: string;
-  visual: string;
-  cut: "continuous" | "intentional-cut";
-  startFrame: number;
-  endFrame: number;
-  channels: ClinicalCavityChannels;
-  scene: "inputs" | "initial" | "tracking" | "reference" | "patient" | "preserved" | "static" | "shift" | "judgment" | "output";
-}
-export interface ClinicalCavityPlan {
-  schema: 2;
-  id: string;
-  title: string;
-  locale: "en";
-  purpose: string;
-  scope: string;
-  asset_pack: string;
-  source_class: "procedural-teaching" | "source-derived-teaching" | "symbolic-protocol";
-  reference_policy: "no-reference-assets" | "reader-reference-reveal";
-  fps: number;
-  source_locators: Array<string>;
-  durationFrames: number;
-  source_sha256: string;
-  asset_manifest_sha256: string;
-  dependencies: Record<string, string>;
-  recipe: "clinical-cavity-v1";
-  beats: Array<ClinicalCavityBeat>;
 }
 export interface RespiratoryChannels {
   depth: [number, number];
@@ -2201,6 +1978,7 @@ export interface MixedTissuePlan {
   beats: Array<MixedTissueBeat>;
 }
 export interface Illustration {
+  static_only?: boolean;
   story_id?: string;
   kind: string;
   input: string;
@@ -2440,7 +2218,7 @@ export interface Inventory {
   repositories?: Array<RepositoryInventory>;
 }
 export interface ExplorerData {
-  explanation_stories?: Record<string, RouteStoryPlan | NativeTracePlan | TopologyPlan | CorrespondencePlan | MaterialPlan | LongitudinalPlan | MultiscalePlan | EditPlan | AnatomyPlan | IdentityPlan | PrototypeIdentityPlan | LongitudinalCtRevisedPlan | LongitudinalCtOriginalPlan | LongitudinalMriPlan | TigerContextPlan | HubmapInventoryPlan | TopbrainScreenPlan | AirwayRepairPlan | VesselSourcePlan | ResectPilotPlan | ResectPlan | RegistrationAnalysisPlan | CtContextPlan | HistorySourcingPlan | MriImporterPlan | LocalizedCtPlan | AneurysmPlan | SegmentationCalibrationPlan | DentalV3Plan | DentalV2Plan | DentalOriginalPlan | CtOrganPlan | NamedLandmarksPlan | CardiacContourPlan | CardiacRealEchoPlan | MaskMechanicsPlan | ReportReadingPlan | CardiacMaterialPlan | CardiacAnchorPlan | ClinicalCavityPlan | RespiratoryPlan | CurationPlan | MaskScreenPlan | MixedTissuePlan>;
+  explanation_stories?: Record<string, RouteStoryPlan | NativeTracePlan | TopologyPlan | CorrespondencePlan | MaterialPlan | LongitudinalPlan | MultiscalePlan | EditPlan | AnatomyPlan | IdentityPlan | PrototypeIdentityPlan | LongitudinalCtRevisedPlan | LongitudinalCtOriginalPlan | LongitudinalMriPlan | TigerContextPlan | HubmapInventoryPlan | TopbrainScreenPlan | AirwayRepairPlan | VesselSourcePlan | ResectPilotPlan | ResectPlan | RegistrationAnalysisPlan | CtContextPlan | MriImporterPlan | LocalizedCtPlan | AneurysmPlan | SegmentationCalibrationPlan | DentalV3Plan | DentalV2Plan | DentalOriginalPlan | CtOrganPlan | NamedLandmarksPlan | MaskMechanicsPlan | ReportReadingPlan | RespiratoryPlan | CurationPlan | MaskScreenPlan | MixedTissuePlan>;
   explainer_views?: Record<string, CtTraceView | MraTraceView | LandmarkTraceView | MriTraceView | CoronaryTraceView | WsiTraceView>;
   explainer_resources?: Record<string, string>;
   schema_version: 1;
