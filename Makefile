@@ -135,7 +135,3 @@ format-check:
 
 format:
 	$(PYTHON) -m ruff format src tests scripts/build_anatomy_assets.py
-
-.PHONY: size-check
-size-check:
-	uv run --offline --locked --no-sync repo-kit check sizes --base "$(or $(BASE),HEAD)"
