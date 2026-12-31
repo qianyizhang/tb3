@@ -21,3 +21,7 @@ snapshot alone cannot regenerate a comparison for new cases.
 - 1.1.0 · The user clarified that every lab should explore analyses with
   potential clinical value. Version 1.1.1 keeps change across visits as a
   longitudinal example and includes a single-scan example.
+
+- 1.1.1 · The user requested one registry after three handoffs were recorded
+  separately and the neurovascular description lagged behind its broader
+  scope. Version 1.2.0 adds registry maintenance and entry-point checks.

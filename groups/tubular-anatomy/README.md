@@ -10,11 +10,12 @@ Use `uv run med list --group tubular-anatomy` from the repository root. The grou
 
 ## Independent neurovascular lab
 
-The separate local repository `neurovascular-lab` owns new work on
-arterial contour recovery. Start with its `README.md`, native Harbor task
-`tasks/contour-recovery` and calibration manifest `cases/topcow012.json`.
-The lab records its source revision and input hashes. Its synthetic controls
-run without TB3. No public remote is assumed.
+The independent `neurovascular-lab` explores which cerebral vessel analyses
+could inform clinical decisions and how reliably and efficiently agents can
+deliver them. Its paired CTA/MRA viewer supports studies of vessel narrowing,
+apparent interruptions and branch origins. Arterial contour recovery is one
+synthetic Harbor exercise. See the [downstream registry](../../docs/downstream-repos.md)
+for the lab's entry points and source revision.
 
 TB3 retains the [original recovery method](methods/vessel_recovery/README.md),
 [arterial baseline](findings/cow-scratch-v1-results.md) and

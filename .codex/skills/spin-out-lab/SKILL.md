@@ -2,7 +2,7 @@
 name: spin-out-lab
 description: Extract a TB3 research direction into a standalone contributor repository with a native Harbor task, offline tests, portable visualization and traceable baseline replay. Invoke explicitly for a lab spin-out.
 metadata:
-  version: "1.1.1"
+  version: "1.2.0"
 ---
 
 # Spin out a lab
@@ -76,8 +76,20 @@ and the demo in a browser, including keyboard use and the no-script fallback.
    with oracle and nop in a Docker-shared jobs directory. Inspect trial exceptions and rewards (1 and 0).
    Distinguish local verification from Docker execution and live inference.
 5. Link the source group and lab by stable repository name, revision and
-   relative record paths. Identify the owner of future changes. Run each
-   repository's gates and report local commits, limitations and remaining work.
+   relative record paths. Identify the owner of future changes.
+
+## Register the handoff
+
+- In TB3, add or update one row per independent repository in
+  `docs/downstream-repos.md`. Look up the repository by name first.
+  Describe its research scope and ownership beyond the initial exercise.
+  Link to the owning TB3 handoff and use the source revision pinned in the
+  downstream manifest. List entry points relative to the downstream root.
+- Check the root README link, the handoff anchor and each downstream path.
+  Reconcile stale group descriptions with the downstream README. Keep
+  current plans and run status in the downstream repository.
+- Run each repository's gates and report local commits, limitations and
+  remaining work.
 
 Stop at the authorized handoff. No implicit model reads, publication, source
 deletion, data relocation or ongoing synchronization. Record reusable lessons
