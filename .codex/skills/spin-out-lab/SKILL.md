@@ -2,7 +2,7 @@
 name: spin-out-lab
 description: Extract a TB3 research direction into a standalone contributor repository with a native Harbor task, offline tests, portable visualization and traceable baseline replay. Invoke explicitly for a lab spin-out.
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Spin out a lab
@@ -65,8 +65,11 @@ and the demo in a browser, including keyboard use and the no-script fallback.
    reference answers and evaluation code separate.
 2. Provide a native Harbor task with a reproducible public Docker base, an
    oracle and a separate offline verifier. No parent checkout, private image,
-   model login or custom launcher should be needed for the controls. If useful,
-   document an optional adapter outside the native path.
+   model login or custom launcher should be needed for the controls.
+   Include the [optional agent launcher](references/agent-launcher.md) in
+   the lab. Adapt the bundled files to its synthetic task and test both
+   previews when TB3 is available. Use the sibling TB3 runtime if present
+   and plain Harbor otherwise. Never retry a failed launch on another route.
 3. Replay each requested study against frozen metrics when available.
    Identify shared attempts and distinguish recomputation from viewing a saved report.
    Verify hashes before reading. Report missing evidence or mismatches and

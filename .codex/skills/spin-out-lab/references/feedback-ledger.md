@@ -8,6 +8,10 @@ can break independent use even when the host package installs cleanly.
 Users need reusable visual tools alongside benchmark code. A saved HTML
 snapshot alone cannot regenerate a comparison for new cases.
 
+Keep the native task portable. Put the local TB3 runtime in a staged copy
+and choose the backend before dispatch. A failed attempt must never cause
+an automatic second model call.
+
 ## History
 
 - 1.0.0 · Initial neurovascular extraction. The original runtime assumed
@@ -25,3 +29,7 @@ snapshot alone cannot regenerate a comparison for new cases.
 - 1.1.1 · The user requested one registry after three handoffs were recorded
   separately and the neurovascular description lagged behind its broader
   scope. Version 1.2.0 adds registry maintenance and entry-point checks.
+
+- 1.2.0 · The user requested the neurovascular launcher from `001f1ec`
+  for longitudinal-lab and future spin-outs. Version 1.3.0 bundles the
+  optional launcher, isolated proxy, snapshot exporter and offline tests.

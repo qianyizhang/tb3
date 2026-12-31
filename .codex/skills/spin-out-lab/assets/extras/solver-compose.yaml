@@ -1,0 +1,23 @@
+services:
+  main:
+    init: true
+    networks: [isolated]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      HTTP_PROXY: http://transport:3128
+      HTTPS_PROXY: http://transport:3128
+      http_proxy: http://transport:3128
+      https_proxy: http://transport:3128
+      NO_PROXY: localhost,127.0.0.1
+    depends_on: [transport]
+  transport:
+    image: sha256:a2a21e4e45448a01dd1b97b3a5017643dea882953485c99b3fb0aceab777376f
+    networks: [isolated, egress]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+networks:
+  isolated:
+    internal: true
+  egress: {}
