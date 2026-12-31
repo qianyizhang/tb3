@@ -52,7 +52,7 @@ Counting cells and identifying the tissue around them are distinct steps. The ta
 
 ## Visual explanation
 
-The [canonical story](../stories/tiger-context.story.md) uses actual ROI pixels, a separate tissue/cell reference reveal, coordinate transforms and a worked density denominator. Its [source audit](../sources/tiger-context-audit.json) verifies nine source files and all 70 files in four unique frozen conditions. The [teaching pack notice](../../../../presentation/task-explorer/tiger-context/NOTICE.md) documents colors and terms; the older static image below keeps its own legend.
+The [historical walkthrough](../../../../docs/archive-index.md#retired-walkthroughs) used actual ROI pixels, a separate tissue/cell reference reveal, coordinate transforms and a worked density denominator. Its [source audit](../sources/tiger-context-audit.json) verifies nine source files and all 70 files in four unique frozen conditions. The [teaching pack notice](../../../../presentation/task-explorer/tiger-context/NOTICE.md) documents colors and terms; the older static image below keeps its own legend.
 
 ### Workflow
 

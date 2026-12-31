@@ -1,8 +1,10 @@
 """Taxonomy integrity and ownership, independent of scientific outcomes."""
 
+import csv
 import json
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
@@ -89,21 +91,17 @@ class TaskCatalogTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             catalog.compose()
 
-    def test_nested_owners_and_composition_use_the_same_loaded_entries(self):
+    def test_nested_collections_use_one_snapshot_and_reject_duplicate_ids(self):
         self.fixture()
         self.write("branch.json", {"collections": ["leaf.json"]})
         self.write("catalog.json", {"collections": ["branch.json"]})
-        digest = storage.sha(self.root / "leaf.json")
         catalog = task_catalog.TaskCatalog(self.root, "catalog.json")
         self.write("leaf.json", {"entries": []})
-        binding = catalog.entry("segment")
-        self.assertEqual(binding.owner_path, self.root.resolve() / "leaf.json")
-        self.assertEqual(binding.brief_path, "brief.md")
-        self.assertEqual(binding.owner_sha256, digest)
-        self.assertNotEqual(binding.owner_sha256, storage.sha(binding.owner_path))
         self.assertEqual(catalog.compose()["entries"], [self.entry])
-        with self.assertRaisesRegex(MedicalError, "found 0"):
-            task_catalog.TaskCatalog(self.root, "catalog.json").entry("segment")
+        self.write("leaf.json", {"entries": [self.entry]})
+        self.write("catalog.json", {"collections": ["branch.json", "leaf.json"]})
+        with self.assertRaisesRegex(MedicalError, "Duplicate task brief ID"):
+            task_catalog.collection(self.root, "catalog.json")
 
     def test_composition_resolves_experiments_without_mutating_them(self):
         folder = self.fixture()
@@ -182,3 +180,28 @@ class TaskCatalogTests(unittest.TestCase):
                 self.root, "new", "Task", "Repo", "segmentation", "new.md", "catalog.json"
             )
         self.assertFalse((self.root / "new.md").exists())
+
+
+class ResearchIndexTests(unittest.TestCase):
+    def test_every_source_resolves_to_its_task_and_revision(self):
+        folder = Path(__file__).resolve().parents[1] / "presentation/external-tasks"
+        with (folder / "tasks.csv").open(encoding="utf-8", newline="") as stream:
+            tasks = list(csv.DictReader(stream))
+        by_id = {row["brief_id"]: row for row in tasks}
+        self.assertTrue(by_id)
+        self.assertEqual(len(by_id), len(tasks))
+        counts = Counter()
+        keys = set()
+        with (folder / "sources.csv").open(encoding="utf-8", newline="") as stream:
+            for row in csv.DictReader(stream):
+                key = row["repository_id"], row["source_id"]
+                self.assertNotIn(key, keys)
+                keys.add(key)
+                task = by_id[row["brief_id"]]
+                self.assertEqual(task["repository_id"], row["repository_id"])
+                self.assertTrue(row["url"].startswith("https://") and row["source_revision"])
+                counts[row["brief_id"]] += 1
+        for task in tasks:
+            self.assertGreater(counts[task["brief_id"]], 0)
+            self.assertEqual(counts[task["brief_id"]], int(task["source_count"]))
+            self.assertTrue(task["title"] and not task["title"].startswith(">"))

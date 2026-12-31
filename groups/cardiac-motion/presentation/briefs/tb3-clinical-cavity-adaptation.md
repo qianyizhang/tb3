@@ -178,9 +178,7 @@ is unknown and the cases are not a matched diagnostic cohort.
 Source attribution: Elias Stenhede et al., **EchoXFlow**, CC BY-NC-SA 4.0.
 The pinned catalogue and retained license agree with the official dataset card
 inspected on 2026-09-28. Source-derived images, surfaces and media remain local
-with attribution and license information. The source audit and selected still
-review do not yet constitute canonical story, integrated visual acceptance or
-completed exports.
+with attribution and license information.
 
 ## Sources
 

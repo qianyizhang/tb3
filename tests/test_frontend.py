@@ -34,7 +34,7 @@ class FrontendTests(unittest.TestCase):
         self.manifest.write_text(json.dumps(receipt))
 
     def test_missing_or_legacy_build_has_actionable_error(self):
-        for receipt in ({"schema_version": 1, "inputs": frontend.input_hashes(self.root)}, {}):
+        for receipt in ({"schema_version": 1, "inputs": {}}, {}):
             self.manifest.write_text(json.dumps(receipt))
             with self.assertRaisesRegex(MedicalError, "npm run frontend:build"):
                 frontend.assets(self.root, "overview")
@@ -46,10 +46,10 @@ class FrontendTests(unittest.TestCase):
         identities = {entry: frontend.identity(self.root, entry) for entry in frontend.ENTRIES}
         for name in (
             "presentation/frontend/unimported.ts",
-            "presentation/task-explorer/cardiac-material/source.json",
+            "presentation/task-explorer/mask-mechanics/source.json",
             "presentation/assets/teaching-fixtures/new/route.json",
             "groups/test/presentation/stories/new.story.md",
-            "presentation/external-tasks/stories/new.story.md",
+            "groups/g/presentation/stories/new.story.md",
         ):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -72,15 +72,15 @@ class FrontendTests(unittest.TestCase):
         for name in ("module.ts", "style.css", "record.json", "image.png"):
             path = self.root / "presentation/frontend" / name
             path.write_text("original")
-            self.pin("restoration-export", [str(path.relative_to(self.root))])
-            frontend.assets(self.root, "restoration-export")
+            self.pin("native-trace-export", [str(path.relative_to(self.root))])
+            frontend.assets(self.root, "native-trace-export")
             for changed in (True, False):
                 if changed:
                     path.write_text("changed")
                 else:
                     path.unlink()
                 with self.assertRaisesRegex(MedicalError, "stale"):
-                    frontend.assets(self.root, "restoration-export")
+                    frontend.assets(self.root, "native-trace-export")
                 frontend.assets(self.root, "overview")
             path.write_text("original")
 
@@ -92,7 +92,7 @@ class FrontendTests(unittest.TestCase):
         path.write_text("new glob match")
         with self.assertRaisesRegex(MedicalError, "stale"):
             frontend.assets(self.root, "explorer")
-        frontend.assets(self.root, "restoration-export")
+        frontend.assets(self.root, "native-trace-export")
         self.pin("explorer", names=[str(path.relative_to(self.root))], directories=[folder])
         frontend.assets(self.root, "explorer")
         path.unlink()
@@ -108,7 +108,7 @@ class FrontendTests(unittest.TestCase):
             path.write_text("altered output")
             with self.assertRaisesRegex(MedicalError, "stale"):
                 frontend.assets(self.root, "overview")
-            frontend.assets(self.root, "restoration-export")
+            frontend.assets(self.root, "native-trace-export")
             path.write_text("original output")
             self.assertEqual(frontend.identity(self.root, "overview"), original)
 
@@ -125,8 +125,8 @@ class FrontendTests(unittest.TestCase):
         names = (
             "groups/a/presentation/stories/a.story.md",
             "groups/b/presentation/stories/b.story.md",
-            "presentation/external-tasks/stories/c.story.md",
-            "presentation/external-tasks/stories/nested/draft.story.md",
+            "groups/g/presentation/stories/c.story.md",
+            "groups/g/presentation/stories/nested/draft.story.md",
         )
         for name in names:
             path = self.root / name

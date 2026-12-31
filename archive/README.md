@@ -10,6 +10,8 @@ source does not authorize executing it or establish reproducibility.
 
 ## Retained research
 
+[Medical probe recovery](../docs/archive-index.md#medical-probe-recovery) lists the retained readers and the Git revision for retired probe packages.
+
 Group READMEs link their dated closeouts and trace accounts under `history/`.
 Current findings and presentation stay separate from those sources.
 
@@ -18,7 +20,7 @@ Current findings and presentation stay separate from those sources.
 | Anatomy, registration, cardiac and landmark session histories | [Anatomy](../groups/anatomy-audit/README.md), [registration](../groups/registration/README.md), [cardiac motion](../groups/cardiac-motion/README.md), [landmarks](../groups/anatomical-landmarks/README.md) |
 | Original protocols, outcomes and receipts | [Round register](../docs/research-rounds.md); the owning experiments cite files in `docs/research-rounds/` and `docs/evidence/`. BR numbers are historical provenance, not unique experiment IDs. |
 | Dated support and replay baseline | [2026-09-21 receipt](../docs/evidence/experiment-support-backfill-20260921.json); current operations are in [reproduction](../docs/reproduce.md). |
-| External-task source research | [Repository survey](../presentation/external-tasks/sources/repository-survey-2026-09-20.md) |
+| External-task source research | [Task and source indexes](../presentation/README.md#external-research-index) · original survey at `d4adcf97` |
 | Retired figure attribution and hashes | [Figure provenance](report-figure.json) |
 | Native migration evidence | [MRI replay receipt](../docs/migration/recovery-check.json) and [retired interfaces](../docs/migration/retired-interfaces.json) |
 
@@ -29,7 +31,11 @@ to repair them. Build the current presentation with `uv run med present --serve`
 
 ## Recover retired files
 
-The [manifest](manifest.json) records each original path, source commit, SHA-256,
+For the later [retired pilot evidence](../docs/archive-index.md#retired-pilot-evidence)
+and [medical probes](../docs/archive-index.md#medical-probe-recovery), use the
+September bundle and the paths in the archive index.
+
+The [manifest](manifest.json) records each earlier path, source commit, SHA-256,
 reason and ignored local copy. It covers the closed interview investigation,
 retired nonmedical probes, superseded guides and completed design proposals.
 Use the entry's own commit: later retirements are not in the pre-pivot snapshot.
@@ -86,7 +92,7 @@ their original commit and archive; current English briefs remain authoritative.
 
 ## Consolidated explainer artifacts
 
-The two completed passes saved **90.23 GB of logical storage**, after added store
+The two October passes saved **90.23 GB of logical storage**, after added store
 objects, manifests and local recovery records. Each batch passed a fresh restore
 and exact byte, mode and modification-time checks before source retirement.
 These are recorded closeout measurements, not a current disk survey or a physical
@@ -105,8 +111,8 @@ workspaces subsequently consolidated.
 ## Referenced workspace follow-up
 
 The [follow-up recovery record](referenced-workspace-consolidation-20261002.json)
-narrows the earlier holds on 47 entire workspace copies. Their historical target
-and rebuild references now retain the report-listed files, complete task asset
+narrows the earlier holds on 47 entire workspace copies. At October closeout,
+the retained material included report-listed files, complete task asset
 bundles, local/projection evidence, symlinks and unclassified outputs. Copied
 repository source is recoverable from the shared object store.
 
@@ -122,7 +128,9 @@ its exact bytes are retained without assigning an inferred historical commit.
 
 ## Recover consolidated explainer files
 
-Each tracked recovery record pins an `index.json` under its local campaign root:
+For September exports and files previously left loose by the October passes,
+start with [December 31 recovery](../docs/archive-index.md#historical-explainer-exports).
+Each October recovery record pins an `index.json` under its local campaign root:
 
 - Initial pass: `.local/artifact-migration-20261002/`.
 - Follow-up: `.local/artifact-reference-consolidation-20261002/`.
@@ -144,8 +152,8 @@ On macOS, use a fresh directory under `/private/tmp` in place of the `/tmp`
 alias in the two October `RECOVERY.md` examples. The reader rejects paths
 through symlinks.
 
-Accepted/live references, local evidence and original acquisitions remain in
-place. Hash-pinned sidecars retain extended filesystem metadata; automatic
+The October checks covered the paths retained at that time. Some now need
+restoration before replay. Hash-pinned sidecars retain extended filesystem metadata. Automatic
 restoration covers regular-file bytes, modes and modification times. The Git
 bundle chain was checked in an empty repository. Recovery material remains on
 the same disk; independent backup has not been established.

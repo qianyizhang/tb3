@@ -14,7 +14,7 @@ connection task before measuring an agent's behavior.
 ### Original data
 
 Four complete public training MRA volumes: `004`, `007`, `009`, `012`, selected
-after screening twelve edge-label files. Displayed projections use source Circle
+after screening twelve edge-label files. Archived projections used source Circle
 of Willis boxes. CTA labels were checked; CTA images were not reviewed.
 
 ### Supplied helpers
@@ -28,7 +28,7 @@ Read-only native-affine inspection and local measurements. No inference is requi
 
 ### Reference-only material
 
-Reveal orange right-Pcom, teal left-Pcom and blue other vessel annotations.
+In the archived views, orange marks right-Pcom, teal left-Pcom and blue other vessel annotations.
 Pcom means posterior communicating artery. The native slice extent is selected
 from annotations for author inspection. Graphs are not independent truth.
 

@@ -35,7 +35,7 @@ presentation helpers.
 ### Reference-only material
 
 Original identities, retained baseline predictions and post-hoc source comparisons
-are author references. The teaching view reveals them explicitly for the reader;
+are author references. The archived view revealed them explicitly for the reader;
 it must not become a blind solver packet. Source-label agreement is not independent
 clinical adjudication or proof that identities are inferable from masks alone.
 
@@ -81,7 +81,7 @@ solver-visible inputs. Check unique assignments and unchanged controls before
 freezing any trial. The separate I2 prototype entry demonstrates representation;
 it does not establish difficulty.
 
-The integrated story shows selected source-derived point samples from case-32 and
+The archived player showed selected source-derived point samples from case-32 and
 case-74 left ribs and case-32 organs. Full occupancy determines centroids and
 features; sampled points discard detail and have no mesh faces. Each scene retains
 shared position and scale; different patients are independently fitted, not registered.

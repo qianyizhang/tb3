@@ -35,8 +35,8 @@ or component-pruning postprocessing. No new inference is implied here.
 ### Reference-only material
 
 TA36 labels, label scores, reference parent components and the saved comparison
-route are reader reveals. The author had access during curation. The teaching
-HTML embeds them; it is unsuitable as a reference-hidden solver packet.
+route were visible in the archived player. The author had access during curation. The archived
+HTML embeds them and is unsuitable as a reference-hidden solver packet.
 
 ## Task specification
 

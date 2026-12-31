@@ -7,8 +7,11 @@ explicit operation that hashes declared local files; absent files remain gaps.
 from __future__ import annotations
 
 import argparse
+import gzip
+import hashlib
 import json
 import re
+import zlib
 from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
@@ -60,10 +63,14 @@ def checked_receipt(root: Pathish, ref: Document, cache: dict[str, tuple[str, An
     if not path.is_file():
         raise MedicalError("Missing dataset receipt: " + ref["path"])
     if ref["path"] not in cache:
-        cache[ref["path"]] = (
-            storage.sha(path),
-            storage.read(path) if path.suffix == ".json" else path.read_text(),
-        )
+        raw = path.read_bytes()
+        try:
+            if path.name.endswith(".json.gz"):
+                raw = gzip.decompress(raw)
+            value = json.loads(raw) if path.name.endswith((".json", ".json.gz")) else raw.decode()
+        except (OSError, EOFError, zlib.error, ValueError) as error:
+            raise MedicalError("Corrupt dataset receipt: " + ref["path"]) from error
+        cache[ref["path"]] = (hashlib.sha256(raw).hexdigest(), value)
     digest, value = cache[ref["path"]]
     if ref.get("sha256") != digest:
         raise MedicalError("Dataset receipt changed; review provenance: " + ref["path"])

@@ -9,7 +9,6 @@ from pathlib import Path
 
 from .. import storage
 from .frontend_assets import BUILD_DIR as BUILD_DIR
-from .frontend_assets import BUILD_INPUTS as BUILD_INPUTS
 from .frontend_assets import ENTRIES as ENTRIES
 from .frontend_assets import SHA256 as SHA256
 from .frontend_assets import SHARED_INPUTS as SHARED_INPUTS
@@ -46,34 +45,6 @@ def build_snapshot(root: Path) -> dict[str, object]:
     }
 
 
-def input_hashes(root: Path) -> dict[str, str]:
-    paths = [root / name for name in BUILD_INPUTS]
-    paths.extend(
-        path
-        for folder in ("presentation/frontend", "presentation/assets/teaching")
-        for path in (root / folder).rglob("*")
-        if path.is_file() and path.suffix in {".ts", ".tsx", ".css", ".js"}
-    )
-    paths.extend(
-        path
-        for folder in (
-            "presentation/task-explorer/anatomy",
-            "presentation/assets/teaching-fixtures",
-        )
-        for path in (root / folder).rglob("*")
-        if path.is_file()
-    )
-    # Source-derived packs can live outside the legacy anatomy/fixture folders.
-    # Pin their declared inputs too, so a changed slice or private reveal cannot
-    # silently reuse a bundle that still embeds older bytes.
-    index = json.loads((root / "presentation/assets/teaching-prefabs.json").read_text())
-    for pack in index.get("packs", {}).values():
-        manifest = root / pack["manifest"]
-        paths.append(manifest)
-        paths.extend(manifest.parent / name for name in pack["retained_files"])
-    return {path.relative_to(root).as_posix(): storage.sha(path) for path in sorted(set(paths))}
-
-
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--validate-stories", action="store_true")
@@ -83,13 +54,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     if args.validate_stories:
         from ..explainers.stories import compile_story
 
-        for pattern in (
-            "groups/*/presentation/stories/*.story.md",
-            "presentation/external-tasks/stories/*.story.md",
-        ):
-            for path in sorted(root.glob(pattern)):
-                compile_story(root, path)
-    print(json.dumps(build_snapshot(root) if args.build_snapshot else input_hashes(root)))
+        for path in sorted(root.glob("groups/*/presentation/stories/*.story.md")):
+            compile_story(root, path)
+    print(json.dumps(build_snapshot(root)))
 
 
 if __name__ == "__main__":

@@ -99,5 +99,5 @@ interpreter is explicitly selected; story batches pass their running interpreter
 - Diagnostics may precede controls; claims require scoped assessment.
   [Submission](docs/submission.md) has separate ownership.
 
-[Governance](docs/governance.md) defines retention.
+Follow the [checkout retention policy](docs/governance.md#keep-the-checkout-lean) when adding or retiring tasks, players and payloads.
 [Reproduction](docs/reproduce.md) defines recovery, replay and export evidence.

@@ -229,8 +229,7 @@ their separate reveal. Shared assets and action descriptions have one owner in
 - Shared explanations across releases must label their scope. Similar task names
   do not establish identical data, model guidance or scoring. Keep the exact source
   link visible, and call out any unresolved difference next to the shared brief.
-- Internal briefs live with the group's presentation. External survey briefs
-  live with their source discussion. Existing evidence cards and frozen protocols
+- Internal briefs live with the group's presentation. External benchmark research belongs in the [CSV index](../README.md#external-research-index). Existing evidence cards and frozen protocols
   remain source records; link them rather than modifying historical outcomes.
 - `proposed: true` in a catalogue entry labels an unfinished task definition.
   This is a content qualifier, not a new experiment assessment/status system.
@@ -250,7 +249,7 @@ med brief check
 ```
 
 The default collection is `presentation/task-explorer/catalog.json`. It composes
-group-owned internal catalogues and the external survey catalogue. Use `--catalog`
+group-owned catalogues. Use `--catalog`
 with an owning leaf collection when scaffolding; the root composition is not a
 content owner. Each entry uses controlled category, role and agent-work IDs;
 scoped experiment links resolve current protocol locations without changing

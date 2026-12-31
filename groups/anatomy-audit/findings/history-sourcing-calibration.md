@@ -31,7 +31,7 @@ H03 was a user-added task proposal. H04 was inspired by user recollection of SVG
 
 Targeted author controls reject oversized PDF boxes (area ratios 2.9799 and 2.7248), accepting chat results at their deadline (five named failing traces), requiring a heart outside partial scan coverage, and mirrored/transposed/bounding-box SVG masks. These demonstrate specified grader discrimination and complement solvable oracle and no-op controls. They do not establish a difficult task or additional model failures.
 
-The new read-only utility verifies **182 pinned sources**, **76 frozen source files**, **four exact snapshot archives** and all **twelve raw result records** against retained receipts. It inspects archive bytes in memory without extracting or executing historical authoring modules. Task-level checksums match the oracle, no-op and model records within each task. Historical whole-directory checksums include ignored caches; a clean source checkout can differ despite matching all frozen source files.
+The historical read-only audit verified **182 pinned sources**, **76 frozen source files**, **four exact snapshot archives** and all **twelve raw result records** against retained receipts. It inspects archive bytes in memory without extracting or executing historical authoring modules. Task-level checksums match the oracle, no-op and model records within each task. Historical whole-directory checksums include ignored caches; a clean source checkout can differ despite matching all frozen source files.
 
 The native `anatomy-audit-br003` experiment index retains only the six medical executions. The [record evidence manifest](evidence/history-sourcing-calibration.json) therefore covers that native subset. The separate full-round audit pins the archived PDF/chat contracts, four freezes and all twelve original outcomes; the native index is not presented as full-round coverage.
 
@@ -45,9 +45,4 @@ The historical round remains closed; the [patient-plane idea and parking decisio
 
 - [Original BR-003 protocol](../../../docs/research-rounds/BR-003-work-history.md), [retained source audit](../../../docs/evidence/br003-source-audit.json), [round summary](../../../docs/evidence/br003-round-summary.json).
 - [Archived full-round analysis](https://github.com/qianyizhang/tb3/blob/51f3b1224d2069fe931ac28b06fd2ccf38c497ab/catalog/analyses/br003-work-history.md).
-- [PDF contract](https://github.com/qianyizhang/tb3/blob/51f3b1224d2069fe931ac28b06fd2ccf38c497ab/probes/pdf-table-lineage/instruction.md), [chat contract](https://github.com/qianyizhang/tb3/blob/51f3b1224d2069fe931ac28b06fd2ccf38c497ab/probes/chat-round-recovery/instruction.md), [QA contract](../../../probes/dicom-label-audit/instruction.md), [SVG contract](../../../probes/dicom-triplanar-svg/instruction.md).
-- [Read-only audit utility](../../../scripts/audit_history_sourcing.py), [teaching-pack notice](../../../presentation/task-explorer/history-sourcing/NOTICE.md), [canonical story](../presentation/stories/history-sourcing.story.md).
-
-Archived full-round sources are optional local recovery artifacts. The tracked
-[archive manifest](../../../archive/manifest.json) retains their exact original
-commit, paths and hashes; the portable story pins that manifest.
+- [BR-003 recovery](../../../docs/archive-index.md#retired-walkthroughs) covers the DICOM tasks and audit utility. The [archive manifest](../../../archive/manifest.json) records the PDF and chat contracts. The original audit still depends on private source records and local trial snapshots.

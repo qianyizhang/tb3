@@ -82,7 +82,7 @@ The installed entry point is `med = tb3_medical.cli:main` in
 
 | Component | Owns |
 | --- | --- |
-| [cli.py](../src/tb3_medical/cli.py) | Root parser, shared output and exit status. [Explainer CLI](../src/tb3_medical/explainers/cli.py) owns the `story` and `explainer` parsers and dispatch. `build_parser()` does not execute commands. |
+| [cli.py](../src/tb3_medical/cli.py) | Root parser, shared output and exit status. [Explainer CLI](../src/tb3_medical/explainers/cli.py) owns the single-story build command. `build_parser()` does not execute commands. |
 | [core.py](../src/tb3_medical/core.py) | Record validation, relationships, current-state projection and idea, decision and issue writes. |
 | [storage.py](../src/tb3_medical/storage.py) | Workspace path containment, serialization, SHA-256, atomic exclusive publication and explicit replacement writes. It knows nothing about experiments or runtimes. |
 | [tasks.py](../src/tb3_medical/experiments/tasks.py) | Experiment scaffolding, validation and exact task snapshots. Launch preparation freezes the selected file hashes and uses that snapshot for Harbor and the attempt record. |
@@ -96,12 +96,10 @@ The installed entry point is `med = tb3_medical.cli:main` in
 | [task_package.py](../src/tb3_medical/task_package.py), [packaging.py](../src/tb3_medical/packaging.py) | Portable task recovery/evaluation and selected-input exports with manifests and hashes. |
 | [evidence.py](../src/tb3_medical/evidence.py) | Pinned evidence inventories and explanation artifacts. |
 | [artifact_retention.py](../src/tb3_medical/artifact_retention.py) | Bounded artifact inventories, deduplicated recovery stores and explicitly authorized retirement. |
-| [presentation/site.py](../src/tb3_medical/presentation/site.py), [presentation/showcase.py](../src/tb3_medical/presentation/showcase.py), [presentation/catalog.py](../src/tb3_medical/presentation/catalog.py), [presentation/briefs.py](../src/tb3_medical/presentation/briefs.py) | TB3 Medical Workbench build, standalone TB3 Medical Showcase (`--profile pages`), catalogue composition, validated briefs and the Task Explorer. The catalogue retains each entry’s declaring file for authoring and batch lookup. |
+| [presentation/site.py](../src/tb3_medical/presentation/site.py), [presentation/showcase.py](../src/tb3_medical/presentation/showcase.py), [presentation/catalog.py](../src/tb3_medical/presentation/catalog.py), [presentation/briefs.py](../src/tb3_medical/presentation/briefs.py) | TB3 Medical Workbench build, standalone TB3 Medical Showcase (`--profile pages`), catalogue composition, validated briefs and the Task Explorer. Group catalogues compose in declaration order and reject duplicate IDs. |
 | [presentation/contracts.py](../src/tb3_medical/presentation/contracts.py), [presentation/frontend.py](../src/tb3_medical/presentation/frontend.py) | Canonical browser payloads, runtime validation, generated TypeScript and the frontend build command. Packaging reads verified renderer bytes from [presentation/frontend_assets.py](../src/tb3_medical/presentation/frontend_assets.py). |
-| [explainers/stories.py](../src/tb3_medical/explainers/stories.py), [explainers/authoring.py](../src/tb3_medical/explainers/authoring.py), [explainers/batches.py](../src/tb3_medical/explainers/batches.py) | Parse-once story compilation, explicit recipe semantics, unbound drafts, selected dependency snapshots and typed export-receipt verification. |
-| [explainers/queue.py](../src/tb3_medical/explainers/queue.py), [explainers/reviews.py](../src/tb3_medical/explainers/reviews.py) | Scope-filtered live queue, explicit per-entry dependency deferral, pinned production/regression packets and evidence-checked reviewer sign-off. |
+| [explainers/stories.py](../src/tb3_medical/explainers/stories.py) | Compile retained group stories and validate asset provenance and reader-only references. |
 | [datasets/registry.py](../src/tb3_medical/datasets/registry.py), [datasets/previews.py](../src/tb3_medical/datasets/previews.py), [presentation/media.py](../src/tb3_medical/presentation/media.py) | Dataset source/receipt contracts, pinned previews and explicit local media operations. |
-| [workload.py](../src/tb3_medical/workload.py) | Read-only, local workload report over an external Codex Usage Tracker index and workbench med results; generated output stays under `.local/`. |
 | [presentation/](../presentation/README.md) | React/TypeScript views, shared styles, reusable teaching assets and tour renderers; scientific stories and internal briefs live with groups. |
 
 `types.Document` represents extensible JSON/TOML objects. Checked function
@@ -166,7 +164,7 @@ scientific or visual acceptance.
    missing scans or perform inference. The separate `--profile pages` path builds
    TB3 Medical Showcase directly from its manifest, recorded frames and
    dataset records. Only the local-media preview compiles full native story plans.
-   Neither path assembles the Workbench catalogue or ledger.
+   Neither path assembles the Workbench catalogue.
 5. **Recover or export:** `med bundle` uses declared reproduction support;
    `med export` uses a recipe with pinned Git/artifact origins. Both target fresh
    destinations. `med verify-package` checks a package without discovering a
@@ -214,15 +212,7 @@ shared teaching fixtures and projects Python-owned browser plans. The existing
 typed task-visual feature and Three.js stage render them; the existing media
 exporter accepts a story source. See [the explainer contract](../presentation/EXPLAINERS.md).
 
-`med story` uses [explainers/authoring.py](../src/tb3_medical/explainers/authoring.py) for
-unbound drafts and compiler checks, and
-[explainers/batches.py](../src/tb3_medical/explainers/batches.py) for selected export batches
-and receipt verification. Draft creation and compilation share `recipe_policy()`
-in `explainers/stories.py` for asset-pack binding, story provenance and reference
-policy; asset-level provenance remains with asset validation.
-Drafts do not alter catalogue bindings; batch checks do
-not assign visual acceptance. The batch runner invokes the existing exporter and
-stops on source changes or the first execution failure.
+`med story build ID --output DIR` assembles a single group story for standalone reading or media export. The retired campaign has no authoring queue, batch renderer or sign-off service.
 
 Frontend build freshness is per entry. The builder validates the full canonical
 story catalogue first, then records each renderer's transitive files, shared build
@@ -232,11 +222,6 @@ Glob membership is conservative within each glob's source directory. Unsupported
 side dependencies (CSS preprocessing/imports/URLs, worker builds, variable imports
 and `new URL(..., import.meta.url)` assets) fail the build until their dependencies
 are captured; direct `?raw`, `?url` and `?inline` imports are tracked.
-
-Schema-2 export batches pin the selected renderer identities. Their whole frontend
-manifest hash records build provenance, so an unrelated rebuild does not invalidate
-the selected identities. Schema-1 batches retain their original global checks;
-historical receipts, story dependencies and visual acceptance are never rewritten.
 
 [skill_checks.py](../src/tb3_medical/skill_checks.py) checks portable skill resources
 and optionally compares installed mirrors. It never installs skills or runs their

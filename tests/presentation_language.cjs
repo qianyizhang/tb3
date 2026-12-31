@@ -48,7 +48,7 @@ async function checkLanguage(browser, directory) {
     await page.goto(server.url + 'task-explorer/index.html?lang=zh-CN#tb3-label-audit/0/brief');
     await page.locator('[data-brief="tb3-label-audit"]').waitFor();
     assert.match(await page.locator('.task-detail h2').innerText(), /审查已提供的解剖标签/);
-    assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
+    assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hans');
     assert.match(await page.locator('.scene-play').innerText(), /暂停|播放/);
     assert.match(await page.locator('.scene-player .scene-language-note').innerText(), /英文原文/);
 

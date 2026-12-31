@@ -102,11 +102,11 @@
       "nav_group": "Recover paths and topology",
       "illustration": {
         "kind": "vessel_source_screen",
-        "story_id": "vessel-source-screen",
         "input": "Angiographic source masks and uncertain connections",
         "output": "Determine whether a defensible repair task exists",
-        "caption": "The gold dashed circle marks a question to investigate, not a verified defect. Source uncertainty must remain in the candidate record.",
-        "subject": "brain-vessels"
+        "caption": "Schematic of a possible vessel connection. The source screen found no defensible defect fixture.",
+        "subject": "brain-vessels",
+        "static_only": true
       },
       "modalities": [
         "mri"
@@ -226,9 +226,9 @@
         "kind": "prediction_screen",
         "input": "MRA predictions compared with source vessel labels",
         "output": "Screen differences and document reference gaps",
-        "caption": "Actual MRA, untouched segmentation predictions and separate reader-reference reveals. Five development scans supplied no admitted hard brain task or coding-agent trial.",
+        "caption": "Schematic of a prediction review. Five cases were screened and none was admitted as a repair task.",
         "subject": "brain-vessels",
-        "story_id": "topbrain-screen"
+        "static_only": true
       },
       "modalities": [
         "mri"

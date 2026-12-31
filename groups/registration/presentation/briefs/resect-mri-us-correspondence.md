@@ -6,6 +6,8 @@ homologous anatomy.
 
 ## Value
 
+The [two-query pilot](tb3-resect-point-pilot.md) used world coordinates and included a useful Case B example. Keep its observed correction separate from the single-query results here.
+
 This probes whether an agent can inspect two very different image modalities and
 correct neuronavigation misalignment caused by brain shift. It does not establish
 clinical safety or improved surgery.

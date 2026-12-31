@@ -1,5 +1,6 @@
 """Dataset provenance, coverage and availability are separate contracts."""
 
+import gzip
 import json
 import sys
 import tempfile
@@ -76,6 +77,23 @@ class DatasetTests(unittest.TestCase):
         self.ref["pointer"] = "/missing"
         self.save()
         with self.assertRaisesRegex(MedicalError, "receipt pointer"):
+            datasets.load(self.root)
+
+    def test_compressed_receipt_preserves_audit_and_rejects_damage(self):
+        raw = self.receipt.read_bytes()
+        before = datasets.audit(self.root, datasets.load(self.root))
+        compressed = self.root / "receipt.json.gz"
+        compressed.write_bytes(gzip.compress(raw, mtime=0))
+        self.ref["path"] = compressed.name
+        self.receipt.unlink()
+        self.save()
+        after = datasets.audit(self.root, datasets.load(self.root))
+        self.assertEqual(before["files"], after["files"])
+        compressed.write_bytes(gzip.compress(raw + b" ", mtime=0))
+        with self.assertRaisesRegex(MedicalError, "receipt changed"):
+            datasets.load(self.root)
+        compressed.write_bytes(compressed.read_bytes()[:-4])
+        with self.assertRaisesRegex(MedicalError, "Corrupt dataset receipt"):
             datasets.load(self.root)
 
     def test_new_experiment_requires_dataset_mapping(self):
