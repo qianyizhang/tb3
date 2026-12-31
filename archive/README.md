@@ -31,7 +31,11 @@ to repair them. Build the current presentation with `uv run med present --serve`
 
 ## Recover retired files
 
-The [manifest](manifest.json) records each original path, source commit, SHA-256,
+For the later [retired pilot evidence](../docs/archive-index.md#retired-pilot-evidence)
+and [medical probes](../docs/archive-index.md#medical-probe-recovery), use the
+September bundle and the paths in the archive index.
+
+The [manifest](manifest.json) records each earlier path, source commit, SHA-256,
 reason and ignored local copy. It covers the closed interview investigation,
 retired nonmedical probes, superseded guides and completed design proposals.
 Use the entry's own commit: later retirements are not in the pre-pivot snapshot.
