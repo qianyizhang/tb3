@@ -12,7 +12,7 @@ uv run med show anatomical-landmarks-br040
 `uv run med` uses the installed package. With `.venv` activated, use `med` directly.
 It discovers `workbench.toml` from the current directory; use
 `med --root /path/to/workspace ...` from elsewhere. Inspection does not download
-scans or start a model. Model execution requires an explicit `med run`.
+scans or start a model. Model execution requires an explicit `med run` without preview or `med batch --execute`.
 
 ## Find and capture ideas
 
@@ -47,6 +47,25 @@ are placeholders. Implement them for the intended study; controls are required
 before a nondiagnostic model launch. No hand-authored freeze, plan or dependency
 graph is needed.
 
+New tasks default to the local Linux ARM64 image
+`tb3-longitudinal-runtime:codex-0.180.0` and a 3600-second agent timeout.
+Build the generated `environment/Dockerfile` with `environment/` as its context.
+The scaffold creates `/app/work` for scratch files and declares `/app/answer`
+for collection. Compose overrides under `environment/` and `tests/` set
+`services.main.init: true` to forward shutdown signals and reap children.
+Harbor loads the second override for a separate verifier. Preserve the init
+setting when adding services. Map any required task environment variables
+explicitly in Compose. Keep solver credentials and proxies out of the
+verifier. Qualify the complete topology before using it for new reads.
+On shared Colima use the [guarded build](#shared-colima).
+It installs the [preflight entry point](../src/tb3_medical/experiments/codex_preflight.py)
+alongside the original web-search-disabled launcher. Using the bare base image
+directly skips this step. Keep the generated files together when adding data,
+Compose isolation or a separate verifier. A custom preparation method that
+replaces the Dockerfile must explicitly adopt the new runtime and check.
+Leave existing experiments and frozen tasks pinned. To migrate, create a new
+revision and repeat route verification and controls.
+
 For an authorized study, replace the example model and runtime paths:
 
 ```sh
@@ -63,6 +82,129 @@ one attempt with no automatic retry. Harbor, Docker and provider routing are
 separately managed optional runtimes; maintenance and inspection never install them.
 Keep secrets out of authored records.
 
+A launch exits zero for a single, complete, checksum-bound verifier pass **or
+fail**. Read `outcome` for the verdict. Infrastructure errors, missing, partial,
+ambiguous or unbound observations exit nonzero. The JSON separates
+`launcher_state`, `observation_state` and effective `execution_state`. Raw
+`execution.json` still describes Harbor alone. Keep `collected` IDs for audit.
+Callers must save stdout even when the command exits nonzero.
+
+A managed trial must match the declared agent, model and reasoning effort.
+A mismatch yields `condition_mismatch` and `no_verdict`. Inspect the task and
+Harbor configuration before proceeding. A mismatched result cannot supply a
+control or qualify a read.
+
+The outer Harbor deadline adds the agent and verifier timeouts, the solver
+build allowance, a separate verifier build allowance when applicable and
+300 seconds for orchestration. The generated single-step task allows 4560
+seconds in total. This leaves the inner agent timeout unchanged. On expiry
+the launcher signals its own process group, allows up to ten seconds for
+graceful exit, then kills remaining members. `launcher_timeout` never
+authorizes a retry. Check the daemon and attempt directory for lingering
+work before recovery. A stopped host process cannot prove container exit.
+
+Read `timeout_seconds` and `phase_seconds` in new execution receipts.
+`launcher` includes the whole Harbor process. `handoff` spans agent finish
+to verifier start, including artifact transfer and solver shutdown in
+separate mode. `verifier` includes the verifier environment lifecycle.
+Missing phase timestamps give null or absent durations. Compare equivalent
+toys and inspect both handoff and verification before tuning teardown.
+Keep the separate verifier and the declared networks and capabilities.
+
+### Shared Colima
+
+Start with `uv run med doctor`. This reports the selected Docker route alongside
+default Colima disk space, base identity, running container count, cooperative
+owners, recent model conditions and errors. A null probe means unknown.
+It does not inspect credentials, test entitlement or send a prompt.
+
+For the default profile, explicitly select `DOCKER_CONTEXT=colima` or the
+default Colima socket via `DOCKER_HOST` for Harbor. Only explicit selections
+enable disk admission on launches. Other Docker routes keep their own policies.
+For an authorized build, use:
+
+```sh
+uv run med runtime build path/to/task/environment --reserve-mib 2048
+```
+
+This builds on default Colima with networking disabled for build steps and
+returns the image ID. Pin that ID in the prepared task. Budget three copies of
+the context plus the requested margin (default 2 GiB). Launches budget three
+copies of the task plus 1 GiB. These estimates cover typical staging and
+extraction. Increase the margin for expansive layers. Nothing prunes caches,
+changes quota or starts Colima.
+
+Builds, individual launches and the full batch queue hold per-user leases
+in the shared OS temporary directory. Concurrent reservations count against
+free space. OS locks expire on process exit. For an explicitly authorized
+shutdown, `uv run med runtime stop` requires exclusive access and zero running
+containers. Check other owners first. Raw Docker commands, older supervisors,
+other users and processes with a different temporary directory do not share
+these locks. Never infer that a daemon is idle from a container count alone.
+
+### Independent case batches
+
+Use a batch even for one case when automatic replacement is authorized.
+Plan the cases with the same model and effort. Include replacement reads
+in the budget. Pass `--transport-retries 0` for a strict one-read limit.
+
+```sh
+uv run med batch my-study --id audit-01 --case a --case b --jobs 2 --transport-retries 2 --model openai/MODEL --effort high --diagnostic --harbor /path/to/harbor --agent-env-file /private/path/profile.json
+```
+
+The default prints a plan only. Follow the [launch rulebook](#local-codex-launch-rulebook)
+before adding `--execute`. Keep the staged login available until all workers
+exit. Concurrency defaults to one. Each case uses the ordinary single-launch
+controls and stores its own collected evidence. Results include per-case
+attempt IDs and counts. Batch exit is nonzero if any case remains blocked,
+pending or unresolved. A verifier failure is a completed execution.
+
+Each case has two independent retry budgets. Both are bounded to 0–2.
+
+| Option | New batch default | Required evidence |
+| --- | --- | --- |
+| `--preflight-retries` | 0 | Exact transient catalog rejection before inference, with no session or answer files |
+| `--transport-retries` | 2 | [Watchdog stop](#websocket-fallback) after a confirmed fallback, without an answer |
+
+Both retry paths require a single bound trial, a terminal receipt and a
+hash-verified Harbor `artifacts/manifest.json` confirming collection of the
+standard answer directory or its parent. The answer directory must be
+present and empty. A failed transfer, missing or malformed manifest,
+conflicting session completion or uncertain delivery blocks replacement.
+The manifest is metadata. For a preflight retry, any other artifact file
+or session file still vetoes dispatch.
+
+Each replacement starts a fresh session with the same frozen task and model
+settings. Keep the original attempts, exposures and costs. A replacement
+after a turn has started consumes an additional read. Never count the
+interrupted attempt as a negative finding or a model failure. A normal
+verifier failure, an unknown interruption or an old unmarked log cannot
+trigger replacement. Existing plans without a transport budget retain zero.
+
+Inspect a batch without credentials or a launch lease with
+`uv run med batch status --id audit-01`. The summary shows checkpoint
+status, the latest visible phase, last file activity, attempt count,
+replacement budgets and failure reasons. A replacement counts when it
+starts. File timestamps can lag a running container. Confirm process ownership
+before acting on apparent inactivity.
+
+For interrupted or blocked work:
+
+1. Inspect the attempt with `med runs show`. Once the writer has stopped,
+   [collect](#collect-and-inspect) any final result from the same trial.
+2. Restore the authorized credential and transport. Repeat the original
+   batch command with `--execute --resume` and all original settings.
+   Resume verifies the latest observation of the sole trial, its files,
+   receipt, frozen task and launch condition. A verified final verdict
+   can close a previously missing or partial result, including one collected
+   after a keyboard interruption. This keeps the original launcher receipt.
+3. New attempts record batch ID and position independently of the mutable
+   checkpoints in `.local/batches/ID/`. Missing, shortened, reordered or
+   conflicting history stops dispatch. Resume reconciles earlier plans
+   without indexed attempts but cannot dispatch fresh work from them.
+   Investigate unresolved evidence with the study owner. Never edit a
+   checkpoint or choose a fresh batch ID to replenish a budget.
+
 ### Local Codex launch rulebook
 
 #### Preflight
@@ -77,11 +219,76 @@ Keep secrets out of authored records.
    default attempt timeout remains one hour (3600 seconds). If quota cannot be
    read, report that limitation and use the otherwise authorized settings.
 2. Inspect the solver image, Codex version, `task.toml` and
-   `environment/docker-compose.yaml` when present. Host success does not verify
-   container execution.
+   `environment/docker-compose.yaml` when present. Check the requested model
+   in the [solver catalog](#solver-catalog) with the intended login and transport.
+   Neither a host listing nor an offline `--preview` verifies the container.
 3. For a new or repaired route, run one bounded toy with the same image, network,
    capabilities and verifier arrangement. Require a completed turn, correct
    shell-produced answer and passing verifier before the medical attempt.
+   For an imaging route, check that the solver opened the synthetic image.
+
+#### Solver catalog
+
+Check the local base before building. The ARM64 image used on 2026-12-29 had
+ID `sha256:47dfd115c9965f3f91c64216699ab1df1bc5b689995141acf74ad6a216b3fa79`.
+It extends `tb3-longitudinal-runtime:validated-v1` with the Linux ARM64 Codex
+0.180.0 binaries under `/opt/codex`. The tag is local to the Docker daemon.
+If missing, obtain the verified image or qualify a replacement before launch.
+Do not silently fall back to the old client.
+
+```sh
+docker image inspect tb3-longitudinal-runtime:codex-0.180.0 --format '{{.Id}}'
+```
+
+For a catalog-only check, run `codex preflight --model openai/MODEL` **inside
+the built solver** with the intended transport and a fresh, private
+`CODEX_HOME` containing the staged login. Discard that home after the check.
+This command sends no inference prompt. Harbor supplies a fresh home for each
+trial. The generated launcher repeats the check automatically on `codex exec`
+after Harbor stages auth and before sending the instruction.
+
+- With ChatGPT login, the launcher requires the pinned client, successful
+  `codex login status` and an exact visible model slug in a newly fetched
+  `models_cache.json`. A stale cache or bundled `codex debug models` output
+  cannot establish access. The model and effort are forwarded unchanged.
+  New wrappers check a configured HTTPS proxy's TCP readiness and allow
+  up to three catalog probes in the same home with one- and two-second
+  backoffs for proxy unavailability, missing cache or timeout. Invalid
+  login, version, catalog or slug stops dispatch. Catalog-only success and
+  exhausted transient checks report probe count and elapsed
+  milliseconds. No retry sends an inference prompt.
+- With API-key auth, it checks the client and local login only. Verify model
+  access on that provider's route separately.
+- On 2026-12-29 the generated solver listed `gpt-6.3-astra` and `gpt-6.2-sol`
+  with the tested ChatGPT login and rejected a nonexistent slug. Inference and
+  image handling still require the authorized toy above.
+
+#### WebSocket fallback
+
+The generated solver watches the live JSON stream from `codex exec --json`.
+Use `/app/answer/` for deliverables and keep scratch work elsewhere. For
+custom output paths adapt and qualify the wrapper before enabling retries.
+Earlier images keep their original behavior, including the previous half-second
+wait where applicable. Rebuild a new task revision and
+verify with a bounded synthetic image before medical use.
+
+| Signal | Action |
+| --- | --- |
+| Reconnecting, a closed WebSocket or a slow command | Keep monitoring. These alone never stop a read. |
+| Active turn emits an `item.completed` error starting with `Falling back from WebSockets to HTTPS transport.` | Wait five seconds for progress or completion when no answer is present. On expiry stop the solver process group and leave Harbor to collect evidence. |
+| Successful command completion after fallback | A structured completed command with exit code zero gives another 30 seconds of idle time. Failed commands and repeated warnings add no time. All grace ends within 180 seconds of the first fallback or at the original timeout, whichever is earlier. |
+| Answer already present or output status uncertain | Allow up to 180 seconds from detection, bounded by the original timeout. A second warning cannot extend the grace period. Preserve output for review if the grace period expires. |
+| Turn completes | Let the verifier and collection finish. Never replace a completed turn. |
+
+The wrapper writes `TB3_CODEX_TRANSPORT_DEGRADED` in `agent/codex.txt` only
+when it stops a client. Collection records an infrastructure error with
+`no_verdict` even if Harbor ran the verifier. For replacement, require a
+single bound trial, the original log with the structured fallback and final
+`answer=absent` marker, no completed turn or saved answer, and unchanged
+input and evidence hashes. A timeout on its own is ineligible. Inspect
+`failure_reason` and `retryable_transport` on the attempt result. A single
+`med run` stops early but leaves replacement to the operator. In a batch,
+let the checkpoint owner handle replacement and never start a second writer.
 
 #### Authentication and network
 
@@ -141,6 +348,8 @@ This starts a model. Add `--preview` for validation without inference.
 | Missing key / 401 | Selected auth method and whether the solver can read the uploaded credential |
 | Network unreachable | Compose isolation and whether an agent override replaced the sidecar proxy |
 | Model rejected / metadata missing | Exact client version and route used by the failing attempt |
+| `TB3_CODEX_PREFLIGHT_FAILED` at start of `agent/codex.txt` | Inspect the reason locally. Collection records an execution error even if Harbor continued to the verifier and wrote a zero reward. |
+| `TB3_CODEX_TRANSPORT_DEGRADED` | Follow the [WebSocket fallback rule](#websocket-fallback) and inspect the remaining batch budget. |
 | Turn completes but no reward | Verifier image, test script and output permissions |
 
 Retain execution errors and fix the failing layer before retrying. These errors
@@ -195,53 +404,7 @@ experiments for review before staging. Local copies and raw evidence keep their
 original paths. To retain additional observations collected later, repeat the
 same command.
 
-### Harbor Hub job sharing
-
-Existing local runs are Harbor **jobs**, not Harbor datasets. To inventory their
-upload format and inspect one job before using Harbor Hub's trace viewer:
-
-```sh
-uv run med hub scan
-uv run med hub scan --purpose smoke
-uv run med hub scan --purpose research
-uv run med hub inspect ATTEMPT_ID
-uv run med hub inspect runs/EXISTING-JOB
-```
-
-The scan reports job purpose separately from upload readiness. It uses recorded
-attempts and their latest execution observations to identify model research jobs
-and oracle or no-op controls. For historical imports it matches the trial result
-path to a unique attempt. Unlinked trials or conflicting purposes leave the
-job purpose `unknown`. A smoke registration takes precedence and preserves
-any known experiment link. To label known
-runtime smoke checks, put their workspace-relative job directories in the
-`jobs` array in the local file `.local/smoke-jobs.json`. The scan includes those
-jobs even when they live outside the usual Harbor directories.
-
-`inspect` lists the files in Harbor 0.14's job/trial upload archives, their total
-size and any structural blockers. `ready_for_content_review` means the job is
-complete and the listed JSON has no nonempty `env` object. It does **not** mean
-that logs, trajectories, artifacts, images or source licenses permit transfer.
-Review those files and the underlying data terms before uploading; private Hub
-storage is still an external transfer. Jobs with copied agent environment values
-are blocked because Harbor uploads job config, trial config and trial result data.
-The original jobs and research records are never rewritten by this inspection.
-
-After that review, use the exact local attempt ID or job path:
-
-```sh
-.venv/bin/harbor auth login
-uv run med hub upload ATTEMPT_ID --reviewed
-# Public visibility requires an additional explicit flag:
-uv run med hub upload ATTEMPT_ID --reviewed --public
-```
-
-The command passes `--private` explicitly by default. It invokes Harbor's
-existing upload CLI; it does not publish task or dataset packages. Re-uploads
-are idempotent in Harbor, but an explicit visibility flag can update a job's
-Hub visibility. Inspect the current Hub job before re-uploading when visibility
-matters. Source and evaluator packages need a separate redistribution and
-solver/reference-boundary review before any dataset publication.
+### Browse recorded results
 
 ```sh
 uv run med show my-study

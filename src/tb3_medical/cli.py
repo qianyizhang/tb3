@@ -8,12 +8,12 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from . import core as c
-from . import hub, packaging, storage
+from . import packaging, storage
 from .errors import MedicalError
 from .experiments import controls, methods, reproduction, tasks
 from .explainers import cli as explainers_cli
 from .presentation import catalog as task_catalog
-from .runs import execute
+from .runs import batch, execute, runtime
 from .types import Document
 
 
@@ -166,6 +166,36 @@ def build_parser() -> argparse.ArgumentParser:
     from .runs import cli as runs_cli
 
     runs_cli.add_parser(sub)
+    sub.add_parser(
+        "doctor", help="Inspect local Colima and recent execution errors without inference"
+    )
+    p = sub.add_parser("runtime", help="Guard shared default Colima operations")
+    actions = p.add_subparsers(dest="action", required=True)
+    build = actions.add_parser(
+        "build", help="Build an offline Docker context with storage admission"
+    )
+    build.add_argument("context", type=Path)
+    build.add_argument("--reserve-mib", type=int, default=2048)
+    actions.add_parser("stop", help="Explicitly stop idle default Colima after checking leases")
+    p = sub.add_parser("batch", help="Plan a bounded batch. Only --execute launches cases")
+    p.add_argument("experiment", help="Experiment ID, or status for read-only batch inspection")
+    p.add_argument("--id", required=True)
+    p.add_argument("--case", action="append")
+    p.add_argument("--jobs", type=int, default=1)
+    p.add_argument("--preflight-retries", type=int, default=0)
+    p.add_argument(
+        "--transport-retries",
+        type=int,
+        choices=range(3),
+        help="Fresh reads after watchdog-confirmed HTTPS fallback without an answer (default 2 for new batches, 0 for legacy plans)",
+    )
+    p.add_argument("--execute", action="store_true")
+    p.add_argument("--resume", action="store_true")
+    p.add_argument("--model")
+    p.add_argument("--effort")
+    p.add_argument("--diagnostic", action="store_true")
+    p.add_argument("--harbor", default="harbor")
+    p.add_argument("--agent-env-file", type=Path)
     p = sub.add_parser("run")
     p.add_argument("experiment")
     p.add_argument("--case")
@@ -183,19 +213,6 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("sources", nargs="+")
     p = sub.add_parser("retain", help="Copy selected attempt receipts into the research record")
     p.add_argument("attempts", metavar="ATTEMPT", nargs="+")
-    p = sub.add_parser("hub", help="Inspect or upload existing Harbor jobs to Harbor Hub")
-    hub_sub = p.add_subparsers(dest="hub_command", required=True)
-    h = hub_sub.add_parser("scan", help="Inventory local jobs, their purpose, and upload blockers")
-    h.add_argument("--purpose", choices=hub.PURPOSES)
-    h = hub_sub.add_parser("inspect", help="List the exact files Harbor would upload")
-    h.add_argument("target", help="Attempt ID or local job directory")
-    h = hub_sub.add_parser("upload", help="Upload a reviewed job to Harbor Hub")
-    h.add_argument("target", help="Attempt ID or local job directory")
-    h.add_argument(
-        "--reviewed", action="store_true", help="Acknowledge review of payload and rights"
-    )
-    h.add_argument("--public", action="store_true", help="Make the uploaded job public")
-    h.add_argument("--harbor", default="harbor", help="Harbor CLI executable")
     p = sub.add_parser("replay")
     p.add_argument("experiment")
     p.add_argument("--case")
@@ -409,6 +426,37 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif command == "evaluate":
             method = methods.method_for(root, c.lookup(root, args.experiment))
             result = method.evaluate(args.case, args.answer, args.python)
+        elif command == "doctor":
+            result = runtime.doctor(root)
+        elif command == "runtime":
+            result = (
+                runtime.build(args.context, args.reserve_mib)
+                if args.action == "build"
+                else runtime.stop()
+            )
+        elif command == "batch" and args.experiment == "status" and not args.case:
+            if args.execute or args.resume:
+                raise MedicalError("Batch status is read-only")
+            result = batch.status(root, args.id)
+        elif command == "batch":
+            if not (args.case and args.model and args.effort):
+                raise MedicalError("Batch planning requires --case, --model and --effort")
+            result = batch.run(
+                root,
+                args.experiment,
+                args.case,
+                batch_id=args.id,
+                jobs=args.jobs,
+                retries=args.preflight_retries,
+                transport_retries=args.transport_retries,
+                resume=args.resume,
+                launch=args.execute,
+                executable=args.harbor,
+                model=args.model,
+                effort=args.effort,
+                diagnostic=args.diagnostic,
+                agent_env_file=args.agent_env_file,
+            )
         elif command == "run":
             result = execute.run(
                 root,
@@ -426,19 +474,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             result = execute.collect(root, args.experiment, args.sources)
         elif command == "retain":
             result = execute.retain(root, args.attempts)
-        elif command == "hub":
-            if args.hub_command == "scan":
-                result = hub.scan(root, purpose=args.purpose)
-            elif args.hub_command == "inspect":
-                result = hub.inspect(root, args.target)
-            else:
-                result = hub.upload(
-                    root,
-                    args.target,
-                    reviewed=args.reviewed,
-                    public=args.public,
-                    executable=args.harbor,
-                )
         elif command in {"replay", "view"}:
             method = methods.method_for(root, c.lookup(root, args.experiment))
             result = (
@@ -477,19 +512,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         if command == "story" and isinstance(result, dict) and result.get("ok") is False:
             return 1
         if (
-            command == "run"
+            command in {"run", "batch"}
             and isinstance(result, dict)
             and result.get("execution_state") in {"error", "interrupted"}
         ):
             return 1
         if command == "replay" and isinstance(result, dict) and not result.get("all_match", True):
-            return 1
-        if (
-            command == "hub"
-            and args.hub_command == "upload"
-            and isinstance(result, dict)
-            and not result.get("uploaded")
-        ):
             return 1
         return 0
     except (
