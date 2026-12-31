@@ -150,3 +150,29 @@ to the last published voxel. MRA coverage counts path samples from there
 through the tip under the 16-landmark and anterior fits, respectively.
 There is no new MRA segmentation. See the
 [selection rationale](../../ideas/topcow012-paired-reconciliation.md#small-vein-review).
+
+## Arterial review v5
+
+V4 was the small-vein overlay. V5 is a provisional revision of the v3
+arterial maps. Use a fresh directory with the private scans, v2 geometry,
+v3 reference and v4 vein proposals available.
+
+```sh
+.venv-br030/bin/python groups/tubular-anatomy/methods/topcow012/arterial_review.py \
+  .artifacts/cow-refine-v5/reference
+```
+
+The [replay](arterial_review.py) checks hashes, limits growth to unlabeled
+CTA voxels near the same published MRA class, excludes conflicting mapped
+labels and keeps the seed's face-connected component. New voxels may not
+share a face with a v4 vein or sinus. The selected signal floors and radii
+are specific to these four sites. See the [review](../../ideas/topcow012-paired-reconciliation.md#arterial-review-v5).
+
+Use the full `*-v5` volumes for provenance, `*-arteries` for connectivity
+and `ct-extensions` for the new CTA voxels alone. All are native NIfTI
+volumes with class IDs. For lumen analysis, use the corresponding
+`*-flags` file as an exclusion mask. Withhold sections intersecting a flag.
+Code 1 marks CTA foreground above 600 HU, code 2 marks diagonal repairs
+and code 3 marks the provisional MRA left M3 join. The separate
+`arterial-networks.json` uses the updated native maps. Use v3 for the
+venous network and keep the v4 proposals outside the reference.

@@ -269,3 +269,38 @@ Keep descriptive names pending independent tracing. V71, V72, V74 and V76
 have incomplete paired evidence. Small arteries may be absent from both
 label sets. Reopen with venographic imaging or independent vessel review
 before promoting any track to a scoring key.
+
+### Arterial review v5
+
+The [user](codex://threads/01a2c797-ef7b-7c91-986f-bdcc66bd3341) supplied
+Agy's v3 review. Independent checks on the source volumes reproduced 967
+CTA and 1,053 MRA additions with no published overwrites. V4 was the
+exploratory small-vein layer. Open `.artifacts/cow-refine-v5/index.html`
+for the assistant's provisional revision and [replay](../methods/topcow012/README.md#arterial-review-v5).
+Historical masks, scores and studies remain unchanged.
+
+- **Distal coverage.** V3 connectivity did not detect the left posterior
+  cerebral artery cutoff at CTA k 135. Of 446 unique mapped upper MRA
+  samples, 330 now have the matching CTA label. The remaining 116 have
+  CTA signal at most 80.1 HU. The new class 22 region has 794 voxels
+  including local CTA support around those samples. The lateral limb
+  is threshold sensitive. At 85 HU part of the extension loses its
+  attachment. The 81 HU floor needs independent review.
+- **Left middle cerebral branches.** The bright distant M3 and M2 counts
+  of 190 and 84 are distributed across sites. Two M3 extensions add
+  203 and 72 voxels. One M2 extension adds 81. These cover 113 and 26
+  of those distant bright samples respectively. Defer ambiguous margins
+  and the competing M2/M3 boundary. The reported centroids are aggregate
+  locations. All four new components share faces only with their own
+  arterial class among existing labels. The basilar gap is preserved.
+- **Weak links.** Remove the MRA left vertebral voxel (310,343,2).
+  Both residual components reach the field boundary. Keep 28 diagonal
+  repairs and the 22-voxel MRA left M3 join marked for connectivity
+  review and excluded from width estimates. Low margin alone is
+  insufficient to remove every step. Several have paired label support.
+- **Dense material.** The right internal carotid has 65 class 4 and 22
+  class 35 voxels above 600 HU. Two additional class 47 sinus voxels
+  also pass this screen. Preserve all original labels and flag these
+  voxels for measurement exclusion. A single cutoff cannot resolve
+  calcium, bone and partial volume. Reopen with independent source
+  review or matched noncontrast imaging before assigning tissue identity.
