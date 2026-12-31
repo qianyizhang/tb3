@@ -97,6 +97,20 @@ class HarborImportTests(unittest.TestCase):
             (stdout.parent / "reward.txt").write_text(str(artifact), encoding="utf-8")
         return source
 
+    def test_codex_preflight_failure_takes_precedence_over_verifier_score(self):
+        source = self.fixture(reward=0, overrides={"agent_result": None})
+        log = source.parent / "agent/codex.txt"
+        log.parent.mkdir()
+        log.write_text("TB3_CODEX_PREFLIGHT_FAILED no fresh catalog\n")
+        trial = core.import_trial(self.root, source)
+        self.assertEqual(trial.classification, "execution_error")
+        self.assertEqual(trial.reward, 0)
+        self.assertIn("preflight", trial.warnings[0])
+        log.write_text('{"type":"turn.started"}\nTB3_CODEX_PREFLIGHT_FAILED fake\n')
+        self.assertEqual(
+            core.import_trial(self.root, source).classification, "model_failure_candidate"
+        )
+
     def test_model_and_control_outcomes_are_distinct(self):
         for name, agent, reward, expected in (
             ("pass", "codex", 1, "model_pass"),

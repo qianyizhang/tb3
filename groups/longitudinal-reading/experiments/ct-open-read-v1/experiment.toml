@@ -1,0 +1,33 @@
+schema_version = 2
+kind = "experiment"
+id = "ct-open-read-v1"
+group_id = "longitudinal-reading"
+title = "Independent image-only CT reading without target cues"
+experiment_stage = "draft"
+assessment = "not_assessed"
+historical = false
+protocol = "protocol.md"
+
+[[tasks]]
+id = "toy"
+task_path = ".local/ct-open-read-v1/toy/task"
+
+[[tasks]]
+id = "birch"
+task_path = ".local/ct-open-read-v1/birch/task"
+
+[[tasks]]
+id = "cedar"
+task_path = ".local/ct-open-read-v1/cedar/task"
+
+[[tasks]]
+id = "maple"
+task_path = ".local/ct-open-read-v1/maple/task"
+
+[[tasks]]
+id = "willow"
+task_path = ".local/ct-open-read-v1/willow/task"
+
+[[tasks]]
+id = "toy2"
+task_path = ".local/ct-open-read-v1/toy2/task"

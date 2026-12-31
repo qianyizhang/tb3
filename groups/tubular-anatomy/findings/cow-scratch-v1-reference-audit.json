@@ -1,0 +1,28 @@
+{
+  "schema_version": 2,
+  "kind": "finding",
+  "analysis_kind": "audit",
+  "id": "cow-scratch-v1-reference-audit",
+  "group_id": "tubular-anatomy",
+  "title": "What does the provisional arterial reference explain?",
+  "claim": "Three provisional extensions cover 219 of 19,849 CTA and 169 of 19,659 MRA predictions outside published arteries. Other disagreements include competing venous labels, incomplete contours and unadjudicated branches.",
+  "experiment_ids": [
+    "cow-scratch-v1"
+  ],
+  "evidence": [
+    {
+      "path": "groups/tubular-anatomy/findings/evidence/cow-scratch-v1-results.json",
+      "sha256": "8b479004925ff5f732d7c53f48b1c3b1064bf9e920cc54d9ab08ce50df0bd309"
+    }
+  ],
+  "limitations": [
+    "One selected pair and three provisional edits. No representative sampling or independent clinical adjudication.",
+    "Review-only candidates, registration proximity and venous conflicts are diagnostic observations. None changes the original score."
+  ],
+  "links": [
+    {
+      "label": "Analysis report",
+      "path": "groups/tubular-anatomy/findings/cow-scratch-v1-reference-audit.md"
+    }
+  ]
+}

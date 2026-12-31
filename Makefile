@@ -72,7 +72,6 @@ js-check:
 	node tests/wsi_trace_geometry.cjs
 	node tests/explanation_story.cjs
 	node tests/explanation_expansion.cjs
-	node tests/story_review.cjs
 	node tests/media_export.mts
 	node --test tests/tooling.mts
 	node --test tests/frontend_freshness.mts
@@ -135,7 +134,3 @@ format-check:
 
 format:
 	$(PYTHON) -m ruff format src tests scripts/build_anatomy_assets.py
-
-.PHONY: size-check
-size-check:
-	uv run --offline --locked --no-sync repo-kit check sizes --base "$(or $(BASE),HEAD)"

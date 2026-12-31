@@ -38,7 +38,7 @@ Browser setup and the macOS execution boundary are in the
 | `make presentation-smoke` | Build, critical JS checks and bounded portable browser journeys |
 | `make check` | Git-index artifacts, offline tests, medical records, docs links, types, Ruff, workflow syntax |
 | `make pre-commit-check` | All six configured pre-commit checks; no automatic file rewrites |
-| `make size-check` | Optional file growth warnings from the [locked repo-kit wheel](tools/vendor/repo_kit-0.1.0-py3-none-any.whl). Set `BASE=main` for a branch comparison. |
+| `repo-kit check sizes` | Optional file growth warnings from the user-wide CLI. Add `--base main` for a branch comparison. |
 | `make docs-check` | Maintained Markdown paths, heading anchors and closed code fences |
 | `make skills-check` | Canonical skill metadata and portable resources; optional local mirror checks are in the skill lifecycle guide |
 | `make type-check` | Strict mypy across the entire source package, including portable adapters |
@@ -99,5 +99,5 @@ interpreter is explicitly selected; story batches pass their running interpreter
 - Diagnostics may precede controls; claims require scoped assessment.
   [Submission](docs/submission.md) has separate ownership.
 
-[Governance](docs/governance.md) defines retention.
+Follow the [checkout retention policy](docs/governance.md#keep-the-checkout-lean) when adding or retiring tasks, players and payloads.
 [Reproduction](docs/reproduce.md) defines recovery, replay and export evidence.

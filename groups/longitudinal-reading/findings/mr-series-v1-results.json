@@ -1,0 +1,28 @@
+{
+  "schema_version": 2,
+  "kind": "finding",
+  "analysis_kind": "comparison",
+  "id": "mr-series-v1-results",
+  "group_id": "longitudinal-reading",
+  "title": "Why did two measures of enhancing breast tissue move in opposite directions?",
+  "claim": "Both conditions localized all 11 selected observations. The joint reader linked the outer finding to earlier tissue. Source-positive volume outside its selected components rose 2.484 mL from A to B while overlap fell 0.114 mL.",
+  "experiment_ids": [
+    "mr-series-v1"
+  ],
+  "evidence": [
+    {
+      "path": "groups/longitudinal-reading/findings/evidence/mr-series-v1-results.json",
+      "sha256": "557d75316022b3fbb50cbc1c55a55c889f67dae6d4a73e87d7085f7512aebe47"
+    }
+  ],
+  "limitations": [
+    "One selected case with retrospective image review, unequal total budgets and no independent adjudication.",
+    "Mask intersections cover A and B only. Signal volumes cannot identify viable tumor or resolve source diameter units."
+  ],
+  "links": [
+    {
+      "label": "Analysis report",
+      "path": "groups/longitudinal-reading/findings/mr-series-v1-results.md"
+    }
+  ]
+}

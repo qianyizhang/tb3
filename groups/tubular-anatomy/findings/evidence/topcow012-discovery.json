@@ -1,0 +1,216 @@
+{
+  "freeze_sha256": "ca3f09cd2a02d42eba6888c7ab60a55330abab53e96ffc122041a7b5dfc11e64",
+  "prior_sha256": "d1e47f238261c54c8604621f896fbfbc1ac76d30884b2c825b682b6d8a93bdb1",
+  "scenarios": 32,
+  "ct": {
+    "order": [
+      "ct-native-100.json",
+      "ct-native-125.json",
+      "ct-native-150.json",
+      "ct-native-175.json",
+      "ct-native-200.json",
+      "ct-native-225.json",
+      "ct-iso-100.json",
+      "ct-iso-125.json",
+      "ct-iso-150.json",
+      "ct-iso-175.json",
+      "ct-iso-200.json",
+      "ct-iso-225.json"
+    ],
+    "skeletons": {
+      "left": "111111111111",
+      "right": "000000000000",
+      "acom": "111111111111",
+      "near_crop_edge": "000000000000",
+      "trunk": "000000000000",
+      "shaft_to_pcom": "000000000000",
+      "upper": "XXXP..XXXP..",
+      "second": "XXX...XXP...",
+      "lower": "XXXXXBXXXXX.",
+      "neighbor": "............"
+    },
+    "unthinned": {
+      "100": false,
+      "125": false,
+      "150": false,
+      "175": false,
+      "200": false,
+      "225": false
+    },
+    "widths": {
+      "upper": {
+        "peak": 226,
+        "width_mm": 1.32,
+        "valid": 33
+      },
+      "second": {
+        "peak": 195,
+        "width_mm": 1.56,
+        "valid": 31
+      },
+      "lower": {
+        "peak": 276,
+        "width_mm": 1.59,
+        "valid": 36
+      }
+    },
+    "prior_median_within_1mm": {
+      "L-P1": 0.8335,
+      "Lower": 1.0,
+      "L-Pcom": 1.0,
+      "R-Pcom?": 0.435,
+      "Acom": 1.0
+    },
+    "mapped_shaft_ijk_windows": {
+      "87": [
+        138,
+        171,
+        65,
+        65
+      ],
+      "88": [
+        138,
+        170,
+        58,
+        58
+      ],
+      "89": [
+        137,
+        170,
+        56,
+        56
+      ],
+      "90": [
+        137,
+        169,
+        50,
+        50
+      ],
+      "91": [
+        137,
+        169,
+        53,
+        53
+      ],
+      "92": [
+        137,
+        169,
+        53,
+        53
+      ],
+      "93": [
+        137,
+        169,
+        49,
+        49
+      ],
+      "94": [
+        137,
+        168,
+        53,
+        53
+      ],
+      "95": [
+        137,
+        168,
+        64,
+        64
+      ],
+      "96": [
+        137,
+        167,
+        65,
+        65
+      ],
+      "97": [
+        137,
+        167,
+        58,
+        58
+      ],
+      "98": [
+        137,
+        167,
+        51,
+        51
+      ],
+      "99": [
+        137,
+        167,
+        57,
+        61
+      ],
+      "100": [
+        137,
+        167,
+        56,
+        64
+      ]
+    }
+  },
+  "mr": {
+    "order": [
+      "mr-native-145.json",
+      "mr-native-165.json",
+      "mr-native-185.json",
+      "mr-native-205.json",
+      "mr-native-225.json",
+      "mr-native-245.json",
+      "mr-iso-145.json",
+      "mr-iso-165.json",
+      "mr-iso-185.json",
+      "mr-iso-205.json",
+      "mr-iso-225.json",
+      "mr-iso-245.json"
+    ],
+    "skeletons": {
+      "left": "111111111111",
+      "right": "000000000000",
+      "acom": "111111111111",
+      "near_crop_edge": "000000101110",
+      "trunk": "111111111111",
+      "shaft_to_pcom": "111100111100",
+      "upper": "XPP...XXP...",
+      "second": "X.....X.....",
+      "lower": "XXXXBBXXXXB.",
+      "neighbor": "BBBBBBBBBBBB"
+    },
+    "unthinned": {
+      "145": true,
+      "165": true,
+      "185": true,
+      "205": true,
+      "225": true,
+      "245": true
+    },
+    "widths": {
+      "upper": {
+        "peak": 207,
+        "width_mm": 1.74,
+        "valid": 33
+      },
+      "second": {
+        "peak": 199,
+        "width_mm": 1.84,
+        "valid": 31
+      },
+      "lower": {
+        "peak": 293,
+        "width_mm": 1.67,
+        "valid": 36
+      },
+      "neighbor": {
+        "peak": 471,
+        "width_mm": 1.74,
+        "valid": 36
+      }
+    },
+    "prior_median_within_1mm": {
+      "L-P1": 0.68,
+      "Lower": 0.885,
+      "L-Pcom": 1.0,
+      "R-Pcom?": 0.4855,
+      "Acom": 1.0
+    }
+  }
+}

@@ -25,7 +25,7 @@
         "output": "Reconstruct and assess changing cavity geometry",
         "caption": "Blue contours are supplied; green wireframes illustrate reconstructed geometry. Reconstructing those boundaries does not test image-only discovery or material strain.",
         "subject": "heart",
-        "story_id": "cardiac-contour-feasibility"
+        "static_only": true
       },
       "modalities": [
         "ultrasound"
@@ -54,7 +54,7 @@
         "output": "Recover motion between the supplied anchors",
         "caption": "Gold: supplied anchors. Green dashed: motion to recover. This drawing shows the two-anchor condition; withheld-time masks are for evaluation.",
         "subject": "ultrasound",
-        "story_id": "cardiac-anchor-feasibility"
+        "static_only": true
       },
       "modalities": [
         "ultrasound"
@@ -83,7 +83,7 @@
         "output": "Assess material motion, strain and mesh validity",
         "caption": "A and B illustrate corresponding material points across two conceptual phases; dashed tracks show identity, not measured motion. Phase geometry alone does not establish correct strain. Privileged author references are not shown in this teaching scene.",
         "subject": "ultrasound",
-        "story_id": "cardiac-material-feasibility"
+        "static_only": true
       },
       "modalities": [
         "ultrasound"
@@ -144,7 +144,7 @@
         "output": "Dynamic cavity mesh with uncertainty",
         "caption": "Schematic output structure only; no patient finding, reference answer or measured improvement is depicted.",
         "subject": "ultrasound",
-        "story_id": "real-echo-reconstruction"
+        "static_only": true
       },
       "modalities": [
         "ultrasound"
@@ -172,12 +172,12 @@
       ],
       "nav_group": "Recover motion and mechanics",
       "illustration": {
-        "story_id": "clinical-cavity-adaptation",
         "kind": "dynamic_mesh",
         "input": "Ultrasound and initial cavity surface",
         "output": "Dynamic cavity and functional measurements",
-        "caption": "Actual acquired ultrasound and retained cavity outputs; private source surfaces are revealed separately for the reader.",
-        "subject": "ultrasound"
+        "caption": "Schematic of an initialized cavity and its tracked shape. See the evaluation for the measured contraction errors.",
+        "subject": "ultrasound",
+        "static_only": true
       },
       "modalities": [
         "ultrasound"

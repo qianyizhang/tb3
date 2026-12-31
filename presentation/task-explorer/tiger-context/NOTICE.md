@@ -1,5 +1,7 @@
 # TIGER tissue-context teaching pack
 
+The following attribution and derivation apply to the [archived player](../../../docs/archive-index.md#retired-walkthroughs) at `96ebca77`. Paths to scripts and generated assets refer to that revision.
+
 Source: TIGER challenge data, curated by Radboud University Medical Center and partners. Official data guide: https://tiger.grand-challenge.org/Data/ ; release: https://registry.opendata.aws/tiger/ . Selected `114S` is a JB surgical-resection training slide. Its image and annotations are **CC BY-NC 4.0**. DATA-LICENSE.txt preserves the publisher license notice; legal terms: https://creativecommons.org/licenses/by-nc/4.0/ .
 
 The builder audits nine acquired source files, the license notice, and four unique frozen task conditions (70 files). Level-0 TIFF spacing is 20000/43793 micrometres per pixel on both axes. All three released ROI PNGs exactly match their native TIFF crops. The source XML is retained and fingerprinted but is not re-rasterized or substituted for the released masks. Only the selected ROIs carry the source cell annotations used here; other slide areas are not negative references.

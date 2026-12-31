@@ -7,7 +7,7 @@ import json
 import re
 import shutil
 import subprocess
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -15,7 +15,7 @@ from typing import Literal
 from .. import core as c
 from .. import harbor, storage
 from ..errors import MedicalError
-from ..experiments.controls import ExperimentAssessment
+from ..experiments.controls import ExperimentAssessment, condition_matches
 from ..experiments.tasks import (
     FrozenTask,
     ValidatedTask,
@@ -25,6 +25,8 @@ from ..experiments.tasks import (
     tree_digest,
 )
 from ..types import Document, Pathish, Records
+from . import retry, runtime
+from .supervision import deadline, phase_seconds, run_harbor
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,7 +110,15 @@ def resolve_collection_binding(root: Path, rows: Records, source: Path) -> Colle
     frozen = rows[owned["freeze_id"]]
     unchanged = task_files(storage.inside(root, frozen["snapshot_path"])) == frozen["files"]
     digest = checksum = None
-    if receipt.get("frozen_payload_unchanged") and unchanged:
+    trials = list(
+        (storage.inside(root, owned["execution_path"]).parent / "job").glob("*/result.json")
+    )
+    if (
+        receipt.get("attempt_id") == owned["id"]
+        and trials == [source]
+        and receipt.get("frozen_payload_unchanged")
+        and unchanged
+    ):
         digest, checksum = frozen["task_digest"], receipt["harbor_task_checksum"]
     terminal = receipt.get("execution_state")
     # Normalize the extensible launcher receipt once, at its read boundary.
@@ -156,14 +166,16 @@ def evaluation_from_trial(
 
 def collect(root: Pathish, experiment: str, sources: Sequence[str]) -> list[Document]:
     root = Path(root).resolve()
-    exp = c.lookup(root, experiment)
+    rows = c.load(root)
+    exp = c.record_by_id(rows, experiment)
     if exp["kind"] != "experiment":
         raise MedicalError("Collect into an experiment")
     results = []
-    for source in sources:
+    for index, source in enumerate(sources):
+        if index:
+            rows = c.load(root)
         source_path = storage.inside(root, source)
         imported = harbor.import_trial(root, source_path)
-        rows = c.load(root)
         current_binding = resolve_collection_binding(root, rows, source_path)
         prior = next(
             (
@@ -194,6 +206,13 @@ def collect(root: Pathish, experiment: str, sources: Sequence[str]) -> list[Docu
             storage.write_new(c.local_run_path(root, attempt), attempt)
         verified = current_binding.verify(imported)
         state = resolve_observation_state(imported, current_binding.launcher_execution)
+        mismatch = current_binding.attempt_id is not None and not condition_matches(
+            rows[current_binding.attempt_id],
+            imported.model_dump(include={"agent", "model", "reasoning_effort"}),
+        )
+        if mismatch:
+            verified = None
+            state = ObservationState("error", "no_verdict", state.partial)
         proof = verified.proof if verified else ""
         latest = c.execution_observations(rows).get(identity)
         if latest and all(
@@ -228,6 +247,9 @@ def collect(root: Pathish, experiment: str, sources: Sequence[str]) -> list[Docu
             verified=verified,
             collected_at=c.now(),
         )
+        if mismatch:
+            row["failure_reason"] = "condition_mismatch"
+            row["warnings"].append("Agent, model or effort differs from the launch condition.")
         storage.write_new(c.local_run_path(root, row), row)
         results.append(row)
     return results
@@ -285,6 +307,7 @@ def harbor_checksum(executable: str, snapshot: Path) -> str:
             str(snapshot),
         ],
         text=True,
+        timeout=300,
     ).strip()
     if not harbor.checksum(digest):
         raise MedicalError("Could not establish the selected Harbor task checksum")
@@ -325,6 +348,28 @@ def _prepare_launch(
     return freeze_exact(root, validated)
 
 
+def preview_task(
+    validated: ValidatedTask,
+    agent: str,
+    model: str | None,
+    effort: str | None,
+    diagnostic: bool,
+    agent_env: dict[str, str],
+) -> Document:
+    return {
+        "experiment_id": validated.experiment["id"],
+        "case": validated.case["id"],
+        "agent": agent,
+        "model": model,
+        "reasoning_effort": effort,
+        "diagnostic": diagnostic,
+        "task_digest": tree_digest(validated.file_hashes),
+        "task_path": str(validated.directory),
+        "executes": False,
+        "agent_env_keys": sorted(agent_env),
+    }
+
+
 def run(
     root: Pathish,
     experiment: str,
@@ -337,27 +382,59 @@ def run(
     agent_env_file: Pathish | None = None,
     diagnostic: bool = False,
     preview: bool = False,
+    expected_digest: str | None = None,
+    expected_env: dict[str, str] | None = None,
+    on_attempt: Callable[[str], tuple[str, int]] | None = None,
 ) -> Document:
     if agent == "codex" and not model:
         raise MedicalError("Name the model condition")
     agent_env = agent_environment(root, agent_env_file)
+    if expected_env is not None and agent_env != expected_env:
+        raise MedicalError("Agent settings changed during batch dispatch")
     validated = task_validate(root, experiment, case)
+    if expected_digest is not None and tree_digest(validated.file_hashes) != expected_digest:
+        raise MedicalError("Task changed after batch planning")
     if preview:
-        return {
-            "experiment_id": experiment,
-            "case": validated.case["id"],
-            "agent": agent,
-            "model": model,
-            "reasoning_effort": effort,
-            "diagnostic": diagnostic,
-            "task_digest": tree_digest(validated.file_hashes),
-            "task_path": str(validated.directory),
-            "executes": False,
-            "agent_env_keys": sorted(agent_env),
-        }
-    frozen = _prepare_launch(root, validated, agent, diagnostic=diagnostic)
-    checksum = harbor_checksum(executable, frozen.snapshot_path)
+        return preview_task(validated, agent, model, effort, diagnostic, agent_env)
+    reserve = 0
+    if runtime.selected():
+        size = sum((validated.directory / name).stat().st_size for name in validated.file_hashes)
+        reserve = 3 * size + 1024 * runtime.MIB
+    with runtime.lease("run", experiment, reserve=reserve):
+        frozen = _prepare_launch(root, validated, agent, diagnostic=diagnostic)
+        checksum = harbor_checksum(executable, frozen.snapshot_path)
+        return _launch(
+            root,
+            validated,
+            agent,
+            executable,
+            frozen,
+            checksum,
+            agent_env,
+            model,
+            effort,
+            diagnostic,
+            on_attempt,
+        )
+
+
+def _launch(
+    root: Pathish,
+    validated: ValidatedTask,
+    agent: str,
+    executable: str,
+    frozen: FrozenTask,
+    checksum: str,
+    agent_env: dict[str, str],
+    model: str | None,
+    effort: str | None,
+    diagnostic: bool,
+    on_attempt: Callable[[str], tuple[str, int]] | None,
+) -> Document:
+    experiment = validated.experiment["id"]
     identity = c.uid("attempt")
+    timeout = deadline(frozen.snapshot_path)
+    position = on_attempt(identity) if on_attempt else None
     out = Path(root) / ".local/attempts" / identity
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
     attempt = {
@@ -378,6 +455,8 @@ def run(
         "observed_at": c.now(),
         "execution_path": str((out / "execution.json").relative_to(root)),
     }
+    if position:
+        attempt["batch_id"], attempt["batch_index"] = position
     storage.write_new(c.local_run_path(root, attempt), attempt)
     config_agent: Document = {"name": agent, "env": agent_env, "kwargs": {}}
     if model:
@@ -402,19 +481,24 @@ def run(
         "execution_state": "running",
         "started_at": c.now(),
         "harbor_task_checksum": checksum,
+        "timeout_seconds": timeout,
     }
     storage.write_new(out / "execution.json", receipt)
     try:
         with (out / "launcher.log").open("x") as log:
-            process = subprocess.run(
+            process = run_harbor(
                 [executable, "run", "--config", str(out / "config.json")],
                 cwd=root,
                 stdout=log,
-                stderr=subprocess.STDOUT,
+                timeout=timeout,
             )
         receipt.update(
             execution_state="completed" if process.returncode == 0 else "error",
             exit_code=process.returncode,
+        )
+    except subprocess.TimeoutExpired:
+        receipt.update(
+            execution_state="error", error_type="TimeoutExpired", failure_reason="launcher_timeout"
         )
     except BaseException as exc:
         receipt.update(
@@ -424,6 +508,7 @@ def run(
         raise
     finally:
         receipt["finished_at"] = c.now()
+        receipt["phase_seconds"] = phase_seconds(out, receipt)
         receipt["frozen_payload_unchanged"] = frozen.unchanged()
         storage.atomic_write(out / "execution.json", receipt)
         key = c.uid("execution")
@@ -443,5 +528,59 @@ def run(
         }
         storage.write_new(c.local_run_path(root, evaluation), evaluation)
     sources = [str(p.relative_to(root)) for p in sorted((out / "job").glob("*/result.json"))]
-    receipt["collected"] = [r["id"] for r in collect(root, experiment, sources)]
-    return receipt
+    observations = collect(root, experiment, sources)
+    return launch_result(out, receipt, observations)
+
+
+def launch_result(out: Path, receipt: Document, observations: list[Document]) -> Document:
+    """Leave the raw process receipt intact. A launch expects exactly one bound verdict."""
+    row = observations[0] if len(observations) == 1 else {}
+    bound = (
+        row.get("attempt_id") == receipt["attempt_id"]
+        and row.get("freeze_checksum_verified") is True
+        and receipt.get("frozen_payload_unchanged") is True
+    )
+    complete = (
+        receipt["execution_state"] in ("completed", "interrupted")
+        and bound
+        and row.get("execution_state") == "completed"
+        and row.get("partial") is False
+        and row.get("outcome") in {"pass", "fail"}
+    )
+    eligible = (
+        bound
+        and receipt["execution_state"] == "completed"
+        and row.get("execution_state") == "error"
+        and row.get("agent") == "codex"
+        and row.get("partial") is False
+        and bool(row.get("finished_at"))
+        and row.get("exception_type") in (None, "NonZeroAgentExitCodeError")
+        and row.get("reward") != 1
+    )
+    result: Document = {
+        **receipt,
+        "launcher_state": receipt["execution_state"],
+        "observation_state": row.get("execution_state"),
+        "execution_state": "completed" if complete else "error",
+        "outcome": row["outcome"] if complete else "no_verdict",
+        "collected": [item["id"] for item in observations],
+        "retryable_preflight": False,
+    }
+    if complete or result.get("failure_reason"):
+        return result
+    if not row:
+        reason = "ambiguous_results" if observations else "missing_result"
+    elif not bound:
+        reason = row.get("failure_reason") or "unbound_result"
+    elif row["partial"]:
+        reason = "partial_result"
+    elif any(e["label"] == harbor.TRANSPORT_LOG for e in row["evidence"]):
+        reason = "transport_degraded"
+        result["retryable_transport"] = eligible and retry.stopped_without_answer(out, row)
+    elif eligible and retry.transient_preflight(out, row):
+        reason = "transient_preflight"
+        result["retryable_preflight"] = True
+    else:
+        reason = row.get("exception_type") or "no_verdict"
+    result["failure_reason"] = reason
+    return result

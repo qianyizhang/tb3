@@ -177,12 +177,15 @@
       "parent": "src",
       "name": "Prepare → run → collect",
       "kind": "module",
-      "summary": "Task validation, freezes, controls, launch receipts, no automatic retry, append-only collection and reproduction orchestration.",
+      "summary": "Single launches validate and freeze inputs. Batches verify attempt history, delivery evidence and separate retry budgets. Collection retains each observation.",
       "sources": [
         "src/tb3_medical/experiments/tasks.py",
         "src/tb3_medical/experiments/controls.py",
         "src/tb3_medical/experiments/reproduction.py",
-        "src/tb3_medical/runs/execute.py"
+        "src/tb3_medical/runs/execute.py",
+        "src/tb3_medical/runs/batch.py",
+        "src/tb3_medical/runs/retry.py",
+        "src/tb3_medical/runs/supervision.py"
       ],
       "x": 360,
       "y": 0
@@ -284,14 +287,14 @@
       "from": "src",
       "to": "runtime",
       "label": "authorized launch",
-      "description": "workflow.run validates controls and task bytes, records attempt identity, then invokes the declared Harbor executable."
+      "description": "runs.execute.run validates controls and task bytes, records attempt identity and supervises the declared Harbor executable."
     },
     {
       "id": "link-3",
       "from": "runtime",
       "to": "groups",
       "label": "collects observations",
-      "description": "harbor.py normalizes raw trials; workflow.collect appends evaluations bound to retained attempt/task identity."
+      "description": "harbor.py normalizes trials. runs.execute.collect checks task and launch conditions before binding observations."
     },
     {
       "id": "link-4",

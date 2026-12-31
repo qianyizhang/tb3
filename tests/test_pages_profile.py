@@ -59,14 +59,8 @@ class PagesProfileTest(unittest.TestCase):
                 self.assertEqual(decoded.size, (640, 320))
             self.assertIsNone(showcase._card_preview(thumb))
 
-    def test_catalog_excludes_external_collection(self) -> None:
-        full = task_catalog.collection(ROOT, task_catalog.DEFAULT_CATALOG)
-        scoped = task_catalog.collection(
-            ROOT,
-            task_catalog.DEFAULT_CATALOG,
-            exclude_collections=("presentation/external-tasks/catalog.json",),
-        )
-        self.assertGreater(len(full["entries"]), len(scoped["entries"]))
+    def test_catalog_contains_only_research_groups(self) -> None:
+        scoped = task_catalog.collection(ROOT, task_catalog.DEFAULT_CATALOG)
         self.assertTrue(scoped["entries"])
         self.assertTrue(all(e.get("repository_id") == "tb3" for e in scoped["entries"]))
 

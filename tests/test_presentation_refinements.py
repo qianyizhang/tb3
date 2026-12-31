@@ -14,6 +14,26 @@ from tb3_medical.presentation import site as p
 
 
 class PresentationRefinementTests(unittest.TestCase):
+    def test_historical_source_uses_pinned_figure_without_original_container(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            figure = root / "panel.png"
+            figure.write_bytes(b"original")
+            record = {
+                "path": "panel.png",
+                "sha256": storage.sha(figure),
+                "source_path": "old.json",
+                "source_revision": "a" * 40,
+            }
+            storage.write_new(root / "presentation/assets.json", {"assets": [record]})
+            self.assertEqual(p.assets(root)["verified_assets"], 1)
+            figure.write_bytes(b"changed")
+            with self.assertRaisesRegex(MedicalError, "stale figure"):
+                p.assets(root)
+            figure.unlink()
+            with self.assertRaisesRegex(MedicalError, "Missing"):
+                p.assets(root)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

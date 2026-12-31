@@ -47,9 +47,7 @@ async function checkExplorer(browser, input, report) {
         { id, section },
       );
     };
-    // Every imported source record survives its old URL and keeps its source identity.
-    let records = 0,
-      conditions = 0,
+    let conditions = 0,
       images = 0,
       drawings = 0,
       sourcePreviews = 0,
@@ -59,25 +57,6 @@ async function checkExplorer(browser, input, report) {
       nativeTraces = 0,
       scriptedPlanarDrawings = 0;
     const diagramTypes = new Set();
-    for (const repo of data.inventory.repositories)
-      for (const item of repo.items) {
-        await go(
-          `${repo.id}/task/${encodeURIComponent(item.id)}/${item.condition_index || 0}/sources`,
-          item.brief_id,
-          'sources',
-        );
-        await page.waitForFunction(
-          (id) => document.querySelector('.provenance code')?.textContent === id,
-          item.id,
-        );
-        assert.equal(await page.locator('.selected-source > a').getAttribute('href'), item.url);
-        assert.equal(
-          await page.locator('.provenance').getAttribute('open'),
-          null,
-          'Technical IDs must be collapsed',
-        );
-        records++;
-      }
     for (const e of data.entries) {
       for (let n = 0; n < e.variants.length; n++) {
         await go(`${e.id}/${n}/brief`, e.id);
@@ -113,6 +92,10 @@ async function checkExplorer(browser, input, report) {
       }
       if (e.illustration) {
         await page.locator('.task-picture.conceptual').waitFor();
+        if (e.illustration.static_only) {
+          assert.equal(await page.locator('.scene-static').count(), 1, e.id);
+          assert.equal(e.illustration.story_id, undefined);
+        }
         if (await page.locator('.scene-static').count()) {
           assert.equal(
             await page.locator('.scene-static').getAttribute('data-scene'),
@@ -304,7 +287,7 @@ async function checkExplorer(browser, input, report) {
       }
       assert.ok((await page.locator('.preview-unavailable').innerText()).includes('unavailable'));
     }
-    // The completed catalogue now binds the cardiac and dental entries to stories.
+    // Test the generic moving mesh separately from the static study summaries.
     // Exercise the retained legacy player in an explicit derived fixture, without
     // requiring production content to remain unmigrated or weakening these checks.
     const legacyData = structuredClone(data);
@@ -315,6 +298,7 @@ async function checkExplorer(browser, input, report) {
     );
     assert.ok(moving, 'A cardiac illustration is available for the legacy motion fixture');
     delete moving.illustration.story_id;
+    delete moving.illustration.static_only;
     delete legacyData.entries.find((e) => e.id === 'tb3-dental-v3').illustration.story_id;
     const legacyFile = resolve(dirname(report), 'legacy-scenes.html');
     fs.writeFileSync(
@@ -617,197 +601,6 @@ async function checkExplorer(browser, input, report) {
       noticeHash,
       'Back from image notices restores preview focus',
     );
-    const clinical = 'healthagentbench-trial-matching',
-      case29 = 'clinical_trial_matching_task_29';
-    await go(`healthagentbench/task/${case29}/0/catalogue`, clinical);
-    await page.waitForFunction(
-      (id) => document.querySelector(`[data-entry="${id}"][aria-pressed=true]`),
-      case29,
-    );
-    assert.equal(
-      await page.locator('[data-definition]').count(),
-      7,
-      'Repeated disease/quality variants share one task entry',
-    );
-    assert.equal(await page.locator('[data-entry]').count(), 9);
-    assert.equal(
-      await page.locator('[data-definition="healthagentbench-trial-matching"]').count(),
-      1,
-    );
-    assert.equal(await page.locator('#task-picker').count(), 0);
-    assert.equal(await page.locator('.catalogue-glance').count(), 0);
-    assert.ok(
-      !(await page
-        .locator('body')
-        .innerText()
-        .then((x) => x.includes('Task at a glance'))),
-    );
-    assert.ok((await page.locator('.case-facts').innerText()).includes('407 candidate trials'));
-    assert.equal(
-      await page.locator('.provenance').count(),
-      0,
-      'Technical IDs do not occupy the overview',
-    );
-    const heading = await page.locator('.detail-heading h2').innerText();
-    await page.locator('[data-entry="clinical_trial_matching_task_27"]').click();
-    assert.equal(await page.locator('.detail-heading h2').innerText(), heading);
-    assert.ok((await page.locator('.case-facts').innerText()).includes('451 candidate trials'));
-    await page.goBack();
-    await page.waitForFunction(() =>
-      document.querySelector('.case-facts')?.textContent.includes('407 candidate trials'),
-    );
-    await page.reload();
-    await page.waitForFunction(() =>
-      document.querySelector('.case-facts')?.textContent.includes('407 candidate trials'),
-    );
-    await page.locator('[data-tab="requirements"]').click();
-    assert.ok((await page.locator('#task-panel').innerText()).includes('recall@50'));
-    await page.locator('[data-tab="overview"]').click();
-    if (process.env.TASK_EXPLORER_SCREENSHOTS) {
-      fs.mkdirSync(process.env.TASK_EXPLORER_SCREENSHOTS, { recursive: true });
-      await page.screenshot({
-        path: resolve(process.env.TASK_EXPLORER_SCREENSHOTS, 'catalogue-desktop.png'),
-        fullPage: true,
-      });
-    }
-    // Search looks at task/case meaning, never arbitrary hash fragments in source URLs.
-    await page.locator('#search').fill('bcbb8085');
-    assert.equal(await page.locator('[data-group]').count(), 0);
-    await page.locator('#search').fill(case29);
-    assert.equal(await page.locator('[data-definition]').count(), 1);
-    await page.locator('[data-definition]').click();
-    assert.equal(
-      await page.evaluate(() => document.activeElement.dataset.definition),
-      clinical,
-      'Task selection retains focus',
-    );
-    assert.equal(
-      await page.locator('[data-entry]').count(),
-      9,
-      'The complete case set stays reachable',
-    );
-    await page.locator('#search').fill('');
-    await page.locator('[data-group="abra"]').focus();
-    await page.keyboard.press('Enter');
-    assert.equal(
-      await page.evaluate(() => document.activeElement.dataset.group),
-      'abra',
-      'Repository selection retains focus',
-    );
-    // Related datasets share an entry; outputs/labels stay exact and tiers clamp
-    // only when the selected dataset does not provide the previous condition.
-    await go(
-      'automedbench-full-braintumor-cls-task/1/overview',
-      'automedbench-full-braintumor-cls-task',
-    );
-    assert.equal(
-      await page.locator('[data-definition]').count(),
-      10,
-      'AutoMedBench should have ten task families',
-    );
-    assert.equal(await page.locator('[data-task="automed-classification"]').count(), 1);
-    assert.equal(await page.locator('#task-variant option').count(), 5);
-    await page
-      .locator('#task-variant')
-      .selectOption('automedbench-full-chest-xray-pneumonia-cls-task');
-    assert.ok((await page.locator('.deliverable').innerText()).includes('patient_id,label'));
-    assert.deepEqual(await page.locator('.scene-label-space span').allTextContents(), [
-      'normal',
-      'pneumonia',
-    ]);
-    assert.ok(!(await page.locator('.deliverable').innerText()).includes('meningioma'));
-    assert.equal(await page.locator('[data-condition]').count(), 0);
-    assert.ok(page.url().includes('#automedbench-full-chest-xray-pneumonia-cls-task/0/overview'));
-    await page.goBack();
-    await page.waitForFunction(
-      () =>
-        document.querySelector('#task-variant')?.value === 'automedbench-full-braintumor-cls-task',
-    );
-    assert.ok((await page.locator('.scene-label-space').textContent()).includes('meningioma'));
-    assert.equal(await page.locator('[data-condition="1"]').getAttribute('aria-pressed'), 'true');
-    await page.locator('#search').fill('classification');
-    assert.equal(
-      await page.locator('[data-task="automed-classification"]').count(),
-      1,
-      'Family titles are searchable',
-    );
-    await page.locator('#search').fill('');
-    await go(
-      'healthagentbench-predict-hypertension/0/overview',
-      'healthagentbench-predict-hypertension',
-    );
-    assert.equal(await page.locator('#task-variant option').count(), 6);
-    assert.equal(await page.locator('[data-task="hab-disease-prediction"]').count(), 1);
-    // Search selection, explicit variant changes and restored routes must agree.
-    await page.locator('#search').fill('celiac');
-    assert.equal(
-      await page.locator('.task-detail').getAttribute('data-brief'),
-      'healthagentbench-predict-celiac',
-    );
-    assert.ok(page.url().includes('#healthagentbench-predict-celiac/0/overview?'));
-    await page.reload();
-    assert.equal(
-      await page.locator('.task-detail').getAttribute('data-brief'),
-      'healthagentbench-predict-celiac',
-    );
-    await go(
-      'automedbench-full-chest-xray-pneumonia-cls-task/1/overview',
-      'automedbench-full-chest-xray-pneumonia-cls-task',
-    );
-    await page.locator('#search').fill('pneumonia');
-    await page.locator('#task-variant').selectOption('automedbench-full-braintumor-cls-task');
-    assert.equal(await page.locator('#search').inputValue(), '');
-    assert.equal(
-      await page.locator('.task-detail').getAttribute('data-brief'),
-      'automedbench-full-braintumor-cls-task',
-    );
-    assert.equal(await page.locator('[data-condition="0"]').getAttribute('aria-pressed'), 'true');
-    await page.goBack();
-    await page.waitForFunction(
-      () =>
-        document.querySelector('#task-variant')?.value ===
-        'automedbench-full-chest-xray-pneumonia-cls-task',
-    );
-    await page.locator('#search').fill('pneumonia');
-    await go('abra-birads/0/overview', 'abra-birads');
-    assert.equal(
-      await page.locator('#search').inputValue(),
-      '',
-      'An explicit route remains visible under an incompatible search',
-    );
-    // Keyboard tabs and selectors keep focus after the detail DOM is replaced.
-    await page.locator('#tab-overview').focus();
-    await page.keyboard.press('ArrowRight');
-    assert.equal(await page.locator('#tab-requirements').getAttribute('aria-selected'), 'true');
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-requirements');
-    await page.keyboard.press('End');
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-sources');
-    await page.locator('#source-picker').selectOption({ index: 1 });
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'source-picker');
-    await page.locator('#tab-overview').click();
-    await page.locator('[data-condition="1"]').click();
-    assert.equal(await page.evaluate(() => document.activeElement.dataset.condition), '1');
-    // Unmerged workflows remain separate under collapsible navigation groups.
-    await go('bcer-short-denoise/0/overview', 'bcer-short-denoise');
-    const processing = page.locator('[data-family="repository/bcer/Single processing steps"]');
-    assert.equal(await processing.getAttribute('open'), '');
-    await processing.locator('summary').click();
-    await page.locator('[data-tab="requirements"]').click();
-    assert.equal(
-      await processing.getAttribute('open'),
-      null,
-      'Group collapse survives detail rerender',
-    );
-    await processing.locator('summary').click();
-    await processing.locator('[data-definition="bcer-short-superres"]').click();
-    assert.equal(
-      await page.locator('.task-detail').getAttribute('data-brief'),
-      'bcer-short-superres',
-    );
-    await go('abra/catalogue/oracle_annotation', 'abra');
-    assert.equal(await page.locator('[data-condition="1"]').getAttribute('aria-pressed'), 'true');
-    // Canonical ABRA now teaches its example inside the story. Keep the shared
-    // native-example reveal/reset check on a preview with two declared conditions.
     const revealEntry = data.entries.find(
       (entry) => entry.variants.length > 1 && /<img\b/.test(entry.visuals.input),
     );
@@ -822,62 +615,15 @@ async function checkExplorer(browser, input, report) {
       await page.locator('[data-visible-role]').getAttribute('data-visible-role'),
       'input',
     );
-    await go('automedbench/task/lite-case-TSG_00000040/0/examples', 'automedbench-tsg', 'examples');
-    assert.ok((await page.locator('.scope-note').innerText()).includes('TSG_00000001'));
-    if (process.env.TASK_EXPLORER_SCREENSHOTS) {
-      for (const [id, name] of [
-        ['automedbench-full-braintumor-cls-task', 'automed-families'],
-        ['healthagentbench-predict-hypertension', 'health-families'],
-      ]) {
-        await go(`${id}/0/overview`, id);
-        await page.screenshot({
-          path: resolve(process.env.TASK_EXPLORER_SCREENSHOTS, name + '.png'),
-          fullPage: true,
-        });
-      }
-    }
-    // The same legacy case link remains readable at the comment's viewport and on mobile.
-    for (const width of [1010, 390]) {
-      await page.setViewportSize({ width, height: width === 390 ? 844 : 1324 });
-      for (const [hash, id, section] of [
-        [`healthagentbench/task/${case29}/0/catalogue`, clinical, 'overview'],
-        [
-          'automedbench-full-tsg-multiorgan-seg-task/1/brief',
-          'automedbench-full-tsg-multiorgan-seg-task',
-          'overview',
-        ],
-        ['imaging101-ssnp-odt/0/overview', 'imaging101-ssnp-odt', 'overview'],
-        ['bcer/0/examples', 'bcer', 'examples'],
-        ['rexmle/0/sources', 'rexmle', 'sources'],
-      ]) {
-        await go(hash, id, section);
-        assert.equal(
-          await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
-          false,
-          hash + ' overflows',
-        );
-      }
-      if (width === 390 && process.env.TASK_EXPLORER_SCREENSHOTS) {
-        await go(`healthagentbench/task/${case29}/0/catalogue`, clinical);
-        await page.screenshot({
-          path: resolve(process.env.TASK_EXPLORER_SCREENSHOTS, 'catalogue-mobile.png'),
-          fullPage: true,
-        });
-      }
-    }
-    // Capability browsing spans repositories while keeping work and research roles separate.
     await page.setViewportSize({ width: 1440, height: 1100 });
     await go('tb3-ct-organ-segmentation/0/overview?view=capability', 'tb3-ct-organ-segmentation');
     assert.equal(await page.locator('#browse').inputValue(), 'capability');
     assert.equal(await page.locator('.repository-heading h1').innerText(), 'Segment images');
     assert.equal(await page.locator('[data-experiment]').count(), 4);
     assert.equal(await page.locator('[data-definition="tb3-segmentation-calibration"]').count(), 0);
-    assert.ok(await page.locator('[data-task="automed-segmentation"]').count());
-    await page.locator('#agent-work').selectOption('implementation');
-    assert.equal(await page.locator('.repository-heading h1').innerText(), 'Segment images');
-    assert.equal(await page.locator('[data-definition="tb3-ct-organ-segmentation"]').count(), 0);
+    await page.locator('#agent-work').selectOption('direct');
     await page.reload();
-    assert.equal(await page.locator('#agent-work').inputValue(), 'implementation');
+    assert.equal(await page.locator('#agent-work').inputValue(), 'direct');
     await page.locator('#lane').selectOption('supporting');
     assert.equal(await page.locator('#agent-work').inputValue(), '');
     assert.equal(
@@ -943,7 +689,7 @@ async function checkExplorer(browser, input, report) {
     // The React player shares the app language; authored recipe text remains marked.
     await page.goto(pathToFileURL(file).href + '?lang=zh-CN#tb3-label-audit/0/overview');
     await page.locator('.scene-player[data-rendered="true"]').waitFor();
-    assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
+    assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hans');
     assert.deepEqual(await page.locator('.scene-steps strong').allTextContents(), [
       'context',
       'inspect',
@@ -961,7 +707,6 @@ async function checkExplorer(browser, input, report) {
     const result = {
       briefs: data.entries.length,
       taskFamilies: new Set(data.entries.map((e) => e.task_family || e.id)).size,
-      sourceRecords: records,
       conditions,
       nativeImagesDecoded: images,
       conceptualIllustrations: drawings,
@@ -983,14 +728,8 @@ async function checkExplorer(browser, input, report) {
       sourceReader: 'pass',
       keyboardFocus: 'pass',
       groupedTaskList: 'pass',
-      datasetVariants: 'pass',
-      caseDifferences: 'pass',
-      legacyLinksAndBack: 'pass',
-      collapsedProvenance: 'pass',
-      search: 'pass',
       referenceReveal: 'pass',
       capabilityNavigation: 'pass',
-      supportingResearch: 'pass',
       internalExperiments: internalExperiments.size,
       mobile: 'pass',
       chinesePlayer: 'pass',

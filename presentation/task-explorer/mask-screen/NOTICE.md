@@ -1,5 +1,7 @@
 # Mask-reasoning author screen
 
+The following attribution and derivation apply to the [archived player](../../../docs/archive-index.md#retired-walkthroughs) at `96ebca77`. Paths to scripts and generated assets refer to that revision.
+
 TotalSegmentator small v2.0.1, Wasserthal / University Hospital Basel. https://zenodo.org/records/10047263 . Data CC BY 4.0; labels Apache 2.0. Exact license bytes are retained. No source author endorses this view.
 
 Source arrays are the unmodified retained original masks, not BR-004's planted defects. This builder independently recomputes all 24 family-order rows and all 131 organ predictions using the retained method, verifying every row against the BR-011 receipt. All eight arrays, taxonomy, author script and seven BR-010 trajectories are hash-checked. Historical authoring code is read as data and is never imported or executed.

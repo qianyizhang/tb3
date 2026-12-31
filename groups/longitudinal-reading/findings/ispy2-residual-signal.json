@@ -1,0 +1,29 @@
+{
+  "schema_version": 2,
+  "kind": "finding",
+  "analysis_kind": "audit",
+  "id": "ispy2-residual-signal",
+  "group_id": "longitudinal-reading",
+  "title": "What accounts for the remaining distant enhancement in I-SPY2 P03?",
+  "claim": "Of the remaining 0.954 cc increase in matched distant P03 enhancement, 49% was progressive, 18% tubular, 14% rapid then flat or declining and 19% mixed under exploratory rules. The V2-only designation of region 92 depended on the assay cutoff.",
+  "experiment_ids": [
+    "longitudinal-reading-br037"
+  ],
+  "evidence": [
+    {
+      "path": "groups/longitudinal-reading/findings/evidence/ispy2-residual-signal.json",
+      "sha256": "2081822d12be6e247872f475500f34ab18fbb215126ddbc0a16c55ff0563d43f"
+    }
+  ],
+  "limitations": [
+    "Retrospective, unblinded review of one selected case. No adjudicated tissue labels or new model result.",
+    "Shape and kinetic proxies vary with the thresholds. Motion, timing and normalization overlap every category.",
+    "Local translations and a mirrored control cannot establish tissue identity or exact correspondence."
+  ],
+  "links": [
+    {
+      "label": "Analysis report",
+      "path": "groups/longitudinal-reading/findings/ispy2-residual-signal.md"
+    }
+  ]
+}

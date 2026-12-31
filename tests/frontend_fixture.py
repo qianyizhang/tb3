@@ -25,7 +25,7 @@ def install_explorer(root: Path) -> None:
 
 
 def install_frontend(root: Path) -> None:
-    for name in {*frontend.BUILD_INPUTS, *frontend.SHARED_INPUTS}:
+    for name in (*frontend.SHARED_INPUTS, "presentation/assets/teaching-prefabs.json"):
         target = root / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text("{}\n" if target.suffix == ".json" else "// fixture\n")

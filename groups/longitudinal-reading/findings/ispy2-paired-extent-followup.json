@@ -1,0 +1,29 @@
+{
+  "schema_version": 2,
+  "kind": "finding",
+  "analysis_kind": "audit",
+  "id": "ispy2-paired-extent-followup",
+  "group_id": "longitudinal-reading",
+  "title": "What drove distant enhancement in P03, and did the separate focus persist?",
+  "claim": "In P03, 1.570 of 2.370 cc of additional enhancement was beyond 25 mm in the original boxes. The two largest distant V2 networks and their 5 mm neighborhoods accounted for 38% of the increase in a common physical region. The separate focus failed the locked persistence criterion at both later visits.",
+  "experiment_ids": [
+    "longitudinal-reading-br037"
+  ],
+  "evidence": [
+    {
+      "path": "groups/longitudinal-reading/findings/evidence/ispy2-paired-extent-followup.json",
+      "sha256": "2081822d12be6e247872f475500f34ab18fbb215126ddbc0a16c55ff0563d43f"
+    }
+  ],
+  "limitations": [
+    "Retrospective single case with prior downstream knowledge. No blinded prediction credit or clinical adjudication.",
+    "Local translation cannot resolve distant deformation. Component attribution depends on connectivity, phase, region and signal floor.",
+    "The later measurements are image proxies. Tissue identity, pathology attribution and source diameter units remain unresolved."
+  ],
+  "links": [
+    {
+      "label": "Analysis report",
+      "path": "groups/longitudinal-reading/findings/ispy2-paired-extent-followup.md"
+    }
+  ]
+}

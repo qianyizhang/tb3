@@ -250,7 +250,8 @@ async function main() {
       assert.doesNotMatch(svg, /(?:undefined|NaN|<script|https?:\/\/[^" ]+\.(?:png|jpg))/);
     }
   }
-  assert.deepEqual([...kinds].sort(), [...context.teachingStory.kinds].sort());
+  for (const kind of kinds)
+    assert.ok(context.teachingStory.kinds.includes(kind), 'Missing teaching recipe for ' + kind);
   assert.equal(context.mode(entry('segment', { subject: 'abdomen', target: 'colon' })), 'static');
   assert.equal(context.mode(entry('segment', { subject: 'abdomen', target: 'spleen' })), '3d');
   const auditWork = models.build(entry('anatomy_audit', { subject: 'abdomen' }), 1, 0, 0.45);

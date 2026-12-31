@@ -1,24 +1,24 @@
 # Cardiac reconstruction research archive
 
-This series is complete. Start with the [report](../../site/index.html#cardiac)
-or [session index](../../docs/research-cardiac-session.md). No command here is
-an instruction to launch another trial. Raw runs, images, full meshes and
-environments remain local; a clean clone contains the authored record and
-portable presentation, not the source datasets.
+Start with the [cardiac motion chapter](../../groups/cardiac-motion/presentation/story.md)
+or the [session closeout](../../groups/cardiac-motion/history/br025-br035-closeout.md).
+The studies distinguish synthetic material motion, supplied-mask geometry and
+clinical function. Raw runs, images, full meshes and environments remain local.
 
-| Authoring directory | Original purpose |
+| Study | Research record or retained implementation |
 | --- | --- |
-| [Root pilot](authoring/README.md) | BR-025 FeEcho4D contour-to-cavity calibration |
-| [Video difficulty](authoring/video_difficulty/README.md) | BR-027 one/two-anchor controls |
-| [Dynamic heart](authoring/dynamic_heart/README.md) | BR-029 STRAUS source mechanics and author fits |
-| [Capability levels](authoring/levels/README.md) | BR-031 known-motion, four-view and full-volume trials |
-| [Real echo](authoring/real_echo/README.md) | BR-032 public real-video case and altered-input checks |
-| [Clinical adaptation](authoring/pathological_echo/README.md) | BR-034 clinical selection, tracking, hidden-case replays |
-| [Segmentation mechanics](authoring/segmentation_mechanics/README.md) | BR-035 paired mask tasks, independent tissue probes and clinical transfer |
+| BR-025 | [FeEcho4D contour-to-cavity calibration](authoring/README.md) |
+| BR-027 | [One- and two-anchor video controls](authoring/video_difficulty/README.md) |
+| BR-029 | [STRAUS mechanics and author fits](authoring/dynamic_heart/README.md) |
+| BR-031 | [Known-motion, four-view and full-volume trials](../../groups/cardiac-motion/experiments/br031/protocol.md) |
+| BR-032 | [Real video and altered-input checks](../../groups/cardiac-motion/experiments/br032/protocol.md) |
+| BR-034 | [Clinical adaptation results](../../groups/cardiac-motion/experiments/br034/protocol.md) and [supported replay](../../groups/cardiac-motion/experiments/br034/reproduction/README.md) |
+| BR-035 | [Paired mask tasks, independent tissue probes and clinical transfer](authoring/segmentation_mechanics/README.md) |
 
-These scripts and historical READMEs are retained unchanged. Several hashes are
-bound to frozen experiment receipts: presentation cleanup must not silently
-refactor them. Commands in those documents reproduce historical stages and may
-require retained datasets, Docker, model credentials or explicit new authorization.
-The standard `make check` validates repository tooling and presentation only;
-it does not run or certify these clinical/scientific tasks.
+Use [probe recovery](../../docs/archive-index.md#medical-probe-recovery) for
+the original BR-031, BR-032 and BR-034 authoring trees. The BR-032
+[preparation source](authoring/real_echo/prepare.py) remains pinned by the
+dataset preview. BR-035 preparation uses BR-029 video and mechanics helpers.
+
+Read historical scripts as source. Some modify evidence when run. Recovery and
+repository checks do not qualify a replay or authorize a trial.

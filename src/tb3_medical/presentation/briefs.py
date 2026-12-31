@@ -5,7 +5,7 @@ import hashlib
 import json
 import mimetypes
 import re
-from collections.abc import Collection, Sequence
+from collections.abc import Sequence
 from fnmatch import fnmatch
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -234,11 +234,10 @@ def load(
     root: Pathish,
     catalog: Pathish = DEFAULT_CATALOG,
     *,
-    exclude_collections: Collection[Pathish] = (),
     embed_sources: bool = True,
 ) -> Document:
     root = Path(root).resolve()
-    data = task_catalog.collection(root, catalog, exclude_collections=exclude_collections)
+    data = task_catalog.collection(root, catalog)
     data["explanation_stories"] = explanation_stories.resolve_stories(root, data["entries"])
     from ..explainers.compiler import compile_views
 
@@ -295,9 +294,8 @@ def load(
                 index = item.get("condition_index", 0)
                 if type(index) is not int or not 0 <= index < len(entry["variants"]):
                     raise MedicalError("Invalid inventory condition: " + item["id"])
-    scoped = bool(exclude_collections)
     dataset_data = datasets.load(
-        root, out, require_coverage=False if scoped else data.get("require_dataset_coverage", False)
+        root, out, require_coverage=data.get("require_dataset_coverage", False)
     )
     dataset_data["previews"] = dataset_previews.load(
         root,
@@ -306,7 +304,7 @@ def load(
     )
     translation_coverage = (
         presentation_i18n.check(root, out, dataset_data)
-        if (not scoped and data.get("require_translation_coverage"))
+        if data.get("require_translation_coverage")
         else {}
     )
     return validate_payload(
@@ -369,7 +367,6 @@ def build(
     *,
     presentation_context: Document | None = None,
     served: bool = False,
-    exclude_collections: Collection[Pathish] = (),
     embed_sources: bool = True,
     extract_js_images: bool = False,
     compress_images: bool = False,
@@ -379,7 +376,6 @@ def build(
     data = load(
         root,
         catalog,
-        exclude_collections=exclude_collections,
         embed_sources=embed_sources,
     )
     if presentation_context:

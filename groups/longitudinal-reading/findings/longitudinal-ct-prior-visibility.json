@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "kind": "finding",
+  "analysis_kind": "audit",
+  "id": "longitudinal-ct-prior-visibility",
+  "group_id": "longitudinal-reading",
+  "title": "Could the eight new liver findings be seen on the prior CT?",
+  "claim": "On the 121-day CT pair, a cued review found one possible prior correlate among eight source-new liver findings, three without a convincing separate correlate in the reviewed region and four indeterminate. No definite revision is supported. Forward projections hit 2/4 persistent liver masks, and a 16 mm shift from the prior estimate for finding 10 lands in persistent label 5.",
+  "experiment_ids": [
+    "longitudinal-ct-case02-astra-medium"
+  ],
+  "evidence": [
+    {
+      "path": "groups/longitudinal-reading/findings/evidence/longitudinal-ct-prior-visibility.json",
+      "sha256": "e3a15a4d4c96129c6461a8b6b77c105eb7da88bac2a54d415e141c83be85e657"
+    }
+  ],
+  "limitations": [
+    "One selected patient. The reviewer knew the source labels, projections and prior work. There was no locked baseline read or independent clinical adjudication.",
+    "Visibility on a prior scan, biological onset and source event identity are distinct. Contrast timing and local correspondence remain uncertain.",
+    "The proposed reporting task has no model run. Original outcomes and source annotations remain unchanged."
+  ],
+  "links": [
+    {
+      "label": "Analysis report",
+      "path": "groups/longitudinal-reading/findings/longitudinal-ct-prior-visibility.md"
+    },
+    {
+      "label": "Private-reference inspection recipe",
+      "path": "groups/longitudinal-reading/methods/longitudinal-ct-case02/prior_visibility.py"
+    }
+  ]
+}

@@ -86,11 +86,11 @@ function ShowcaseApp() {
 
   useEffect(() => {
     const description = isZh
-      ? '沿着五条医学影像能力阶梯，检验编程智能体在 3D CT、MRI、冠脉造影、数字病理与心脏超声中的真实能力边界。'
+      ? '寻找能真正难倒 AI 智能体的医学影像任务，覆盖 3D CT、MRI、冠脉造影、数字病理与心脏超声。'
       : 'Follow the search for a medical imaging benchmark task that challenges AI agents across 3D CT, MRI, and pathology.';
     document.querySelector('meta[name="description"]')?.setAttribute('content', description);
 
-    const base = isZh ? 'TB3 医学影像研究展示' : 'TB3 Medical Showcase';
+    const base = isZh ? 'TB3 医学影像评测' : 'TB3 Medical Showcase';
     if (!data) {
       document.title = base;
       return;
@@ -138,7 +138,7 @@ function ShowcaseApp() {
       </a>
       <header className="sc-header">
         <a className="sc-brand" href="#/">
-          {isZh ? 'TB3 医学影像研究展示' : 'TB3 Medical Showcase'}
+          {isZh ? 'TB3 医学影像评测' : 'TB3 Medical Showcase'}
         </a>
         <nav className="sc-nav" aria-label={isZh ? '主导航' : 'Primary navigation'}>
           <a href="#/" aria-current={route.page === 'overview' ? 'page' : undefined}>
@@ -199,7 +199,7 @@ function ShowcaseApp() {
         )}
 
         <footer className="sc-footer">
-          <p>{isZh ? 'TB3 医学影像研究展示' : 'TB3 Medical Showcase'}</p>
+          <p>{isZh ? 'TB3 医学影像评测' : 'TB3 Medical Showcase'}</p>
           {data && (
             <a
               href={`${data.source_base_url}presentation/showcase/README.md`}

@@ -3,6 +3,87 @@
   "taxonomy": "presentation/task-explorer/taxonomy.json",
   "entries": [
     {
+      "id": "tb3-cow-dual-v1",
+      "repo": "TB3 medical workbench",
+      "repository_id": "tb3",
+      "owner_group": "tubular-anatomy",
+      "category": "segmentation",
+      "role": "task",
+      "agent_work": "direct",
+      "proposed": false,
+      "brief": "groups/tubular-anatomy/presentation/briefs/tb3-cow-dual-v1.md",
+      "experiments": [
+        {
+          "id": "cow-dual-v1",
+          "scope": "One paired reader reconstructs arteries, veins and venous sinuses from raw images."
+        }
+      ],
+      "operations": ["geometry", "correspondence"],
+      "illustration": {
+        "kind": "vessel_source_screen",
+        "subject": "brain-vessels",
+        "input": "Full CT and MR angiograms",
+        "output": "Separate arterial and venous segments on both native grids",
+        "caption": "Schematic only. The reader assigns the same class IDs in both images without supplied geometry or masks."
+      },
+      "nav_group": "Recover paths and topology",
+      "modalities": ["ct", "mri"]
+    },
+    {
+      "id": "tb3-cow-scratch-v1",
+      "repo": "TB3 medical workbench",
+      "repository_id": "tb3",
+      "owner_group": "tubular-anatomy",
+      "category": "segmentation",
+      "role": "task",
+      "agent_work": "direct",
+      "proposed": false,
+      "brief": "groups/tubular-anatomy/presentation/briefs/tb3-cow-scratch-v1.md",
+      "experiments": [
+        {
+          "id": "cow-scratch-v1",
+          "scope": "One blinded paired reconstruction with independent alignment and a shared label lookup."
+        }
+      ],
+      "operations": ["geometry", "correspondence"],
+      "illustration": {
+        "kind": "vessel_source_screen",
+        "subject": "brain-vessels",
+        "input": "Full CT and MR angiograms",
+        "output": "Return two native named maps and an alignment",
+        "caption": "Schematic only. The reader assigns the same class IDs in both images without supplied geometry or masks."
+      },
+      "nav_group": "Recover paths and topology",
+      "modalities": ["ct", "mri"]
+    },
+    {
+      "id": "tb3-angiogram-pair",
+      "repo": "TB3 medical workbench",
+      "repository_id": "tb3",
+      "owner_group": "tubular-anatomy",
+      "category": "reporting",
+      "role": "task",
+      "agent_work": "direct",
+      "proposed": false,
+      "brief": "groups/tubular-anatomy/presentation/briefs/tb3-angiogram-pair.md",
+      "experiments": [
+        {
+          "id": "cow-pair-v1",
+          "scope": "Two single angiograms and an unordered joint read of the same images. Separate synthetic delivery control."
+        }
+      ],
+      "operations": ["geometry", "correspondence"],
+      "illustration": {
+        "kind": "vessel_source_screen",
+        "subject": "brain-vessels",
+        "input": "Full CT or MR angiograms, alone or together",
+        "output": "Trace possible paths after loss of one supply artery",
+        "caption": "Schematic only. The reader must find the vessels in each native image. No route or mask is supplied."
+      },
+      "nav_group": "Recover paths and topology",
+      "modalities": ["ct", "mri"]
+    },
+    {
       "id": "tb3-vessel-source-screen",
       "repo": "TB3 medical workbench",
       "repository_id": "tb3",
@@ -21,11 +102,11 @@
       "nav_group": "Recover paths and topology",
       "illustration": {
         "kind": "vessel_source_screen",
-        "story_id": "vessel-source-screen",
         "input": "Angiographic source masks and uncertain connections",
         "output": "Determine whether a defensible repair task exists",
-        "caption": "The gold dashed circle marks a question to investigate, not a verified defect. Source uncertainty must remain in the candidate record.",
-        "subject": "brain-vessels"
+        "caption": "Schematic of a possible vessel connection. The source screen found no defensible defect fixture.",
+        "subject": "brain-vessels",
+        "static_only": true
       },
       "modalities": [
         "mri"
@@ -145,9 +226,9 @@
         "kind": "prediction_screen",
         "input": "MRA predictions compared with source vessel labels",
         "output": "Screen differences and document reference gaps",
-        "caption": "Actual MRA, untouched segmentation predictions and separate reader-reference reveals. Five development scans supplied no admitted hard brain task or coding-agent trial.",
+        "caption": "Schematic of a prediction review. Five cases were screened and none was admitted as a repair task.",
         "subject": "brain-vessels",
-        "story_id": "topbrain-screen"
+        "static_only": true
       },
       "modalities": [
         "mri"

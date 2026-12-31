@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "kind": "finding",
+  "analysis_kind": "audit",
+  "id": "topcow012-discovery",
+  "group_id": "tubular-anatomy",
+  "title": "TopCoW 012 · Posterior branches without forced endpoints",
+  "claim": "After image-only extraction the lower posterior candidate reached both sides in 10/12 CTA and 8/12 MRA settings. A path from the lower basilar trunk to left Pcom occurred in 0/12 CTA and 8/12 MRA settings.",
+  "experiment_ids": [
+    "tubular-anatomy-br026",
+    "tubular-anatomy-br030"
+  ],
+  "evidence": [
+    {
+      "path": "groups/tubular-anatomy/findings/evidence/topcow012-collaterals.json",
+      "sha256": "cc1a2b5665a912064b523d7ef620f2a446664ea8a6f4d8e2dca4f21e2cea7f3f"
+    },
+    {
+      "path": "groups/tubular-anatomy/findings/evidence/topcow012-discovery.json",
+      "sha256": "9ce39b679a9a989950ace9ee8a549aeb5eccd98d27bf1162c8d50b5b486fef52"
+    }
+  ],
+  "limitations": [
+    "Post-hoc single pair with reference-informed attribution after freezing the skeletons.",
+    "The signal gap has no confirmed cause. Branch identities, flow and clinical implications are unresolved."
+  ],
+  "links": [
+    {
+      "label": "Analysis report",
+      "path": "groups/tubular-anatomy/findings/topcow012-discovery.md"
+    }
+  ]
+}

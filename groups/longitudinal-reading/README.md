@@ -4,11 +4,34 @@ Can agents compare examinations with reproducible measurements and source-ground
 
 Mechanical contract success is not a clinical pass. Sequence selection, measurement definition and reference units must be stated.
 
-Use `uv run med list --group longitudinal-reading` from the repository root. The group owns the current research entry point; original protocols and frozen evidence remain at their recorded paths.
+Use `uv run med list --group longitudinal-reading` from the repository root to find TB3 protocols and frozen evidence. Start new cross-visit research in the lab below.
 
 [Capability story](presentation/story.md) · [Working contract](AGENTS.md)
 
+## Independent longitudinal lab
+
+The sibling repository `longitudinal-lab` owns new work on explaining
+clinically relevant changes across visits and evaluating how reliably and
+efficiently agents produce those analyses. Start with its `RESEARCH.md`
+and `longitudinal/study.py` for independent and joint CT or breast MRI
+reading packets. Invoke `$run-series-study` in that checkout.
+See its offline viewer, `cases/baseline.json` and native Harbor task
+`tasks/visit-links`. It has no required dependency on this checkout.
+
+TB3 retains the original protocols, scores and private evidence for
+[four CT reads](findings/ct-open-read-v1-results.md), their
+[five-scan extension](findings/ct-series-read-v1-results.md),
+[seven CT scans](findings/ct-seven-v1-results.md),
+[five CT scans over 638 days](findings/ct-span-v1-results.md) and
+[four breast MRI visits](findings/mr-series-v1-results.md).
+The lab's viewer can evolve independently of TB3's general report skill.
+Replays do not authorize new reads or change the original adjudication.
+
 [Data sources](sources.json) · [Retained examples](examples/README.md) · [Methods](methods/README.md)
+
+[Five individual reads and one dated series read](findings/ct-series-read-v1-results.md) compare temporal interpretation, spatial correspondence and reporting gaps.
+
+[Four blinded CT reads](findings/ct-open-read-v1-results.md) distinguish spontaneous reporting, localization and interpretation on a selected single-patient series.
 
 [Longitudinal-CT data/GT review](examples/longitudinal-ct-review-20260922.md) ·
 [Proposed lesion-correspondence task](presentation/briefs/longitudinal-ct-correspondence.md)
@@ -33,6 +56,10 @@ new lesions; the revised image-only contract is retained.
 [Second-case Astra result](findings/longitudinal-ct-case02-astra-medium.md):
 3/22 instances and 2/15 exact events despite foreground Dice 0.799/0.891;
 one reported vessel exclusion falls inside a missed new reference lesion.
+
+[Could the new liver findings be seen on the prior CT?](findings/longitudinal-ct-prior-visibility.md)
+Cued review of all eight sites, including a possible prior correlate near a rib,
+a wrong-site control and a proposed blinded reporting task.
 
 [Clinical-context study](findings/longitudinal-ct-context-hypothesis.md): supplying
 verified broad context recovers the same three instances; explicit recognition

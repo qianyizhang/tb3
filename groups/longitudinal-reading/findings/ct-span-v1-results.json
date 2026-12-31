@@ -1,0 +1,28 @@
+{
+  "schema_version": 2,
+  "kind": "finding",
+  "analysis_kind": "comparison",
+  "id": "ct-span-v1-results",
+  "group_id": "longitudinal-reading",
+  "title": "Five single CT reports compared with one dated joint read over 638 days",
+  "claim": "Pooled individual reports localized 28 of 29 selected observations with full points. The joint report localized 16 and linked changes explicitly. One early link has a competing match.",
+  "experiment_ids": [
+    "ct-span-v1"
+  ],
+  "evidence": [
+    {
+      "path": "groups/longitudinal-reading/findings/evidence/ct-span-v1-results.json",
+      "sha256": "b0aab8c61aad7a39de26df8313a163df3c080d8d0bcaa6d09197c98f47f04802"
+    }
+  ],
+  "limitations": [
+    "One selected patient, sampled image review, unequal total reading time and no independent clinical adjudication.",
+    "File delivery and proximity to a selected center cannot establish clinical accuracy or lesion identity."
+  ],
+  "links": [
+    {
+      "label": "Analysis report",
+      "path": "groups/longitudinal-reading/findings/ct-span-v1-results.md"
+    }
+  ]
+}

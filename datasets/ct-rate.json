@@ -4,12 +4,12 @@
   "id": "dataset-ct-rate",
   "title": "CT-RATE access screen",
   "links": [],
-  "summary": "A report-backed CT source considered for future reading tasks.",
+  "summary": "A private review sampled training images for 31 scan IDs using report clues. Separate blinded studies used matched training scans, including a five-scan series over 638 days. The retained access check concerns a different validation image.",
   "modality": "CT + reports",
-  "sample_unit": "No acquired sample",
-  "image_description": "Access-check metadata only.",
+  "sample_unit": "One validation image access check. The private training comparisons do not admit a paired case for the archived proposal.",
+  "image_description": "The snapshot shows the original access receipt. Training images and reports stay local. One scan ID included both head and chest series.",
   "annotation_description": "Clinical reports are distinct from automatically extracted labels.",
-  "reference_note": "An access denial or proposed protocol is not a model trial. No local CT-RATE sample is claimed.",
+  "reference_note": "A report can support a text comparison. Image locations, measurement axes and prior scan identities still require verification.",
   "sample_sets": [
     {
       "label": "Access check",
@@ -26,15 +26,17 @@
     }
   ],
   "experiment_ids": [
-    "longitudinal-reading-br018"
+    "longitudinal-reading-br018",
+    "ct-span-v1",
+    "ct-seven-v1",
+    "ct-open-read-v1",
+    "ct-series-read-v1"
   ],
   "brief_ids": [
-    "tb3-report-backed-reading",
-    "healthagentbench",
-    "radagent"
+    "tb3-report-backed-reading"
   ],
   "documentation_gaps": [
-    "No authorized acquired CT-RATE imaging in the audited receipts."
+    "The validation receipt contains no image. The separate training review has no independent image adjudication."
   ],
   "version_note": "The linked pinned receipts identify the selected release and files; this is not a current upstream availability check.",
   "terms_note": "Source-specific terms in retained receipts; recheck before reuse or redistribution.",
@@ -42,16 +44,16 @@
   "locales": {
     "zh-CN": {
       "title": "CT-RATE 访问筛查",
-      "summary": "考虑用于未来阅读任务的一项带报告 CT 来源。",
+      "summary": "已根据报告线索在本地抽查训练集中 31 个扫描编号的影像。另行开展的盲读研究使用了配对的训练集扫描，其中一组包含跨度 638 天的五次检查。保留的访问检查针对另一张验证集影像。",
       "modality": "CT 与报告",
-      "sample_unit": "未获取样本",
-      "image_description": "只有访问检查的元数据。",
+      "sample_unit": "一次验证集影像访问检查。已归档的提案未纳入本地训练集对比研究中的影像与报告配对病例。",
+      "image_description": "快照展示原始访问回执。训练集影像与报告仅保留在本地。一个扫描编号下同时有头部和胸部序列。",
       "annotation_description": "临床报告与自动提取的标签不同。",
-      "reference_note": "访问被拒或拟议协议都不等于模型试验；此处不声称拥有本地 CT-RATE 样本。",
+      "reference_note": "报告可支持文本比对。影像位置、测量轴和既往扫描的对应关系仍需核验。",
       "version_note": "链接的固定收据标识所选发布版本及文件；此处没有实时核验上游可用性。",
       "terms_note": "保留收据中记录的具体来源条款；复用或再分发前须重新核查。",
       "documentation_gaps": [
-        "审查收据中没有获授权获取的 CT-RATE 图像。"
+        "验证集访问回执不含影像。另行开展的训练集影像抽查尚未经独立判读。"
       ],
       "sample_set_labels": [
         "访问检查"

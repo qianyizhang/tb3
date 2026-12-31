@@ -29,12 +29,12 @@ assistance; no blind solver packet was frozen here.
 
 Local array/affine inspection, full-mask centroid and volume measurements, and
 source preview inspection. Historical authoring modules are not rerun on import.
-The new teaching builder verifies source hashes and measurements independently.
+The archived builder verified source hashes and measurements independently.
 
 ### Reference-only material
 
 Source vertebral names, segmented counts, assumed anatomical structure and
-curation decisions. Reader reveal exposes these references explicitly. Source
+curation decisions. The archived player exposed these references. Source
 labels are not independent clinical adjudication or proof of a unique mask-only key.
 
 ## Task specification
@@ -71,9 +71,9 @@ and verified controls; the separate BR-011 I2 prototype remains calibration work
 
 ## Coverage
 
-The story shows sampled source boundary voxel centres, not meshes or clinical CT.
+The archived player showed sampled source boundary voxel centres, not meshes or clinical CT.
 All measurements use full occupancy. Quantization is at most 0.05 mm per axis;
-all 104,100 retained teaching points are checked against source occupancy and
+all 104,100 teaching points were checked against source occupancy and
 boundary membership. A proper LPS display rotation preserves handedness. Separate
 scans are independently fitted; comparison does not imply registration.
 The T9-T11 view is explicitly focused. Original sources and scores remain unchanged.

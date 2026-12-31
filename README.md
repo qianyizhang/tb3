@@ -5,6 +5,9 @@ Semantic groups keep questions, decisions, data sources, experiments, evidence
 reviews and visual explanations together. Capability learning is primary;
 submission qualification is a separate promotion step.
 
+See [Downstream repositories](docs/downstream-repos.md) for the independent
+benchmark submission and the research labs that grew out of TB3.
+
 ## Working environment
 
 | Layer | Role |
@@ -77,7 +80,7 @@ recorded hashes. It emits a draft into a fresh destination; the separately owned
 [existing submission](docs/submission.md) is never overwritten.
 
 Early nonmedical work and superseded interfaces are recoverable through the
-[archive](archive/README.md). Retained medical probes and round documents keep
-original bytes and provenance; new work belongs in groups. Runtime runs and
+[archive](archive/README.md). Use [medical probe recovery](docs/archive-index.md#medical-probe-recovery)
+for historical sources outside the current checkout. New work belongs in groups. Runtime runs and
 external environments stay local. The local directory and remote repository
 name remain unchanged while concurrent work depends on them.

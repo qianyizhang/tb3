@@ -1,5 +1,7 @@
 # BR-011 I2 anonymous point display
 
+The following attribution and derivation apply to the [archived player](../../../docs/archive-index.md#retired-walkthroughs) at `96ebca77`. Paths to scripts and generated assets refer to that revision.
+
 TotalSegmentator small v2.0.1, Wasserthal and University Hospital Basel. https://zenodo.org/records/10047263 . Data CC BY 4.0; label definitions Apache 2.0. Full terms are retained here. No source author endorses this view.
 
 The 17 objects come from retained prototype case 32, not the s1233 assembly used by other stories. All public files match the author-screen receipt. Each original PLY point was checked against the public 3 mm occupancy array and affine. The display keeps up to 1,600 evenly indexed source points per object; no point is relocated. This discards detail. Points have no faces and do not establish topology. The local occupancy volume remains authoritative; no CT or full occupancy array is embedded.

@@ -53,3 +53,52 @@ and always-smaller baseline remain explicit. This is an assistant explanation un
 the user's presentation-enhancement request, not a new user research decision.
 No trial, score revision, clinical adjudication or measurement rerun occurred;
 existing reopening conditions remain unchanged.
+
+## Paired discovery and reconciliation pilot
+
+The user requested trying both approaches. The [V1/V2 audit](../findings/ispy2-paired-extent-audit.md)
+reproduced both P03 source maps and identified a possible pre-existing separate
+focus. Ask whether including it changes extent, and predict its persistence on
+the next scan. Keep source percentages exclusive to the reconciliation arm.
+The analysis was retrospective. No new model attempt, clinical adjudication or
+promotion decision occurred. The absolute-diameter and fresh-case limits remain.
+
+## Distant enhancement and persistence check
+
+The [four-visit P03 follow-up](../findings/ispy2-paired-extent-followup.md)
+contradicted the original persistence prediction at both later visits.
+Two large branch neighborhoods accounted for about 38% of the matched distant
+increase. Keep extent, enhancement and correspondence separate in future tasks.
+The retrospective measurements do not resolve tissue identity or change prior scores.
+
+## Four-visit report — 2026-12-30
+
+Assistant delivery under the [report request](codex://threads/01a2c274-eda8-7a63-ae3d-4930e45569c2).
+The private report at `.local/ispy2-p03-report/four-visits.html` brings the
+[paired audit](../findings/ispy2-paired-extent-audit.md) and
+[follow-up](../findings/ispy2-paired-extent-followup.md) together. The replay
+matched all four saved visit records byte for byte. Keep the original study
+regions separate from a fixed physical region mapped across visits. These give
+different changes beyond 25 mm (+1.570 and +1.535 cc respectively). Neither
+settles tissue identity. The two earlier model sessions saw only V1 and V2.
+No new MRI trial, score revision or clinical adjudication occurred.
+
+## Remaining distant signal
+
+The [four-visit residual audit](../findings/ispy2-residual-signal.md) separates
+the remaining 0.954 cc increase into shape and kinetic patterns. Region 92
+passes the original cutoff only at V2, but the lower cutoff finds nearby
+signal on all visits. Keep tissue attribution open for independent review.
+
+## Four-exam reading design
+
+The user invoked the series-study workflow for the [MRI discussion](codex://threads/01a2bc66-93dd-7f90-b5f6-f9ff2b359781).
+The [new protocol](../experiments/mr-series-v1/protocol.md) separates isolated
+reports from dated linkage on the same images. The operator has seen prior
+findings. The user subsequently authorized four visits for this separate condition.
+[All five reports arrived](../findings/mr-series-v1-results.md). Each
+condition localized all 11 selected observations. The joint reader explicitly
+linked the later outer finding to earlier tissue. A replay shows how volume
+outside its selected components explains the opposing early trends. The
+operator's review was retrospective. The earlier task, clinical adjudication
+and promotion criteria remain unchanged.
