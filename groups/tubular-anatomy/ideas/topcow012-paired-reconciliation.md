@@ -142,3 +142,47 @@ does connect but remains threshold-sensitive. Inspect the native origins
 and competing labels before filling gaps or assigning a cause. The proof
 paths and paired strip comparison are in `.artifacts/cow-refine-v1/roots/`.
 No masks, clinical labels or scores changed in this audit.
+
+### Provisional GT v2 attachment review
+
+The [user](codex://threads/01a2c797-ef7b-7c91-986f-bdcc66bd3341) requested a native
+review of every disconnected component and both unassigned tracks. This assistant
+revision leaves all v1 foreground intact. Open `.artifacts/cow-refine-v2/index.html`
+and compare the same position across Published, v1 and v2. Use **Trace to root**
+to inspect a face-connected path to an imaged inflow. The private reference and
+checks are under `.artifacts/cow-refine-v2/`. Keep v1 and frozen scores separate.
+This review followed exposure to the [Astra audit](../findings/cow-scratch-v1-reference-audit.md).
+Predictions were not used to grow the masks. V2 is unsuitable as an independent
+test of that read.
+
+| Native grid | Added voxels | Unreachable voxels, 6 neighbors | Unreachable voxels, 26 neighbors |
+| --- | ---: | ---: | ---: |
+| CTA | 675 | 1,883 → 0 | 1,637 → 0 |
+| MRA | 821 | 222 → 0 | 21 → 0 |
+
+Roots are labeled internal carotid or vertebral voxels at k = 0. The CTA retains
+two rooted components separated by the [basilar signal gap](../findings/topcow012-discovery.md).
+MRA has one. Connectivity verifies paths in these masks only. It cannot establish
+actual flow, a diagnosis, complete distal coverage or correct anatomical naming.
+
+- Both CTA ophthalmic gaps follow native signal near bone. Under the 16-point fit,
+  104/107 right and 78/80 left additions also land in the matching MRA label.
+  The remaining five reviewed center voxels have paired signal. The small CTA
+  right M2 and MRA left M3 repairs add 4 and 22 voxels. CTA M2 is low contrast.
+- The posterior track favors the right PCA over the right SCA. The anterior track
+  favors right A3 over left A3. For each proposed parent raise the minimum intensity
+  on unlabeled gap voxels until all face paths disappear in the review box.
+  The highest connected thresholds for PCA versus SCA are 261 versus 119 on CTA
+  and 310 versus 132 on MRA. Right versus left A3 gives 117 versus 70 on CTA
+  and 221 versus 127 on MRA. These post-hoc contrasts depend on the seed masks
+  and box. Keep the branches as separate local IDs 57 and 58. Two ambiguous CTA
+  proposal voxels next to SCA remain excluded to avoid a diagonal shortcut.
+- Twenty-two diagonal contacts within a class gain 28 voxels. One additional
+  MRA left vertebral voxel at (310,343,2) joins two parts that both reached
+  the field edge. Its signal is 146 between 153 and 148. Treat this single-voxel
+  link as especially uncertain. The v1 left M1 proposal remains outside the key.
+
+Reopen disputed attachments for source-blinded reader tracing, especially at
+the skull base, paired branch origins, low-contrast fragments and vertebral edge.
+The [recipe](../methods/topcow012/README.md#replay-the-v2-attachment-review)
+records the exact decisions and output identity. No clinical adjudication.

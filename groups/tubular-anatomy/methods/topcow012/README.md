@@ -75,3 +75,24 @@ intensities and nearest-label section diameters at the sampled cursor positions.
 The connected central mask area gives an equivalent circular diameter. Sections
 touching the sampling window or field boundary have no width. A reference comparison
 describes changes in this proxy only. It cannot assign a clinical grade.
+
+## Replay the v2 attachment review
+
+Use the pinned original rig geometry and [v1 reference](../../ideas/topcow012-paired-reconciliation.md#provisional-mask-review-v1)
+in their original local directories. The [attachment ledger](attachments.json) records
+reviewed paths in zero-based native i, j, k including endpoints. The
+[builder](connectivity.py) checks inputs, grows short native corridors around
+those paths and checks every new branch and both neighborhood conventions.
+Run from the repository root with a fresh output path.
+
+```sh
+.venv-br030/bin/python groups/tubular-anatomy/methods/topcow012/connectivity.py \
+  .artifacts/cow-refine-v2/reference
+```
+
+The manifest SHA-256 is `3e4276c9423650b1ee0067433bbe9dd2c57c1bf6e254c0f2739a05b39a782ba7`.
+Each scan has a full label volume (`*-v2.nii.gz`), an additions-only volume and
+an arterial binary volume. The binary includes IDs 1–36 plus the two **local**
+branch IDs 57 and 58. Consumers restricted to TB56 must explicitly separate
+those classes. Do not interpret labels 37–56 as intracranial arteries.
+See the [group decision and limits](../../ideas/topcow012-paired-reconciliation.md#provisional-gt-v2-attachment-review).
