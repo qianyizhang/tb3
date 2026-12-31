@@ -274,3 +274,66 @@ structural; four saved-output diagnostics and exact original replay demonstrate
 that boundary without changing rewards. Suggested surgery remains unadjudicated.
 No further model attempt or clinical conclusion is selected here. Reopen only
 with relevant individual records or a separately selected study condition.
+
+## Was the finding already visible? 2026-12-28
+
+Assistant proposal from the [paired-scan discussion](codex://threads/01a2bc13-d537-7271-82f3-38a496df4c71).
+The user invited ideas with provisional references. No study was selected.
+
+The [second CT pilot](../findings/longitudinal-ct-case02-astra-medium.md)
+localized 3 of 22 visit-level instances. Give the reader the follow-up finding
+to isolate a different question. Would a claim of interval appearance survive
+review of the same anatomy on the prior scan?
+
+Use the [121-day pair](../examples/longitudinal-ct-case02-selection.md).
+Lock a baseline-only read before revealing the follow-up points in shuffled
+order, mixing eight source-new findings with seven persistent controls. Require
+native slice evidence, local landmarks, a prior search region in RAS mm and
+an assessment of coverage and contrast. Separate prospectively marked,
+visible only on review, no convincing correlate and technically indeterminate.
+Record the strongest competing explanation and the resulting report wording.
+
+Score persistent matches against hidden masks, track false claims of interval
+appearance and report abstentions separately. Compare with registration alone.
+Keep source event agreement separate from retrospective visibility. An automated
+back-projection cannot prove absence. Freeze an independent provisional review
+before seeing solver answers and leave disputed findings open. See the
+[RECIST reader variability review](https://pmc.ncbi.nlm.nih.gov/articles/PMC11306910/).
+Reopen for a pilot after defining coverage rules, testing plausible wrong-site
+controls and selecting an explicit study scope. No treatment verdict is implied.
+
+### Prior visibility audit, 2026-12-28
+
+The user requested comprehensive analysis. The assistant chose report revision
+as the proposed endpoint. [Cued audit, images and pilot design](../findings/longitudinal-ct-prior-visibility.md)
+found one possible match (8), three without a convincing separate correlate in
+the reviewed region (10, 11, 13) and four indeterminate (9, 12, 14, 15). No
+definite revision is supported. A +16 mm j shift at 10 reuses persistent 5.
+Only 2/4 source forward projections hit the corresponding persistent liver mask.
+This audit cannot supply a blinded baseline read or a clinical reference.
+
+Keep this pair for development. Reopen for scoring after independent readers
+lock their findings, assess local comparability, verify mimic controls and
+adjudicate each site. No change to existing scores or authorization for a trial.
+
+### CT boundary alignment, 2026-12-29
+
+The user requested one computational follow-up. The assistant's
+[fixed deformation audit](../findings/longitudinal-ct-anatomy.md) recovered
+3/4 persistent liver identities versus 2/4 for the better translation, with
+median error 5.02 versus 10.05 mm. The extra hit on 3 disappeared with stronger
+smoothing. Control 2 still missed. None of the eight prior judgments changed.
+Keep 8 provisional pending independent capsule and internal landmark review.
+The analysis used source centers only after fitting. No blind read, new model
+trial or clinical adjudication was performed.
+
+### Liver contour and vascular follow-up, 2026-12-29
+
+The user requested a test of capsule segmentation and vascular landmarks.
+The [same-case comparison](../findings/longitudinal-ct-capsule.md) retains 3/4
+identities. Control 2 improves but misses, 3 stays inside and 5 worsens.
+The darker area near 8 survives liver-edge exclusion, but similar surface
+depths at two sites 8.31 mm apart cannot establish identity. No category
+changes. The assistant recommends keeping the earlier field as the search aid.
+Reopen with independently paired internal branches or expert review of the
+posterior margin. No trial or source relabeling followed.

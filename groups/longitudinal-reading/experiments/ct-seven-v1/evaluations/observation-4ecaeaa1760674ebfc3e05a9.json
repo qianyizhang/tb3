@@ -1,0 +1,79 @@
+{
+  "schema_version": 2,
+  "id": "observation-4ecaeaa1760674ebfc3e05a9",
+  "job": "job",
+  "trial_name": "task__m8zTga3",
+  "task_id": "task",
+  "agent": "codex",
+  "model": "openai/gpt-6.3-astra",
+  "reasoning_effort": "high",
+  "agent_version": null,
+  "backend": "docker",
+  "harbor_version": "0.14.0",
+  "execution_mode": "harbor",
+  "reward": 0.0,
+  "started_at": "2026-12-29T14:01:16.159389Z",
+  "finished_at": "2026-12-29T14:01:55.972917Z",
+  "timing": {
+    "total": 39.814,
+    "setup": 0.193,
+    "agent": 5.383,
+    "verifier": 11.847
+  },
+  "usage": {
+    "n_input_tokens": null,
+    "n_cache_tokens": null,
+    "n_output_tokens": null
+  },
+  "cases": [],
+  "exception_type": "NonZeroAgentExitCodeError",
+  "evidence": [
+    {
+      "label": "Trial result (raw, local)",
+      "path": ".local/attempts/attempt-623a5679335d4caa/job/task__m8zTga3/result.json",
+      "sha256": "f71909702b2a6a0c9d9ea342eb232be8a8272e2afb72ff6e2551e86bbdadd4f3"
+    },
+    {
+      "label": "Verifier cases",
+      "path": ".local/attempts/attempt-623a5679335d4caa/job/task__m8zTga3/verifier/test-stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "Reward artifact",
+      "path": ".local/attempts/attempt-623a5679335d4caa/job/task__m8zTga3/verifier/reward.txt",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "label": "Harbor lock (raw, local)",
+      "path": ".local/attempts/attempt-623a5679335d4caa/job/lock.json",
+      "sha256": "48880f4bff1cf536bc7ec0686de1b3d5cb183200ce5bfeaf2ec51ada4248e076"
+    },
+    {
+      "label": "Codex preflight error (raw, local)",
+      "path": ".local/attempts/attempt-623a5679335d4caa/job/task__m8zTga3/agent/codex.txt",
+      "sha256": "8d2a5eebebd082c3cef5e938af9679f14df48ea4e0b2e6ad257c88342c2e6b32"
+    }
+  ],
+  "task_checksum": "7a3ad3f22f08ba08d8c3592197d0d911294fa596d0d0988b36f5de673eae8727",
+  "task_sha256": null,
+  "checksum_kind": "harbor.task_checksum",
+  "warnings": [
+    "Verifier output has no single supported JSON case summary; inspect raw evidence.",
+    "Codex preflight failed before dispatch. Inspect the local agent log."
+  ],
+  "source_result": ".local/attempts/attempt-623a5679335d4caa/job/task__m8zTga3/result.json",
+  "source_sha256": "f71909702b2a6a0c9d9ea342eb232be8a8272e2afb72ff6e2551e86bbdadd4f3",
+  "evidence_sha256": "f3f6f472d773400a2d26a399422c1772b16968bea7b011487582a4f0727b3140",
+  "kind": "evaluation",
+  "evaluation_kind": "result",
+  "attempt_id": "attempt-623a5679335d4caa",
+  "experiment_id": "ct-seven-v1",
+  "group_id": "longitudinal-reading",
+  "collected_at": "2026-12-29T14:01:56.697646+00:00",
+  "execution_state": "error",
+  "outcome": "no_verdict",
+  "partial": false,
+  "task_digest": "5f7d4bf3c2d106dfec74ad712cd7dc72bbdbf5ee609f0ffc35b4c10f4eaff10f",
+  "freeze_checksum_verified": true,
+  "source_classification": "execution_error"
+}

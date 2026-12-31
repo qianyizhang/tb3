@@ -1,0 +1,33 @@
+schema_version = 2
+kind = "experiment"
+id = "mr-series-v1"
+group_id = "longitudinal-reading"
+title = "Four independent breast MRI reads and one dated comparison"
+experiment_stage = "draft"
+assessment = "not_assessed"
+historical = false
+protocol = "protocol.md"
+
+[[tasks]]
+id = "maple"
+task_path = ".local/mr-series-v1/maple/task"
+
+[[tasks]]
+id = "pine"
+task_path = ".local/mr-series-v1/pine/task"
+
+[[tasks]]
+id = "birch"
+task_path = ".local/mr-series-v1/birch/task"
+
+[[tasks]]
+id = "oak"
+task_path = ".local/mr-series-v1/oak/task"
+
+[[tasks]]
+id = "grove"
+task_path = ".local/mr-series-v1/grove/task"
+
+[[tasks]]
+id = "toy"
+task_path = ".local/mr-series-v1/toy/task"

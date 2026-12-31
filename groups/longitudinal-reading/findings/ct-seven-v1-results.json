@@ -1,0 +1,28 @@
+{
+  "schema_version": 2,
+  "kind": "finding",
+  "analysis_kind": "comparison",
+  "id": "ct-seven-v1-results",
+  "group_id": "longitudinal-reading",
+  "title": "Seven independent reads compared with one dated CT series report",
+  "claim": "Pooled single reads localized 18 of 18 selected site–date pairs. The joint reader localized 17 with full points and the other by slice range. One proposed cross-date link has a competing match.",
+  "experiment_ids": [
+    "ct-seven-v1"
+  ],
+  "evidence": [
+    {
+      "path": "groups/longitudinal-reading/findings/evidence/ct-seven-v1-results.json",
+      "sha256": "a728085772bc0826275e96606d906436ec2e1c64e7615458e5e69eba22d2fc4e"
+    }
+  ],
+  "limitations": [
+    "One selected patient, sampled image review, unequal total reading time and no independent clinical adjudication.",
+    "File delivery and proximity to a selected center cannot establish clinical accuracy or lesion identity."
+  ],
+  "links": [
+    {
+      "label": "Analysis report",
+      "path": "groups/longitudinal-reading/findings/ct-seven-v1-results.md"
+    }
+  ]
+}

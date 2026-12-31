@@ -1,0 +1,420 @@
+{
+  "schema_version": 1,
+  "kind": "evidence_manifest",
+  "targets": [
+    "cow-scratch-v1",
+    "cow-dual-v1"
+  ],
+  "record_refs": [
+    {
+      "id": "attempt-9cc54790623645a9",
+      "kind": "attempt",
+      "path": "groups/tubular-anatomy/experiments/cow-dual-v1/attempts/attempt-9cc54790623645a9.json",
+      "sha256": "36ea902ac115c25054a9d99932d904544e104b60607fe7a32f3a3476737b6689"
+    },
+    {
+      "id": "attempt-b220d73935b349bd",
+      "kind": "attempt",
+      "path": "groups/tubular-anatomy/experiments/cow-scratch-v1/attempts/attempt-b220d73935b349bd.json",
+      "sha256": "cadc243d6dc31a80942d308d1c40dd0c1a2d667655e7da1062a2f020a8af5448"
+    },
+    {
+      "id": "dataset-topcow",
+      "kind": "dataset",
+      "path": "datasets/topcow.json",
+      "sha256": "4e0c5d9c2b3b700e6f49d0dd0c4b4e2e5182c2f59e91ab68c3b2b61a9952af2e"
+    },
+    {
+      "id": "execution-653aa37ec4ed4f0d",
+      "kind": "evaluation",
+      "path": "groups/tubular-anatomy/experiments/cow-scratch-v1/evaluations/execution-653aa37ec4ed4f0d.json",
+      "sha256": "c031ea329e57cc7312876ccf13bf524d59d2741a99a1648aac6482f7501f5840"
+    },
+    {
+      "id": "execution-ebb5928616914477",
+      "kind": "evaluation",
+      "path": "groups/tubular-anatomy/experiments/cow-dual-v1/evaluations/execution-ebb5928616914477.json",
+      "sha256": "613e205e79b3ed3ea434b73baf1736bda584b71bbc8d1ce6afbdb9c41aa54f90"
+    },
+    {
+      "id": "observation-14d9f17681abd4301852a30c",
+      "kind": "evaluation",
+      "path": "groups/tubular-anatomy/experiments/cow-scratch-v1/evaluations/observation-14d9f17681abd4301852a30c.json",
+      "sha256": "3f543bfa0f60ae8ac6167ef00890e5d4e024e935129f5eff7ec596b324018366"
+    },
+    {
+      "id": "observation-e5a7941aa8513ba7d7e093ea",
+      "kind": "evaluation",
+      "path": "groups/tubular-anatomy/experiments/cow-dual-v1/evaluations/observation-e5a7941aa8513ba7d7e093ea.json",
+      "sha256": "29ba7f2d271c452de9020da4b655a65fa0265297c961ad05045715606ce0d17c"
+    },
+    {
+      "id": "cow-dual-v1",
+      "kind": "experiment",
+      "path": "groups/tubular-anatomy/experiments/cow-dual-v1/experiment.toml",
+      "sha256": "cab649825bd073bff6cc99025a0b80d58ce9cb284187ce2f44334717532207f9"
+    },
+    {
+      "id": "cow-scratch-v1",
+      "kind": "experiment",
+      "path": "groups/tubular-anatomy/experiments/cow-scratch-v1/experiment.toml",
+      "sha256": "f2af2e758e2cfa31503f1535601a6862ed6a38f7f542f025211c48a5cc491cf0"
+    },
+    {
+      "id": "freeze-7ba5d7a25c344c9eb6084b85",
+      "kind": "freeze",
+      "path": "groups/tubular-anatomy/experiments/cow-scratch-v1/freezes/freeze-7ba5d7a25c344c9eb6084b85.json",
+      "sha256": "263cabbd624407ed0c63537c5944bcd01515d9d4a0967206b6692e88ad8267b6"
+    },
+    {
+      "id": "freeze-c5bafa8401b1bd9c3a68c363",
+      "kind": "freeze",
+      "path": "groups/tubular-anatomy/experiments/cow-dual-v1/freezes/freeze-c5bafa8401b1bd9c3a68c363.json",
+      "sha256": "23ed3cb74d552c563e904289e835d8531d357ff3e982509b5a2b447d8901b1c9"
+    },
+    {
+      "id": "tubular-anatomy",
+      "kind": "group",
+      "path": "groups/tubular-anatomy/group.json",
+      "sha256": "d10080cd99bf93e86072d1f75000fb216fb55b9438f1e0ec118bdb52409880d7"
+    }
+  ],
+  "findings": [],
+  "experiments": [
+    {
+      "id": "cow-dual-v1",
+      "group_id": "tubular-anatomy",
+      "title": "Does mapping both networks reduce arterial calls on veins?",
+      "method": null,
+      "current": {
+        "experiment_stage": "draft",
+        "assessment": "not_assessed",
+        "attention": false,
+        "review_flags": []
+      },
+      "contracts": [
+        {
+          "freeze_id": "freeze-c5bafa8401b1bd9c3a68c363",
+          "case": "k8p",
+          "created_at": "2026-12-31T04:09:17.425833+00:00",
+          "task_digest": "4e05555bf5f59059da034659f9b772c405046132de91875d49db7f7d0d8496a4",
+          "snapshot_path": ".local/freezes/4e05555bf5f59059da034659f9b772c405046132de91875d49db7f7d0d8496a4/task",
+          "roles": {
+            "environment": [
+              {
+                "path": "environment/Dockerfile",
+                "sha256": "038a2ff6432e3c599882a773825cc1f3b85ead4ad7cdbff0ec72843d86264d74"
+              },
+              {
+                "path": "environment/codex_preflight.py",
+                "sha256": "da9fb9988458f08dc7e98939cf9f7fc44aecce065b981db7aa6eef0be6fe42bc"
+              },
+              {
+                "path": "environment/docker-compose.yaml",
+                "sha256": "2f0ca182d307c785244442302026ebb93962657b229d08e252edec0b57b47035"
+              },
+              {
+                "path": "task.toml",
+                "sha256": "304ac8e196516d6cef2d147da2db5d7a8d177e51a63c220a38b93798bf3342b4"
+              }
+            ],
+            "input": [
+              {
+                "path": "environment/data/A.nii.gz",
+                "sha256": "df227694a8a94f6fa5b11697db729b722829332a2468ae39185afc509394f3c7"
+              },
+              {
+                "path": "environment/data/B.nii.gz",
+                "sha256": "5316ddc6eb4a445657f6affc2aac0758e8390e42b3d530088b554e3e49a4e586"
+              },
+              {
+                "path": "environment/data/scans.json",
+                "sha256": "5b7d796e3941371803e8cd824972c5306781e769f18044e5babe43c2b5cfa554"
+              }
+            ],
+            "instruction": [
+              {
+                "path": "instruction.md",
+                "sha256": "d02eee34496aef955b2a0e3038969aa575de86b05126b7eabec3a5ad52b1c584"
+              }
+            ],
+            "reference": [
+              {
+                "path": "solution/solve.sh",
+                "sha256": "4f0b08f4273bc24cb2c3a57c3f8e6bc3446680e7bfa876c53de78ccaa741835c"
+              }
+            ],
+            "evaluator": [
+              {
+                "path": "tests/Dockerfile",
+                "sha256": "3a45fed08e956831d014824759925a0a3c745a9a2192c94f86a0983d7fd4fd32"
+              },
+              {
+                "path": "tests/check.py",
+                "sha256": "52bde9433ad4ac1c9517530a47920cd5023f1e9985c5e92fb70668409b984ac9"
+              },
+              {
+                "path": "tests/docker-compose.yaml",
+                "sha256": "468d003877ccdcb36f0d3f09dcac92a5c2e1aff241540187f6bfc81e3493b6ca"
+              },
+              {
+                "path": "tests/test.sh",
+                "sha256": "e5a029c9cc2ef19cd0f92b5bf6bf738daf9bb4b89d4aa3de8bb40afecdcb01ef"
+              }
+            ]
+          }
+        }
+      ],
+      "observations": [
+        {
+          "evaluation_id": "observation-e5a7941aa8513ba7d7e093ea",
+          "attempt_id": "attempt-9cc54790623645a9",
+          "evaluation_kind": "result",
+          "agent": "codex",
+          "model": "openai/gpt-6.3-astra",
+          "reasoning_effort": "high",
+          "execution_state": "completed",
+          "outcome": "pass",
+          "reward": 1.0,
+          "partial": false,
+          "source_classification": "model_pass",
+          "task_digest": "4e05555bf5f59059da034659f9b772c405046132de91875d49db7f7d0d8496a4",
+          "collected_at": "2026-12-31T04:53:06.097708+00:00",
+          "timing": {
+            "total": 2627.287,
+            "setup": 0.195,
+            "agent": 2610.366,
+            "verifier": 2.279
+          },
+          "usage": {
+            "n_input_tokens": 30743695.0,
+            "n_cache_tokens": 30238484.0,
+            "n_output_tokens": 76601.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "cow-scratch-v1",
+      "group_id": "tubular-anatomy",
+      "title": "Reconstruct two named arterial trees from native angiograms",
+      "method": null,
+      "current": {
+        "experiment_stage": "draft",
+        "assessment": "not_assessed",
+        "attention": false,
+        "review_flags": []
+      },
+      "contracts": [
+        {
+          "freeze_id": "freeze-7ba5d7a25c344c9eb6084b85",
+          "case": "r7q",
+          "created_at": "2026-12-30T16:09:06.832065+00:00",
+          "task_digest": "e1ea37a44f1dfab62d9b368c0b0a7b368806f8c48b23cf69cb86ea54c9b22baf",
+          "snapshot_path": ".local/freezes/e1ea37a44f1dfab62d9b368c0b0a7b368806f8c48b23cf69cb86ea54c9b22baf/task",
+          "roles": {
+            "environment": [
+              {
+                "path": "environment/Dockerfile",
+                "sha256": "038a2ff6432e3c599882a773825cc1f3b85ead4ad7cdbff0ec72843d86264d74"
+              },
+              {
+                "path": "environment/codex_preflight.py",
+                "sha256": "da9fb9988458f08dc7e98939cf9f7fc44aecce065b981db7aa6eef0be6fe42bc"
+              },
+              {
+                "path": "environment/docker-compose.yaml",
+                "sha256": "2f0ca182d307c785244442302026ebb93962657b229d08e252edec0b57b47035"
+              },
+              {
+                "path": "task.toml",
+                "sha256": "304ac8e196516d6cef2d147da2db5d7a8d177e51a63c220a38b93798bf3342b4"
+              }
+            ],
+            "input": [
+              {
+                "path": "environment/data/A.nii.gz",
+                "sha256": "df227694a8a94f6fa5b11697db729b722829332a2468ae39185afc509394f3c7"
+              },
+              {
+                "path": "environment/data/B.nii.gz",
+                "sha256": "5316ddc6eb4a445657f6affc2aac0758e8390e42b3d530088b554e3e49a4e586"
+              },
+              {
+                "path": "environment/data/scans.json",
+                "sha256": "5b7d796e3941371803e8cd824972c5306781e769f18044e5babe43c2b5cfa554"
+              }
+            ],
+            "instruction": [
+              {
+                "path": "instruction.md",
+                "sha256": "267e4c23f8821cee714e0c4db31a789201079ca76b3b30240a2410e79fca2e7b"
+              }
+            ],
+            "reference": [
+              {
+                "path": "solution/solve.sh",
+                "sha256": "4f0b08f4273bc24cb2c3a57c3f8e6bc3446680e7bfa876c53de78ccaa741835c"
+              }
+            ],
+            "evaluator": [
+              {
+                "path": "tests/Dockerfile",
+                "sha256": "3a45fed08e956831d014824759925a0a3c745a9a2192c94f86a0983d7fd4fd32"
+              },
+              {
+                "path": "tests/check.py",
+                "sha256": "52bde9433ad4ac1c9517530a47920cd5023f1e9985c5e92fb70668409b984ac9"
+              },
+              {
+                "path": "tests/docker-compose.yaml",
+                "sha256": "468d003877ccdcb36f0d3f09dcac92a5c2e1aff241540187f6bfc81e3493b6ca"
+              },
+              {
+                "path": "tests/test.sh",
+                "sha256": "e5a029c9cc2ef19cd0f92b5bf6bf738daf9bb4b89d4aa3de8bb40afecdcb01ef"
+              }
+            ]
+          }
+        }
+      ],
+      "observations": [
+        {
+          "evaluation_id": "observation-14d9f17681abd4301852a30c",
+          "attempt_id": "attempt-b220d73935b349bd",
+          "evaluation_kind": "result",
+          "agent": "codex",
+          "model": "openai/gpt-6.3-astra",
+          "reasoning_effort": "high",
+          "execution_state": "completed",
+          "outcome": "pass",
+          "reward": 1.0,
+          "partial": false,
+          "source_classification": "model_pass",
+          "task_digest": "e1ea37a44f1dfab62d9b368c0b0a7b368806f8c48b23cf69cb86ea54c9b22baf",
+          "collected_at": "2026-12-30T16:58:07.411041+00:00",
+          "timing": {
+            "total": 2939.452,
+            "setup": 0.177,
+            "agent": 2923.485,
+            "verifier": 2.053
+          },
+          "usage": {
+            "n_input_tokens": 38813881.0,
+            "n_cache_tokens": 38365016.0,
+            "n_output_tokens": 78436.0
+          }
+        }
+      ]
+    }
+  ],
+  "comparability": {
+    "status": "agent_decision_required",
+    "observed_task_digests": [
+      "4e05555bf5f59059da034659f9b772c405046132de91875d49db7f7d0d8496a4",
+      "e1ea37a44f1dfab62d9b368c0b0a7b368806f8c48b23cf69cb86ea54c9b22baf"
+    ],
+    "same_observed_task_digest": false,
+    "note": "Digest equality supports byte-level task identity only. The explaining agent must still assess endpoints, conditions and scientific comparability."
+  },
+  "artifacts": {
+    "declared_by_record_kind": {
+      "attempt": 0,
+      "dataset": 3,
+      "evaluation": 20,
+      "experiment": 0,
+      "freeze": 0,
+      "group": 0
+    },
+    "selected_pointers": [
+      {
+        "source_record": "observation-e5a7941aa8513ba7d7e093ea",
+        "label": "Agent trajectory (raw, local)",
+        "path": ".local/attempts/attempt-9cc54790623645a9/job/task__x7Eg3ct/agent/trajectory.json",
+        "expected_sha256": "41168555b08625a42bec1a43a44f2504c0d301e909bc895fce3114bb953e1feb",
+        "availability": "present",
+        "digest_matches": true
+      },
+      {
+        "source_record": "observation-e5a7941aa8513ba7d7e093ea",
+        "label": "Submitted artifact: answer/report.md",
+        "path": ".local/attempts/attempt-9cc54790623645a9/job/task__x7Eg3ct/artifacts/app/answer/report.md",
+        "expected_sha256": "dbc40978ec24640b5c4900f2528ecae47e90b33e096879b8867a267c615694dc",
+        "availability": "present",
+        "digest_matches": true
+      },
+      {
+        "source_record": "observation-e5a7941aa8513ba7d7e093ea",
+        "label": "Trial result (raw, local)",
+        "path": ".local/attempts/attempt-9cc54790623645a9/job/task__x7Eg3ct/result.json",
+        "expected_sha256": "997f1b61c076871617519164047e4aa491d987d04aef971d46491a182ea4e3f6",
+        "availability": "present",
+        "digest_matches": true
+      },
+      {
+        "source_record": "observation-e5a7941aa8513ba7d7e093ea",
+        "label": "Reward artifact",
+        "path": ".local/attempts/attempt-9cc54790623645a9/job/task__x7Eg3ct/verifier/reward.txt",
+        "expected_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "availability": "present",
+        "digest_matches": true
+      },
+      {
+        "source_record": "observation-e5a7941aa8513ba7d7e093ea",
+        "label": "Verifier cases",
+        "path": ".local/attempts/attempt-9cc54790623645a9/job/task__x7Eg3ct/verifier/test-stdout.txt",
+        "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "availability": "present",
+        "digest_matches": true
+      },
+      {
+        "source_record": "observation-14d9f17681abd4301852a30c",
+        "label": "Agent trajectory (raw, local)",
+        "path": ".local/attempts/attempt-b220d73935b349bd/job/task__ewrUaK5/agent/trajectory.json",
+        "expected_sha256": "d3a17ea9531d679ef1d4509398d83d3414fcfb22b49261eede3c8ea285840a84",
+        "availability": "present",
+        "digest_matches": true
+      },
+      {
+        "source_record": "observation-14d9f17681abd4301852a30c",
+        "label": "Submitted artifact: answer/report.md",
+        "path": ".local/attempts/attempt-b220d73935b349bd/job/task__ewrUaK5/artifacts/app/answer/report.md",
+        "expected_sha256": "34ab2f0e4576128c1fb999efb402e5c7a88e24b0f43abfb1704f61eb856966f6",
+        "availability": "present",
+        "digest_matches": true
+      },
+      {
+        "source_record": "observation-14d9f17681abd4301852a30c",
+        "label": "Trial result (raw, local)",
+        "path": ".local/attempts/attempt-b220d73935b349bd/job/task__ewrUaK5/result.json",
+        "expected_sha256": "841a5a6d90289252b6a516cac175243817bff33369e223ca327917772c8c322e",
+        "availability": "present",
+        "digest_matches": true
+      },
+      {
+        "source_record": "observation-14d9f17681abd4301852a30c",
+        "label": "Reward artifact",
+        "path": ".local/attempts/attempt-b220d73935b349bd/job/task__ewrUaK5/verifier/reward.txt",
+        "expected_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "availability": "present",
+        "digest_matches": true
+      },
+      {
+        "source_record": "observation-14d9f17681abd4301852a30c",
+        "label": "Verifier cases",
+        "path": ".local/attempts/attempt-b220d73935b349bd/job/task__ewrUaK5/verifier/test-stdout.txt",
+        "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "availability": "present",
+        "digest_matches": true
+      }
+    ],
+    "selection_note": "All finding/review/issue evidence plus high-signal model result, score, report and trace pointers are listed. Control and full submitted-artifact declarations remain available through pinned record references."
+  },
+  "interpretation_boundaries": [
+    "Decide whether differing task, instruction, scorer, reference or input digests are comparable.",
+    "Interpret metric meaning and clinical or anatomical significance.",
+    "Attribute failures across data, reference, instruction, tool, reasoning and infrastructure.",
+    "Question ground truth without relabeling or rewriting frozen scores.",
+    "Choose source-derived views and distinguish them from conceptual drawings."
+  ]
+}

@@ -262,6 +262,12 @@ after Harbor stages auth and before sending the instruction.
 - On 2026-12-29 the generated solver listed `gpt-6.3-astra` and `gpt-6.2-sol`
   with the tested ChatGPT login and rejected a nonexistent slug. Inference and
   image handling still require the authorized toy above.
+  The [five-scan protocol](../groups/longitudinal-reading/experiments/ct-series-read-v1/protocol.md)
+  records later synthetic image delivery with that earlier wrapper.
+  The [seven-scan study](../groups/longitudinal-reading/experiments/ct-seven-v1/protocol.md)
+  resumed after the default profile grew from 50 to 100 GiB. The initial
+  disk-blocked checkpoint is historical. Neither check qualifies a newly
+  built wrapper.
 
 #### WebSocket fallback
 

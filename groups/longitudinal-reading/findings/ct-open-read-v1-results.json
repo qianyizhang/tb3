@@ -1,0 +1,28 @@
+{
+  "schema_version": 2,
+  "kind": "finding",
+  "analysis_kind": "result",
+  "id": "ct-open-read-v1-results",
+  "group_id": "longitudinal-reading",
+  "title": "Four uncued CT reads name the same anatomical variant",
+  "claim": "Four isolated sessions named the right azygos fissure or lobe and gave slice ranges spanning a host-selected example. None of the four corresponding English reports names the feature.",
+  "experiment_ids": [
+    "ct-open-read-v1"
+  ],
+  "evidence": [
+    {
+      "path": "groups/longitudinal-reading/findings/evidence/ct-open-read-v1-results.json",
+      "sha256": "91aeec9cc2eda7e4d5cf0578151d332ba2cd2557a7e9f1c621b8e8b647dbf63b"
+    }
+  ],
+  "limitations": [
+    "Four selected exams from one training patient, without negatives or independent clinical adjudication.",
+    "The verifier checked answer delivery only. A slice match is coarse localization."
+  ],
+  "links": [
+    {
+      "label": "Analysis report",
+      "path": "groups/longitudinal-reading/findings/ct-open-read-v1-results.md"
+    }
+  ]
+}

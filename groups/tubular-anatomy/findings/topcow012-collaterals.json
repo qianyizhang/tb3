@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "kind": "finding",
+  "analysis_kind": "audit",
+  "id": "topcow012-collaterals",
+  "group_id": "tubular-anatomy",
+  "title": "TopCoW 012 · Paired Circle of Willis and structural collateral routes",
+  "claim": "TopCoW 012 supports an anterior route to left A2 and M1 after simulated loss of left cervical ICA inflow. Basilar access depends on at least one true connection to the left posterior junction. The disputed ACA addition supplies no demonstrated second contact.",
+  "experiment_ids": [
+    "tubular-anatomy-br026",
+    "tubular-anatomy-br030"
+  ],
+  "evidence": [
+    {
+      "path": "groups/tubular-anatomy/findings/evidence/topcow012-collaterals.json",
+      "sha256": "cc1a2b5665a912064b523d7ef620f2a446664ea8a6f4d8e2dca4f21e2cea7f3f"
+    },
+    {
+      "path": "groups/tubular-anatomy/findings/evidence/topcow012-native.json",
+      "sha256": "d1e47f238261c54c8604621f896fbfbc1ac76d30884b2c825b682b6d8a93bdb1"
+    }
+  ],
+  "limitations": [
+    "Unblinded, single-case native image review. Posterior track identity and ACA strand remain under review.",
+    "Structural graph only. No flow, perfusion or clinical outcome inference. Frozen BR-026 scoring is unchanged."
+  ],
+  "links": [
+    {
+      "label": "Analysis report",
+      "path": "groups/tubular-anatomy/findings/topcow012-collaterals.md"
+    }
+  ]
+}

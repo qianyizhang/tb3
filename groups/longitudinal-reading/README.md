@@ -10,6 +10,10 @@ Use `uv run med list --group longitudinal-reading` from the repository root. The
 
 [Data sources](sources.json) · [Retained examples](examples/README.md) · [Methods](methods/README.md)
 
+[Five individual reads and one dated series read](findings/ct-series-read-v1-results.md) compare temporal interpretation, spatial correspondence and reporting gaps.
+
+[Four blinded CT reads](findings/ct-open-read-v1-results.md) distinguish spontaneous reporting, localization and interpretation on a selected single-patient series.
+
 [Longitudinal-CT data/GT review](examples/longitudinal-ct-review-20260922.md) ·
 [Proposed lesion-correspondence task](presentation/briefs/longitudinal-ct-correspondence.md)
 
@@ -33,6 +37,10 @@ new lesions; the revised image-only contract is retained.
 [Second-case Astra result](findings/longitudinal-ct-case02-astra-medium.md):
 3/22 instances and 2/15 exact events despite foreground Dice 0.799/0.891;
 one reported vessel exclusion falls inside a missed new reference lesion.
+
+[Could the new liver findings be seen on the prior CT?](findings/longitudinal-ct-prior-visibility.md)
+Cued review of all eight sites, including a possible prior correlate near a rib,
+a wrong-site control and a proposed blinded reporting task.
 
 [Clinical-context study](findings/longitudinal-ct-context-hypothesis.md): supplying
 verified broad context recovers the same three instances; explicit recognition

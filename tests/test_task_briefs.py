@@ -29,6 +29,17 @@ class TaskBriefTests(unittest.TestCase):
         # Existing author-local images must not hide a missing portable overview.
         with patch.object(Path, "is_file", portable_file):
             data = briefs.load(root)
+
+        def declared_ids(catalog):
+            source = json.loads((root / catalog).read_text())
+            for entry in source["entries"]:
+                yield entry["id"]
+            for child in source.get("collections", []):
+                yield from declared_ids(child)
+
+        self.assertCountEqual(
+            [row["id"] for row in data["entries"]], declared_ids(briefs.DEFAULT_CATALOG)
+        )
         wsi = [row for row in data["entries"] if row["id"].startswith("wsi-")]
         self.assertEqual(len(wsi), 5)
         for row in wsi:

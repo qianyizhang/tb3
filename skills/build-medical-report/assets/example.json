@@ -1,0 +1,49 @@
+{
+  "title": "Did the reader track the same marker?",
+  "scope": "Synthetic example · two phantom exams",
+  "takeaway": "The series reader connected the two markers. The second solo answer did not specify a location.",
+  "limits": "Two simulated readings demonstrate the layout. They provide no clinical evidence.",
+  "exams": [
+    {
+      "label": "A · Day 0",
+      "date": "2026-01-01",
+      "emphasis": "The baseline report locates a round marker on the left.",
+      "original": {"impression": "Left marker.", "regions": {"Upper field": "Round marker near the left edge."}, "text": "Round marker near the left edge."},
+      "solo": {"impression": "Marker located.", "text": "Left marker visible."}
+    },
+    {
+      "label": "B · Day 7",
+      "date": "2026-01-08",
+      "emphasis": "The report again describes a marker on the left.",
+      "original": {"impression": "Left marker.", "text": "Marker at the left edge."},
+      "solo": {"impression": "Location unspecified.", "text": "One round marker."}
+    }
+  ],
+  "series": {"impression": "Marker present twice.", "text": "The left marker repeats on A and B. Exact position uncertain."},
+  "findings": [
+    {
+      "title": "Left marker",
+      "section": "Upper field",
+      "status": "gain",
+      "original": "Left on both exams.",
+      "solo": "Only A names a side.",
+      "series": [{"cue": "tracked", "text": "Linked A and B."}, " ", {"cue": "uncertain", "text": "Exact position uncertain."}],
+      "assessment": "The series answer adds a cross-exam comparison.",
+      "limit": "Shared laterality cannot establish an exact match.",
+      "exams": {
+        "A · Day 0": {"original": "Left", "solo": "Left"},
+        "B · Day 7": {"original": "Left", "solo": [{"cue": "missing", "text": "No side given"}]}
+      },
+      "check": "Compare each location word with the original texts. No image was supplied."
+    }
+  ],
+  "method": "Synthetic text comparison only. All names, runs and prices are illustrative.",
+  "notes": {"Example prompt": "Describe the marker and state its location."},
+  "runs": [
+    {"id":"demo-1","label":"A","group":"Solo","model":"demo","start":"2026-01-01T10:00:00Z","end":"2026-01-01T10:04:00Z","calls":[{"input":10000,"cached":0,"write":0,"output":1000}]},
+    {"id":"demo-2","label":"B","group":"Solo","model":"demo","start":"2026-01-01T10:02:00Z","end":"2026-01-01T10:05:00Z","calls":[{"input":10000,"cached":5000,"write":0,"output":1000}]},
+    {"id":"demo-3","label":"A + B","group":"Series","model":"demo","start":"2026-01-01T10:06:00Z","end":"2026-01-01T10:09:00Z","calls":[{"input":20000,"cached":5000,"write":0,"output":2000}]}
+  ],
+  "cost_note": "Fictional rates and intervals for this example only.",
+  "rates": {"demo":{"source":"https://example.org/","checked":"synthetic","threshold":100000,"standard":{"input":2,"cached":0.5,"write":2.5,"output":10}}}
+}
