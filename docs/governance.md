@@ -5,6 +5,40 @@ and selection queue are historical. The [existing submission](submission.md)
 remains independently owned. Use [current documentation](README.md) for operations
 and [the archive](../archive/README.md) for historical sources and recovery.
 
+## Keep the checkout lean
+
+Keep a file in the working tree when a current reader, supported replay or
+evidence obligation needs it. Document the consumer before adding a large
+payload. A dated link, old build command or retirement-only test can point to
+history. Trace imports, manifests, relative assets, exports, licenses and
+external handoffs before deciding.
+
+- **Research.** Keep protocols, original observations, negative results, limits,
+  source attribution and unique evidence. Retiring a player or prototype leaves
+  the scientific record intact. Preserve frozen bytes, verifier boundaries and
+  supported reproduction packages.
+- **Presentation.** Start with a concise source-linked brief. Add an interactive
+  view when the reader needs to inspect a measurement, operation or comparison.
+  Share one maintained comparison across variants where possible. Keep the
+  displayed figure and its digest, source revision, selector and rights. Include
+  a larger source container only when an active consumer needs it.
+- **Retirement.** After authorization, remove a retired feature together with its
+  dedicated builders, fixtures, registrations and obsolete checks. Keep tests for
+  surviving behavior. For tracked material recoverable from Git, verify the
+  actual bytes at a named revision, including any LFS payloads, then delete the
+  working copies directly. Record the revision in the [archive index](archive-index.md)
+  when future readers need it. Avoid a second archive of the same files.
+- **Local material.** Check ownership, writers and symlink targets. Delete
+  disposable intermediates and redundant copies once their surviving sources
+  are verified. For unique material that can move off the live path, use the
+  [retention workflow](artifact-retention.md) to deduplicate, compress and test a
+  fresh restore before retiring originals. Keep required live paths intact.
+  If a consumer or recovery route is unclear, hold just that scope.
+
+Verify the retained experience in a clean checkout. Check missing and changed
+payloads as well as the success path. Report tracked checkout bytes separately
+from local storage and Git history.
+
 ## Lifecycles
 
 Classify material by its role and consumers. Use the
@@ -24,8 +58,8 @@ does not determine retention.
 An export or capture cited as an acceptance or research witness has an exact-byte
 retention obligation even if it was generated. A successful test log does not gain
 that obligation merely by being saved. Unknown roles or consumers remain on hold.
-Existing frozen paths and acceptance locators stay valid; do not move them to fit
-a tidier directory tree. `.local/` contains several lifecycles and is never a
+Keep frozen paths and acceptance locators valid. When an approved retirement
+ends immediate access, retain the original path, digest and tested restore route. `.local/` contains several lifecycles and is never a
 whole-directory cleanup scope.
 
 ## Verification bundles
@@ -66,9 +100,9 @@ local working artifacts out of Git; it does not exempt allowlisted records from
 validation. Elsewhere, do not blanket-ignore docs, probes, JSON, archives or license
 files to bypass the gate.
 
-For material needing exact recovery, archive only an enumerated, verified scope.
-Keep the original Git commit and a verified bundle; record required local
-artifacts separately. A same-disk copy is
+For exact recovery, retain the original Git commit and verify any required
+bundle against it. Reuse existing bundles that cover the evidence. Archive
+only enumerated, verified material and record required local artifacts separately. A same-disk copy is
 recovery convenience, not independent backup. No scheduled deletion, history
 rewrite or `git clean -fdx`. CI never starts Docker, inference or authoring scripts
 that overwrite historical evidence. Stage only your owned changes, then run

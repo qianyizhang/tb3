@@ -597,7 +597,6 @@
 }
 
 :global([data-recipe='anatomy-identity-v1']) :global(.scene-step-index),
-:global([data-recipe='prototype-identity-v1']) :global(.scene-step-index),
 :global([data-recipe='mixed-tissue-v1']) :global(.scene-step-index) {
   flex-shrink: 0;
   white-space: nowrap;
@@ -623,10 +622,6 @@
 .prototypeAssignments span {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-:global([data-recipe='prototype-identity-v1']) .storyOutput p {
-  line-height: 1.4;
-  margin: 6px 0 8px;
 }
 @container task-visual (max-width:600px) {
   .operationCanvas text {
@@ -700,24 +695,6 @@
   background: #307f74;
   height: 100%;
 }
-
-:global([data-recipe='mask-screen-v1']) :global(.scene-step-index) {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-:global([data-explainer-export-frame])
-  :global([data-recipe='mask-screen-v1'])
-  :global(.scene-steps) {
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-}
-:global([data-explainer-export-frame]) :global([data-recipe='mask-screen-v1']) .storyOutput {
-  padding: 16px 24px;
-}
-:global([data-recipe='mask-screen-v1']) .storyOutput p {
-  font-size: 13px;
-  line-height: 1.45;
-  margin: 6px 0 8px;
-}
 .storyOutput .screenTable {
   font-size: 13px;
   line-height: 1.3;
@@ -731,24 +708,6 @@
 }
 .screenCredit {
   font-size: 11px;
-}
-
-:global([data-recipe='anatomy-curation-v1']) :global(.scene-step-index) {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-:global([data-explainer-export-frame])
-  :global([data-recipe='anatomy-curation-v1'])
-  :global(.scene-steps) {
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-}
-:global([data-explainer-export-frame]) :global([data-recipe='anatomy-curation-v1']) .storyOutput {
-  padding: 16px 24px;
-}
-:global([data-recipe='anatomy-curation-v1']) .storyOutput p {
-  font-size: 13px;
-  line-height: 1.45;
-  margin: 6px 0 8px;
 }
 
 :global([data-explainer-export-frame])
@@ -813,90 +772,6 @@
 }
 
 :global([data-explainer-export-frame])
-  :global([data-recipe='topbrain-screen-v1'])
-  :global(.scene-steps) {
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-}
-:global([data-explainer-export-frame]) :global([data-recipe='topbrain-screen-v1']) .storyOutput {
-  padding: 16px 24px;
-}
-:global([data-recipe='topbrain-screen-v1']) .storyOutput p {
-  font-size: 13px;
-  line-height: 1.45;
-  margin: 6px 0 8px;
-}
-:global([data-recipe='topbrain-screen-v1']) .storyOutput small {
-  display: block;
-  margin-top: 7px;
-  font-size: 12px;
-  line-height: 1.4;
-}
-:global([data-recipe='topbrain-screen-v1']) :global(.scene-step-index) {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-:global([data-recipe='topbrain-screen-v1']) .storyOutput th,
-:global([data-recipe='topbrain-screen-v1']) .storyOutput td {
-  font-size: 13px;
-}
-
-:global([data-explainer-export-frame])
-  :global([data-recipe='hubmap-inventory-v1'])
-  :global(.scene-steps) {
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-}
-:global([data-explainer-export-frame]) :global([data-recipe='hubmap-inventory-v1']) .storyOutput {
-  padding: 16px 24px;
-}
-:global([data-recipe='hubmap-inventory-v1']) .storyOutput p {
-  font-size: 13px;
-  line-height: 1.45;
-  margin: 6px 0 8px;
-}
-:global([data-recipe='hubmap-inventory-v1']) .storyOutput small {
-  display: block;
-  margin-top: 7px;
-  font-size: 12px;
-  line-height: 1.4;
-}
-:global([data-recipe='hubmap-inventory-v1']) :global(.scene-step-index) {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-:global([data-recipe='hubmap-inventory-v1']) .storyOutput th,
-:global([data-recipe='hubmap-inventory-v1']) .storyOutput td {
-  font-size: 13px;
-}
-
-:global([data-explainer-export-frame])
-  :global([data-recipe='tiger-context-v1'])
-  :global(.scene-steps) {
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-}
-:global([data-explainer-export-frame]) :global([data-recipe='tiger-context-v1']) .storyOutput {
-  padding: 16px 24px;
-}
-:global([data-recipe='tiger-context-v1']) .storyOutput p {
-  font-size: 13px;
-  line-height: 1.45;
-  margin: 6px 0 8px;
-}
-:global([data-recipe='tiger-context-v1']) .storyOutput small {
-  display: block;
-  margin-top: 7px;
-  font-size: 12px;
-  line-height: 1.4;
-}
-:global([data-recipe='tiger-context-v1']) :global(.scene-step-index) {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-:global([data-recipe='tiger-context-v1']) .storyOutput th,
-:global([data-recipe='tiger-context-v1']) .storyOutput td {
-  font-size: 13px;
-}
-
-:global([data-explainer-export-frame])
   :global([data-recipe='longitudinal-mri-v1'])
   :global(.scene-steps) {
   grid-template-columns: repeat(10, minmax(0, 1fr));
@@ -921,36 +796,6 @@
 }
 :global([data-recipe='longitudinal-mri-v1']) .storyOutput th,
 :global([data-recipe='longitudinal-mri-v1']) .storyOutput td {
-  font-size: 13px;
-}
-
-:global([data-explainer-export-frame])
-  :global([data-recipe='longitudinal-ct-original-v1'])
-  :global(.scene-steps) {
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-}
-:global([data-explainer-export-frame])
-  :global([data-recipe='longitudinal-ct-original-v1'])
-  .storyOutput {
-  padding: 16px 24px;
-}
-:global([data-recipe='longitudinal-ct-original-v1']) .storyOutput p {
-  font-size: 13px;
-  line-height: 1.45;
-  margin: 6px 0 8px;
-}
-:global([data-recipe='longitudinal-ct-original-v1']) .storyOutput small {
-  display: block;
-  margin-top: 7px;
-  font-size: 12px;
-  line-height: 1.4;
-}
-:global([data-recipe='longitudinal-ct-original-v1']) :global(.scene-step-index) {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-:global([data-recipe='longitudinal-ct-original-v1']) .storyOutput th,
-:global([data-recipe='longitudinal-ct-original-v1']) .storyOutput td {
   font-size: 13px;
 }
 
@@ -1386,27 +1231,6 @@
 }
 .dentalOutput p {
   margin: 14px 0;
-}
-:global([data-explainer-export-frame]) .player[data-recipe='dental-original-v1'] .storyHeading {
-  height: 114px;
-}
-:global([data-explainer-export-frame])
-  .player[data-recipe='dental-original-v1']
-  :global(.scene-steps button) {
-  min-height: 34px;
-  padding-block: 5px;
-}
-.player[data-recipe='dental-original-v1'] :global(.scene-step-index) {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-@container task-visual (max-width: 900px) {
-  .player[data-recipe='dental-original-v1'] .storyLayout {
-    grid-template-columns: 1fr;
-  }
-  .player[data-recipe='dental-original-v1'] :global(.scene-steps) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 @container task-visual (max-width: 600px) {
   .dentalCards,

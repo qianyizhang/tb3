@@ -1,5 +1,7 @@
 # Retained RESECT pilot teaching views
 
+The following attribution and derivation apply to the [archived player](../../../docs/archive-index.md#retired-walkthroughs) at `96ebca77`. Paths to scripts and generated assets refer to that revision.
+
 Images/landmarks: Xiao et al., RESECT (2017), https://doi.org/10.1002/mp.12268,
 CC BY 4.0 (DATA-LICENSE.txt). Archive: https://doi.org/10.11582/2017.00004
 (the article also cites 10.11582/2016.00003). Sample: MedOtter/RESECT-SEG

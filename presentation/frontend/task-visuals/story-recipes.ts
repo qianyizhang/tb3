@@ -8,9 +8,6 @@ import {
   createMaterialPrefab,
   createAnatomyPrefab,
   createIdentityPrefab,
-  createPrototypeIdentityPrefab,
-  createMaskScreenPrefab,
-  createCurationPrefab,
   createRespiratoryPrefab,
   createAirwayRepairPrefab,
 } from './operation-prefabs';
@@ -42,7 +39,6 @@ export function isPlanarStory(plan: StoryPlan): boolean {
     'segmentation-calibration-v1',
     'dental-v3-v1',
     'dental-v2-v1',
-    'dental-original-v1',
     'ct-organ-v1',
     'named-landmarks-v1',
     'multiscale-v1',
@@ -51,27 +47,14 @@ export function isPlanarStory(plan: StoryPlan): boolean {
 
     'mixed-tissue-v1',
     'registration-analysis-v1',
-    'vessel-source-v1',
-    'topbrain-screen-v1',
-    'hubmap-inventory-v1',
-    'tiger-context-v1',
     'longitudinal-ct-revised-v1',
-    'longitudinal-ct-original-v1',
     'longitudinal-mri-v1',
-    'resect-pilot-v1',
     'resect-correspondence-v1',
   ].includes(plan.recipe);
 }
 export function hasInteractiveProjection(plan: StoryPlan): boolean {
   // Identity names must stay hidden at the start even without a GPU.
-  return [
-    'anatomy-identity-v1',
-    'prototype-identity-v1',
-    'mask-screen-v1',
-    'anatomy-curation-v1',
-    'airway-repair-v1',
-    'respiratory-v1',
-  ].includes(plan.recipe);
+  return ['anatomy-identity-v1', 'airway-repair-v1', 'respiratory-v1'].includes(plan.recipe);
 }
 export function nativeFactory(plan: StoryPlan) {
   switch (plan.recipe) {
@@ -79,10 +62,7 @@ export function nativeFactory(plan: StoryPlan) {
       return createAirwayRepairPrefab;
     case 'respiratory-v1':
       return createRespiratoryPrefab;
-    case 'anatomy-curation-v1':
-      return createCurationPrefab;
-    case 'mask-screen-v1':
-      return createMaskScreenPrefab;
+
     case 'route-unfold-v1':
       return createRoutePrefab;
     case 'topology-v1':
@@ -95,8 +75,7 @@ export function nativeFactory(plan: StoryPlan) {
       return createAnatomyPrefab;
     case 'anatomy-identity-v1':
       return createIdentityPrefab;
-    case 'prototype-identity-v1':
-      return createPrototypeIdentityPrefab;
+
     default:
       throw new Error('No native factory for ' + plan.recipe);
   }
@@ -204,17 +183,7 @@ export function storyPresentation(plan: StoryPlan): {
           ['#f472b6', 'Deleted pulp · solid'],
         ],
       };
-    case 'dental-original-v1':
-      return {
-        heading: 'Dental anatomy · geometry, identity and reference conventions',
-        corner: 'Native indices · selected reader views · unchanged submitted arrays',
-        legend: [
-          ['#fb923c', 'F018 medium · solid'],
-          ['#32d8e2', 'Xhigh / F002 output · solid'],
-          ['#9beb72', 'Private reference · dashed', true],
-          ['#d197ff', 'Reconstructed pulp gate · solid'],
-        ],
-      };
+
     case 'ct-organ-v1':
       return {
         heading: 'CT organs · construct, name and compare',
@@ -247,18 +216,7 @@ export function storyPresentation(plan: StoryPlan): {
           ['#ffb636', 'Original / context mask · amber solid'],
         ],
       };
-    case 'longitudinal-ct-original-v1':
-      return {
-        heading: 'Original CT · find, partition and link',
-        corner: 'Native CT · reader-only reference reveals · convention under review',
-        legend: [
-          ['#ffb636', 'Saved Astra mask · solid'],
-          ['#36dcdd', 'Reference palette · cyan solid'],
-          ['#ef81e4', 'Reference palette · pink solid'],
-          ['#a8ed70', 'Reference palette · green solid'],
-          ['#72a9ff', 'Reference palette · blue solid'],
-        ],
-      };
+
     case 'longitudinal-mri-v1':
       return {
         heading: 'Longitudinal MRI · locate, measure, qualify',
@@ -269,42 +227,7 @@ export function storyPresentation(plan: StoryPlan): {
           ['#697582', 'Unregistered native visits'],
         ],
       };
-    case 'tiger-context-v1':
-      return {
-        heading: 'TIGER · cells, tissue and a calibrated denominator',
-        corner: '114S · supplied ROIs · source-reference teaching',
-        legend: [
-          ['#ffde35', 'Cell marker reference', true],
-          ['#d54579', '1 · invasive tumor'],
-          ['#20a49a', '2 · stroma'],
-          ['#3476c9', '6 · inflamed stroma'],
-          ['#8970c6', '4 · healthy glands'],
-          ['#aaa54a', '7 · rest'],
-          ['#697582', '0 · excluded'],
-        ],
-      };
-    case 'hubmap-inventory-v1':
-      return {
-        heading: 'HuBMAP · one contour, one inventory row',
-        corner: 'PAS kidney · level-0 pixels · reference-derived teaching',
-        legend: [
-          ['#187d74', 'Source reference', true],
-          ['#be791f', 'Teaching viewport / centroid'],
-          ['#426ebc', 'Optional cortex'],
-          ['#8854ad', 'Optional medulla'],
-        ],
-      };
-    case 'topbrain-screen-v1':
-      return {
-        heading: 'TopBrain · prediction screening before task admission',
-        corner: 'Five development scans · selected native views · no agent trial',
-        legend: [
-          ['#5b77d8', 'Prediction / reference context'],
-          ['#f4aa3d', 'First named class'],
-          ['#27c4bc', 'Second named class'],
-          ['#e7519f', 'Saved addition / detached reference'],
-        ],
-      };
+
     case 'airway-repair-v1':
       return {
         heading: 'Airway repair · one local route and two preservation controls',
@@ -317,28 +240,7 @@ export function storyPresentation(plan: StoryPlan): {
           ['#e880ad', 'Private path', true],
         ],
       };
-    case 'vessel-source-v1':
-      return {
-        heading: 'TopCoW · source curation for local vessel repair',
-        corner: 'Four public MRA cases · author study · separate reference reveal',
-        legend: [
-          ['#f49c30', 'Right Pcom · reference'],
-          ['#27c4bc', 'Left Pcom · reference'],
-          ['#5773df', 'Other vessels · reference'],
-          ['#f5e4a7', 'Graph nodes · circles'],
-        ],
-      };
-    case 'resect-pilot-v1':
-      return {
-        heading: 'RESECT pilot · two queries and a supplied cue',
-        corner: 'One retained attempt · RAS+ mm · explicit reference reveal',
-        legend: [
-          ['#efa933', 'Initial / MRI query'],
-          ['#697be8', 'Prompt cue'],
-          ['#41c5b6', 'Returned'],
-          ['#e880ad', 'Manual reference', true],
-        ],
-      };
+
     case 'resect-correspondence-v1':
       return {
         heading: 'RESECT · MRI to ultrasound point correspondence',
@@ -370,38 +272,7 @@ export function storyPresentation(plan: StoryPlan): {
           ['#e880ad', '5 mm radius · reveal', true],
         ],
       };
-    case 'anatomy-curation-v1':
-      return {
-        heading: 'Anatomy curation · source evidence before task admission',
-        corner: 'VerSe · LPS points · independent scan fitting · no CT',
-        legend: [
-          ['#8c9589', 'Source name hidden'],
-          ['#537d9b', 'Cervical · reveal'],
-          ['#b77128', 'Thoracic · reveal'],
-          ['#307f74', 'Lumbar · reveal'],
-          ['#a34555', 'Selected object'],
-        ],
-      };
-    case 'mask-screen-v1':
-      return {
-        heading: 'Geometric shortcut screen · retained author study',
-        corner: 'Source LPS points · per-scene fit · no CT',
-        legend: [
-          ['#8c9589', 'Other source objects'],
-          ['#307f74', 'Selected object'],
-          ['#b77128', 'Centroid ordering guide', true],
-          ['#a34555', 'Baseline / source disagreement'],
-        ],
-      };
-    case 'prototype-identity-v1':
-      return {
-        heading: 'Anonymous object identity · retained BR-011 I2 prototype',
-        corner: 'Case 32 · shared LPS frame · sampled surface points',
-        legend: [
-          ['#8c9589', 'Other supplied objects'],
-          ['#307f74', 'Selected object'],
-        ],
-      };
+
     case 'mixed-tissue-v1':
       return {
         heading: 'Mixed tissue inside a proposed label · retained BR-017 M02 slices',

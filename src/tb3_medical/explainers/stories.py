@@ -44,18 +44,11 @@ RECIPE_PACKS = {
     "segmentation-calibration-v1": "retained-segmentation-calibration-v1",
     "dental-v3-v1": "retained-dental-v3-v1",
     "dental-v2-v1": "retained-dental-v2-v1",
-    "dental-original-v1": "retained-dental-original-v1",
     "ct-organ-v1": "retained-ct-organ-v1",
     "named-landmarks-v1": "retained-named-landmarks-v1",
     "longitudinal-ct-revised-v1": "retained-longitudinal-ct-revised-v1",
-    "longitudinal-ct-original-v1": "retained-longitudinal-ct-original-v1",
     "longitudinal-mri-v1": "retained-longitudinal-mri-v1",
-    "tiger-context-v1": "retained-tiger-context-v1",
-    "hubmap-inventory-v1": "retained-hubmap-inventory-v1",
-    "topbrain-screen-v1": "retained-topbrain-screen-v1",
     "airway-repair-v1": "retained-airway-repair-v1",
-    "vessel-source-v1": "retained-vessel-source-v1",
-    "resect-pilot-v1": "retained-resect-pilot-v1",
     "resect-correspondence-v1": "retained-resect-v1",
     "topology-v1": "topology-v1",
     "correspondence-v1": "correspondence-v1",
@@ -66,9 +59,6 @@ RECIPE_PACKS = {
     "anatomy-audit-v1": "retained-anatomy-v1",
     "anatomy-identity-v1": "retained-anatomy-v1",
     "mixed-tissue-v1": "retained-mixed-tissue-v1",
-    "prototype-identity-v1": "retained-prototype-identity-v1",
-    "mask-screen-v1": "retained-mask-screen-v1",
-    "anatomy-curation-v1": "retained-anatomy-curation-v1",
     "respiratory-v1": "retained-respiratory-v1",
     "registration-analysis-v1": "retained-registration-analysis-v1",
 }
@@ -140,11 +130,6 @@ SOURCE_REFERENCE_PACKS = {
         "reference.json",
         {"source.json", "output.json", "reference.json", "NOTICE.md", "DATA-LICENSE.txt"},
     ),
-    "retained-dental-original-v1": (
-        "source-slices",
-        "reference.json",
-        {"source.json", "output.json", "reference.json", "NOTICE.md", "DATA-LICENSE.txt"},
-    ),
     "retained-ct-organ-v1": (
         "source-slices",
         "reference.json",
@@ -183,63 +168,10 @@ SOURCE_REFERENCE_PACKS = {
             "DATA-LICENSE.txt",
         },
     ),
-    "retained-longitudinal-ct-original-v1": (
-        "source-slices",
-        "reference.json",
-        {
-            "source.json",
-            "baseline.json",
-            "followup.json",
-            "reference.json",
-            "NOTICE.md",
-            "DATA-LICENSE.txt",
-        },
-    ),
     "retained-longitudinal-mri-v1": (
         "source-slices",
         "reference.json",
         {"source.json", "p02.json", "p03.json", "reference.json", "NOTICE.md", "DATA-LICENSE.txt"},
-    ),
-    "retained-tiger-context-v1": (
-        "source-slices",
-        "reference.json",
-        {
-            "source.json",
-            "roi1.json",
-            "roi2.json",
-            "roi3.json",
-            "reference.json",
-            "NOTICE.md",
-            "DATA-LICENSE.txt",
-        },
-    ),
-    "retained-hubmap-inventory-v1": (
-        "source-slices",
-        "reference.json",
-        {
-            "source.json",
-            "detail.json",
-            "tiles.json",
-            "helpers.json",
-            "reference.json",
-            "NOTICE.md",
-            "DATA-LICENSE.txt",
-        },
-    ),
-    "retained-topbrain-screen-v1": (
-        "source-slices",
-        "reference.json",
-        {
-            "case-004.json",
-            "case-006.json",
-            "case-007.json",
-            "case-011.json",
-            "case-012.json",
-            "reference.json",
-            "output.json",
-            "NOTICE.md",
-            "DATA-LICENSE.txt",
-        },
     ),
     "retained-airway-repair-v1": (
         "source-slices",
@@ -248,30 +180,6 @@ SOURCE_REFERENCE_PACKS = {
             "geometry.json",
             "mask-A01.json",
             "mask-A02.json",
-            "output.json",
-            "reference.json",
-            "NOTICE.md",
-            "DATA-LICENSE.txt",
-        },
-    ),
-    "retained-vessel-source-v1": (
-        "source-slices",
-        "reference.json",
-        {
-            "geometry.json",
-            "reference.json",
-            "output.json",
-            "NOTICE.md",
-            "DATA-LICENSE.txt",
-            "GRAPH-TERMS.txt",
-        },
-    ),
-    "retained-resect-pilot-v1": (
-        "source-slices",
-        "reference.json",
-        {
-            "geometry.json",
-            "trace.json",
             "output.json",
             "reference.json",
             "NOTICE.md",
@@ -300,16 +208,6 @@ SOURCE_REFERENCE_PACKS = {
         "reference.json",
         {"geometry.json", "output.json", "reference.json", "NOTICE.md", "DATA-LICENSE.txt"},
     ),
-    "retained-anatomy-curation-v1": (
-        "source-points",
-        "reference.json",
-        {"geometry.json", "reference.json", "NOTICE.md", "DATA-LICENSE.txt"},
-    ),
-    "retained-mask-screen-v1": (
-        "source-points",
-        "reference.json",
-        {"geometry.json", "reference.json", "NOTICE.md", "DATA-LICENSE.txt", "LABEL-LICENSE.txt"},
-    ),
     "retained-mixed-tissue-v1": (
         "source-slices",
         "fixture.json",
@@ -318,18 +216,6 @@ SOURCE_REFERENCE_PACKS = {
             "axial.png",
             "coronal.png",
             "sagittal.png",
-            "NOTICE.md",
-            "DATA-LICENSE.txt",
-            "LABEL-LICENSE.txt",
-        },
-    ),
-    "retained-prototype-identity-v1": (
-        "source-points",
-        "reference.json",
-        {
-            "geometry.json",
-            "reference.json",
-            "vocabulary.json",
             "NOTICE.md",
             "DATA-LICENSE.txt",
             "LABEL-LICENSE.txt",
@@ -431,41 +317,7 @@ class LongitudinalCtRevisedChannels(Closed):
     reference: Pair
 
 
-class LongitudinalCtOriginalChannels(Closed):
-    view: Pair
-    output: Pair
-    reference: Pair
-
-
 class LongitudinalMriChannels(Closed):
-    view: Pair
-    output: Pair
-    reference: Pair
-
-
-class TigerContextChannels(Closed):
-    view: Pair
-    reference: Pair
-
-
-class HubmapInventoryChannels(Closed):
-    view: Pair
-    reference: Pair
-
-
-class TopbrainScreenChannels(Closed):
-    view: Pair
-    output: Pair
-    reference: Pair
-
-
-class VesselSourceChannels(Closed):
-    scan: Pair
-    reference: Pair
-    output: Pair
-
-
-class ResectPilotChannels(Closed):
     view: Pair
     output: Pair
     reference: Pair
@@ -534,14 +386,6 @@ class DentalV2Channels(Closed):
     stage: Pair
 
 
-class DentalOriginalChannels(Closed):
-    view: Pair
-    output: Pair
-    reference: Pair
-    diagnostic: Pair
-    gate: Pair
-
-
 class CtOrganChannels(Closed):
     view: Pair
     output: Pair
@@ -573,18 +417,6 @@ class RespiratoryChannels(Closed):
     depth: Pair
     output: Pair
     reference: Pair
-
-
-class CurationChannels(Closed):
-    reference: Pair
-    focus: Pair
-
-
-class MaskScreenChannels(Closed):
-    measure: Pair
-    prediction: Pair
-    reference: Pair
-    focus: Pair
 
 
 class MixedTissueChannels(Closed):
@@ -672,10 +504,6 @@ class IdentityStory(Story[IdentityChannels]):
     recipe: Literal["anatomy-identity-v1"]
 
 
-class PrototypeIdentityStory(Story[IdentityChannels]):
-    recipe: Literal["prototype-identity-v1"]
-
-
 class LongitudinalCtRevisedBeat(ExpansionBeat[LongitudinalCtRevisedChannels]):
     scene: Literal[
         "inputs",
@@ -696,33 +524,6 @@ class LongitudinalCtRevisedBeat(ExpansionBeat[LongitudinalCtRevisedChannels]):
 class LongitudinalCtRevisedStory(Story[LongitudinalCtRevisedChannels]):
     recipe: Literal["longitudinal-ct-revised-v1"]
     beats: tuple[LongitudinalCtRevisedBeat, ...]
-
-    @model_validator(mode="after")
-    def scene_cuts(self) -> Self:
-        for previous, current in zip(self.beats, self.beats[1:], strict=False):
-            if current.scene != previous.scene and current.cut != "intentional-cut":
-                raise ValueError("Changing source scenes requires an explicit cut")
-        return self
-
-
-class LongitudinalCtOriginalBeat(ExpansionBeat[LongitudinalCtOriginalChannels]):
-    scene: Literal[
-        "inputs",
-        "instances",
-        "partition",
-        "focus",
-        "matching",
-        "links",
-        "events",
-        "results",
-        "output",
-        "limits",
-    ]
-
-
-class LongitudinalCtOriginalStory(Story[LongitudinalCtOriginalChannels]):
-    recipe: Literal["longitudinal-ct-original-v1"]
-    beats: tuple[LongitudinalCtOriginalBeat, ...]
 
     @model_validator(mode="after")
     def scene_cuts(self) -> Self:
@@ -759,86 +560,6 @@ class LongitudinalMriStory(Story[LongitudinalMriChannels]):
         return self
 
 
-class TigerContextBeat(ExpansionBeat[TigerContextChannels]):
-    scene: Literal[
-        "inputs",
-        "conditions",
-        "tissue",
-        "cells",
-        "assign",
-        "coordinates",
-        "area",
-        "density",
-        "output",
-        "limits",
-    ]
-
-
-class TigerContextStory(Story[TigerContextChannels]):
-    recipe: Literal["tiger-context-v1"]
-    beats: tuple[TigerContextBeat, ...]
-
-    @model_validator(mode="after")
-    def scene_cuts(self) -> Self:
-        for previous, current in zip(self.beats, self.beats[1:], strict=False):
-            if current.scene != previous.scene and current.cut != "intentional-cut":
-                raise ValueError("Changing source scenes requires an explicit cut")
-        return self
-
-
-class HubmapInventoryBeat(ExpansionBeat[HubmapInventoryChannels]):
-    scene: Literal[
-        "inputs",
-        "helpers",
-        "detail",
-        "outline",
-        "coordinates",
-        "duplicate",
-        "area",
-        "inventory",
-        "conditions",
-        "limits",
-    ]
-
-
-class HubmapInventoryStory(Story[HubmapInventoryChannels]):
-    recipe: Literal["hubmap-inventory-v1"]
-    beats: tuple[HubmapInventoryBeat, ...]
-
-    @model_validator(mode="after")
-    def scene_cuts(self) -> Self:
-        for previous, current in zip(self.beats, self.beats[1:], strict=False):
-            if current.scene != previous.scene and current.cut != "intentional-cut":
-                raise ValueError("Changing source scenes requires an explicit cut")
-        return self
-
-
-class TopbrainScreenBeat(ExpansionBeat[TopbrainScreenChannels]):
-    scene: Literal[
-        "inputs",
-        "cohort",
-        "variants",
-        "contacts",
-        "parent",
-        "calibration",
-        "cpr",
-        "admission",
-        "limits",
-    ]
-
-
-class TopbrainScreenStory(Story[TopbrainScreenChannels]):
-    recipe: Literal["topbrain-screen-v1"]
-    beats: tuple[TopbrainScreenBeat, ...]
-
-    @model_validator(mode="after")
-    def scene_cuts(self) -> Self:
-        for previous, current in zip(self.beats, self.beats[1:], strict=False):
-            if current.scene != previous.scene and current.cut != "intentional-cut":
-                raise ValueError("Changing source scenes requires an explicit cut")
-        return self
-
-
 class AirwayRepairBeat(ExpansionBeat[AirwayRepairChannels]):
     scene: Literal[
         "inputs",
@@ -856,42 +577,6 @@ class AirwayRepairBeat(ExpansionBeat[AirwayRepairChannels]):
 class AirwayRepairStory(Story[AirwayRepairChannels]):
     recipe: Literal["airway-repair-v1"]
     beats: tuple[AirwayRepairBeat, ...]
-
-    @model_validator(mode="after")
-    def scene_cuts(self) -> Self:
-        for previous, current in zip(self.beats, self.beats[1:], strict=False):
-            if current.scene != previous.scene and current.cut != "intentional-cut":
-                raise ValueError("Changing source scenes requires an explicit cut")
-        return self
-
-
-class VesselSourceBeat(ExpansionBeat[VesselSourceChannels]):
-    scene: Literal[
-        "sources", "states", "inspect", "contacts", "nodes", "contract", "admission", "limits"
-    ]
-
-
-class VesselSourceStory(Story[VesselSourceChannels]):
-    recipe: Literal["vessel-source-v1"]
-    beats: tuple[VesselSourceBeat, ...]
-
-    @model_validator(mode="after")
-    def scene_cuts(self) -> Self:
-        for previous, current in zip(self.beats, self.beats[1:], strict=False):
-            if current.scene != previous.scene and current.cut != "intentional-cut":
-                raise ValueError("Changing source scenes requires an explicit cut")
-        return self
-
-
-class ResectPilotBeat(ExpansionBeat[ResectPilotChannels]):
-    scene: Literal[
-        "inputs", "cue", "inspect", "search", "output", "reference", "controls", "limits"
-    ]
-
-
-class ResectPilotStory(Story[ResectPilotChannels]):
-    recipe: Literal["resect-pilot-v1"]
-    beats: tuple[ResectPilotBeat, ...]
 
     @model_validator(mode="after")
     def scene_cuts(self) -> Self:
@@ -1129,35 +814,6 @@ class DentalV2Story(Story[DentalV2Channels]):
         return self
 
 
-class DentalOriginalBeat(ExpansionBeat[DentalOriginalChannels]):
-    scene: Literal[
-        "inputs",
-        "contract",
-        "method",
-        "output",
-        "reference",
-        "diagnostic",
-        "metrics",
-        "canals",
-        "restorations",
-        "pulp",
-        "omissions",
-        "limits",
-    ]
-
-
-class DentalOriginalStory(Story[DentalOriginalChannels]):
-    recipe: Literal["dental-original-v1"]
-    beats: tuple[DentalOriginalBeat, ...]
-
-    @model_validator(mode="after")
-    def scene_cuts(self) -> Self:
-        for previous, current in zip(self.beats, self.beats[1:], strict=False):
-            if current.scene != previous.scene and current.cut != "intentional-cut":
-                raise ValueError("Changing source scenes requires an explicit cut")
-        return self
-
-
 class CtOrganBeat(ExpansionBeat[CtOrganChannels]):
     scene: Literal[
         "inputs",
@@ -1276,40 +932,6 @@ class RespiratoryStory(Story[RespiratoryChannels]):
         return self
 
 
-class CurationBeat(ExpansionBeat[CurationChannels]):
-    scene: Literal[
-        "pair", "preservation", "overlap", "calibration", "reserve", "ambiguity", "admission"
-    ]
-
-
-class CurationStory(Story[CurationChannels]):
-    recipe: Literal["anatomy-curation-v1"]
-    beats: tuple[CurationBeat, ...]
-
-    @model_validator(mode="after")
-    def scene_cuts(self) -> Self:
-        for previous, current in zip(self.beats, self.beats[1:], strict=False):
-            if current.scene != previous.scene and current.cut != "intentional-cut":
-                raise ValueError("Changing source scenes requires an explicit cut")
-        return self
-
-
-class MaskScreenBeat(ExpansionBeat[MaskScreenChannels]):
-    scene: Literal["context", "ribs-32", "ribs-74", "organs-32", "admission"]
-
-
-class MaskScreenStory(Story[MaskScreenChannels]):
-    recipe: Literal["mask-screen-v1"]
-    beats: tuple[MaskScreenBeat, ...]
-
-    @model_validator(mode="after")
-    def scene_cuts(self) -> Self:
-        for previous, current in zip(self.beats, self.beats[1:], strict=False):
-            if current.scene != previous.scene and current.cut != "intentional-cut":
-                raise ValueError("Changing source scenes requires an explicit cut")
-        return self
-
-
 class MixedTissueStory(Story[MixedTissueChannels]):
     recipe: Literal["mixed-tissue-v1"]
 
@@ -1327,16 +949,9 @@ AnyStory = Annotated[
     | EditStory
     | AnatomyStory
     | IdentityStory
-    | PrototypeIdentityStory
     | LongitudinalCtRevisedStory
-    | LongitudinalCtOriginalStory
     | LongitudinalMriStory
-    | TigerContextStory
-    | HubmapInventoryStory
-    | TopbrainScreenStory
     | AirwayRepairStory
-    | VesselSourceStory
-    | ResectPilotStory
     | ResectStory
     | RegistrationAnalysisStory
     | CtContextStory
@@ -1346,14 +961,11 @@ AnyStory = Annotated[
     | SegmentationCalibrationStory
     | DentalV3Story
     | DentalV2Story
-    | DentalOriginalStory
     | CtOrganStory
     | NamedLandmarksStory
     | MaskMechanicsStory
     | ReportReadingStory
     | RespiratoryStory
-    | CurationStory
-    | MaskScreenStory
     | MixedTissueStory,
     Field(discriminator="recipe"),
 ]
@@ -1366,16 +978,9 @@ ADAPTER: TypeAdapter[
     | EditStory
     | AnatomyStory
     | IdentityStory
-    | PrototypeIdentityStory
     | LongitudinalCtRevisedStory
-    | LongitudinalCtOriginalStory
     | LongitudinalMriStory
-    | TigerContextStory
-    | HubmapInventoryStory
-    | TopbrainScreenStory
     | AirwayRepairStory
-    | VesselSourceStory
-    | ResectPilotStory
     | ResectStory
     | RegistrationAnalysisStory
     | CtContextStory
@@ -1385,14 +990,11 @@ ADAPTER: TypeAdapter[
     | SegmentationCalibrationStory
     | DentalV3Story
     | DentalV2Story
-    | DentalOriginalStory
     | CtOrganStory
     | NamedLandmarksStory
     | MaskMechanicsStory
     | ReportReadingStory
     | RespiratoryStory
-    | CurationStory
-    | MaskScreenStory
     | MixedTissueStory
 ] = TypeAdapter(AnyStory)
 
@@ -1507,16 +1109,9 @@ def parse_expansion(
     | EditStory
     | AnatomyStory
     | IdentityStory
-    | PrototypeIdentityStory
     | LongitudinalCtRevisedStory
-    | LongitudinalCtOriginalStory
     | LongitudinalMriStory
-    | TigerContextStory
-    | HubmapInventoryStory
-    | TopbrainScreenStory
     | AirwayRepairStory
-    | VesselSourceStory
-    | ResectPilotStory
     | ResectStory
     | RegistrationAnalysisStory
     | CtContextStory
@@ -1526,14 +1121,11 @@ def parse_expansion(
     | SegmentationCalibrationStory
     | DentalV3Story
     | DentalV2Story
-    | DentalOriginalStory
     | CtOrganStory
     | NamedLandmarksStory
     | MaskMechanicsStory
     | ReportReadingStory
     | RespiratoryStory
-    | CurationStory
-    | MaskScreenStory
     | MixedTissueStory
 ):
     document = parse_document(raw) if isinstance(raw, str) else raw
@@ -1626,27 +1218,11 @@ def resolve_assets(root: Path, pack_id: str) -> tuple[str, dict[str, str]]:
             "retained-segmentation-calibration-v1": ("native-ijk", "CC-BY-4.0", "Apache-2.0"),
             "retained-dental-v3-v1": ("native-ijk", "CC-BY-NC-SA-4.0", None),
             "retained-dental-v2-v1": ("native-ijk", "CC-BY-NC-SA-4.0", None),
-            "retained-dental-original-v1": ("native-ijk", "CC-BY-NC-SA-4.0", None),
             "retained-ct-organ-v1": ("RAS", "CC-BY-4.0", "Apache-2.0"),
             "retained-longitudinal-ct-revised-v1": ("RAS", "CC-BY-NC-4.0", "CC-BY-NC-4.0"),
-            "retained-longitudinal-ct-original-v1": ("RAS", "CC-BY-NC-4.0", "CC-BY-NC-4.0"),
             "retained-longitudinal-mri-v1": ("RAS", "CC-BY-4.0", "CC-BY-4.0"),
-            "retained-tiger-context-v1": ("level-0-image", "CC-BY-NC-4.0", "CC-BY-NC-4.0"),
-            "retained-hubmap-inventory-v1": ("level-0-image", "CC-BY-4.0", "CC-BY-4.0"),
-            "retained-topbrain-screen-v1": (
-                "RAS",
-                "LicenseRef-TopBrain-2026-noncommercial",
-                "LicenseRef-TopBrain-2026-noncommercial",
-            ),
             "retained-airway-repair-v1": ("RAS", "CC-BY-4.0", "CC-BY-4.0"),
-            "retained-vessel-source-v1": (
-                "RAS",
-                "LicenseRef-TopCoW-2024-noncommercial",
-                "LicenseRef-CoW-Centerline-CC-BY-NC",
-            ),
-            "retained-resect-pilot-v1": ("RAS", "CC-BY-4.0", None),
             "retained-resect-v1": ("RAS", "CC-BY-4.0", "CC-BY-NC-SA-4.0"),
-            "retained-anatomy-curation-v1": ("LPS", "CC-BY-SA-4.0", "CC-BY-SA-4.0"),
             "retained-named-landmarks-v1": (
                 "RAS",
                 "LicenseRef-NamedLandmarkSources",
@@ -1669,14 +1245,11 @@ def resolve_assets(root: Path, pack_id: str) -> tuple[str, dict[str, str]]:
                     else "voxel"
                     if pack_id
                     in {
-                        "retained-dental-original-v1",
                         "retained-dental-v2-v1",
                         "retained-dental-v3-v1",
                         "retained-segmentation-calibration-v1",
                         "retained-aneurysm-localization-v1",
                     }
-                    else "px"
-                    if pack_id in {"retained-hubmap-inventory-v1", "retained-tiger-context-v1"}
                     else "mm"
                 )
             )

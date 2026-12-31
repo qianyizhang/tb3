@@ -2,6 +2,8 @@
 
 The Workbench renders group-owned stories. The [historical ledger and retired walkthroughs](../docs/archive-index.md#retired-walkthroughs) remain recoverable in Git. The BR-003 source study and five cardiac studies now use static illustrations and source-linked results. The BR-031 material-motion and BR-035 mask-to-mechanics players remain interactive.
 
+The [December retirements](../docs/archive-index.md#retired-walkthroughs) keep source screens and earlier contracts as static briefs. The current correspondence, dental and CT studies link their earlier conditions. The two pathology briefs separate proposed outputs from the pilots that actually ran.
+
 ## Owners
 
 - Internal canonical scripts live in `groups/<group>/presentation/stories/`.
@@ -44,9 +46,6 @@ The Workbench renders group-owned stories. The [historical ledger and retired wa
 | Longitudinal | Explicit match/new/unobserved relations; actual CT task supplies no candidate locations |
 | Anatomy audit | Existing seven-part s1233 assembly; label/witness schema and clean-control semantics |
 | Object identity | Anonymous teaching IDs, shared source geometry, condition-specific vocabulary, assignment output and explicit source-name reveal; seven-part s1233 subset is not full A01 |
-| Anatomy curation | Seven retained VerSe source volumes, five distinct candidate decisions, reference partition reveal, focused preservation measurements and explicit admission limits |
-| Mask shortcut screen | Retained author ordering and leave-one-patient-out baselines; exact source centroids, coverage exception, separate reference reveal and pre-trial admission limits |
-| Prototype identity | All 17 actual case-32 I2 objects as sampled surface points; 117-name vocabulary, complete assignment list, private-key reveal and prototype admission limits |
 | Mixed tissue | Retained M02 CT with supplied host/donor outlines; author-only region and LPS witness revealed explicitly; whole/partial/unchanged/focused conditions stay distinct |
 | Respiratory correspondence | Actual oblique CT, calibrated source/target sections, source-depth contracts, ordered historical output and separate numerical/visual judgments |
 | Registration postmortem | Retained composition repairs, calibrated search boxes, actual CT patch objective and separate author controls/fresh repeats |
@@ -79,33 +78,6 @@ source hashes, native pixel-to-LPS transforms and separately classified referenc
 paths. Other recipes retain `no-reference-assets`. Rebuild instructions and
 limits are in [the source notice](task-explorer/mixed-tissue/NOTICE.md).
 
-`prototype-identity-v1` shares the identity channels but uses its own 17-object
-source pack and private-key reveal. All source clouds keep one proper rotation,
-centre and uniform fit; point samples do not become watertight meshes or imply
-connectivity. [Its notice](task-explorer/prototype-identity/NOTICE.md) retains
-the public-file hashes and source-occupancy identity checks. Every asset pack's
-declared files now enter the frontend fingerprint, including source packs outside
-the earlier anatomy/fixture folders. A changed reference cannot reuse old bundled
-bytes. The Explorer's directly cited text bundle is bounded at 2 MiB for the
-205-entry catalogue; the 64 KiB per-file limit and private-runtime exclusions remain.
-
-`mask-screen-v1` explains the BR-010/011 author study with discrete source scenes
-and `measure`, `prediction`, `reference` and `focus` channels. Source-scene changes
-require an explicit cut; scene meaning never comes from chapter names. The
-[mask-screen notice](task-explorer/mask-screen/NOTICE.md) pins all eight source
-arrays, seven audit trajectories, 24 recomputed ordering rows and 131 recomputed
-organ predictions. Selected source points retain one physical frame per scene;
-centroids use full occupancy. Dashed centroid guides are not anatomical connections.
-The baseline's labeled training examples remain distinct from I2 solver assistance.
-
-`anatomy-curation-v1` uses discrete candidate scenes with explicit cuts and separate
-`reference` and `focus` channels. All seven VerSe source volumes are represented;
-the 406 preservation view selects T9-T11 without changing their relative geometry.
-The [source notice](task-explorer/anatomy-curation/NOTICE.md) records the 21 source
-hashes, 145 full-occupancy measurements, 104,100 verified boundary points and
-mask/centroid discrepancy. The pack checks its exact CC BY-SA 4.0 terms, independently
-of the TotalSegmentator source packs. Independent scan fitting is never registration.
-
 ## Build and export
 
 `respiratory-v1` preserves dataset-world geometry across source pixel coordinates,
@@ -124,23 +96,6 @@ a diagnostic straight segment, not a solver path. Independently centred actual
 CT patches compare appearance without depicting displacement. Neither presentation
 constitutes a blind solver packet or a new medical execution.
 
-`resect-pilot-v1` explains the executed two-query world-output task separately
-from `resect-correspondence-v1`, the proposed voxel-output task. Its closed scenes
-separate input, prompt cue, delivered slab inspection, retained correlation,
-output, manual reference, controls and limits. The
-[source notice](task-explorer/resect-pilot/NOTICE.md) pins actual trace images and
-calibrated source sections. `view` changes the inspected slab; `output` and
-`reference` control separate reveals. The supplied coordinate cue, exact original
-scores and later synthetic verifier diagnostics retain distinct roles.
-
-`vessel-source-v1` separates BR-025 author source curation from later repair trials.
-Its [source pack](task-explorer/vessel-source/NOTICE.md) pins four actual MRA
-projections, calibrated native sections, masks and graph nodes. `scan` selects a
-native section; `reference` reveals annotations, and `output` reveals curation
-records. Node projection clips to the actual source box and preserves the native
-affine. Closed scene cuts retain source selection, topology checks, proposed solver
-inputs and the unresolved natural-defect admission boundary.
-
 `airway-repair-v1` explains the BR-033 airway pilot using [retained source assets](task-explorer/airway-repair/NOTICE.md).
 Native meshes, CT sections, submitted routes and CPR coordinates share physical
 RAS+ mm. `view` selects a native section, saved route cursor, CPR angle or explicitly
@@ -148,17 +103,6 @@ labeled control case; `output` and `reference` reveal separate saved and private
 assets. The no-GPU projection preserves these boundaries. Whole-crop connectivity
 is distinguished from the frozen route-tube check; detached preservation controls
 and the valid local pass remain visible together. No solver iterations are simulated.
-
-`topbrain-screen-v1` explains the separate BR-033 brain source study through
-[five retained MRA cases](task-explorer/topbrain-screen/NOTICE.md). Closed scenes
-separate development prediction comparison, variant preservation, contact conventions,
-reference-parent gaps, saved geometric calibration and the admission decision.
-`view` selects an actual case/plane/CPR angle; `output` and `reference` reveal
-separate saved and reference material. Native pixel spacing controls both display
-axes. MIPs collapse depth; full-volume audits establish the reported discrete
-contacts and selected parent attachments. No new inference or agent trial is implied.
-
-`hubmap-inventory-v1` uses the [retained PAS slide and polygons](task-explorer/hubmap-inventory/NOTICE.md) to explain the proposed contour/area inventory separately from historical point-only pilots. `view` controls a teaching viewport, worked arithmetic or row progression; `reference` gates source polygons, counts and reference-derived measurements. Native level-0 extents preserve physical aspect, local coordinates return through explicit crop origins, and area uses squared OME pixel spacing. Optional cortex/medulla helpers are a distinct condition. The crop is reference-selected and the duplicate example constructed; neither is agent-search evidence.
 
 
 Build the frontend with `npm run frontend:build`, then use
@@ -183,11 +127,7 @@ Use the disposable browser harness for the retained catalogue and native readers
 Keep observations and material limitations with the owning research group.
 A build checks presentation behavior only.
 
-`tiger-context-v1` uses the [retained TIGER ROIs](task-explorer/tiger-context/NOTICE.md) to explain source tissue masks, merged cell centers, boundary attribution, ROI-to-slide transforms and calibrated compartment densities. The `reference` channel gates masks, points and derived measurements; `view` controls explicit worked arithmetic or a constructed boundary displacement. Proposed cells/regions/summary files remain separate from retained point-only pilots. Code 0 is excluded, absent area is unavailable, and codes 2+6 pool counts and areas. Fixed cell-marker boxes are not nuclear outlines. No new model result is produced.
-
 `longitudinal-mri-v1` uses [retained BR037 MRI](task-explorer/longitudinal-mri/NOTICE.md) for native citations, phase/sequence choice, saved component-box methods, source endpoint comparisons and forecasts. `output` gates saved points and reproduced method boxes; `reference` gates source-selected crops and source/future measurements. Initial/reset views show input previews without either. P03 acquisition phases are separate 3D files (citation phase 0). Visits remain unregistered, source diameter units unresolved, and mechanical completion distinct from clinical correctness. One same-image pair with several method changes is diagnostic, not causal.
-
-`longitudinal-ct-original-v1` explains the original full-volume CT task through [native retained views](task-explorer/longitudinal-ct-original/NOTICE.md). Closed scenes separate inputs, saved instance maps, the open reference-partition review, an omitted focus, physical detection matching, link eligibility, complete events and file-contract validity. `view` advances six actual native sections; `output` and `reference` independently reveal saved and private material. Mask-selected crops and source-selected crops retain distinct roles. Fixed HU windows, native spacing and per-visit affines preserve scale without depicting registration. Saved-score replay is not new inference; instance/confluence adjudication stays open.
 
 `longitudinal-ct-revised-v1` explains revised inclusion/instance rules and broad supplied context through [audited native views](task-explorer/longitudinal-ct-revised/NOTICE.md). Twelve closed scenes separate two full CT pairs, generic rules, retained partition changes, volume dominance, all size strata, exact context fields, reported exclusions, accepted-focus contours, complete event denominators and qualified comparisons. `view` advances three native sections in each comparison; `output` and `reference` preserve saved-answer and private-label boundaries. Report-selected exclusions appear before their reference reveal. Shared CT drawing helpers retain native scale and orientation. All three saved-score sets replay exactly; no clinical adjudication, new inference or causal context effect is implied.
 
@@ -203,16 +143,6 @@ mask, polygon and candidate provenance. Six stomach planes distinguish signed-
 distance mask interpolation from box interpolation followed by per-image learned
 inference. Output remains ten overlapping binary masks, not one exclusive volume.
 Full 3D scores and conditional same-plane diagnostics have distinct denominators.
-
-`dental-original-v1` separates the original exclusive-label CBCT contract from
-post-submission ID diagnostics. The [native source pack](task-explorer/dental-original/NOTICE.md)
-preserves F018/F002 voxel positions and saved outputs. The `diagnostic` channel
-changes displayed IDs only; separate reference panels keep opposing labels
-legible. Discrete `view` and `gate` channels select real native planes and five
-reconstructed/saved pulp stages. All scores retain active-class denominators;
-reference-overlap counts are not precision. Native i/j/k coordinates remain
-explicit because physical laterality is unadjudicated. Source and reference
-visibility use the shared planar player and work without WebGL.
 
 `dental-v2-v1` compares the same F002 target with and without a supplied F008
 annotation. The [native source pack](task-explorer/dental-v2/NOTICE.md) keeps the

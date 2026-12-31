@@ -849,11 +849,6 @@ class IdentityPlan(ExpansionPlan):
     beats: list[IdentityBeat]
 
 
-class PrototypeIdentityPlan(ExpansionPlan):
-    recipe: Literal["prototype-identity-v1"]
-    beats: list[IdentityBeat]
-
-
 class AirwayRepairChannels(TypedDict):
     view: tuple[float, float]
     reference: tuple[float, float]
@@ -909,33 +904,6 @@ class LongitudinalCtRevisedPlan(ExpansionPlan):
     beats: list[LongitudinalCtRevisedBeat]
 
 
-class LongitudinalCtOriginalChannels(TypedDict):
-    view: tuple[float, float]
-    output: tuple[float, float]
-    reference: tuple[float, float]
-
-
-class LongitudinalCtOriginalBeat(ExpansionBeat):
-    channels: LongitudinalCtOriginalChannels
-    scene: Literal[
-        "inputs",
-        "instances",
-        "partition",
-        "focus",
-        "matching",
-        "links",
-        "events",
-        "results",
-        "output",
-        "limits",
-    ]
-
-
-class LongitudinalCtOriginalPlan(ExpansionPlan):
-    recipe: Literal["longitudinal-ct-original-v1"]
-    beats: list[LongitudinalCtOriginalBeat]
-
-
 class LongitudinalMriChannels(TypedDict):
     view: tuple[float, float]
     output: tuple[float, float]
@@ -961,120 +929,6 @@ class LongitudinalMriBeat(ExpansionBeat):
 class LongitudinalMriPlan(ExpansionPlan):
     recipe: Literal["longitudinal-mri-v1"]
     beats: list[LongitudinalMriBeat]
-
-
-class TigerContextChannels(TypedDict):
-    view: tuple[float, float]
-    reference: tuple[float, float]
-
-
-class HubmapInventoryChannels(TypedDict):
-    view: tuple[float, float]
-    reference: tuple[float, float]
-
-
-class TigerContextBeat(ExpansionBeat):
-    channels: TigerContextChannels
-    scene: Literal[
-        "inputs",
-        "conditions",
-        "tissue",
-        "cells",
-        "assign",
-        "coordinates",
-        "area",
-        "density",
-        "output",
-        "limits",
-    ]
-
-
-class TigerContextPlan(ExpansionPlan):
-    recipe: Literal["tiger-context-v1"]
-    beats: list[TigerContextBeat]
-
-
-class HubmapInventoryBeat(ExpansionBeat):
-    channels: HubmapInventoryChannels
-    scene: Literal[
-        "inputs",
-        "helpers",
-        "detail",
-        "outline",
-        "coordinates",
-        "duplicate",
-        "area",
-        "inventory",
-        "conditions",
-        "limits",
-    ]
-
-
-class HubmapInventoryPlan(ExpansionPlan):
-    recipe: Literal["hubmap-inventory-v1"]
-    beats: list[HubmapInventoryBeat]
-
-
-class TopbrainScreenChannels(TypedDict):
-    view: tuple[float, float]
-    output: tuple[float, float]
-    reference: tuple[float, float]
-
-
-class TopbrainScreenBeat(ExpansionBeat):
-    channels: TopbrainScreenChannels
-    scene: Literal[
-        "inputs",
-        "cohort",
-        "variants",
-        "contacts",
-        "parent",
-        "calibration",
-        "cpr",
-        "admission",
-        "limits",
-    ]
-
-
-class TopbrainScreenPlan(ExpansionPlan):
-    recipe: Literal["topbrain-screen-v1"]
-    beats: list[TopbrainScreenBeat]
-
-
-class VesselSourceChannels(TypedDict):
-    scan: tuple[float, float]
-    reference: tuple[float, float]
-    output: tuple[float, float]
-
-
-class VesselSourceBeat(ExpansionBeat):
-    channels: VesselSourceChannels
-    scene: Literal[
-        "sources", "states", "inspect", "contacts", "nodes", "contract", "admission", "limits"
-    ]
-
-
-class VesselSourcePlan(ExpansionPlan):
-    recipe: Literal["vessel-source-v1"]
-    beats: list[VesselSourceBeat]
-
-
-class ResectPilotChannels(TypedDict):
-    view: tuple[float, float]
-    output: tuple[float, float]
-    reference: tuple[float, float]
-
-
-class ResectPilotBeat(ExpansionBeat):
-    channels: ResectPilotChannels
-    scene: Literal[
-        "inputs", "cue", "inspect", "search", "output", "reference", "controls", "limits"
-    ]
-
-
-class ResectPilotPlan(ExpansionPlan):
-    recipe: Literal["resect-pilot-v1"]
-    beats: list[ResectPilotBeat]
 
 
 class ResectChannels(TypedDict):
@@ -1314,37 +1168,6 @@ class DentalV2Plan(ExpansionPlan):
     beats: list[DentalV2Beat]
 
 
-class DentalOriginalChannels(TypedDict):
-    diagnostic: tuple[float, float]
-    gate: tuple[float, float]
-    view: tuple[float, float]
-    output: tuple[float, float]
-    reference: tuple[float, float]
-
-
-class DentalOriginalBeat(ExpansionBeat):
-    channels: DentalOriginalChannels
-    scene: Literal[
-        "inputs",
-        "contract",
-        "method",
-        "output",
-        "reference",
-        "diagnostic",
-        "metrics",
-        "canals",
-        "restorations",
-        "pulp",
-        "omissions",
-        "limits",
-    ]
-
-
-class DentalOriginalPlan(ExpansionPlan):
-    recipe: Literal["dental-original-v1"]
-    beats: list[DentalOriginalBeat]
-
-
 class CtOrganChannels(TypedDict):
     view: tuple[float, float]
     output: tuple[float, float]
@@ -1506,40 +1329,6 @@ class RespiratoryPlan(ExpansionPlan):
     beats: list[RespiratoryBeat]
 
 
-class CurationChannels(TypedDict):
-    reference: tuple[float, float]
-    focus: tuple[float, float]
-
-
-class CurationBeat(ExpansionBeat):
-    channels: CurationChannels
-    scene: Literal[
-        "pair", "preservation", "overlap", "calibration", "reserve", "ambiguity", "admission"
-    ]
-
-
-class CurationPlan(ExpansionPlan):
-    recipe: Literal["anatomy-curation-v1"]
-    beats: list[CurationBeat]
-
-
-class MaskScreenChannels(TypedDict):
-    measure: tuple[float, float]
-    prediction: tuple[float, float]
-    reference: tuple[float, float]
-    focus: tuple[float, float]
-
-
-class MaskScreenBeat(ExpansionBeat):
-    channels: MaskScreenChannels
-    scene: Literal["context", "ribs-32", "ribs-74", "organs-32", "admission"]
-
-
-class MaskScreenPlan(ExpansionPlan):
-    recipe: Literal["mask-screen-v1"]
-    beats: list[MaskScreenBeat]
-
-
 class MixedTissueChannels(TypedDict):
     conditions: list[float]
     plane: list[float]
@@ -1568,16 +1357,9 @@ StoryPlan = (
     | EditPlan
     | AnatomyPlan
     | IdentityPlan
-    | PrototypeIdentityPlan
     | LongitudinalCtRevisedPlan
-    | LongitudinalCtOriginalPlan
     | LongitudinalMriPlan
-    | TigerContextPlan
-    | HubmapInventoryPlan
-    | TopbrainScreenPlan
     | AirwayRepairPlan
-    | VesselSourcePlan
-    | ResectPilotPlan
     | ResectPlan
     | RegistrationAnalysisPlan
     | CtContextPlan
@@ -1587,14 +1369,11 @@ StoryPlan = (
     | SegmentationCalibrationPlan
     | DentalV3Plan
     | DentalV2Plan
-    | DentalOriginalPlan
     | CtOrganPlan
     | NamedLandmarksPlan
     | MaskMechanicsPlan
     | ReportReadingPlan
     | RespiratoryPlan
-    | CurationPlan
-    | MaskScreenPlan
     | MixedTissuePlan
 )
 

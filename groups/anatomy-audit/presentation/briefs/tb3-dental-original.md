@@ -134,7 +134,7 @@ authentication failure. The current source audit verifies two frozen task digest
 two oracle, two no-op). Original scores and the prior trace/pulp diagnostics
 reproduce independently. No fresh model or historical solver script is executed.
 
-The reader views use original pixels, saved output contours and separately
+The archived views used original pixels, saved output contours and separately
 revealed research labels. Selected sections are not an exhaustive clinical
 review. Public-data training overlap is unknown. The publisher's noncommercial,
 share-alike notice is retained alongside the conflicting archive license string;
@@ -154,5 +154,5 @@ raw data stay local and public redistribution is outside this work.
 - [Publisher orientation description](https://ditto.ing.unimore.it/toothfairy3/)
 - [Publisher FAQ](https://toothfairy3.grand-challenge.org/faq/)
 
-- [Canonical original-contract story](../stories/dental-original.story.md)
+- [F002 under the revised contract](tb3-dental-v2.md) and [F018 refinement](tb3-dental-v3.md)
 - [Native teaching asset notice](../../../../presentation/task-explorer/dental-original/NOTICE.md)

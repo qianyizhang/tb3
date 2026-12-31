@@ -5,7 +5,7 @@ identity, role, original location and review history remain separate from the
 content hash of its payload.
 
 This guide defines the workflow implemented by `med artifacts`. General
-ownership and retirement boundaries remain in [governance](governance.md).
+ownership and retirement boundaries remain in [the checkout retention policy](governance.md#keep-the-checkout-lean).
 
 ## Archive rulebook
 

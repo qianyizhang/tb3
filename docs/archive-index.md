@@ -69,6 +69,29 @@ source recovery only. Scores and observation history are unchanged.
 
 ## Retired walkthroughs
 
+Use `96ebca772345fb588172c5dbdf245df1d34a89dd` for the last checkout with
+the following interactive views. Their briefs, findings, source terms and audit
+records remain available. The [checkout retention policy](governance.md#keep-the-checkout-lean)
+explains the decision.
+
+| Historical view | Current comparison or record |
+| --- | --- |
+| Anatomy curation, geometric mask shortcuts and anonymous object identity | [Anatomy audit briefs](../groups/anatomy-audit/presentation/briefs/) |
+| TopBrain prediction and TopCoW vessel screening | [Tubular anatomy briefs](../groups/tubular-anatomy/presentation/briefs/) |
+| HuBMAP inventory and TIGER tissue context | [Pathology briefs](../groups/lesion-localization/presentation/briefs/) and their pilot protocols |
+| Two-query RESECT pilot | [Single-query correspondence](../groups/registration/presentation/briefs/resect-mri-us-correspondence.md) |
+| Original dental segmentation and image-only CT | [F002 comparison](../groups/anatomy-audit/presentation/briefs/tb3-dental-v2.md) and [revised CT](../groups/longitudinal-reading/presentation/briefs/tb3-longitudinal-ct-revised.md) |
+
+For an entire historical reader, export the revision into a fresh directory.
+To inspect one original file, use `git show 96ebca77:PATH`. In
+[the figure index](../presentation/assets.json), `source_revision` and
+`source_path` locate the original container. Match `source_sha256` before using
+the recorded selector. Current checks verify the published image directly.
+The September source bundle at `3ddaebfc` also contains the retired research
+payloads. Use `96ebca77` for the later dental builder and manifest that reference
+the shared license. For exported review media, use
+[historical explainer recovery](#historical-explainer-exports).
+
 Use revision `97bb3e7a0a88f64bc38953c9367298fce6a60719` for the full
 [BR-003 source study](../groups/anatomy-audit/findings/history-sourcing-calibration.md)
 audit, the historical ledger and the five [cardiac](../groups/cardiac-motion/README.md)

@@ -4,6 +4,8 @@ Find tumor instances throughout two full CT volumes, delineate them in their nat
 
 ## Value
 
+The [revised study](tb3-longitudinal-ct-revised.md) clarified instance boundaries and supplied broader context. These changes limit direct comparisons of reader performance.
+
 Separates discovery, foreground extent, instance partition and temporal identity. Good foreground overlap can coexist with missed instances and incomplete event groups.
 
 ## Given
@@ -70,7 +72,7 @@ Reference B1/B2/B4 form one 6-connected foreground component, while the source r
 
 One selected public pair; one `gpt-6-astra` medium and one `gpt-5.6-sol` xhigh attempt using the exact same 18-file task digest. The convention issue was recognized before Sol dispatch, with no prompt correction or reference feedback. Treat this as a **diagnostic comparison**, not a model ranking or causal model/effort estimate. Clinical-context differences, public-source exposure and absent event classes constrain generalization.
 
-The ten-chapter reader story uses actual CT views and saved masks. A fresh audit checks all shared frozen files, seven source members, full pixel/affine identity, answer hashes, native instance measurements and exact saved-score replay. Replays are not new model execution. This original contract remains distinct from the revised-inclusion and comprehensive-candidate definitions.
+The archived player used actual CT views and saved masks. The audit checked all shared frozen files, seven source members, full pixel/affine identity, answer hashes, native instance measurements and exact saved-score replay. Replays are not new model execution. This original contract remains distinct from the revised-inclusion and comprehensive-candidate definitions.
 
 ## Sources
 

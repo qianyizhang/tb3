@@ -6,6 +6,8 @@ observed improvement establishes.
 
 ## Value
 
+The [three-case study](resect-mri-us-correspondence.md) tests one query per case in voxel coordinates. This pilot used two queries and world coordinates, with a helpful example in the prompt.
+
 Inspect correspondence correction and preservation of an already-close point,
 while separating physical error from artifact validity and supplied assistance.
 
@@ -34,7 +36,7 @@ only; this explanation is not a new runtime-isolation audit.
 ### Reference-only material
 
 The evaluator holds the paired US tag coordinate in `tests/reference.json`.
-Reader reveals display it and exact physical errors. These reveals are not
+The historical player showed it alongside exact physical errors. These were not
 solver inputs; the helpful example coordinate above was solver-visible.
 
 ## Task specification

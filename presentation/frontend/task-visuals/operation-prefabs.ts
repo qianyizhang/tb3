@@ -27,30 +27,9 @@ import {
 } from './respiratory';
 import rawHero from '../../assets/teaching-fixtures/route-unfold-v1/geometry.json?raw';
 import { graph, rigid, traceEdges, type IndexedMesh } from './operation-fixtures';
-import {
-  curationLayouts,
-  curationRows,
-  curationColor,
-  curationScanName,
-  type CurationState,
-} from './anatomy-curation';
+
 import type { NativeContent } from './stage';
 import type { ScenePoint, Annotation } from './types';
-import {
-  screenGeometry,
-  screenDisplay,
-  screenKey,
-  screenRows,
-  screenBounds,
-  screenColor,
-  type ScreenKey,
-} from './mask-screen';
-import {
-  prototypeObjects,
-  prototypePoints,
-  prototypeDisplay,
-  prototypeRows,
-} from './prototype-identity';
 
 /** Content lifetime only; the existing stage retains camera, renderer and projection. */
 export function content(parent: THREE.Group, name: string) {
@@ -180,38 +159,7 @@ export function content(parent: THREE.Group, name: string) {
     },
   };
 }
-export function createPrototypeIdentityPrefab(parent: THREE.Group): NativeContent {
-  const c = content(parent, 'prototype-identity-v1');
-  const clouds = prototypePoints.map((points) => c.points(points, '#8c9589'));
-  const display = c.fit(new THREE.Box3().setFromObject(c.root));
-  return {
-    update(state) {
-      c.alive();
-      if (state.recipe !== 'prototype-identity-v1')
-        throw Error('Prototype identity state required');
-      const rows = prototypeRows(state);
-      clouds.forEach((cloud, i) => {
-        cloud.material.color.set(rows[i].selected ? '#307f74' : '#8c9589');
-        cloud.material.transparent = true;
-        cloud.material.opacity = rows[i].selected ? 1 : 0.27;
-        cloud.material.size = rows[i].selected ? 2.7 : 1.5;
-        cloud.material.depthWrite = rows[i].selected;
-      });
-      const index = rows.findIndex((r) => r.selected),
-        row = rows[index];
-      const anchor = display(prototypeDisplay(prototypeObjects[index].centroid_lps_mm));
-      return [
-        {
-          p: anchor,
-          anchor,
-          text: row.label ? `${row.objectId}: ${row.label} · source key` : row.objectId,
-          color: '#307f74',
-        },
-      ];
-    },
-    dispose: c.dispose,
-  };
-}
+
 export function createTopologyPrefab(parent: THREE.Group): NativeContent {
   const c = content(parent, 'topology-v1');
   const hero = c.mesh((JSON.parse(rawHero) as { hero: IndexedMesh }).hero, '#c0beb0');
@@ -447,112 +395,6 @@ export function createAnatomyPrefab(parent: THREE.Group): NativeContent {
             },
           ]
         : [];
-    },
-    dispose: c.dispose,
-  };
-}
-
-export function createMaskScreenPrefab(parent: THREE.Group): NativeContent {
-  const c = content(parent, 'mask-screen-v1');
-  function makeScene(key: ScreenKey) {
-    const scene = screenGeometry[key];
-    const clouds = scene.objects.map((o) =>
-      c.points(o.points_lps_mm.map(screenDisplay), '#8c9589'),
-    );
-    const centroids = scene.objects.map((o) => {
-      const dot = c.marker(screenDisplay(o.centroid_lps_mm), '#b77128');
-      dot.scale.setScalar((screenBounds[key as ScreenKey].span * 0.009) / 0.0018);
-      return dot;
-    });
-    const ordered = [...scene.objects].sort((a, b) => b.centroid_lps_mm[2] - a.centroid_lps_mm[2]);
-    const line = c.line(
-      ordered.map((o) => screenDisplay(o.centroid_lps_mm)),
-      '#b77128',
-      true,
-    );
-    return { clouds, centroids, line };
-  }
-  const scenes = {
-    'ribs-32': makeScene('ribs-32'),
-    'ribs-74': makeScene('ribs-74'),
-    'organs-32': makeScene('organs-32'),
-  };
-  return {
-    update(state) {
-      c.alive();
-      if (state.recipe !== 'mask-screen-v1') throw new Error('Recipe mismatch');
-      const key = screenKey(state),
-        rows = screenRows(state),
-        bounds = screenBounds[key];
-      const display = c.fit(
-        new THREE.Box3(new THREE.Vector3(...bounds.low), new THREE.Vector3(...bounds.high)),
-      );
-      for (const name of Object.keys(scenes) as ScreenKey[]) {
-        const scene = scenes[name];
-        const objects = screenGeometry[name].objects;
-        scene.clouds.forEach((cloud, i) => {
-          cloud.visible = name === key;
-          if (!cloud.visible) return;
-          const row = rows.find((r) => r.id === objects[i].id)!;
-          cloud.material.color.set(screenColor(row));
-          cloud.material.transparent = true;
-          cloud.material.opacity = row.selected || row.wrong ? 0.95 : 0.38;
-          cloud.material.size = row.selected || row.wrong ? 2.7 : 1.8;
-        });
-        scene.centroids.forEach((dot) => {
-          dot.visible = name === key && key !== 'organs-32' && state.measure > 0;
-        });
-        scene.line.visible = name === key && key !== 'organs-32' && state.measure > 0;
-      }
-      const row = rows.find((r) => r.selected)!;
-      return [
-        {
-          text: `${row.id.split('-').at(-1)}${row.predicted ? ' → ' + row.predicted : ''}${row.source ? ' · source: ' + row.source : ''}`,
-          p: display(screenDisplay(row.centroid_lps_mm)),
-          anchor: display(screenDisplay(row.centroid_lps_mm)),
-          color: screenColor(row),
-        },
-      ];
-    },
-    dispose: c.dispose,
-  };
-}
-
-export function createCurationPrefab(parent: THREE.Group): NativeContent {
-  const c = content(parent, 'anatomy-curation-v1');
-  const scenes = (Object.keys(curationLayouts) as CurationState['scene'][]).map((key) => {
-    const rows = curationLayouts[key];
-    const clouds = rows.map((row) => c.points(row.points, '#8c9589'));
-    const bounds = new THREE.Box3().setFromPoints(
-      rows.flatMap((row) => row.points.map((p) => new THREE.Vector3(...p))),
-    );
-    return { key, clouds, bounds };
-  });
-  return {
-    update(state) {
-      c.alive();
-      if (state.recipe !== 'anatomy-curation-v1') throw new Error('Recipe mismatch');
-      const rows = curationRows(state);
-      const display = c.fit(scenes.find((s) => s.key === state.scene)!.bounds);
-      scenes.forEach((scene) =>
-        scene.clouds.forEach((cloud, i) => {
-          cloud.visible = scene.key === state.scene;
-          if (!cloud.visible) return;
-          cloud.material.color.set(curationColor(rows[i]));
-          cloud.material.transparent = true;
-          cloud.material.opacity = rows[i].selected ? 1 : 0.6;
-          cloud.material.size = rows[i].selected ? 2.8 : 1.8;
-        }),
-      );
-      const row = rows.find((r) => r.selected)!;
-      return [
-        {
-          p: display(row.centroid),
-          anchor: display(row.centroid),
-          text: `${curationScanName(row.key)} · ${row.source ?? row.id}`,
-          color: curationColor(row),
-        },
-      ];
     },
     dispose: c.dispose,
   };

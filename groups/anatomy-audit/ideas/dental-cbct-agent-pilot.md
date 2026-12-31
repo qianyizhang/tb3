@@ -14,8 +14,7 @@ Can an agent use native CBCT views and fixed tools to correct tooth identity and
 
 ## Original-contract explainer review — assistant, 2026-09-28
 
-The [canonical story](../presentation/stories/dental-original.story.md) is now
-bound to the original-contract Explorer entry. Its twelve chapters separate the
+The [original contract](../presentation/briefs/tb3-dental-original.md) now has a static overview. The [historical player](../../../docs/archive-index.md#retired-walkthroughs) separated the
 solver packet, saved methods and outputs, private-reference reveal, fixed-geometry
 ID diagnostic, changing score denominators, canal residuals, restoration
 disagreements and five reconstructed pulp stages. Final saved pulp remains nonempty
@@ -40,7 +39,7 @@ evaluations. Source arrays, prior trace diagnostics and pulp-gate counts reprodu
 no solver script or model is executed. The authentication-only invocation stays
 separate from three completed segmentation attempts.
 
-Eight [native teaching views](../../../presentation/task-explorer/dental-original/NOTICE.md)
+Eight [archived native teaching views](../../../presentation/task-explorer/dental-original/NOTICE.md)
 include the same-position tooth-ID disagreement, pooled canal residuals,
 restoration labels and a reference-selected pulp gate example. Their preparation
 does not complete the integrated story or visual/video acceptance. Laterality and

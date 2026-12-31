@@ -6,6 +6,12 @@ the tasks that use it. Experiment manifests still own exact task transformations
 solver visibility, freezes and scoring. A supplied mask, a hidden reference and
 a reader-only overlay can come from the same dataset under different conditions.
 
+The I-SPY2 file inventories use lossless `.json.gz` receipts. The registry
+checks the original JSON SHA-256 after decompression, then applies the same
+pointer and file selection as for plain JSON. The [artifact policy](../configs/artifact-policy.json)
+pins the compressed bytes separately. Preserve the original bytes and item order
+when repacking. These receipts contain inventory metadata only.
+
 The [2026-09-22 audit](audits/2026-09-22.md) records the initial gaps, repairs and
 verification scope. It covers registered medical experiments, retained source
 screens and the acquired external Task Explorer examples. It does **not** claim

@@ -51,7 +51,7 @@ Bounded feasibility experiment complete; no trial queued. Retain V01 as calibrat
 ## Source explanation audit — 2026-09-27
 
 Assistant observation, not a user decision or task promotion: the
-[BR-025 explainer](../presentation/stories/vessel-source-screen.story.md) preserves
+[BR-025 brief](../presentation/briefs/tb3-vessel-source-screen.md) preserves
 source curation separately from later BR-026 feasibility. The
 [read-only audit](../presentation/sources/vessel-source-audit.json) verifies all
 30 selected files by size, SHA-256 and retained ZIP CRC, twelve screened MRA edge

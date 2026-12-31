@@ -1,5 +1,7 @@
 # HuBMAP inventory source teaching pack
 
+The following attribution and derivation apply to the [archived player](../../../docs/archive-index.md#retired-walkthroughs) at `96ebca77`. Paths to scripts and generated assets refer to that revision.
+
 Jain et al., *Segmentation of human functional tissue units in support of a Human Reference Atlas*, Zenodo v1 (2023), https://zenodo.org/records/7729610. Source image, glomerulus polygons and anatomical-region masks: **CC BY 4.0**, as recorded in the retained publisher metadata. The accompanying DATA-LICENSE.txt is the standard CC BY 4.0 legal code, not a license file extracted from data.zip.
 
 Sample `aaa6a05cc` is a public PAS kidney training image. Exactly three ZIP members were extracted with CRC32 and SHA-256 verification; the 33.6 GB archive was not acquired or checksum-verified. The `gt_masks` member supplies 99 source polygons, not model predictions or an independently adjudicated exhaustive count. Annotation initialization was automated and then expert-corrected. Anatomical-region polygons are rough estimates; neither cortex nor unannotated tissue is an adjudicated negative domain.

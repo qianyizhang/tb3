@@ -8,18 +8,15 @@ import { AneurysmScene, AneurysmOutput } from './aneurysm-panels';
 import { CalibrationScene, CalibrationOutput } from './segmentation-calibration-panels';
 import { DentalV3Scene, DentalV3Output } from './dental-v3-panels';
 import { DentalV2Scene, DentalV2Output } from './dental-v2-panels';
-import { DentalOriginalScene, DentalOriginalOutput } from './dental-original-panels';
+
 import { CtOrganScene, CtOrganOutput } from './ct-organ-panels';
 import { NamedLandmarksScene, NamedLandmarksOutput } from './named-landmarks-panels';
 import { RevisedCtScene, RevisedCtOutput } from './longitudinal-ct-revised-panels';
-import { CtOriginalScene, CtOriginalOutput } from './longitudinal-ct-original-panels';
+
 import { MriScene, MriOutput } from './longitudinal-mri-panels';
-import { TigerScene, TigerOutput } from './tiger-context-panels';
-import { HubmapScene, HubmapOutput } from './hubmap-inventory-panels';
+
 import { AirwayRepairScene, AirwayRepairOutput } from './airway-repair-panels';
-import { TopbrainScene, TopbrainOutput } from './topbrain-screen-panels';
-import { VesselSourceScene, VesselSourceOutput } from './vessel-source-panels';
-import { ResectPilotScene, ResectPilotOutput } from './resect-pilot-panels';
+
 import { ResectScene, ResectOutput } from './resect-panels';
 import { useId } from 'react';
 import type { StoryPlan } from '../types';
@@ -38,9 +35,7 @@ import styles from './task-visual.module.css';
 import { FamilyScene, FamilyOutput } from './family-panels';
 import { IdentityScene, IdentityOutput } from './identity-panels';
 import { MixedTissueScene, MixedTissueOutput } from './mixed-tissue-panels';
-import { PrototypeIdentityScene, PrototypeIdentityOutput } from './prototype-identity-panels';
-import { MaskScreenScene, MaskScreenOutput } from './mask-screen-panels';
-import { CurationScene, CurationOutput } from './anatomy-curation-panels';
+
 import { RespiratoryScene, RespiratoryOutput } from './respiratory-panels';
 import {
   RegistrationAnalysisScene,
@@ -127,14 +122,11 @@ export function OperationScene({
   onSeekFrame?: (frame: number) => void;
 }) {
   if (state.recipe === 'longitudinal-ct-revised-v1') return <RevisedCtScene state={state} />;
-  if (state.recipe === 'longitudinal-ct-original-v1') return <CtOriginalScene state={state} />;
+
   if (state.recipe === 'longitudinal-mri-v1') return <MriScene state={state} />;
-  if (state.recipe === 'tiger-context-v1') return <TigerScene state={state} />;
-  if (state.recipe === 'hubmap-inventory-v1') return <HubmapScene state={state} />;
-  if (state.recipe === 'topbrain-screen-v1') return <TopbrainScene state={state} />;
+
   if (state.recipe === 'airway-repair-v1') return <AirwayRepairScene state={state} />;
-  if (state.recipe === 'vessel-source-v1') return <VesselSourceScene state={state} />;
-  if (state.recipe === 'resect-pilot-v1') return <ResectPilotScene state={state} />;
+
   if (state.recipe === 'resect-correspondence-v1') return <ResectScene state={state} />;
   if (state.recipe === 'registration-analysis-v1')
     return <RegistrationAnalysisScene state={state} />;
@@ -146,16 +138,14 @@ export function OperationScene({
   if (state.recipe === 'segmentation-calibration-v1') return <CalibrationScene state={state} />;
   if (state.recipe === 'dental-v3-v1') return <DentalV3Scene state={state} />;
   if (state.recipe === 'dental-v2-v1') return <DentalV2Scene state={state} />;
-  if (state.recipe === 'dental-original-v1') return <DentalOriginalScene state={state} />;
+
   if (state.recipe === 'ct-organ-v1') return <CtOrganScene state={state} />;
   if (state.recipe === 'named-landmarks-v1') return <NamedLandmarksScene state={state} />;
   if (state.recipe === 'cardiac-mask-mechanics-v1') return <MaskMechanicsScene state={state} />;
   if (state.recipe === 'report-reading-v1') return <ReportReadingScene state={state} />;
 
   if (state.recipe === 'respiratory-v1') return <RespiratoryScene state={state} />;
-  if (state.recipe === 'anatomy-curation-v1') return <CurationScene state={state} />;
-  if (state.recipe === 'mask-screen-v1') return <MaskScreenScene state={state} />;
-  if (state.recipe === 'prototype-identity-v1') return <PrototypeIdentityScene state={state} />;
+
   if (state.recipe === 'mixed-tissue-v1') return <MixedTissueScene state={state} />;
   if (state.recipe === 'anatomy-identity-v1') return <IdentityScene state={state} />;
   if (state.recipe === 'topology-v1')
@@ -360,13 +350,9 @@ export function OperationScene({
 export function OperationOutput({ plan, state }: { plan: StoryPlan; state: StoryState }) {
   if (state.recipe === 'airway-repair-v1') return <AirwayRepairOutput state={state} />;
   if (state.recipe === 'longitudinal-ct-revised-v1') return <RevisedCtOutput state={state} />;
-  if (state.recipe === 'longitudinal-ct-original-v1') return <CtOriginalOutput state={state} />;
+
   if (state.recipe === 'longitudinal-mri-v1') return <MriOutput state={state} />;
-  if (state.recipe === 'tiger-context-v1') return <TigerOutput state={state} />;
-  if (state.recipe === 'hubmap-inventory-v1') return <HubmapOutput state={state} />;
-  if (state.recipe === 'topbrain-screen-v1') return <TopbrainOutput state={state} />;
-  if (state.recipe === 'vessel-source-v1') return <VesselSourceOutput state={state} />;
-  if (state.recipe === 'resect-pilot-v1') return <ResectPilotOutput state={state} />;
+
   if (state.recipe === 'resect-correspondence-v1') return <ResectOutput state={state} />;
   if (state.recipe === 'registration-analysis-v1')
     return <RegistrationAnalysisOutput state={state} />;
@@ -378,16 +364,14 @@ export function OperationOutput({ plan, state }: { plan: StoryPlan; state: Story
   if (state.recipe === 'segmentation-calibration-v1') return <CalibrationOutput state={state} />;
   if (state.recipe === 'dental-v3-v1') return <DentalV3Output state={state} />;
   if (state.recipe === 'dental-v2-v1') return <DentalV2Output state={state} />;
-  if (state.recipe === 'dental-original-v1') return <DentalOriginalOutput state={state} />;
+
   if (state.recipe === 'ct-organ-v1') return <CtOrganOutput state={state} />;
   if (state.recipe === 'named-landmarks-v1') return <NamedLandmarksOutput state={state} />;
   if (state.recipe === 'cardiac-mask-mechanics-v1') return <MaskMechanicsOutput state={state} />;
   if (state.recipe === 'report-reading-v1') return <ReportReadingOutput state={state} />;
 
   if (state.recipe === 'respiratory-v1') return <RespiratoryOutput state={state} />;
-  if (state.recipe === 'anatomy-curation-v1') return <CurationOutput state={state} />;
-  if (state.recipe === 'mask-screen-v1') return <MaskScreenOutput state={state} />;
-  if (state.recipe === 'prototype-identity-v1') return <PrototypeIdentityOutput state={state} />;
+
   if (state.recipe === 'mixed-tissue-v1') return <MixedTissueOutput state={state} />;
   if (state.recipe === 'anatomy-identity-v1') return <IdentityOutput state={state} />;
   if (state.recipe === 'topology-v1') {

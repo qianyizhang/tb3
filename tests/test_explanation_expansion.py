@@ -26,9 +26,6 @@ class ExpansionTests(unittest.TestCase):
                 in {
                     "native-trace-v1",
                     "mixed-tissue-v1",
-                    "prototype-identity-v1",
-                    "mask-screen-v1",
-                    "anatomy-curation-v1",
                     "ct-context-v1",
                     "mri-importer-v1",
                     "localized-ct-v1",
@@ -36,7 +33,6 @@ class ExpansionTests(unittest.TestCase):
                     "segmentation-calibration-v1",
                     "dental-v3-v1",
                     "dental-v2-v1",
-                    "dental-original-v1",
                     "ct-organ-v1",
                     "named-landmarks-v1",
                     "report-reading-v1",
@@ -44,14 +40,8 @@ class ExpansionTests(unittest.TestCase):
                     "respiratory-v1",
                     "registration-analysis-v1",
                     "resect-correspondence-v1",
-                    "resect-pilot-v1",
-                    "vessel-source-v1",
                     "airway-repair-v1",
-                    "topbrain-screen-v1",
-                    "hubmap-inventory-v1",
-                    "tiger-context-v1",
                     "longitudinal-mri-v1",
-                    "longitudinal-ct-original-v1",
                     "longitudinal-ct-revised-v1",
                 }
                 else "no-reference-assets",
@@ -82,8 +72,6 @@ class ExpansionTests(unittest.TestCase):
 
     def test_source_screen_scene_changes_require_explicit_cuts(self):
         for group, name in [
-            ("anatomy-audit", "mask-reasoning-study"),
-            ("anatomy-audit", "anatomy-curation"),
             ("anatomy-audit", "mri-importer"),
             ("longitudinal-reading", "ct-context"),
             ("longitudinal-reading", "localized-ct"),
@@ -91,7 +79,6 @@ class ExpansionTests(unittest.TestCase):
             ("anatomy-audit", "segmentation-calibration"),
             ("anatomy-audit", "dental-v3"),
             ("anatomy-audit", "dental-v2"),
-            ("anatomy-audit", "dental-original"),
             ("anatomy-audit", "ct-organ-segmentation"),
             ("anatomical-landmarks", "named-landmarks"),
             ("longitudinal-reading", "report-backed-reading"),
@@ -99,14 +86,8 @@ class ExpansionTests(unittest.TestCase):
             ("registration", "respiratory-correspondence"),
             ("registration", "registration-failure-analysis"),
             ("registration", "resect-point-correspondence"),
-            ("registration", "resect-point-pilot"),
-            ("tubular-anatomy", "vessel-source-screen"),
             ("tubular-anatomy", "airway-repair"),
-            ("tubular-anatomy", "topbrain-screen"),
-            ("lesion-localization", "hubmap-inventory"),
-            ("lesion-localization", "tiger-context"),
             ("longitudinal-reading", "longitudinal-mri"),
-            ("longitudinal-reading", "longitudinal-ct-original"),
             ("longitudinal-reading", "longitudinal-ct-revised"),
         ]:
             path = ROOT / f"groups/{group}/presentation/stories/{name}.story.md"
@@ -124,18 +105,6 @@ class ExpansionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Changing source scenes"):
                 type(model).model_validate(data)
 
-    def test_curation_pack_rejects_wrong_source_terms(self):
-        import json
-        from unittest.mock import patch
-
-        path = ROOT / "presentation/task-explorer/anatomy-curation/manifest.json"
-        for key in ("license", "label_license"):
-            manifest = json.loads(path.read_text())
-            manifest[key] = "CC-BY-4.0"
-            with patch.object(stories.json, "loads", return_value=manifest):
-                with self.assertRaisesRegex(ValueError, "exact provenance, terms"):
-                    stories.resolve_assets(ROOT, "retained-anatomy-curation-v1")
-
     def test_respiratory_pack_rejects_mislabeled_frame_and_terms(self):
         import json
         from unittest.mock import patch
@@ -149,18 +118,11 @@ class ExpansionTests(unittest.TestCase):
             "localized-ct",
             "aneurysm-localization",
             "dental-v3",
-            "dental-original",
             "ct-organ",
             "named-landmarks",
             "resect",
-            "resect-pilot",
-            "vessel-source",
             "airway-repair",
-            "topbrain-screen",
-            "hubmap-inventory",
-            "tiger-context",
             "longitudinal-mri",
-            "longitudinal-ct-original",
             "longitudinal-ct-revised",
         ]:
             path = ROOT / f"presentation/task-explorer/{name}/manifest.json"
@@ -175,7 +137,7 @@ class ExpansionTests(unittest.TestCase):
                 ),
                 (
                     "units",
-                    "mm" if name in {"hubmap-inventory", "tiger-context"} else "px",
+                    "px",
                 ),
             ]:
                 manifest = json.loads(path.read_text())

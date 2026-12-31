@@ -116,19 +116,7 @@ export function sampleStory(plan: StoryPlan, requested: number) {
         stage: b.channels.stage[0] + (b.channels.stage[1] - b.channels.stage[0]) * progress,
       });
     }
-    case 'dental-original-v1': {
-      const b = plan.beats[index];
-      return Object.freeze({
-        ...common,
-        recipe: plan.recipe,
-        scene: b.scene,
-        view: b.channels.view[0] + (b.channels.view[1] - b.channels.view[0]) * progress,
-        diagnostic: channel(b.channels.diagnostic),
-        gate: b.channels.gate[0] + (b.channels.gate[1] - b.channels.gate[0]) * progress,
-        output: channel(b.channels.output),
-        reference: channel(b.channels.reference),
-      });
-    }
+
     case 'ct-organ-v1': {
       const b = plan.beats[index];
       return Object.freeze({
@@ -178,26 +166,6 @@ export function sampleStory(plan: StoryPlan, requested: number) {
       });
     }
 
-    case 'tiger-context-v1': {
-      const b = plan.beats[index];
-      return Object.freeze({
-        ...common,
-        recipe: plan.recipe,
-        scene: b.scene,
-        view: channel(b.channels.view),
-        reference: channel(b.channels.reference),
-      });
-    }
-    case 'hubmap-inventory-v1': {
-      const b = plan.beats[index];
-      return Object.freeze({
-        ...common,
-        recipe: plan.recipe,
-        scene: b.scene,
-        view: channel(b.channels.view),
-        reference: channel(b.channels.reference),
-      });
-    }
     case 'longitudinal-ct-revised-v1': {
       const b = plan.beats[index];
       return Object.freeze({
@@ -209,17 +177,7 @@ export function sampleStory(plan: StoryPlan, requested: number) {
         output: channel(b.channels.output),
       });
     }
-    case 'longitudinal-ct-original-v1': {
-      const b = plan.beats[index];
-      return Object.freeze({
-        ...common,
-        recipe: plan.recipe,
-        scene: b.scene,
-        view: channel(b.channels.view),
-        reference: channel(b.channels.reference),
-        output: channel(b.channels.output),
-      });
-    }
+
     case 'longitudinal-mri-v1': {
       const b = plan.beats[index];
       return Object.freeze({
@@ -231,17 +189,7 @@ export function sampleStory(plan: StoryPlan, requested: number) {
         output: channel(b.channels.output),
       });
     }
-    case 'topbrain-screen-v1': {
-      const b = plan.beats[index];
-      return Object.freeze({
-        ...common,
-        recipe: plan.recipe,
-        scene: b.scene,
-        view: channel(b.channels.view),
-        reference: channel(b.channels.reference),
-        output: channel(b.channels.output),
-      });
-    }
+
     case 'airway-repair-v1': {
       const b = plan.beats[index];
       return Object.freeze({
@@ -253,28 +201,7 @@ export function sampleStory(plan: StoryPlan, requested: number) {
         output: channel(b.channels.output),
       });
     }
-    case 'vessel-source-v1': {
-      const b = plan.beats[index];
-      return Object.freeze({
-        ...common,
-        recipe: plan.recipe,
-        scene: b.scene,
-        scan: channel(b.channels.scan),
-        reference: channel(b.channels.reference),
-        output: channel(b.channels.output),
-      });
-    }
-    case 'resect-pilot-v1': {
-      const b = plan.beats[index];
-      return Object.freeze({
-        ...common,
-        recipe: plan.recipe,
-        scene: b.scene,
-        view: channel(b.channels.view),
-        output: channel(b.channels.output),
-        reference: channel(b.channels.reference),
-      });
-    }
+
     case 'resect-correspondence-v1': {
       const b = plan.beats[index];
       return Object.freeze({
@@ -309,28 +236,7 @@ export function sampleStory(plan: StoryPlan, requested: number) {
         reference: channel(b.channels.reference),
       });
     }
-    case 'anatomy-curation-v1': {
-      const b = plan.beats[index];
-      return Object.freeze({
-        ...common,
-        recipe: plan.recipe,
-        scene: b.scene,
-        reference: channel(b.channels.reference),
-        focus: channel(b.channels.focus),
-      });
-    }
-    case 'mask-screen-v1': {
-      const b = plan.beats[index];
-      return Object.freeze({
-        ...common,
-        recipe: plan.recipe,
-        scene: b.scene,
-        measure: channel(b.channels.measure),
-        prediction: channel(b.channels.prediction),
-        reference: channel(b.channels.reference),
-        focus: channel(b.channels.focus),
-      });
-    }
+
     case 'route-unfold-v1': {
       const b = plan.beats[index];
       return Object.freeze({
@@ -409,16 +315,7 @@ export function sampleStory(plan: StoryPlan, requested: number) {
         reveal: channel(b.channels.reveal),
       });
     }
-    case 'prototype-identity-v1': {
-      const b = plan.beats[index];
-      return Object.freeze({
-        ...common,
-        recipe: plan.recipe,
-        focus: channel(b.channels.focus),
-        inventory: channel(b.channels.inventory),
-        reveal: channel(b.channels.reveal),
-      });
-    }
+
     case 'mixed-tissue-v1': {
       const b = plan.beats[index];
       return Object.freeze({

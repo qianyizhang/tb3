@@ -121,8 +121,8 @@
         "kind": "object_identity",
         "input": "Supplied objects under the proposed contract",
         "output": "Anatomical identities for anonymous object IDs",
-        "caption": "Retained BR-011 I2 case-32 surface points, sampled for display in one shared frame. Private source identities appear only in an explicit reader reveal; no CT, model prediction or clinical adjudication.",
-        "story_id": "unlabeled-anatomy-prototype"
+        "caption": "Schematic of anonymous objects and proposed labels. This prototype had no admitted model trial.",
+        "static_only": true
       },
       "modalities": [
         "geometry"
@@ -206,10 +206,10 @@
         "kind": "segment",
         "input": "Native dental CBCT",
         "output": "Dental structure and tooth labels",
-        "caption": "Schematic output structure only; no patient finding, reference answer or measured improvement is depicted. Colors distinguish illustrative spatial classes; the exact label dictionary is in the task contract.",
+        "caption": "Schematic of dental segmentation. The original reference orientation remains unresolved.",
         "subject": "teeth",
         "mask_mode": "multiclass",
-        "story_id": "dental-original"
+        "static_only": true
       },
       "modalities": [
         "ct"
@@ -403,8 +403,8 @@
         "kind": "mask_shortcuts",
         "input": "Anonymous objects with visible size and position",
         "output": "Check whether simple geometry reveals the labels",
-        "caption": "The dashed trend illustrates a possible shortcut, not fitted data. Author controls test whether size or ordering solves the proposed task without the intended anatomical reasoning.",
-        "story_id": "mask-reasoning-study"
+        "caption": "Schematic of a geometric shortcut. The study tested what object size and position can reveal.",
+        "static_only": true
       },
       "modalities": [
         "geometry"
@@ -431,8 +431,8 @@
         "kind": "anatomy_curation",
         "input": "Source vertebral masks, labels and anatomical context",
         "output": "Candidate cards with evidence and admission limits",
-        "caption": "The rows illustrate possible curation decisions, not verdicts on the drawn shapes. Unusual anatomy is not automatically an annotation error; this source screen admitted no hard task.",
-        "story_id": "anatomy-curation"
+        "caption": "Schematic of source screening. None of the five candidate cards was admitted as a hard task.",
+        "static_only": true
       },
       "modalities": [
         "geometry"

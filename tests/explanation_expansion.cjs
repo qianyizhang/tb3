@@ -34,14 +34,6 @@ const { loadFrontend } = require('./frontend_bundle.cjs');
     ctNativePoint,
     recoveredIdentities,
     sizeSummary,
-    ctSource,
-    ctVisits,
-    ctReference,
-    ctFrameIndex,
-    ctShowReference,
-    ctShowOutput,
-    ctEdges,
-    ctEligibleGroups,
     mriSource,
     mriP02,
     mriP03,
@@ -51,31 +43,6 @@ const { loadFrontend } = require('./frontend_bundle.cjs');
     mriShowOutput,
     percentChange,
     projectedMethodBox,
-    tigerSource,
-    tigerViews,
-    tigerRef,
-    tigerReveal,
-    tissueArea,
-    pooledDensity,
-    slidePoint,
-    hubmapSource,
-    hubmapDetail,
-    hubmapTiles,
-    hubmapRef,
-    hubmapReveal,
-    slideFit,
-    toLocal,
-    toLevel0,
-    profileArea,
-    hubmapRows,
-    brainCases,
-    brainRefs,
-    brainResult,
-    brainReveal,
-    brainOutput,
-    brainSelection,
-    brainPlaneFit,
-    brainPixel,
     airwayCases,
     airwayOutput,
     airwayReference,
@@ -88,19 +55,6 @@ const { loadFrontend } = require('./frontend_bundle.cjs');
     airwayDisplay,
     airwayBounds,
     airwayCPRRowEdges,
-    vesselCases,
-    vesselReference,
-    vesselReveal,
-    vesselOutput,
-    vesselSliceIndex,
-    vesselNodePixel,
-    vesselVisibleNodes,
-    pilotGeometry,
-    pilotTrace,
-    pilotReference,
-    pilotOutput,
-    pilotReveal,
-    pilotSlabIndex,
     resectCase,
     resectReference,
     resectProjection,
@@ -108,24 +62,14 @@ const { loadFrontend } = require('./frontend_bundle.cjs');
     resectSweepIndex,
     resectTeachingOutput,
     identityRows,
-    curationRows,
-    curationReference,
     respiratory,
     supportRows,
     objectiveSamples,
     analysisRevealed,
     respiratoryRows,
-    respiratoryReference,
-    respiratoryOutput,
     q06Error,
     planePoint,
     planePixels,
-    screenRows,
-    screenReference,
-    prototypeRows,
-    prototypeObjects,
-    prototypeVocabulary,
-    prototypeDisplay,
     mixedTissueView,
     mixedTissue,
     storyPresentation,
@@ -136,15 +80,6 @@ const { loadFrontend } = require('./frontend_bundle.cjs');
     graph,
     residualM,
     level0Point,
-  } = await loadFrontend('expansion_fixture.mjs');
-  const {
-    dentalSelection,
-    dentalSource,
-    dentalOutputs,
-    dentalReference,
-    dentalGates,
-    dentalSwapId,
-    dentalDisplayedItems,
   } = await loadFrontend('expansion_fixture.mjs');
   const {
     aneurysmSelection,
@@ -534,81 +469,6 @@ const { loadFrontend } = require('./frontend_bundle.cjs');
       c.identity_counts.correct_among_detected,
     );
   }
-  const dentalPlan = plans.find((p) => p.recipe === 'dental-original-v1');
-  assert.ok(dentalPlan);
-  const initialDental = dentalSelection(sampleStory(dentalPlan, 0));
-  assert.equal(initialDental.output, false);
-  assert.equal(initialDental.reveal, false);
-  assert.equal(initialDental.key, 'input-f018');
-  for (const [scene, field, expected] of [
-    ['pulp', 'gate', Array.from(dentalGates)],
-    ['canals', 'key', ['canals-145', 'canals-205']],
-  ]) {
-    const b = dentalPlan.beats.find((b) => b.scene === scene),
-      seen = new Set();
-    for (let f = b.startFrame; f < b.endFrame; f++)
-      seen.add(dentalSelection(sampleStory(dentalPlan, f))[field]);
-    assert.deepEqual([...seen], expected);
-  }
-  for (const id of Object.keys(dentalSource.labels).map(Number))
-    assert.equal(dentalSwapId(dentalSwapId(id)), id, 'ID permutation must be an involution');
-  for (const id of [0, 1, 2, 7, 8, 9, 10, 105]) assert.equal(dentalSwapId(id), id);
-  assert.equal(dentalSwapId(11), 21);
-  assert.equal(dentalSwapId(138), 148);
-  const unchanged = dentalOutputs.views.identity.xhigh;
-  const swapped = dentalDisplayedItems(unchanged, true);
-  for (let i = 0; i < unchanged.length; i++) {
-    assert.equal(swapped[i].paths, unchanged[i].paths, 'Diagnostic may not move contours');
-    assert.equal(swapped[i].center, unchanged[i].center, 'Diagnostic may not move labels');
-    assert.equal(swapped[i].pixels, unchanged[i].pixels);
-  }
-  for (const run of dentalReference.diagnostics) {
-    const active = run.per_label.filter((r) => r.original_dice !== null);
-    const diagnostic = run.per_label.filter((r) => r.lr_diagnostic_dice !== null);
-    assert.equal(active.length, run.active_labels_original);
-    assert.equal(diagnostic.length, run.active_labels_lr_diagnostic);
-    assert.ok(
-      Math.abs(
-        active.reduce((s, r) => s + r.original_dice, 0) / active.length - run.original_macro,
-      ) < 1e-12,
-    );
-    assert.ok(
-      Math.abs(
-        diagnostic.reduce((s, r) => s + r.lr_diagnostic_dice, 0) / diagnostic.length -
-          run.fixed_lr_diagnostic_macro,
-      ) < 1e-12,
-    );
-  }
-  assert.deepEqual(
-    Array.from(dentalReference.diagnostics, (r) => [
-      r.active_labels_original,
-      r.active_labels_lr_diagnostic,
-    ]),
-    [
-      [70, 68],
-      [70, 68],
-      [62, 57],
-    ],
-  );
-  const canals = dentalReference.diagnostics[2].per_label.filter((r) =>
-    [3, 4, 103, 104, 105].includes(r.id),
-  );
-  assert.ok(canals.every((r) => r.gt_voxels > 0 && r.pred_voxels === 0));
-  assert.deepEqual(
-    Object.values(dentalOutputs.gate_description.overlap_counts),
-    [850, 844, 1, 1, 0],
-  );
-  for (const p of Object.values(dentalSource.views)) {
-    const [[u0, u1], [v0, v1]] = p.bounds_uv;
-    assert.equal(u1 - u0, p.width);
-    assert.equal(v1 - v0, p.height);
-    const u = (u0 + u1 - 1) / 2,
-      v = (v0 + v1 - 1) / 2,
-      x = u - u0 + 0.5,
-      y = v1 - v - 0.5;
-    assert.equal(u0 + x - 0.5, u);
-    assert.equal(v1 - y - 0.5, v);
-  }
   const { ctOrganSelection, ctOrganSource, ctOrganOutputs, ctOrganReference } =
     await loadFrontend('expansion_fixture.mjs');
   const organPlan = plans.find((p) => p.recipe === 'ct-organ-v1');
@@ -940,48 +800,6 @@ const { loadFrontend } = require('./frontend_bundle.cjs');
   assert.equal(revisedReference(sampleStory(revisedPlan, decisionBeat.startFrame)), false);
   assert.equal(revisedOutput(sampleStory(revisedPlan, decisionBeat.startFrame)), true);
   assert.equal(revisedReference(sampleStory(revisedPlan, decisionBeat.endFrame - 1)), true);
-  const ctPlan = plans.find((p) => p.recipe === 'longitudinal-ct-original-v1');
-  assert.ok(ctPlan && isPlanarStory(ctPlan));
-  assert.equal(ctShowReference(sampleStory(ctPlan, 0)), false);
-  assert.equal(ctShowOutput(sampleStory(ctPlan, 0)), false);
-  assert.deepEqual(
-    Array.from(ctSource.overview, (v) => v.shape[2]),
-    [261, 274],
-  );
-  assert.deepEqual(
-    [0, 0.2, 0.4, 0.6, 0.8, 1].map((v) => ctFrameIndex(v)),
-    [0, 1, 2, 3, 4, 5],
-  );
-  assert.deepEqual(
-    Array.from(ctVisits[0].boundary_frames, (v) => v.k),
-    [114, 115, 116, 118, 119, 120],
-  );
-  assert.equal(ctEdges(ctReference.groups).length, 4);
-  assert.equal(ctEligibleGroups(ctReference.groups, [4], [4]).length, 0);
-  assert.equal(ctEligibleGroups(ctReference.groups, [1, 2, 3, 4], [3, 4]).length, 2);
-  assert.equal(ctEdges([{ event: 'unresolved', baseline_ids: [1], followup_ids: [2] }]).length, 0);
-  for (const [i, v] of ctVisits.entries()) {
-    assert.equal(v.focus.fov_mm, v.focus.width_pixels * ctSource.overview[i].spacing_mm[0]);
-    assert.equal(v.focus.k, i === 0 ? 213 : 216);
-    assert.equal(
-      v.saved_output_view.reference,
-      undefined,
-      'Output-selected view must not carry a reference overlay',
-    );
-  }
-  for (const row of ctReference.coverage.filter((v) => v.reference_id === 3))
-    assert.equal(row.astra_fraction_covered, 0);
-  assert.equal(
-    ctReference.conditions[0].metrics.association.links_conditional_on_detection.eligible_gt_edges,
-    1,
-  );
-  assert.equal(
-    ctReference.conditions[0].metrics.association.events_conditional_on_detection
-      .eligible_gt_groups,
-    0,
-  );
-  assert.equal(ctReference.conditions[1].metrics.valid, true);
-  assert.equal(ctReference.conditions[1].events.groups.length, 0);
   const mriPlan = plans.find((p) => p.recipe === 'longitudinal-mri-v1');
   assert.ok(mriPlan && isPlanarStory(mriPlan));
   assert.equal(mriShowReference(sampleStory(mriPlan, 0)), false);
@@ -1021,241 +839,6 @@ const { loadFrontend } = require('./frontend_bundle.cjs');
     Array.from(mriRef.cases, (c) => Math.sign(c.ftv_change_percent)),
     [-1, -1, 1],
   );
-  const tigerPlan = plans.find((p) => p.recipe === 'tiger-context-v1');
-  assert.ok(isPlanarStory(tigerPlan));
-  const tissue = tigerPlan.beats.find((b) => b.scene === 'tissue');
-  assert.equal(tigerReveal(sampleStory(tigerPlan, 0)), false);
-  assert.equal(tigerReveal(sampleStory(tigerPlan, tissue.startFrame)), false);
-  assert.equal(tigerReveal(sampleStory(tigerPlan, tissue.endFrame - 1)), true);
-  assert.equal(tigerReveal(sampleStory(tigerPlan, 0)), false);
-  assert.equal(tigerSource.mpp, 20000 / 43793);
-  assert.deepEqual(
-    Array.from(tigerViews, (v) => v.coco_id),
-    [942, 940, 941],
-  );
-  assert.deepEqual(
-    Array.from(tigerRef.rois, (r) => r.cells.length),
-    [20, 175, 323],
-  );
-  const stroma = tigerRef.rois[1].rows.filter((r) => [2, 6].includes(r.code));
-  assert.ok(Math.abs(tissueArea(324146) - 0.06760693754371358) < 1e-15);
-  assert.ok(Math.abs(pooledDensity(stroma) - 2049.191821737891) < 1e-9);
-  assert.notEqual(pooledDensity(stroma), stroma.reduce((a, r) => a + r.density_per_mm2, 0) / 2);
-  assert.equal(pooledDensity([{ cells: 0, area_mm2: 0 }]), null);
-  assert.equal(tigerRef.rois[1].rows[0].density_per_mm2, null);
-  assert.equal(tigerRef.rois[1].rows[3].density_per_mm2, null);
-  assert.equal(tigerRef.rois[1].rows[1].density_per_mm2, 0);
-  assert.deepEqual(Array.from(slidePoint([10, 20], tigerViews[1].bounds_level0)), [33198, 13964]);
-  for (const r of tigerRef.rois) {
-    assert.equal(
-      r.rows.reduce((a, row) => a + row.pixels, 0),
-      r.bounds_level0[2] * r.bounds_level0[3],
-    );
-    assert.equal(
-      r.rows.reduce((a, row) => a + row.cells, 0),
-      r.cells.length,
-    );
-    assert.ok(
-      r.cells.every(
-        (c) =>
-          c.center[0] === c.bbox[0] + c.bbox[2] / 2 && c.center[1] === c.bbox[1] + c.bbox[3] / 2,
-      ),
-    );
-  }
-  assert.equal(tigerRef.boundary.distance_px, Math.sqrt(13));
-  assert.notEqual(tigerRef.boundary.source_code, tigerRef.boundary.shifted_code);
-  const hubmapPlan = plans.find((p) => p.recipe === 'hubmap-inventory-v1');
-  assert.ok(isPlanarStory(hubmapPlan));
-  const outline = hubmapPlan.beats.find((b) => b.scene === 'outline');
-  assert.equal(hubmapReveal(sampleStory(hubmapPlan, 0)), false);
-  assert.equal(hubmapReveal(sampleStory(hubmapPlan, outline.startFrame)), false);
-  assert.equal(hubmapReveal(sampleStory(hubmapPlan, outline.endFrame - 1)), true);
-  // Reset is an absolute seek, including all reference-derived output.
-  assert.equal(hubmapReveal(sampleStory(hubmapPlan, 0)), false);
-  const obj = hubmapRef.objects[0];
-  assert.equal(hubmapRef.objects.length, 99);
-  assert.ok(Math.abs(profileArea(obj.area_px2) - 15458.43) < 1e-8);
-  assert.notEqual(profileArea(obj.area_px2), obj.area_px2 * hubmapSource.mpp);
-  const fit = slideFit(hubmapSource.overview, 280, 309);
-  assert.ok(Math.abs(fit.width / fit.height - 13013 / 18484) < 1e-12);
-  assert.notEqual(
-    fit.width / fit.height,
-    563 / 800,
-    'rounded thumbnail dimensions must not set native geometry',
-  );
-  assert.equal(slideFit(hubmapDetail, 280, 309).width, 280);
-  for (const [i, tile] of hubmapTiles.entries()) {
-    const global = toLevel0(hubmapRef.duplicate.local_centers[i], tile.bounds_level0);
-    assert.deepEqual(Array.from(global), Array.from(obj.center_level0));
-    for (const point of obj.ring) {
-      const local = toLocal(point, tile.bounds_level0);
-      assert.ok(local.every((v, axis) => v >= 0 && v < tile.bounds_level0[axis + 2]));
-      assert.deepEqual(Array.from(toLevel0(local, tile.bounds_level0)), Array.from(point));
-    }
-  }
-  assert.equal(new Set(hubmapRef.objects.map((o) => o.id)).size, 99);
-  assert.equal(new Set(hubmapRef.objects.map((o) => o.source_id)).size, 1);
-  assert.equal(hubmapRows(0), 1);
-  assert.equal(hubmapRows(1), 5);
-  assert.equal(hubmapRows(0.8), 5, 'completed table needs reading time before the next chapter');
-  const brainPlan = plans.find((p) => p.recipe === 'topbrain-screen-v1');
-  assert.ok(isPlanarStory(brainPlan));
-  assert.equal(brainReveal(sampleStory(brainPlan, 0)), false);
-  assert.equal(brainOutput(sampleStory(brainPlan, 0)), false);
-  const bridge = brainPlan.beats.find((b) => b.id === 'calibration');
-  assert.equal(brainOutput(sampleStory(brainPlan, bridge.startFrame)), false);
-  assert.equal(brainOutput(sampleStory(brainPlan, bridge.endFrame - 1)), true);
-  const referenceCheck = brainPlan.beats.find((b) => b.id === 'reference');
-  assert.equal(brainReveal(sampleStory(brainPlan, referenceCheck.startFrame)), false);
-  assert.equal(brainReveal(sampleStory(brainPlan, referenceCheck.endFrame - 1)), true);
-  const contactBeat = brainPlan.beats.find((b) => b.scene === 'contacts');
-  const inspected = new Set();
-  for (let f = contactBeat.startFrame; f < contactBeat.endFrame; f++) {
-    const s = brainSelection(sampleStory(brainPlan, f));
-    inspected.add(`${s.case.id}:${s.plane}`);
-  }
-  assert.deepEqual(
-    [...inspected],
-    ['004:0', '004:1', '004:2', '007:0', '007:1', '007:2', '011:0', '011:1', '011:2'],
-  );
-  assert.equal(brainResult.coding_agent_trials, 0);
-  assert.equal(brainResult.hard_cases_admitted, 0);
-  // A square in physical space must stay square despite a 2:1 voxel-count ratio.
-  const physicalSquare = brainPlaneFit(
-    { width: 60, height: 30, pixel_spacing_mm: [0.3, 0.6] },
-    200,
-    300,
-  );
-  assert.equal(physicalSquare.width, 200);
-  assert.equal(physicalSquare.height, 200);
-  for (const c of brainCases) {
-    const planes = [
-      c.overview,
-      c.variant,
-      c.parent,
-      ...(c.contacts || []),
-      ...(c.calibration?.gap_sections || []),
-      c.calibration?.overview,
-    ].filter(Boolean);
-    for (const p of planes) {
-      for (const source of [p.image, p.prediction]) {
-        const bytes = Buffer.from(source.split(',')[1], 'base64');
-        assert.equal(bytes.readUInt32BE(16), p.width);
-        assert.equal(bytes.readUInt32BE(20), p.height);
-      }
-      const dims = [0, 1, 2].filter((a) => a !== p.axis);
-      const point = [...p.origin_ijk];
-      point[dims[1]] = p.end_ijk_exclusive[dims[1]] - 1;
-      if (p.index !== null) point[p.axis] = p.index;
-      assert.deepEqual(Array.from(brainPixel(p, point)), [0, 0]);
-      point[dims[0]] += 3;
-      point[dims[1]] -= 4;
-      assert.deepEqual(Array.from(brainPixel(p, point)), [3, 4]);
-      c.affine_ras_mm.slice(0, 3).forEach((row, axis) => {
-        const native = row[3] + point.reduce((sum, v, j) => sum + v * row[j], 0);
-        const displayed = p.origin_ras_mm[axis] + 3 * p.dx_ras_mm[axis] + 4 * p.dy_ras_mm[axis];
-        assert.ok(Math.abs(native - displayed) < 1e-10);
-      });
-      const fit = brainPlaneFit(p, 254, 240);
-      assert.ok(
-        Math.abs(
-          fit.width / fit.height -
-            (p.width * p.pixel_spacing_mm[0]) / (p.height * p.pixel_spacing_mm[1]),
-        ) < 1e-10,
-      );
-    }
-  }
-  const cal = brainCases[0].calibration;
-  assert.equal(cal.cpr.length, 8);
-  assert.equal(cal.cpr[7].angle, 315);
-  assert.equal(
-    brainRefs['004'].calibration.checks.cpr_samples,
-    8 * cal.arc_mm.length * cal.offsets_mm.length,
-  );
-  assert.ok(
-    Math.abs(cal.cpr_display_extent_mm[1] - (cal.offsets_mm.at(-1) - cal.offsets_mm[0] + 0.2)) <
-      1e-10,
-  );
-  assert.equal(brainReveal(sampleStory(brainPlan, 0)), false, 'Reverse seek removes reference');
-  const vesselPlan = plans.find((p) => p.recipe === 'vessel-source-v1');
-  assert.ok(isPlanarStory(vesselPlan));
-  assert.equal(vesselReveal(sampleStory(vesselPlan, 0)), false);
-  assert.equal(vesselOutput(sampleStory(vesselPlan, 0)), null);
-  const vs = vesselPlan.beats.find((b) => b.scene === 'states');
-  assert.equal(vesselReveal(sampleStory(vesselPlan, vs.startFrame)), false);
-  assert.equal(vesselReveal(sampleStory(vesselPlan, vs.endFrame - 1)), true);
-  const vi = vesselPlan.beats.find((b) => b.scene === 'inspect');
-  assert.equal(vesselSliceIndex(sampleStory(vesselPlan, vi.startFrame).scan), 0);
-  assert.equal(vesselSliceIndex(sampleStory(vesselPlan, vi.endFrame - 1).scan), 13);
-  assert.equal(vesselSliceIndex(-1), 0);
-  assert.equal(vesselSliceIndex(2), 13);
-  const vo = vesselPlan.beats.find((b) => b.scene === 'admission');
-  assert.equal(vesselOutput(sampleStory(vesselPlan, vo.startFrame)), null);
-  const result = vesselOutput(sampleStory(vesselPlan, vo.endFrame - 1));
-  assert.equal(result.admitted_defect_fixtures, 0);
-  assert.equal(result.local_model_trials, 0);
-  assert.ok(result.source_candidates.every((c) => c.status === 'source_candidate_only'));
-  for (const [i, c] of vesselCases.entries()) {
-    for (const n of vesselReference[i].node_entries) {
-      const reconstructed = c.affine_ras_mm
-        .slice(0, 3)
-        .map((row) => row[3] + row.slice(0, 3).reduce((sum, v, j) => sum + v * n.native_ijk[j], 0));
-      assert.ok(reconstructed.every((v, j) => Math.abs(v - n.ras_mm[j]) < 1e-10));
-    }
-    for (const n of vesselVisibleNodes(i)) {
-      const p = vesselNodePixel(c, n);
-      assert.ok(p.u >= -0.5 && p.u < c.mip.width - 0.5);
-      assert.ok(p.v > -0.5 && p.v <= c.mip.height - 0.5);
-    }
-    assert.ok(vesselVisibleNodes(i).length < vesselReference[i].node_entries.length);
-    const ref = vesselReference[i];
-    for (const side of ['left', 'right']) {
-      assert.equal(ref.edges[side === 'left' ? 'L-Pcom' : 'R-Pcom'], ref.pcoms[side].components_26);
-    }
-  }
-  for (const p of vesselCases[1].native) {
-    const c = vesselCases[1],
-      ijk = [...c.roi_origin_ijk];
-    ijk[1] += c.roi_size_ijk[1] - 1;
-    ijk[2] = p.k;
-    p.origin_world_mm.forEach((v, axis) => {
-      const row = c.affine_ras_mm[axis];
-      assert.ok(
-        Math.abs(v - row[3] - ijk.reduce((sum, coord, j) => sum + coord * row[j], 0)) < 1e-10,
-      );
-      assert.equal(p.dx_world_mm[axis], row[0]);
-      assert.equal(p.dy_world_mm[axis], -row[1]);
-    });
-  }
-  const pilotPlan = plans.find((p) => p.recipe === 'resect-pilot-v1');
-  assert.ok(isPlanarStory(pilotPlan));
-  assert.equal(pilotOutput(sampleStory(pilotPlan, 0)), null);
-  assert.equal(pilotReveal(sampleStory(pilotPlan, 0)), false);
-  const pb = pilotPlan.beats.find((b) => b.scene === 'reference');
-  assert.equal(pilotReveal(sampleStory(pilotPlan, pb.startFrame)), false);
-  assert.equal(pilotReveal(sampleStory(pilotPlan, pb.endFrame - 1)), true);
-  const pa = pilotOutput(sampleStory(pilotPlan, pb.endFrame - 1));
-  const dist = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
-  pilotReference.cases.forEach((ref, i) => {
-    assert.ok(
-      Math.abs(dist(pa[i].us_world_mm, ref.reference_world_mm) - ref.final_error_mm) < 1e-12,
-    );
-    for (const plane of pilotGeometry[i].modalities.us.ras) {
-      const p = resectProjection(plane, ref.reference_world_mm);
-      const initial = resectProjection(plane, ref.initial_world_mm);
-      const recovered = Math.hypot((p.u - initial.u) * 0.5, (p.v - initial.v) * 0.5, p.normal_mm);
-      assert.ok(Math.abs(recovered - ref.initial_error_mm) < 1e-10);
-    }
-  });
-  assert.ok(
-    Math.abs(
-      dist(pilotTrace.cue_world_mm, pilotReference.cases[1].reference_world_mm) -
-        pilotReference.cue_error_mm,
-    ) < 1e-12,
-  );
-  assert.ok(pilotReference.cue_error_mm < pilotReference.cases[1].final_error_mm);
-  assert.deepEqual([pilotSlabIndex(-1), pilotSlabIndex(0.5), pilotSlabIndex(2)], [0, 2, 4]);
-  assert.equal(pilotReveal(sampleStory(pilotPlan, 0)), false, 'Reverse seeking removes reference');
   const resectPlan = plans.find((p) => p.recipe === 'resect-correspondence-v1');
   assert.ok(isPlanarStory(resectPlan));
   const resectStart = sampleStory(resectPlan, 0);
@@ -1341,102 +924,7 @@ const { loadFrontend } = require('./frontend_bundle.cjs');
     'Reverse seek removes reference geometry',
   );
   ct.dispose();
-  const curation = plans.find((p) => p.recipe === 'anatomy-curation-v1');
-  assert.ok(curationRows(sampleStory(curation, 0)).every((r) => r.source === null));
-  const revealed = curationRows(sampleStory(curation, curation.beats[1].endFrame - 1));
-  assert.equal(revealed.filter((r) => r.source === 'T13').length, 1);
-  const selected = curationRows(sampleStory(curation, curation.beats[2].endFrame - 1));
-  assert.equal(selected.length, 3);
-  assert.equal(selected.find((r) => r.selected).source, 'T10');
-  assert.ok(
-    Math.abs(
-      selected.find((r) => r.selected).volume_ml /
-        ((selected[0].volume_ml + selected[2].volume_ml) / 2) -
-        0.3335910362925618,
-    ) < 1e-12,
-  );
-  assert.equal(
-    Object.values(curationReference).reduce((a, r) => a + r.multiset_correct, 0),
-    145,
-  );
-  assert.equal(
-    Object.values(curationReference).reduce((a, r) => a + r.fixed_correct, 0),
-    128,
-  );
   const full = traceEdges(1);
-  const screen = plans.find((p) => p.recipe === 'mask-screen-v1');
-  for (const beat of screen.beats) {
-    const rows = screenRows(sampleStory(screen, beat.endFrame - 1));
-    if (beat.channels.reference[1] === 0)
-      assert.ok(rows.every((r) => r.source === null && !r.wrong));
-    if (beat.channels.prediction[1] === 0) assert.ok(rows.every((r) => r.predicted === null));
-    if (beat.scene === 'ribs-74') {
-      assert.deepEqual(
-        JSON.parse(JSON.stringify(rows.filter((r) => r.wrong).map((r) => [r.predicted, r.source]))),
-        [
-          ['rib_left_8', 'rib_left_9'],
-          ['rib_left_9', 'rib_left_8'],
-        ],
-      );
-      assert.ok(
-        rows.every((r, i) => i === 0 || rows[i - 1].centroid_lps_mm[2] > r.centroid_lps_mm[2]),
-      );
-    }
-    if (beat.scene === 'organs-32' && beat.channels.reference[1] === 1)
-      assert.deepEqual(
-        JSON.parse(JSON.stringify(rows.filter((r) => r.wrong).map((r) => [r.source, r.predicted]))),
-        [['spleen', 'stomach']],
-      );
-  }
-  const heldOut = screenReference.organ_baseline.rows;
-  const featureExample = screenReference.feature_example;
-  assert.equal(featureExample.features.length, 7);
-  assert.equal(featureExample.training_cases.length, 7);
-  assert.ok(!featureExample.training_cases.includes(32));
-  assert.equal(featureExample.nearest_templates[0].label, 'stomach');
-  assert.ok(
-    featureExample.nearest_templates.every(
-      (r, i) =>
-        i === 0 || r.squared_distance > featureExample.nearest_templates[i - 1].squared_distance,
-    ),
-  );
-  assert.equal(
-    heldOut.reduce((sum, r) => sum + r.correct, 0),
-    screenReference.organ_baseline.correct,
-  );
-  assert.equal(
-    heldOut.reduce((sum, r) => sum + r.total, 0),
-    screenReference.organ_baseline.total,
-  );
-  assert.equal(heldOut.filter((r) => r.all_correct).length, 0);
-  const prototype = plans.find((plan) => plan.recipe === 'prototype-identity-v1');
-  assert.ok(prototype, 'Exercise actual BR-011 prototype semantics');
-  assert.equal(prototypeObjects.length, 17);
-  assert.equal(prototypeVocabulary.length, 117);
-  for (const beat of prototype.beats.filter((b) => b.channels.reveal[1] === 0))
-    assert.ok(
-      prototypeRows(sampleStory(prototype, beat.endFrame - 1)).every((row) => row.label === null),
-    );
-  const prototypeEnd = prototypeRows(sampleStory(prototype, prototype.durationFrames - 1));
-  assert.equal(new Set(prototypeEnd.map((r) => r.objectId)).size, 17);
-  assert.ok(prototypeEnd.every((r) => prototypeVocabulary.includes(r.label)));
-  const inspection = prototype.beats.find(
-    (b) => b.channels.focus[0] === 0 && b.channels.focus[1] === 1,
-  );
-  const holds = new Map();
-  for (let f = inspection.startFrame; f < inspection.endFrame; f++) {
-    const id = prototypeRows(sampleStory(prototype, f)).find((r) => r.selected).objectId;
-    holds.set(id, (holds.get(id) ?? 0) + 1);
-  }
-  assert.equal(holds.size, 17);
-  assert.ok(
-    [...holds.values()].every((n) => n >= 24),
-    'Each source object must hold for at least a second',
-  );
-  const a = prototypeObjects[0].points_lps_mm[0],
-    b = prototypeObjects[1].points_lps_mm[0];
-  const distance = (p, q) => Math.hypot(...p.map((v, i) => v - q[i]));
-  assert.ok(Math.abs(distance(a, b) - distance(prototypeDisplay(a), prototypeDisplay(b))) < 1e-9);
   const mixed = plans.find((plan) => plan.recipe === 'mixed-tissue-v1');
   assert.ok(mixed, 'Exercise the mixed-tissue reference boundary');
   const noReference = mixedTissueView(sampleStory(mixed, 0));

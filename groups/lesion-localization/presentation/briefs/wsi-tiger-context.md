@@ -58,7 +58,7 @@
 
 ## Visual explanation
 
-[规范故事](../stories/tiger-context.story.md)展示原始 ROI、单独揭示的组织/细胞参考、坐标回映及密度分母。[来源审计](../sources/tiger-context-audit.json)核验 9 个源文件与 4 个冻结条件中的 70 个文件。动态图的颜色与许可见[教学包说明](../../../../presentation/task-explorer/tiger-context/NOTICE.md)；以下旧静态图沿用自身图例。
+[已归档的演示](../../../../docs/archive-index.md#retired-walkthroughs)展示了原始 ROI、单独揭示的组织/细胞参考、坐标回映及密度分母。[来源审计](../sources/tiger-context-audit.json)核验 9 个源文件与 4 个冻结条件中的 70 个文件。动态图的颜色与许可见[教学包说明](../../../../presentation/task-explorer/tiger-context/NOTICE.md)；以下旧静态图沿用自身图例。
 
 ### Workflow
 
