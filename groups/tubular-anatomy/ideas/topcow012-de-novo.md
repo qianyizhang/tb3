@@ -20,6 +20,8 @@ The [earlier paired read](../findings/cow-pair-v1-results.md) described supply r
 
 The [private comparison and receipt](../findings/cow-scratch-v1-results.md) show some same-name overlap for all reference-present classes but many extra components. Treat route continuity and annotation extent separately.
 
+The [v1 reference audit](../findings/cow-scratch-v1-reference-audit.md) supports additional paths in the frozen maps but leaves their total accuracy unresolved. Preserve the distinction between omitted annotation, segment name, missed extent and competing venous labels.
+
 ## Reopen when
 
 Independent review can adjudicate additional branches or a separately authorized unseen pair can test transfer. No more attempts are queued.
