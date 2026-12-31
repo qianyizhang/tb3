@@ -8,6 +8,23 @@ Use `uv run med list --group longitudinal-reading` from the repository root. The
 
 [Capability story](presentation/story.md) · [Working contract](AGENTS.md)
 
+## Independent longitudinal lab
+
+The sibling repository `longitudinal-lab` owns new work on explaining
+clinically relevant changes across visits and evaluating how reliably and
+efficiently agents produce those analyses. Start with its `README.md`,
+offline viewer, `cases/baseline.json` and native Harbor task
+`tasks/visit-links`. It has no required dependency on this checkout.
+
+TB3 retains the original protocols, scores and private evidence for
+[four CT reads](findings/ct-open-read-v1-results.md), their
+[five-scan extension](findings/ct-series-read-v1-results.md),
+[seven CT scans](findings/ct-seven-v1-results.md),
+[five CT scans over 638 days](findings/ct-span-v1-results.md) and
+[four breast MRI visits](findings/mr-series-v1-results.md).
+The lab's viewer can evolve independently of TB3's general report skill.
+Replays do not authorize new reads or change the original adjudication.
+
 [Data sources](sources.json) · [Retained examples](examples/README.md) · [Methods](methods/README.md)
 
 [Five individual reads and one dated series read](findings/ct-series-read-v1-results.md) compare temporal interpretation, spatial correspondence and reporting gaps.

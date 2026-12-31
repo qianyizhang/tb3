@@ -1,8 +1,8 @@
 ---
 name: spin-out-lab
-description: Extract a TB3 research direction into a standalone contributor repository with a native Harbor task, offline tests and traceable baseline replay. Invoke explicitly for a lab spin-out.
+description: Extract a TB3 research direction into a standalone contributor repository with a native Harbor task, offline tests, portable visualization and traceable baseline replay. Invoke explicitly for a lab spin-out.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Spin out a lab
@@ -12,6 +12,16 @@ tasks together when they share tools and evaluation. Read the source and
 destination instructions and the approved scope. Check both Git states,
 active writers and the destination before creating files. Preserve existing
 work and use a fresh destination for a new repo.
+
+## Define both research questions
+
+- Explore and explain changes that could inform a clinical decision. Name the
+  decision, evidence, competing interpretations and what would change it.
+  Do not infer improved patient outcomes from image agreement.
+- Evaluate how reliably and efficiently an agent can produce the analysis.
+  Vary the scaffold, tools or instructions against a matched baseline. State
+  the quality measures and budgets. Track omissions, uncertainty and costs
+  separately from technical delivery.
 
 ## Draw the boundary
 
@@ -23,9 +33,24 @@ work and use a fresh destination for a new repo.
   Mark previously investigated cases as development data. Group by patient
   across visits, scans and releases. Keep held-out patients outside tuning.
 - Keep frozen evidence and original scores in the source. Extract only the
-  reusable method, tests and evaluator. Replace checkout paths with explicit
+  reusable method, tests, evaluator and visualization scaffold. Replace checkout paths with explicit
   inputs. Keep raw data, private runs, credentials and checkpoints outside Git.
   Retain source attribution. Resolve redistribution rights before publication.
+
+## Carry over the visualization
+
+Treat visual inspection as a core research tool. Find the rendered examples,
+builders, input contracts and private dependencies, including ignored scripts.
+Port the reusable builder and assets. Keep access to original reports separate
+from newly rendered views. Give the lab its own synthetic demo with working
+controls, a static fallback, native coordinates, units, sources and a legend.
+Keep private builds separate from any public output.
+
+For independent private replay, pin an explicit input bundle with relative
+paths. Where authorized, stage only the required local files outside Git.
+Verify hashes before processing. Keep the bundle relocatable without a
+parent checkout. Rebuild a representative view from that bundle. Check it
+and the demo in a browser, including keyboard use and the no-script fallback.
 
 ## Build and prove independence
 
@@ -36,12 +61,13 @@ work and use a fresh destination for a new repo.
    oracle and a separate offline verifier. No parent checkout, private image,
    model login or custom launcher should be needed for the controls. If useful,
    document an optional adapter outside the native path.
-3. Compare a saved-output replay against the frozen metrics when available.
+3. Replay each requested study against frozen metrics when available.
+   Identify shared attempts and distinguish recomputation from viewing a saved report.
    Verify hashes before reading. Report missing evidence or mismatches and
    keep them distinct from model performance.
 4. Test a clean clone in an unrelated directory with a fresh environment.
    Run the documented checks. For authorized Docker checks run Harbor directly
-   with oracle and nop. Inspect trial exceptions and rewards (1 and 0).
+   with oracle and nop in a Docker-shared jobs directory. Inspect trial exceptions and rewards (1 and 0).
    Distinguish local verification from Docker execution and live inference.
 5. Link the source group and lab by stable repository name, revision and
    relative record paths. Identify the owner of future changes. Run each
