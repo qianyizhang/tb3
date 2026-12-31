@@ -7,7 +7,7 @@ If you remember a **filename**, search the file list below. If you remember a **
 | What you remember | Where to look |
 | --- | --- |
 | A loose archive, data package or manifest that exists on disk | The [searchable local file list](../.local/artifact-representation-20261202/archive-files-20261203.tsv.gz) gives the workspace-relative path, collection, payload kind and logical bytes. It includes ignored files, array containers, archive-named fixtures and shared-store objects. |
-| A source path that disappeared during repository cleanup | Search `original_path` in the [retired-file manifest](../archive/manifest.json). Its entry gives the source commit, hash, retirement reason and local copy. |
+| A source path that disappeared during repository cleanup | For retired medical probes use [probe recovery](#medical-probe-recovery). For other files search `original_path` in the [retired-file manifest](../archive/manifest.json). Its entry gives the source commit, hash, retirement reason and local copy. |
 | A path inside an archived worker checkout or old HTML build | Search the occurrence manifests in `.local/artifact-store/manifests/`. The matching JSON filename gives the manifest digest. Use the owning campaign index to confirm the pin before restoring. [Recovery procedure](../archive/README.md#recover-consolidated-explainer-files) |
 | An original execution, result, trace or review | Start with the experiment or attempt ID. Follow its recorded paths into `runs/` or `.local/attempts/`. The owning group links the protocol, findings and review history. [Run inspection](runs.md) · [Research history](../archive/README.md#retained-research) |
 
@@ -29,6 +29,42 @@ The file list contains 23,726 entries. It reconciles the December signature cens
 | **September 26 repository cleanup.** `archive/legacy/docs-prune-2026-09-26/` and `.local/repository-cleanup-20260926-01a0db21/docs-prune/pre-prune.bundle` | The later pre-cleanup state and its retired documents. [Source-package quality record](../discussions/records/source-package-quality.json) | Check the original file against this retirement’s bundle or commit. Preserve any unique local patch still needed for recovery. |
 | **October 2 worktrees.** `archive/legacy/worktree-consolidation-20261002/` | `23dd.tar.gz`, `explainer-commits.tar.gz` and `typed-harbor-collection.tar.gz` restore the three checkout trees, including ignored outputs and symlinks. `history.bundle` supplies Git history. Each tar has a per-file manifest. [Heads, hashes and contents](../archive/worktree-consolidation-20261002.json) | Merged commits recover tracked source. Review ignored files, environment contents and symlink targets separately before releasing a checkout tar. |
 | **October source-history chain.** `.local/artifact-migration-20261002/source.bundle` and `.local/artifact-reference-consolidation-20261002/source-increment.bundle` | The baseline and subsequent source history used by the explainer migrations. Fetch the baseline before the increment in a fresh repository. [Chain and verification](../.local/artifact-reference-consolidation-20261002/RECOVERY.md) | The increment requires its base. Test recovery of both historical revisions from the proposed replacement. |
+
+## Medical probe recovery
+
+The original 668 tracked files under `probes/` are recoverable from Git.
+Use a fresh directory to read a dated source or verify a frozen input.
+
+```sh
+revision=8a07094da83d74012030b57d8c7df38819b9a29d
+history_dir=$(mktemp -d /tmp/tb3-probes.XXXXXX)
+git archive "$revision" probes | tar -x -C "$history_dir"
+```
+
+The expected Git tree at `$revision:probes` is
+`5e5ca080b10192c8aa7f02965eb6a27643437bba`. The same tree was present
+at `97bb3e7a` on origin/main and immediately before retirement at `64ad6b45`.
+The [September bundle](../archive/README.md#recover-retired-files)
+`.cache/docs-prune-20260922/pre-prune.bundle` restored every tracked file
+with matching bytes and executable flags into an empty repository. Preserve
+the source history and verified bundle while frozen evidence depends on them.
+Original paths, notices and licenses apply inside the restored tree. Raw runs,
+local data, environments and credentials are separate. Never run a historical
+authoring module to inspect a record.
+
+| Under `probes/` | Current use |
+| --- | --- |
+| `dicom-anatomy-audit`, `revisions/br004-single`, `revisions/br004-sol` | Recover the eight-case task, individual versions and scope corrections from Git. The registration source reader still imports `dicom-anatomy-audit/authoring/fetch_sources.py`. |
+| `revisions/anatomy-history`, `revisions/br015`, `registration`, `registration-reconstruction`, `vessel-repair`, `longitudinal-reading` | Retired retrospective and BR-015/019/020/026/037 authoring sources. Dated links in round records, group histories and reproduction provenance resolve at the original revision. |
+| `mr-frame-association`, `revisions/br011` | Dataset fixtures, story compilation and source checks. |
+| `dicom-label-audit`, `dicom-triplanar-svg`, `revisions/br012`, `brain-routing`, `cardiac-reconstruction`, `registration-deformation` | Source audits, teaching-asset rebuilds or dataset preview provenance. The BR-003 audit reads all 42 files across both DICOM packages, including both copies of each archive. |
+| `airway-routing`, `semantic-landmarks`, `vessel-geometry`, `revisions/br016`, `revisions/br017` | Current readers link reproduction guides. BR-017 reconstruction also imports `revisions/br013` and `revisions/br014`. |
+
+The [BR-004 protocol](../groups/anatomy-audit/experiments/br004/protocol.md)
+links the original study. The restored files matched all 241 hash entries
+across its three freezes, including repeated cases, and all seven authoring
+hashes in the [BR-026 freeze](evidence/br026-freeze.json). This verifies
+source recovery only. Scores and observation history are unchanged.
 
 ## Shared store and retired working copies
 

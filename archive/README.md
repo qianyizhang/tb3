@@ -10,6 +10,8 @@ source does not authorize executing it or establish reproducibility.
 
 ## Retained research
 
+[Medical probe recovery](../docs/archive-index.md#medical-probe-recovery) lists the retained readers and the Git revision for retired probe packages.
+
 Group READMEs link their dated closeouts and trace accounts under `history/`.
 Current findings and presentation stay separate from those sources.
 
