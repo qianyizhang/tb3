@@ -121,3 +121,24 @@ The adjacent shell uses unlabeled 26-neighbors. A separate search for bright
 unlabeled components identified the two review tracks. Inspect native planes,
 branch origins and competing venous assignments with an independent reader
 before promoting any disputed segment or using this as a definitive key.
+
+### Connectivity audit of the v1 additions
+
+The three extensions reach the same-side internal carotid at native k = 0
+using only shared voxel faces. The ordered TB56 chains are 36 → 6 → 7 → 19
+(103/103 CTA left M2 voxels), the same chain followed by 20 (189/189 CTA
+left M3), and 35 → 4 → 5 (232/232 MRA right M1). The opposite-scan guide
+lands inside the edited class at only 28/52, 58/91 and 32/51 stations
+respectively under the 16-point fit. Gaps in the viewer strip can reflect
+guide position. Isolate also hides parent classes.
+
+The whole maps remain incomplete. Even allowing diagonal steps across
+classes 1–36, four components cannot reach an imaged carotid or vertebral
+root at k = 0. CTA has both ophthalmic labels (855 right, 760 left) and
+22 right M2 voxels. MRA has 21 left M3 voxels. The unreachable voxel sets
+match the release under both 6- and 26-neighbor rules. Neither unnamed
+review track has face contact with the arterial mask. The held MRA left M1
+does connect but remains threshold-sensitive. Inspect the native origins
+and competing labels before filling gaps or assigning a cause. The proof
+paths and paired strip comparison are in `.artifacts/cow-refine-v1/roots/`.
+No masks, clinical labels or scores changed in this audit.
