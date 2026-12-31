@@ -205,3 +205,37 @@ vein. Favor an arterial attachment provisionally. Reopen with independent
 tracing of both arterial origins and possible drainage routes. No change
 to masks or scores. The native comparison and undirected contact counts
 are in `.artifacts/cow-refine-v2/venous-audit/`.
+
+### GT v3 dual network review
+
+The [user](codex://threads/01a2c797-ef7b-7c91-986f-bdcc66bd3341) requested
+paired artery and vein navigation and reconsideration of the additions. Open
+`.artifacts/cow-refine-v3/index.html`. The [builder](../methods/topcow012/networks.py)
+creates disjoint, undirected networks from native components. See the
+[replay notes](../methods/topcow012/README.md#gt-v3-networks). The changes concern
+vessel identity, admissible contacts and visibility. Original v2 foreground
+and earlier evaluations are preserved.
+
+**Identity.** The assistant rechecked 967 CTA and 1,053 MRA voxels in 34 edits.
+No finding warranted a change from artery to vein. Across the full posterior
+candidate and a 15 mm margin, CTA background above 130 connects the seed
+only to right PCA. At 110 right SCA also becomes reachable. At 80 the basal
+vein is reachable too. For the anterior candidate at 110 only right A3 is
+reachable. This checks labeled competitors with fixed seeds and face paths.
+The lack of comprehensive cortical vein labels limits exclusion. Keep local
+IDs 57 and 58 as probable arterial branches. Preserve the 25 alternate-fit
+conflicts on 57 for review. The held left M1 proposal is probably arterial
+but its unstable extent remains excluded. Keep the single-voxel left
+vertebral link flagged. Independent vessel tracing could change these calls.
+
+**Separate networks.** Exclude all 144 shared artery–vein voxel faces
+and the 56 faces between the internal cerebral veins as graph edges. Do not
+collapse two disjoint basilar pieces into a single node. All 12 CTA venous
+classes have paths to the confluence. Nine peripheral voxels in seven small
+pieces connect only diagonally and stay marked outside the face-connected
+core. The routes show mask connectivity only, without measured flow.
+The [venous anatomy review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8446242/)
+informs the route choices. The [TB56 release](https://topbrain2026.grand-challenge.org/tb56-seg-track/)
+defines the class scope. No supplied MRA venous labels exist. CTA-guided
+MRA candidates cover parts of the straight and bilateral sigmoid sinuses
+and are outside the reference. No clinical adjudication or new trial here.

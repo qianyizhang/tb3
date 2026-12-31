@@ -96,3 +96,30 @@ an arterial binary volume. The binary includes IDs 1–36 plus the two **local**
 branch IDs 57 and 58. Consumers restricted to TB56 must explicitly separate
 those classes. Do not interpret labels 37–56 as intracranial arteries.
 See the [group decision and limits](../../ideas/topcow012-paired-reconciliation.md#provisional-gt-v2-attachment-review).
+
+## GT v3 networks
+
+Use the pinned v2 geometry and masks. The [network method](networks.py)
+stores observed within-class components separately, including the split
+CTA basilar label. The case-specific edge sets select contacts for review.
+The route finder minimizes class transitions before grid distance. A route
+represents one example per named class, with zero-based native coordinates.
+It starts at an imaged inflow for arteries or a confluence voxel for veins.
+The order is for navigation only.
+
+```sh
+.venv-br030/bin/python groups/tubular-anatomy/methods/topcow012/networks.py \
+  .artifacts/cow-refine-v3/reference
+```
+
+Choose a fresh destination. The manifest SHA-256 is
+`55bd3ac43c289a2ae12564a2c79ea055d670eec1087feaa6ada56442ffe92320`.
+The label volumes retain the v2 values. V3 arterial extracts preserve class IDs
+where v2 supplied binary extracts. MRA external carotid IDs 49–56 remain
+outside this analysis. The full CTA maps contain the reference veins.
+`mr-candidates.nii.gz` is an exploratory overlay only. Within registered CTA
+venous labels, keep native MRA background over 1 mm from the arterial mask
+with scaled signal at least 145 and largest face-connected component of at
+least 500 voxels per class. The manifest includes sensitivity at 130 and 160.
+The [group review](../../ideas/topcow012-paired-reconciliation.md#gt-v3-dual-network-review)
+records the limits. Keep all generated images, masks and graphs local.
