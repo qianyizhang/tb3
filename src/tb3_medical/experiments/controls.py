@@ -11,6 +11,15 @@ from ..types import Document, Pathish, Records
 from .tasks import restore_freeze
 
 
+def condition_matches(attempt: Document, result: Document) -> bool:
+    """Compare all declared launcher fields, including absent model/effort on controls."""
+    return all(
+        attempt[key] == result.get(key)
+        for key in ("agent", "model", "reasoning_effort")
+        if key in attempt
+    )
+
+
 class ExperimentAssessment:
     """Assess all selected attempts against one projected record set; verify files at use."""
 
@@ -33,7 +42,10 @@ class ExperimentAssessment:
         for row in self.state.executions.values():
             if row.get("task_digest") != digest or row.get("agent") not in {"oracle", "nop"}:
                 continue
-            owner = self.state.rows[self.state.rows[row["attempt_id"]]["experiment_id"]]
+            attempt = self.state.rows[row["attempt_id"]]
+            if not condition_matches(attempt, row):
+                continue
+            owner = self.state.rows[attempt["experiment_id"]]
             state = owner["current"]
             if state["assessment"] in {"needs_review", "invalidated"}:
                 blocked.append(
@@ -81,6 +93,7 @@ class ExperimentAssessment:
         selected = self.state.executions.get(identity)
         if not (
             selected
+            and condition_matches(attempt, selected)
             and selected["execution_state"] == "completed"
             and selected["outcome"] in {"pass", "fail"}
             and not selected.get("partial")

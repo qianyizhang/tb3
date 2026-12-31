@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict
 
 from . import storage
 from .errors import MedicalError
+from .experiments.codex_preflight import FAILURE, transport_stop
 from .storage import sha as sha256
 from .types import Document
 
@@ -28,6 +29,8 @@ type TrialClassification = Literal[
     "model_pass",
     "model_failure_candidate",
 ]
+ARTIFACT_MANIFEST = "Harbor artifact manifest (raw, local)"
+TRANSPORT_LOG = "Codex transport_degraded (raw, local)"
 SMOKE_JOBS = ".local/smoke-jobs.json"
 
 
@@ -423,6 +426,25 @@ def import_trial(root: Path, source: Path) -> ImportedTrial:
     task_id = (machine_label(result["task_name"]) or "unknown").rsplit("/", 1)[-1]
     reward = number(obj(obj(result.get("verifier_result")).get("rewards")).get("reward"))
     classification = classify(result)
+    # Harbor pipes Codex through tee. A preflight exit can otherwise look like
+    # a completed attempt with a verifier score, even without a model turn.
+    log = trial_dir / "agent/codex.txt"
+    if agent.get("name") == "codex" and log.is_file():
+        with log.open("rb") as stream:
+            failed = stream.read(len(FAILURE)) == FAILURE.encode()
+        if failed:
+            classification = "execution_error"
+            warnings.append("Codex preflight failed before dispatch. Inspect the local agent log.")
+            evidence.append(evidence_file(root, log, "Codex preflight error (raw, local)"))
+        elif transport_stop(log):
+            classification = "execution_error"
+            warnings.append(
+                "Codex transport_degraded. Watchdog stopped the turn after HTTPS fallback."
+            )
+            evidence.append(evidence_file(root, log, TRANSPORT_LOG))
+        manifest = trial_dir / "artifacts/manifest.json"
+        if (failed or any(item.label == TRANSPORT_LOG for item in evidence)) and manifest.is_file():
+            evidence.append(evidence_file(root, manifest, ARTIFACT_MANIFEST))
     if result.get("step_results"):
         warnings.append(
             "Multi-step trial requires explicit analysis; top-level reward is not classified."

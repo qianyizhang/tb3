@@ -41,7 +41,7 @@ class WorkflowRefinementTests(unittest.TestCase):
         for name in ("study", "other"):
             (self.root / f"groups/g/experiments/{name}/task/instruction.md").write_text("Task\n")
         self.enterContext(patch.object(execute, "harbor_checksum", return_value="a" * 64))
-        self.enterContext(patch.object(execute.subprocess, "run", side_effect=fake_harbor))
+        self.enterContext(patch.object(execute, "run_harbor", side_effect=fake_harbor))
 
     def run_fake(self, agent="oracle", experiment="study", **kwargs):
         if agent == "codex":
@@ -487,9 +487,7 @@ class WorkflowRefinementTests(unittest.TestCase):
                 self.assertEqual(before, c.load(self.root))
 
     def test_launcher_failure_returns_nonzero_with_retained_receipt(self):
-        with patch.object(
-            execute.subprocess, "run", return_value=subprocess.CompletedProcess([], 17)
-        ):
+        with patch.object(execute, "run_harbor", return_value=subprocess.CompletedProcess([], 17)):
             status, output, _ = self.invoke(
                 "run", "study", "--agent", "oracle", "--harbor", "fake-harbor"
             )
@@ -507,9 +505,7 @@ class WorkflowRefinementTests(unittest.TestCase):
         self.assertEqual(status, 0, error)
         receipt = json.loads(output)
         self.assertEqual(c.lookup(self.root, receipt["collected"][0])["outcome"], "fail")
-        with patch.object(
-            execute.subprocess, "run", side_effect=AssertionError("Preview launched")
-        ):
+        with patch.object(execute, "run_harbor", side_effect=AssertionError("Preview launched")):
             status, output, error = self.invoke("run", "study", "--agent", "oracle", "--preview")
         self.assertEqual(status, 0, error)
         self.assertFalse(json.loads(output)["executes"])

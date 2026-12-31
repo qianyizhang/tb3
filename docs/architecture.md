@@ -86,12 +86,12 @@ The installed entry point is `med = tb3_medical.cli:main` in
 | [core.py](../src/tb3_medical/core.py) | Record validation, relationships, current-state projection and idea, decision and issue writes. |
 | [storage.py](../src/tb3_medical/storage.py) | Workspace path containment, serialization, SHA-256, atomic exclusive publication and explicit replacement writes. It knows nothing about experiments or runtimes. |
 | [tasks.py](../src/tb3_medical/experiments/tasks.py) | Experiment scaffolding, validation and exact task snapshots. Launch preparation freezes the selected file hashes and uses that snapshot for Harbor and the attempt record. |
+| [codex_preflight.py](../src/tb3_medical/experiments/codex_preflight.py) | Default solver image and standalone entry point copied into new tasks. Checks the client and ChatGPT catalog inside the solver before dispatch. The Harbor importer recognizes its failure marker. |
 | [controls.py](../src/tb3_medical/experiments/controls.py) | Exact-task controls and scoped review writes. All attempts in a proposed review are qualified against one record projection, with evidence files verified at use. |
 | [reproduction.py](../src/tb3_medical/experiments/reproduction.py) | Bundle lineage and saved-output replay records for portable task packages. |
 | [methods.py](../src/tb3_medical/experiments/methods.py) | `ExperimentMethod` and explicit `landmarks` / `task_package` adapters for prepare, evaluate, replay and view. |
 | [harbor.py](../src/tb3_medical/harbor.py) | Read external Harbor results and classify execution/result evidence for collection. |
 | [runs/](../src/tb3_medical/runs/) | [Execution, collection and retention](../src/tb3_medical/runs/execute.py), indexed attempt summaries, execution history, local trace lookup, comparable statistics and reviewed smoke cleanup. |
-| [hub.py](../src/tb3_medical/hub.py) | Inventory Harbor upload payloads and gate explicit, reviewed Hub job uploads. |
 | [landmarks.py](../src/tb3_medical/experiments/landmarks.py), [scoring.py](../src/tb3_medical/scoring.py), [score_ct.py](../src/tb3_medical/score_ct.py), [score_mri.py](../src/tb3_medical/score_mri.py) | Native landmark inputs and views, answer contracts and scoring. |
 | [task_package.py](../src/tb3_medical/task_package.py), [packaging.py](../src/tb3_medical/packaging.py) | Portable task recovery/evaluation and selected-input exports with manifests and hashes. |
 | [evidence.py](../src/tb3_medical/evidence.py) | Pinned evidence inventories and explanation artifacts. |
@@ -141,7 +141,20 @@ scientific or visual acceptance.
    controls for a nondiagnostic model run, freezes exact task bytes and launches
    the declared Harbor executable. A fresh attempt is recorded before execution;
    runtime config/logs/payloads stay under `.local/attempts/`. There is one attempt
-   per launch and no automatic retry.
+   per launch. [Batch execution](../src/tb3_medical/runs/batch.py) uses that
+   same path for each case. Planning shares one catalog snapshot and one hash
+   inventory per task directory. Dispatch validates inputs again. Independent
+   attempt records bind batch ID and position so resume can verify checkpoint
+   order and retry budgets. [Supervision](../src/tb3_medical/runs/supervision.py)
+   bounds the Harbor process group and reports observed phases. The [solver wrapper](../src/tb3_medical/experiments/codex_preflight.py)
+   owns WebSocket fallback detection and stops only its own client group.
+   Harbor collection binds the requested agent, model and effort and retains
+   the stop evidence. The batch runner checks [retry evidence](../src/tb3_medical/runs/retry.py)
+   including the artifact manifest
+   before [replacing a read](workflow.md#websocket-fallback).
+   [Runtime coordination](../src/tb3_medical/runs/runtime.py) owns cooperative
+   leases, storage admission and read-only route diagnostics.
+   See the [operating guide](workflow.md#shared-colima).
 3. **Collect and assess:** collection retains attempt identity and appends changed
    observations; collecting the unchanged latest result is a no-op. Execution
    errors and partial results remain distinct from scorer failure. Issues and
