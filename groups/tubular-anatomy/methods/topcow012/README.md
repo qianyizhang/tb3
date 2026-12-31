@@ -123,3 +123,30 @@ with scaled signal at least 145 and largest face-connected component of at
 least 500 voxels per class. The manifest includes sensitivity at 130 and 160.
 The [group review](../../ideas/topcow012-paired-reconciliation.md#gt-v3-dual-network-review)
 records the limits. Keep all generated images, masks and graphs local.
+
+## Small vein review
+
+Run [tributaries.py](tributaries.py) from the repository root with the original
+scans, pinned v2 geometry and v3 reference available. Use a fresh destination.
+
+```sh
+.venv-br030/bin/python groups/tubular-anatomy/methods/topcow012/tributaries.py \
+  .artifacts/cow-refine-v4/reference
+```
+
+This replays 15 manually selected proposals from [the path ledger](tributaries.json).
+Each path starts on the published CTA label at zero-based i, j, k. Uppercase
+I, J, K step forward one voxel on that axis and lowercase steps back. The
+threshold and radius in voxels control how much adjacent native signal to
+include around each trace. Only the face-connected piece containing the tip
+is retained. V66 shares its first steps with V65. Identifiers are local,
+including the gaps in the sequence. Keep both outputs out of scoring.
+
+`ct-proposals.nii.gz` contains the additions alone. `ct-veins-with-proposals.nii.gz`
+retains published CTA vein IDs and includes the review layer. The two images
+use the original CTA grid. `routes.json` records native routes from the v3
+confluence through each parent to its proposed tip. The junction index points
+to the last published voxel. MRA coverage counts path samples from there
+through the tip under the 16-landmark and anterior fits, respectively.
+There is no new MRA segmentation. See the
+[selection rationale](../../ideas/topcow012-paired-reconciliation.md#small-vein-review).

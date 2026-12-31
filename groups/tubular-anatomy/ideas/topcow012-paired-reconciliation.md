@@ -239,3 +239,33 @@ informs the route choices. The [TB56 release](https://topbrain2026.grand-challen
 defines the class scope. No supplied MRA venous labels exist. CTA-guided
 MRA candidates cover parts of the straight and bilateral sigmoid sinuses
 and are outside the reference. No clinical adjudication or new trial here.
+
+### Small vein review
+
+The [user](codex://threads/01a2c797-ef7b-7c91-986f-bdcc66bd3341) requested
+smaller veins traced back to the main network using both scans. The assistant
+retained 15 proposals covering 8,923 previously blank CTA voxels for private
+review. Open `.artifacts/cow-refine-v4/index.html` or the sibling
+`evidence.html`. See the [replay method](../methods/topcow012/README.md#small-vein-review).
+The v3 reference, MRA masks, studies and scores remain unchanged.
+
+Discovery followed face-sharing paths from CTA vein labels through bright
+background, penalizing low signal. Screens used smoothed CTA cutoffs of 70,
+83 and 105 with bone and nearby labeled arteries excluded. Review used two
+perpendicular curved views, native CTA junctions, MRA signal, coverage and
+artery proximity under registration. A competing-path test relaxed the artery
+exclusion in a box extending 26 CTA voxels around each trace. It checked
+whether a continuous bright path to a labeled artery persisted as the
+threshold rose. Three long posterior routes favored an artery distally.
+Other paths had weak separation from the skull or insufficient contrast.
+Do not extend through these crossings based on brightness.
+
+The selected tracks reach the v3 confluence via seven published parent
+classes. Eleven paths have complete MRA coverage, one partial and three none
+under the primary fit. Coverage alone provides no venous confirmation. V60
+and V61 form a bilateral pair at the internal cerebral veins. Their locations
+are consistent with [deep tributaries](https://pmc.ncbi.nlm.nih.gov/articles/PMC7028541/).
+Keep descriptive names pending independent tracing. V71, V72, V74 and V76
+have incomplete paired evidence. Small arteries may be absent from both
+label sets. Reopen with venographic imaging or independent vessel review
+before promoting any track to a scoring key.
