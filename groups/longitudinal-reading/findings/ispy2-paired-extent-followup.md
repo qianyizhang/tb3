@@ -106,23 +106,14 @@ local proxies in the transferred box, separate from source workbook FTV.
 
 ## Replay
 
-Use the [BR-037 evidence](evidence/ispy2-paired-extent-followup.json), retained
-local scans and existing Python 3.12 imaging environment. From the repo root,
-choose a fresh output directory. Keep all outputs author-only.
+See the [BR-037 evidence](evidence/ispy2-paired-extent-followup.json) and
+[historical scripts](../../../docs/archive-index.md#lab-handoffs).
+The original analysis checked hashes, sampled at 1.5 mm within 33 mm of
+the peak and searched ±36 mm while excluding both target neighborhoods.
+Measurements used native grids and a 9 mm exterior margin. Checks covered
+timing, cropping, connectivity, volume accounting and threshold boundaries.
+`target.png` and `distance.png` remain private. Morphology review is manual.
 
-```sh
-method=groups/longitudinal-reading/methods/ispy2-paired-extent
-out=.artifacts/ispy2-distance/reproduction
-.venv-br037/bin/python "$method/paired.py" "$out" --through 4
-.venv-br037/bin/python "$method/check.py" "$out"
-.venv-br037/bin/python "$method/views.py" "$out" 4
-```
-
-[Analysis](../methods/ispy2-paired-extent/paired.py) checks input hashes,
-samples the registration template at 1.5 mm within 33 mm of the peak and
-searches ±36 mm, excluding the two locked target neighborhoods. It uses
-native measurements and a 9 mm exterior margin. [Checks](../methods/ispy2-paired-extent/check.py)
-exercise time, cropping, connectivity, volume accounting and threshold
-boundaries. [Views](../methods/ispy2-paired-extent/views.py) produce local
-`target.png` and `distance.png`. Interpretation and morphology review remain
-manual. No model launch, revised original score or clinical sign-off.
+Use `longitudinal-lab/longitudinal/enhancement.py` for the reusable
+signal and box-crossing rules. The original registrations and case-specific
+panels require the historical inputs and scripts.

@@ -2,10 +2,17 @@
 
 [Group overview](../README.md)
 
-Use `uv run med list --group longitudinal-reading` for current experiments.
-The [shared reproduction guide](../../../docs/reproduce.md) defines preparation,
-replay, controls and export evidence. A supported recipe is not proof of fresh
-execution or scientific validity.
+Use `uv run med list --group longitudinal-reading` for the original records.
+New series studies and measurement tools live in `longitudinal-lab`.
+The guides below document completed conditions, including negative results.
+Their [preparation and launch scripts](../../../docs/archive-index.md#lab-handoffs)
+retired. Authorizations applied only to those attempts. Preserve the frozen
+tasks, private inputs and outputs for [replay](../../../docs/reproduce.md).
+
+The anatomy and capsule findings pin five case-specific Python files by
+hash. Those scripts and their `prior_visibility.py` dependency stay here
+for the original review. Use the lab's `longitudinal/registration.py`
+for new CT comparisons and `longitudinal/enhancement.py` for MRI analysis.
 
 ## Method guides
 

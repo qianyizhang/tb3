@@ -60,7 +60,7 @@ an assistant proposal. No new reads are authorized.
 ### Explore the pair from a 3D vessel map
 
 The [user requested an interactive prototype](codex://threads/01a2bc66-8b0e-7071-ba61-5db5b83f773b).
-The [local rig and replay](../methods/topcow012/README.md#paired-arterial-rig)
+The [paired viewer and historical rig](../methods/topcow012/README.md#paired-arterial-rig)
 use the first 36 TB56 class IDs as a shared index. Each scan keeps its own surfaces,
 components and guide choices. On the MRA basilar guide, inspect the two native
 signals through CTA k 87–100 without adding a CTA edge. The two rigid fits move
@@ -103,14 +103,10 @@ convincing continuous support for wholesale transfer. The original ACA
 dispute remains open. No clear deletion emerged from the sampled weak
 centerlines. Signal alone cannot verify vessel type or rule out a false link.
 
-**Replay.** From the repository root, use the [rig](../methods/topcow012/README.md#paired-arterial-rig)
-geometry and [script](../methods/topcow012/refine.py) with the same imaging environment
-and a fresh output path.
-
-```sh
-.venv-br030/bin/python groups/tubular-anatomy/methods/topcow012/refine.py \
-  .artifacts/topcow012-viewer/geometry.json .artifacts/cow-refine-v1/reference
-```
+For [paired review](../methods/topcow012/README.md#paired-arterial-rig)
+use the imported V1 layer in `neurovascular-lab`. The original method
+used `.artifacts/topcow012-viewer/geometry.json` and `refine.py` from
+[the historical implementation](../../../docs/archive-index.md#lab-handoffs).
 
 The mask review and static comparison are local in `.artifacts/cow-refine-v1/`.
 The manifest SHA-256 is `de93470ea114f668c51ff3691430ea6d1bf8a5db256530331e218586bfc206ef`.
@@ -210,8 +206,8 @@ are in `.artifacts/cow-refine-v2/venous-audit/`.
 
 The [user](codex://threads/01a2c797-ef7b-7c91-986f-bdcc66bd3341) requested
 paired artery and vein navigation and reconsideration of the additions. Open
-`.artifacts/cow-refine-v3/index.html`. The [builder](../methods/topcow012/networks.py)
-creates disjoint, undirected networks from native components. See the
+`.artifacts/cow-refine-v3/index.html`. The original builder
+created disjoint, undirected networks from native components. See the
 [replay notes](../methods/topcow012/README.md#gt-v3-networks). The changes concern
 vessel identity, admissible contacts and visibility. Original v2 foreground
 and earlier evaluations are preserved.

@@ -43,7 +43,7 @@ During preparation, the recipe and lineage record belong here. After an explicit
 handoff, the destination is independently maintained; later fixes require deliberate
 backports rather than automatic synchronization. Never overwrite an existing export.
 
-The existing `dicom-anatomy-audit` sibling repository has separate ownership.
+The existing `tb3-clean` sibling repository has separate ownership.
 Its README, evaluation records and evidence own package-specific commands, current
 selection and qualification. It is not included in this clone, and a sibling path
 must be resolved from the owner's checkout, not assumed relative to a Codex worktree.

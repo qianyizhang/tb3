@@ -109,16 +109,10 @@ The spatial and curve screens above are additional exploratory definitions.
 All eight DCE volumes per visit and the two V2 anatomical volumes are
 hash-checked. Native RAS indices start at zero.
 
-Run the [measurement](../methods/ispy2-paired-extent/residual.py) and
-[view script](../methods/ispy2-paired-extent/residual_views.py) from the
-repository root in the existing imaging environment with a fresh local destination.
-
-```sh
-method=groups/longitudinal-reading/methods/ispy2-paired-extent
-out=.artifacts/ispy2-residual/new-replay
-.venv-br037/bin/python "$method/residual.py" "$out"
-.venv-br037/bin/python "$method/residual_views.py" "$out"
-```
+The [historical measurement and rendering scripts](../../../docs/archive-index.md#lab-handoffs)
+require the original private volumes. For new measurements use
+`longitudinal-lab/longitudinal/enhancement.py`. Its pattern classification
+takes reviewed ridge distances as an input. It does not infer anatomy.
 
 Keep all outputs private. See metrics.json for sensitivities, regions.json
 for all matches, support.json for V2 voxel proximity, and partition.png,
