@@ -1,0 +1,52 @@
+---
+name: spin-out-lab
+description: Extract a TB3 research direction into a standalone contributor repository with a native Harbor task, offline tests and traceable baseline replay. Invoke explicitly for a lab spin-out.
+metadata:
+  version: "1.0.0"
+---
+
+# Spin out a lab
+
+Use on explicit request. Start with one reproducible experiment. Keep related
+tasks together when they share tools and evaluation. Read the source and
+destination instructions and the approved scope. Check both Git states,
+active writers and the destination before creating files. Preserve existing
+work and use a fresh destination for a new repo.
+
+## Draw the boundary
+
+- Locate the owning group with `med list`. Read its decisions, protocols,
+  findings and methods. Inspect relevant ignored scripts as text. Never run
+  historical launchers to discover dependencies.
+- Record the source revision, experiment IDs, file digests for private inputs,
+  reference versions, usage restrictions and expected numbers before porting.
+  Mark previously investigated cases as development data. Group by patient
+  across visits, scans and releases. Keep held-out patients outside tuning.
+- Keep frozen evidence and original scores in the source. Extract only the
+  reusable method, tests and evaluator. Replace checkout paths with explicit
+  inputs. Keep raw data, private runs, credentials and checkpoints outside Git.
+  Retain source attribution. Resolve redistribution rights before publication.
+
+## Build and prove independence
+
+1. Give contributors a fast local test and a synthetic replay using only lab
+   dependencies. Exercise a meaningful negative control. Keep solver inputs,
+   reference answers and evaluation code separate.
+2. Provide a native Harbor task with a reproducible public Docker base, an
+   oracle and a separate offline verifier. No parent checkout, private image,
+   model login or custom launcher should be needed for the controls. If useful,
+   document an optional adapter outside the native path.
+3. Compare a saved-output replay against the frozen metrics when available.
+   Verify hashes before reading. Report missing evidence or mismatches and
+   keep them distinct from model performance.
+4. Test a clean clone in an unrelated directory with a fresh environment.
+   Run the documented checks. For authorized Docker checks run Harbor directly
+   with oracle and nop. Inspect trial exceptions and rewards (1 and 0).
+   Distinguish local verification from Docker execution and live inference.
+5. Link the source group and lab by stable repository name, revision and
+   relative record paths. Identify the owner of future changes. Run each
+   repository's gates and report local commits, limitations and remaining work.
+
+Stop at the authorized handoff. No implicit model reads, publication, source
+deletion, data relocation or ongoing synchronization. Record reusable lessons
+only in the [feedback ledger](references/feedback-ledger.md).

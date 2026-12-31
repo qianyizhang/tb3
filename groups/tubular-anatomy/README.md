@@ -8,6 +8,20 @@ Use `uv run med list --group tubular-anatomy` from the repository root. The grou
 
 [Capability story](presentation/story.md) · [Working contract](AGENTS.md)
 
+## Independent neurovascular lab
+
+The separate local repository `neurovascular-lab` owns new work on
+arterial contour recovery. Start with its `README.md`, native Harbor task
+`tasks/contour-recovery` and calibration manifest `cases/topcow012.json`.
+The lab records its source revision and input hashes. Its synthetic controls
+run without TB3. No public remote is assumed.
+
+TB3 retains the [original recovery method](methods/vessel_recovery/README.md),
+[arterial baseline](findings/cow-scratch-v1-results.md) and
+[dual baseline](findings/cow-dual-v1-results.md), including their original
+restrictions and review status. The handoff does not transfer scan data,
+authorize further reads or change any historical score.
+
 [Vessel repair trace walkthrough](findings/br026-gap-trace.md) — native MRA,
 whole-network context, recorded threshold alternatives, local contacts and the saved repair.
 

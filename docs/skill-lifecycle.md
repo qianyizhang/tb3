@@ -33,6 +33,11 @@ blinded read per exam, one dated joint read, independent review and the private
 report. Use its [CT recipe](../.codex/skills/run-series-study/references/ct-recipe.md)
 to check prepared inputs without dispatching a reader.
 
+[Spin out a lab](../.codex/skills/spin-out-lab/SKILL.md) is a manual TB3
+authoring workflow. Invoke `$spin-out-lab` to extract one reproducible slice,
+retain the source evidence and test an independent clone through native Harbor.
+Contributors to the resulting lab do not need the skill or this checkout.
+
 The evidence skill has maintenance review cases. Packaging checks and case
 definitions alone establish packaging and documented expectations. New agent
 evaluations need their own execution scope and receipts.
