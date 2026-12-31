@@ -2,7 +2,7 @@
 name: spin-out-lab
 description: Extract a TB3 research direction into a standalone contributor repository with a native Harbor task, offline tests, portable visualization and traceable baseline replay. Invoke explicitly for a lab spin-out.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Spin out a lab
@@ -15,13 +15,19 @@ work and use a fresh destination for a new repo.
 
 ## Define both research questions
 
-- Explore and explain changes that could inform a clinical decision. Name the
-  decision, evidence, competing interpretations and what would change it.
-  Do not infer improved patient outcomes from image agreement.
-- Evaluate how reliably and efficiently an agent can produce the analysis.
-  Vary the scaffold, tools or instructions against a matched baseline. State
-  the quality measures and budgets. Track omissions, uncertainty and costs
-  separately from technical delivery.
+- **Which analyses could deliver clinical value?** Explore new ways to
+  answer a clinical question. Explain who could use the result, what it
+  could help them decide and how to test whether it helps. Show the
+  supporting evidence, competing interpretations and uncertainty.
+  Treat improved patient outcomes as a hypothesis until directly evaluated.
+- **How can agents deliver those analyses reliably and efficiently?**
+  Compare tools, instructions and workflows against a matched baseline.
+  State quality measures and budgets. Track omissions, uncertainty and
+  costs separately from technical delivery.
+
+Make both questions concrete for the domain. A neurovascular lab might
+explore how to distinguish arteries from veins on a single scan. A
+longitudinal lab might examine whether a finding changed across visits.
 
 ## Draw the boundary
 

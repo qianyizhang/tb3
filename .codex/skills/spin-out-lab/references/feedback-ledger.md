@@ -17,3 +17,7 @@ snapshot alone cannot regenerate a comparison for new cases.
   and separate aims for clinical analysis and agent evaluation. Added both
   in 1.1.0. Neurovascular controls also showed that Colima needs a shared
   job directory to return verifier rewards.
+
+- 1.1.0 · The user clarified that every lab should explore analyses with
+  potential clinical value. Version 1.1.1 keeps change across visits as a
+  longitudinal example and includes a single-scan example.
