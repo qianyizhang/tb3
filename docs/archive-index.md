@@ -30,6 +30,19 @@ The file list contains 23,726 entries. It reconciles the December signature cens
 | **October 2 worktrees.** `archive/legacy/worktree-consolidation-20261002/` | `23dd.tar.gz`, `explainer-commits.tar.gz` and `typed-harbor-collection.tar.gz` restore the three checkout trees, including ignored outputs and symlinks. `history.bundle` supplies Git history. Each tar has a per-file manifest. [Heads, hashes and contents](../archive/worktree-consolidation-20261002.json) | Merged commits recover tracked source. Review ignored files, environment contents and symlink targets separately before releasing a checkout tar. |
 | **October source-history chain.** `.local/artifact-migration-20261002/source.bundle` and `.local/artifact-reference-consolidation-20261002/source-increment.bundle` | The baseline and subsequent source history used by the explainer migrations. Fetch the baseline before the increment in a fresh repository. [Chain and verification](../.local/artifact-reference-consolidation-20261002/RECOVERY.md) | The increment requires its base. Test recovery of both historical revisions from the proposed replacement. |
 
+## Lab handoffs
+
+The [downstream labs](downstream-repos.md) own new research. The five
+`groups/longitudinal-reading/methods/longitudinal-ct-*/run_condition.py`
+operators were specific to completed attempts. The three Python files in
+`groups/tubular-anatomy/methods/vessel_recovery/` moved out of the live
+workflow after the lab reproduced the original calibration JSON exactly.
+
+For historical inspection, use `git show 4c23bb99:PATH` with the original
+relative path. Git holds the source only. Original inputs, seals and
+outputs remain private. Never rerun historical dispatch or regenerate
+a freeze to recover a record.
+
 ## Retired pilot evidence
 
 The closed nonmedical pilots and setup checks no longer need live copies under

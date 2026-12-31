@@ -1,5 +1,8 @@
 # Comprehensive curation condition
 
+The [single-use launcher](../../../../docs/archive-index.md#lab-handoffs) retired.
+The original conditions and permissions apply only to the recorded study.
+
 [Instructions](instruction.md) · [Design and comparability](protocol.md).
 
 One user-selected fresh Astra-medium condition reuses the case02 CT/runtime and
@@ -14,10 +17,8 @@ It does not download data, rebuild the solver or rerun historical author modules
 The private evaluator must be built from its prepared tests directory using the
 verified runtime tag, pinned to its image digest, and checked with new native
 oracle/no-op controls. `preflight.py` records the task-file manifest and exercises
-the isolated CT-only solver image. `run_condition.py` requires a checked digest,
-image identities and explicit current quota receipt, dispatches once, and captures
-live isolation and model-transport evidence. Running it is a separately authorized
-model action, never an inspection step.
+the isolated CT-only solver image. The single read recorded live isolation
+and model transport separately from the scientific assessment.
 
 After a terminal attempt, `audit.py` summarizes execution/trace isolation,
 `analyze.py` independently replays saved outputs and renders native reference

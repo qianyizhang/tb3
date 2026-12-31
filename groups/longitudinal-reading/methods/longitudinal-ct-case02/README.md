@@ -1,5 +1,8 @@
 # Second CT case: source-driven selection and one isolated attempt
 
+The [single-use launcher](../../../../docs/archive-index.md#lab-handoffs) retired.
+The original conditions and permissions apply only to the recorded study.
+
 [Selection review](../../examples/longitudinal-ct-case02-selection.md) ·
 [Protocol](../../experiments/longitudinal-ct-case02-astra-medium/protocol.md)
 
@@ -28,11 +31,9 @@ Preparation sequence, using existing runtimes only:
    `task.toml` and `image-identities.json` before `preflight.py`. The preflight
    checks exactly two image inputs, private-path absence and blocked external
    egress, then saves the task manifest.
-6. Run new native `med run ... --agent oracle` and `--agent nop` controls. Save
-   the preview digest in `study.json` and obtain fresh ordinary-usage clearance.
-   `run_condition.py` dispatches the authorized Astra-medium condition once,
-   records live isolation/transport and refuses automatic retry or another
-   concurrent task container. Never invoke it as a maintenance check.
+6. Native oracle and no-op controls preceded the single Astra-medium read.
+   The retained evidence includes the task digest and isolation observations.
+
 7. `audit.py` and the saved-output analysis read terminal evidence only. Independent
    scorer replay and declared size strata do not dispatch models or alter scores.
 

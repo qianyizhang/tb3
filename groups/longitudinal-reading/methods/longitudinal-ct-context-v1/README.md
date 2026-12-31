@@ -1,5 +1,8 @@
 # CT clinical-context experiments
 
+The [single-use launcher](../../../../docs/archive-index.md#lab-handoffs) retired.
+The original conditions and permissions apply only to the recorded study.
+
 The [protocol](protocol.md) defines two authorized fresh Astra-medium conditions
 on the already acquired second Longitudinal-CT case. Neither condition reads the
 other's outputs. Source data and raw runs remain local; tracked records retain
@@ -24,13 +27,8 @@ native controls. Run native `med run EXPERIMENT --agent oracle` and `--agent nop
 controls, inspect their rewards, and save `med run --preview --diagnostic` output
 as each condition's `study.json` with its `experiment_id` and `task_digest`.
 
-`run_condition.py {inference,supplied}` dispatches one native attempt using a
-fresh model session, live ordinary-usage clearance, and a dispatch-once marker.
-It refuses concurrent task containers, checks live image/mount/network/resource
-isolation, retains transport observations, and does not automatically retry.
-Credentials are copied temporarily for transport and removed after execution;
-they are never experiment artifacts. These commands execute trials and require
-explicitly selected research scope; they are not maintenance checks.
+Each condition had one isolated session with no automatic retry.
+Checks included image identity, mounts, network and resource limits.
 
 ## Analysis
 

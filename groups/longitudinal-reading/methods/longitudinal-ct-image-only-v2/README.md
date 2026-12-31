@@ -1,5 +1,8 @@
 # Revised CT instructions and conditional localized diagnostic
 
+The [single-use launcher](../../../../docs/archive-index.md#lab-handoffs) retired.
+The original conditions and permissions apply only to the recorded study.
+
 The user authorized one fresh Astra-medium run with generic instance/uncertainty
 clarifications and a conditional narrower diagnostic if lesion regions remain
 missed. [Protocol](../../experiments/longitudinal-ct-v2-astra-medium/protocol.md).
@@ -12,17 +15,9 @@ same data-only solver image and private evaluator image are reused by exact ID.
 absence of private paths and blocked external egress. Native `med run` creates
 new oracle/no-op controls and freeze records before inference.
 
-`run_condition.py whole-volume` dispatches Astra medium once, with diagnostic
-origin, a two-hour cap, no retries, live isolation checks and transport capture.
-Fresh ordinary-usage clearance is required; reset credits are not authorized.
-`audit.py whole-volume` reads completed artifacts only. The operator refuses to
-launch while another task container is active. It never reads another model's
-answer into the solver context.
-
-The shared operator also supports a separately authored `localized` task if the
-predeclared omission trigger fires. That task intentionally supplies candidate
-locations and is reported separately from the image-only task. No localized task
-is prepared or launched merely by running the whole-volume operator.
+The whole-volume read had a two-hour limit and no retries. The separate
+localized read supplied candidate locations after the omission trigger.
+`audit.py whole-volume` reads completed artifacts only.
 
 ## Completed study and retained analysis
 

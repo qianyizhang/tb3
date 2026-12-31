@@ -20,7 +20,7 @@ from the [paired pilot](findings/cow-pair-v1-results.md). Arterial contour recov
 synthetic Harbor exercise. See the [downstream registry](../../docs/downstream-repos.md)
 for the lab's entry points and source revision.
 
-TB3 retains the [original recovery method](methods/vessel_recovery/README.md),
+TB3 retains the [original recovery analysis](methods/vessel_recovery/README.md),
 [arterial baseline](findings/cow-scratch-v1-results.md) and
 [dual baseline](findings/cow-dual-v1-results.md), including their original
 restrictions and review status. The handoff does not transfer scan data,

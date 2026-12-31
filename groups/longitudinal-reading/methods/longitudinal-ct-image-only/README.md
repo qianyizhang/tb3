@@ -1,5 +1,8 @@
 # Image-only paired CT pilot
 
+The [single-use launcher](../../../../docs/archive-index.md#lab-handoffs) retired.
+The original conditions and permissions apply only to the recorded study.
+
 Authoring and review tools for the two user-authorized attempts. They are not
 solver inputs. Raw CTs, reference masks, isolated images, freezes, credentials and
 saved outputs remain local. No extra runtimes or pretrained models are installed.
@@ -27,16 +30,10 @@ Original task bytes and scores remain unchanged. This pilot is not task promotio
   checks the data-only filesystem and transport boundary, and records file hashes.
   It is a preparation command, not a historical replay command. Do not rerun it
   against a frozen task; native freeze records are the final authority.
-- Native `med run` produced oracle/no-op controls before the first model. The
-  `run_condition.py` operator dispatches one named condition at most once, checks
-  host idleness and image identities, copies existing authentication to a temporary
-  protected directory, captures live isolation and transport, and removes that
-  temporary credential copy afterward. Credentials are never part of task data.
-- The operator reads a fresh quota receipt before each launch. User authorization
-  covers exactly these two conditions, one attempt each with 7200 seconds; no
-  automatic retry or reset-credit redemption is authorized. Sol's diagnostic flag
-  records the convention question known before its dispatch; it changes no task
-  input and conveys no first-model result.
+- Both models had one authorized attempt each with a 7200-second ceiling
+  after oracle and no-op controls. Sol's diagnostic flag recorded the
+  convention question without changing solver inputs or sharing results.
+
 - `analyze.py` runs only the frozen private scorer against saved outputs, requires
   equal discrete outcomes and floating-point agreement within 1e-12 (with exact
   equality and any numerical differences recorded), and builds a new local comparison reader
