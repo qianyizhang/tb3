@@ -5,6 +5,9 @@ Semantic groups keep questions, decisions, data sources, experiments, evidence
 reviews and visual explanations together. Capability learning is primary;
 submission qualification is a separate promotion step.
 
+See [Downstream repositories](docs/downstream-repos.md) for the independent
+benchmark submission and the research labs that grew out of TB3.
+
 ## Working environment
 
 | Layer | Role |

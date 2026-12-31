@@ -39,7 +39,7 @@ Use the dual map as the base. Compare accepting every arterial-only proposal on 
 
 ## Reuse the rule
 
-[recover.py](recover.py) is independent of case data and references. Call `recover(dual, proposal, native)` on three nibabel images from the same acquisition. Supply the native source, an integer dual map with 0, 1–36 arteries and 37–48 veins, and a second integer arterial proposal with 0–36. Confirm the label scheme upstream. Numeric ranges alone cannot identify it. All grids require matching shapes, identical affines and mm units. The result contains a new uint8 array and counts by first exclusion. Compare the array against the base for native review locations. The function writes nothing.
+The independent implementation lives in `neurovascular-lab` at `neurovascular/recovery.py`. Call `recover(dual, proposal, native)` on three nibabel images from the same acquisition. Supply the native source, an integer dual map with 0, 1–36 arteries and 37–48 veins, and a second integer arterial proposal with 0–36. Confirm the label scheme upstream. Numeric ranges alone cannot identify it. All grids require matching shapes, identical affines and mm units. The result contains a new uint8 array and counts by first exclusion. Compare the array against the base for native review locations. The function writes nothing.
 
 1. Keep every nonzero base call. Exclude blank-site candidates within 1 mm of a predicted venous voxel center in physical space. This is a proposed clearance, not calibrated uncertainty.
 2. Require the same arterial name on an original face neighbor. Process once in native i, j, k order. Accepted additions never extend the search frontier.
@@ -49,17 +49,15 @@ This rule needs two predictions. It cannot discover a missing branch, repair a g
 
 ### Reproduce locally
 
-Use the [retained Python 3.12 environment](../topcow012/README.md) from the repository root. The synthetic tests need only NumPy, SciPy and nibabel. [replay.py](replay.py) additionally needs the two sealed local study folders, dual freeze and images, original atlas inventory and labels, BR-033 source MRA and saved prediction. It verifies hashes and grids and computes predictions before scoring. Both pinned TB56 headers omit units. Only for these two references, the evaluator takes mm from the exactly matching native grid in memory. Solver inputs must declare mm.
-
-```sh
-method=groups/tubular-anatomy/methods/vessel_recovery
-.venv-br030/bin/python -W error "$method/test_recover.py"
-.venv-br030/bin/python -W error "$method/replay.py" | shasum -a 256
-```
+Use `cases/README.md` in `neurovascular-lab` for the nine pinned inputs and
+`python -m neurovascular.calibration .local/inputs.json` for comparison.
+The original TB3 seal and inventory checks used additional private inputs.
+See the [retirement record](../../../../docs/archive-index.md#lab-handoffs)
+for that implementation.
 
 Expected JSON SHA-256 is `0b6254156214e1adda33798401049b6f8afe90b722d512ae7ec4936eb41adcbb`. Omit the pipe to inspect counts. Keep the [Yang et al. TopCoW](https://zenodo.org/records/15692630) and [TopBrain](https://zenodo.org/records/25041249) inputs and all derivatives private under the original study scope.
 
-## What to build next
+## Proposals at handoff
 
 **First compare the cheapest available proposals.** Use the [released TA36 baseline](https://topbrain2026.grand-challenge.org/organizer-baselines/) for named arteries. For a partial venous baseline, the [2025 CTA models](https://zenodo.org/records/21959166) cover [six venous classes](https://topbrain2025.grand-challenge.org/data/). Map old 35/36 to TB56 37/38, keep old 37 as bilateral internal cerebral veins without inferring side, and map 38/39/40 to 41/42/43. Reconcile ICA splits separately. Direct ID reuse would turn the vein of Galen and straight sinus into carotids. No new checkpoint was run.
 

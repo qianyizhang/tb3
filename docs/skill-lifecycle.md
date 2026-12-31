@@ -27,11 +27,19 @@ time and token costs.
 [Babysit](../.codex/skills/babysit/SKILL.md)
 handles authorized pickup, monitoring and resumption of an existing TB3 job.
 
-[Run Series Study](../.codex/skills/run-series-study/SKILL.md) is local to TB3
-and requires explicit invocation with `$run-series-study`. It coordinates one
-blinded read per exam, one dated joint read, independent review and the private
-report. Use its [CT recipe](../.codex/skills/run-series-study/references/ct-recipe.md)
-to check prepared inputs without dispatching a reader.
+Invoke `$run-series-study` in `longitudinal-lab` for blinded independent
+reads and a dated series comparison. Its local skill owns preparation,
+review and reporting guidance. TB3 retains runtime supervision and the
+[historical workflow](archive-index.md#lab-handoffs).
+
+[Spin out a lab](../.codex/skills/spin-out-lab/SKILL.md) is a manual TB3
+authoring workflow. Invoke `$spin-out-lab` to transfer research decisions,
+study preparation, analysis methods, visual tools and agent benchmarks to
+a new or existing lab. Keep original evidence here. Check that a contributor
+can prepare a fresh synthetic study in addition to running baseline replays,
+the viewer and native Harbor controls in a clean checkout. Assess remaining
+source consumers and retire redundant scaffolds within the authorized scope.
+Contributors to the resulting lab do not need the skill or this checkout.
 
 The evidence skill has maintenance review cases. Packaging checks and case
 definitions alone establish packaging and documented expectations. New agent

@@ -30,6 +30,26 @@ The file list contains 23,726 entries. It reconciles the December signature cens
 | **October 2 worktrees.** `archive/legacy/worktree-consolidation-20261002/` | `23dd.tar.gz`, `explainer-commits.tar.gz` and `typed-harbor-collection.tar.gz` restore the three checkout trees, including ignored outputs and symlinks. `history.bundle` supplies Git history. Each tar has a per-file manifest. [Heads, hashes and contents](../archive/worktree-consolidation-20261002.json) | Merged commits recover tracked source. Review ignored files, environment contents and symlink targets separately before releasing a checkout tar. |
 | **October source-history chain.** `.local/artifact-migration-20261002/source.bundle` and `.local/artifact-reference-consolidation-20261002/source-increment.bundle` | The baseline and subsequent source history used by the explainer migrations. Fetch the baseline before the increment in a fresh repository. [Chain and verification](../.local/artifact-reference-consolidation-20261002/RECOVERY.md) | The increment requires its base. Test recovery of both historical revisions from the proposed replacement. |
 
+## Lab handoffs
+
+The [downstream labs](downstream-repos.md) own new work. For the original
+files use `git show 4c23bb99:PATH`. To list retired paths for a directory
+use `git ls-tree -r --name-only 4c23bb99 -- DIRECTORY`. The source bytes
+were verified before retirement. No additional archive is needed.
+
+| Historical source under TB3 | Current use |
+| --- | --- |
+| `groups/longitudinal-reading/methods/longitudinal-ct-*/` | The five single-use operators and their preparation, finalization and preflight scripts retired. Keep scored contracts, analysis and evidence in TB3. |
+| `.codex/skills/run-series-study/` and `tests/test_run_series_study.py` | The manual skill moved to `longitudinal-lab`. Its packet receipt check replaces the old CT directory checker for new studies. |
+| `groups/longitudinal-reading/methods/ispy2-paired-extent/` | Original P03 transfer, checks, residual analysis and rendering are historical. The predictions stay here. The lab owns the reusable signal rules. |
+| `groups/tubular-anatomy/methods/vessel_recovery/` | The lab reproduced the original calibration JSON exactly. The three historical scripts include a TB3-specific seal check. |
+| `groups/tubular-anatomy/methods/topcow012/` | The lab viewer replaces `rig/` for inspection. V1–V5 came from `refine.py`, `connectivity.py`, `networks.py`, `tributaries.py` and `arterial_review.py`. Keep the reviewed path ledgers here. |
+
+Git holds source, not the original scans, seals or private outputs. Keep
+the original geometry, review volumes and manifests needed for import.
+Inspect old recipes in their revision, with their original dependency and
+access limits. Never rerun dispatch or regenerate a freeze for recovery.
+
 ## Retired pilot evidence
 
 The closed nonmedical pilots and setup checks no longer need live copies under

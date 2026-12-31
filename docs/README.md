@@ -15,6 +15,7 @@ It works offline; source links use this checkout.
 | Browse by task capability, distinguish conditions and separate supporting research | [Task taxonomy](task-taxonomy.md) |
 | Explain results, traces, failures or multi-run comparisons from pinned evidence | [Evidence explanation workflow](evidence-explanations.md) |
 | Export a research draft or hand work to a submission owner | [Exports and submission](submission.md) |
+| Find the independent submission or a research lab and trace its TB3 origins | [Downstream repositories](downstream-repos.md) |
 | Inspect indexed attempts, find traces, compare results, or preview smoke cleanup | [Run inspection](runs.md) |
 
 ## Reference

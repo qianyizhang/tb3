@@ -2,22 +2,15 @@
 
 [Instructions](instruction.md) · [Design and comparability](protocol.md).
 
-One user-selected fresh Astra-medium condition reuses the case02 CT/runtime and
+The recorded Astra-medium condition reused the case02 CT/runtime and
 the broad context from the previous completed study. All-size plausible-candidate
 curation and an oncologic-review purpose are explicit. `evaluate.py` wraps the
 unchanged private scientific scorer with candidate-contract validation and a
 predeclared >=0.5 probability subset for localization/segmentation only.
 
-`prepare.py` refuses an existing `.local/longitudinal-ct-curation-v1` directory;
-it requires the exact retained context-supplied freeze and its file manifest.
-It does not download data, rebuild the solver or rerun historical author modules.
-The private evaluator must be built from its prepared tests directory using the
-verified runtime tag, pinned to its image digest, and checked with new native
-oracle/no-op controls. `preflight.py` records the task-file manifest and exercises
-the isolated CT-only solver image. `run_condition.py` requires a checked digest,
-image identities and explicit current quota receipt, dispatches once, and captures
-live isolation and model-transport evidence. Running it is a separately authorized
-model action, never an inspection step.
+The [original workflow](../README.md) verified the context-supplied
+freeze, reused the existing solver and checked the pinned evaluator with
+oracle and no-op controls. Execution evidence is separate from scoring.
 
 After a terminal attempt, `audit.py` summarizes execution/trace isolation,
 `analyze.py` independently replays saved outputs and renders native reference
