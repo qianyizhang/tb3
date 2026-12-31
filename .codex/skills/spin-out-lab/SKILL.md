@@ -1,8 +1,8 @@
 ---
 name: spin-out-lab
-description: Extract a TB3 research direction into a standalone contributor repository with a native Harbor task, offline tests, portable visualization and traceable baseline replay. Invoke explicitly for a lab spin-out.
+description: Transfer a TB3 research direction to a new or existing lab with its study workflow, research decisions, native Harbor task, offline tests, visualization and baseline replay. Invoke explicitly for a lab spin-out or handoff update.
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # Spin out a lab
@@ -12,6 +12,8 @@ tasks together when they share tools and evaluation. Read the source and
 destination instructions and the approved scope. Check both Git states,
 active writers and the destination before creating files. Preserve existing
 work and use a fresh destination for a new repo.
+For an existing lab, compare the current handoff with the requested scope.
+Fill gaps in place. Preserve downstream decisions, tools and newer results.
 
 ## Define both research questions
 
@@ -39,9 +41,31 @@ longitudinal lab might examine whether a finding changed across visits.
   Mark previously investigated cases as development data. Group by patient
   across visits, scans and releases. Keep held-out patients outside tuning.
 - Keep frozen evidence and original scores in the source. Extract only the
-  reusable method, tests, evaluator and visualization scaffold. Replace checkout paths with explicit
+  reusable methods, study workflow, tests, evaluator and viewer. Replace checkout paths with explicit
   inputs. Keep raw data, private runs, credentials and checkpoints outside Git.
   Retain source attribution. Resolve redistribution rights before publication.
+
+## Make the next study possible
+
+- Follow one study from source selection through preparation, reader
+  instructions, independent review, scoring and interpretation. Look for
+  group methods, local study skills and private scripts that supply steps
+  the replay skips. Record what already works, what to port and what
+  stays with the original evidence. Keep runtime supervision with its owner.
+- In the lab's research guide, connect each open question to its baseline,
+  failed or inconclusive approaches, proposed control and decision to
+  reopen. Cite the source revision, protocol and findings. Preserve who
+  decided what. Historical launch approvals never transfer.
+- Give contributors a runnable offline starting point for a fresh case.
+  Use synthetic inputs to exercise the actual study design, including
+  grouping, reader isolation, measurements and a meaningful failure.
+  Keep review keys and receipts separate from reader inputs. Document
+  what still needs manual review or a separate runtime. A synthetic
+  Harbor exercise alone may omit these research steps.
+- From an unrelated clean checkout follow the README through the new
+  study example without the source repo. Check the affected historical
+  comparisons separately. For a scoped update, rerun affected checks
+  and repository gates without rebuilding unchanged deliverables.
 
 ## Carry over the visualization
 
@@ -90,7 +114,8 @@ and the demo in a browser, including keyboard use and the no-script fallback.
   downstream manifest. List entry points relative to the downstream root.
 - Check the root README link, the handoff anchor and each downstream path.
   Reconcile stale group descriptions with the downstream README. Keep
-  current plans and run status in the downstream repository.
+  current plans and run status in the downstream repository. Include the
+  research guide and offline study entry point in the handoff.
 - Run each repository's gates and report local commits, limitations and
   remaining work.
 

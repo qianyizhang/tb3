@@ -34,9 +34,11 @@ report. Use its [CT recipe](../.codex/skills/run-series-study/references/ct-reci
 to check prepared inputs without dispatching a reader.
 
 [Spin out a lab](../.codex/skills/spin-out-lab/SKILL.md) is a manual TB3
-authoring workflow. Invoke `$spin-out-lab` to transfer analysis methods,
-visual tools and agent benchmarks. Keep original evidence here and test
-the lab's replays, viewer and native Harbor controls in a clean checkout.
+authoring workflow. Invoke `$spin-out-lab` to transfer research decisions,
+study preparation, analysis methods, visual tools and agent benchmarks to
+a new or existing lab. Keep original evidence here. Check that a contributor
+can prepare a fresh synthetic study in addition to running baseline replays,
+the viewer and native Harbor controls in a clean checkout.
 Contributors to the resulting lab do not need the skill or this checkout.
 
 The evidence skill has maintenance review cases. Packaging checks and case

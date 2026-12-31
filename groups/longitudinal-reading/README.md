@@ -4,7 +4,7 @@ Can agents compare examinations with reproducible measurements and source-ground
 
 Mechanical contract success is not a clinical pass. Sequence selection, measurement definition and reference units must be stated.
 
-Use `uv run med list --group longitudinal-reading` from the repository root. The group owns the current research entry point; original protocols and frozen evidence remain at their recorded paths.
+Use `uv run med list --group longitudinal-reading` from the repository root to find TB3 protocols and frozen evidence. Start new cross-visit research in the lab below.
 
 [Capability story](presentation/story.md) · [Working contract](AGENTS.md)
 
@@ -12,8 +12,9 @@ Use `uv run med list --group longitudinal-reading` from the repository root. The
 
 The sibling repository `longitudinal-lab` owns new work on explaining
 clinically relevant changes across visits and evaluating how reliably and
-efficiently agents produce those analyses. Start with its `README.md`,
-offline viewer, `cases/baseline.json` and native Harbor task
+efficiently agents produce those analyses. Start with its `RESEARCH.md`
+and `longitudinal/study.py` for independent and joint CT or breast MRI
+reading packets. See its offline viewer, `cases/baseline.json` and native Harbor task
 `tasks/visit-links`. It has no required dependency on this checkout.
 
 TB3 retains the original protocols, scores and private evidence for

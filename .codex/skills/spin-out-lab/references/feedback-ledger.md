@@ -2,6 +2,9 @@
 
 ## Active lessons
 
+Check whether a contributor can prepare the next study and understand why
+it is worth doing. A working replay may rely on already prepared inputs.
+
 Check the Dockerfile as well as the Python imports. A private base image
 can break independent use even when the host package installs cleanly.
 
@@ -33,3 +36,8 @@ an automatic second model call.
 - 1.2.0 · The user requested the neurovascular launcher from `001f1ec`
   for longitudinal-lab and future spin-outs. Version 1.3.0 bundles the
   optional launcher, isolated proxy, snapshot exporter and offline tests.
+
+- 1.3.0 · Both labs could replay baselines but lacked the solo and joint
+  reading workflow. The user requested the research and scaffolds in each
+  lab. Version 1.4.0 adds the research handoff and a fresh synthetic study
+  check for new labs and updates to existing ones.

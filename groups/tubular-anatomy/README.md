@@ -4,7 +4,7 @@ Can agents recover connected paths, identify branches and construct source-linke
 
 Separate discovery, connectivity, geometry, identity and annotation extent. A local route pass does not establish parent-tree repair; uncertain reference identity remains under review.
 
-Use `uv run med list --group tubular-anatomy` from the repository root. The group owns the current research entry point; original protocols and frozen evidence remain at their recorded paths.
+Use `uv run med list --group tubular-anatomy` from the repository root for TB3 records. Start new cerebral vessel research in the lab below. Other tubular anatomy work stays here.
 
 [Capability story](presentation/story.md) · [Working contract](AGENTS.md)
 
@@ -13,7 +13,10 @@ Use `uv run med list --group tubular-anatomy` from the repository root. The grou
 The independent `neurovascular-lab` explores which cerebral vessel analyses
 could inform clinical decisions and how reliably and efficiently agents can
 deliver them. Its paired CTA/MRA viewer supports studies of vessel narrowing,
-apparent interruptions and branch origins. Arterial contour recovery is one
+apparent interruptions and branch origins. Start with its `RESEARCH.md`
+and `neurovascular/study.py` for independent and paired angiogram reads.
+Its `neurovascular/collaterals.py` exercises the structural route hypotheses
+from the [paired pilot](findings/cow-pair-v1-results.md). Arterial contour recovery is one
 synthetic Harbor exercise. See the [downstream registry](../../docs/downstream-repos.md)
 for the lab's entry points and source revision.
 
