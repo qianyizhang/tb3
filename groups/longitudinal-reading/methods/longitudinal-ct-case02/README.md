@@ -1,17 +1,13 @@
 # Second CT case: source-driven selection and one isolated attempt
 
-The [single-use launcher](../../../../docs/archive-index.md#lab-handoffs) retired.
-The original conditions and permissions apply only to the recorded study.
-
 [Selection review](../../examples/longitudinal-ct-case02-selection.md) ·
 [Protocol](../../experiments/longitudinal-ct-case02-astra-medium/protocol.md)
 
-This method owns new data under `.local/longitudinal-ct-case02/`. Original case
-freezes, outputs, source receipts and scores remain unchanged. The selected test
-keeps the exact v2 prompt and v1 scorer. The change is the patient and its private
-reference. Read the protocol before any intentional fresh generation.
+The second case retained the v2 prompt and v1 scorer. Only the patient
+and private reference changed. The original data remain under
+`.local/longitudinal-ct-case02/`. See [ownership and retirement](../README.md).
 
-Preparation sequence, using existing runtimes only:
+## Selection and audit
 
 1. `screen.py` verifies 300 cached v3 CSVs by ZIP size/CRC, deduplicates event
    destinations, records criteria/candidates and chooses a patient. It requires
@@ -22,20 +18,9 @@ Preparation sequence, using existing runtimes only:
 3. `review_case.py` checks native geometry, source IDs/volumes, inter-label contact,
    connectivity and edges, then renders author-only CT/GT views. Author inspection
    is recorded in `review/acceptance.json`; it is not clinical adjudication.
-4. `prepare.py` verifies source hashes and acceptance, cleans CT text/extensions,
-   proves voxel/affine identity, copies unchanged prompt/scorer, and creates new
-   private reference/oracle files. It refuses existing tasks. Its base-image tag
-   must first be verified against `RUNTIME`; this is a local precondition.
-5. Build the two local images with `docker build --pull=false`, using the existing
-   `tb3-longitudinal-runtime:validated-v1`. Pin resulting image identities in
-   `task.toml` and `image-identities.json` before `preflight.py`. The preflight
-   checks exactly two image inputs, private-path absence and blocked external
-   egress, then saves the task manifest.
-6. Native oracle and no-op controls preceded the single Astra-medium read.
-   The retained evidence includes the task digest and isolation observations.
-
-7. `audit.py` and the saved-output analysis read terminal evidence only. Independent
-   scorer replay and declared size strata do not dispatch models or alter scores.
+4. Preparation removed CT text and extensions, verified voxels and affines,
+   and isolated the two inputs. Oracle and no-op controls preceded one read.
+   `audit.py` inspects the retained execution evidence without dispatch.
 
 `profile.py` regenerates the native-volume profile from the retained geometry
 receipt. It is an author-only illustration, never a solver input.

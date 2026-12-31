@@ -14,7 +14,8 @@ The sibling repository `longitudinal-lab` owns new work on explaining
 clinically relevant changes across visits and evaluating how reliably and
 efficiently agents produce those analyses. Start with its `RESEARCH.md`
 and `longitudinal/study.py` for independent and joint CT or breast MRI
-reading packets. See its offline viewer, `cases/baseline.json` and native Harbor task
+reading packets. Invoke `$run-series-study` in that checkout.
+See its offline viewer, `cases/baseline.json` and native Harbor task
 `tasks/visit-links`. It has no required dependency on this checkout.
 
 TB3 retains the original protocols, scores and private evidence for

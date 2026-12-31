@@ -1,8 +1,8 @@
 ---
 name: spin-out-lab
-description: Transfer a TB3 research direction to a new or existing lab with its study workflow, research decisions, native Harbor task, offline tests, visualization and baseline replay. Invoke explicitly for a lab spin-out or handoff update.
+description: Transfer a TB3 research direction to a new or existing lab, verify independent use and retire superseded source scaffolds within scope. Invoke explicitly for a lab spin-out or handoff update.
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # Spin out a lab
@@ -105,6 +105,38 @@ and the demo in a browser, including keyboard use and the no-script fallback.
 5. Link the source group and lab by stable repository name, revision and
    relative record paths. Identify the owner of future changes.
 
+## Consolidate the source
+
+Assess source retirement on every handoff, including updates to existing
+labs. Follow TB3's governance and the current request. If removal is outside
+scope, report concrete candidates and the remaining consumers or decisions.
+When authorized, complete the following steps.
+
+1. Trace imports, dynamic discovery, skill registration, build scripts,
+   docs, external users, evidence paths and hashes. Separate active shared
+   services, frozen evidence and their dependencies from finished authoring
+   scripts. Check ignored inputs and live writers without running launchers.
+2. Consolidate by capability. Keep a reusable measurement, test or domain
+   rule in its new owner. Drop obsolete launch variants and one-off builders
+   when their outputs or replacements suffice. Do not duplicate whole trees
+   or create archives by default. Preserve source contracts, licenses, path
+   ledgers, private import dependencies and original judgments.
+3. Verify the destination first. Check representative successes and failures,
+   compare pinned outputs at the required precision and record any limits.
+   Distinguish opening saved layers from rebuilding the original analysis.
+   Check the actual source bytes at a named revision, including any required
+   LFS payloads. Resolve symlinks before removal. Keep uncertain files in
+   place and continue with independent cuts.
+4. Remove only the identified obsolete files and their dedicated tests or
+   registrations after moving needed coverage. Update callers, group guides
+   and recovery links together. Record the revision and former paths in
+   `docs/archive-index.md` where historical readers still need them. Never
+   rewrite an evidence hash to accommodate retirement.
+5. Check a clean staged source tree with the old paths absent. Run both
+   repositories' gates and verify the lab still works independently. Report
+   what disappeared, the replacement or loss, retained exceptions and any
+   remaining recovery obligations. Keep commits scoped by repository.
+
 ## Register the handoff
 
 - In TB3, add or update one row per independent repository in
@@ -116,8 +148,8 @@ and the demo in a browser, including keyboard use and the no-script fallback.
   Reconcile stale group descriptions with the downstream README. Keep
   current plans and run status in the downstream repository. Include the
   research guide and offline study entry point in the handoff.
-- Run each repository's gates and report local commits, limitations and
-  remaining work.
+- If nothing was retired, still run each repository's gates. Report local
+  commits, limitations and remaining work.
 
 Stop at the authorized handoff. No implicit model reads, publication, source
 deletion, data relocation or ongoing synchronization. Record reusable lessons

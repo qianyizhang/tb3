@@ -2,6 +2,9 @@
 
 ## Active lessons
 
+Trace evidence hashes as well as imports before pruning. An old script
+may be a pinned input even when the new lab has a working replacement.
+
 Check whether a contributor can prepare the next study and understand why
 it is worth doing. A working replay may rely on already prepared inputs.
 
@@ -41,3 +44,7 @@ an automatic second model call.
   reading workflow. The user requested the research and scaffolds in each
   lab. Version 1.4.0 adds the research handoff and a fresh synthetic study
   check for new labs and updates to existing ones.
+
+- 1.4.0 · The user requested source retirement after both handoffs.
+  Version 1.5.0 adds consolidation after checking the destination, including
+  removal of spent authoring code and preservation of pinned dependencies.

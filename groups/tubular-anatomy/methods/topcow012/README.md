@@ -33,62 +33,30 @@ Compare that digest with the [receipt](../../findings/evidence/topcow012-interva
 
 ## Paired arterial rig
 
-Open `.artifacts/topcow012-viewer/index.html` locally. The [atlas](../../findings/topcow012-atlas.md)
-owns the six published grades and their provenance. The [paired-map idea](../../ideas/topcow012-paired-reconciliation.md)
-records the design boundary. No model outputs or trial code enter this viewer.
+Use `neurovascular-lab/viewer/README.md` for the independent viewer,
+including the synthetic demo, native CTA and MRA, both landmark fits and
+the provisional layers. Its imported bundle uses the original atlas,
+registrations, the V1 guide tracks and masks, and the V2–V5 review files.
+Keep those inputs, the original geometry and all derivatives private.
+The [atlas](../../findings/topcow012-atlas.md) owns the marker provenance.
 
-Start at **Basilar gap** and drag across either straightened strip. Switch the 3D surfaces
-between CTA and MRA while leaving the MRA guide selected. Click a vessel in **Whole tree**
-to move both sections to a nearby guide station. Clicking a section moves off the guide.
-**Recenter** returns to the nearest station. Choose **All six sites** for the exact published
-coordinates. Site 5 tests the CTA boundary. At **Left P1 split**, use **Vessel profile**
-to switch between three paths per scan. Their numbers are local to each graph.
+The archived TB3 rig smoothed surfaces for display. Measurements came from
+native arrays. Normalized distance applied to one guide piece only.
+Sections touching the sampling window or volume boundary had no width.
+The equivalent diameter derived from connected central mask area could
+not establish a clinical grade.
 
-### Local rebuild and checks
-
-Use the interpreter above with VTK 9.5.2, the retained `runs/topcow012-atlas/inventory.json`
-and its original files. Run from the repository root with the existing Node dependencies
-and disposable browser harness. Choose a fresh direct child of `.artifacts` so the links
-to the atlas and route scenarios resolve. The browser check creates the static fallback
-`start.png`, additional views and the samples for the independent numerical check.
-
-```sh
-rig=groups/tubular-anatomy/methods/topcow012/rig
-out=.artifacts/topcow012-viewer
-.venv-br030/bin/python "$rig/build.py" "$out"
-node "$rig/check.mjs" "$out"
-.venv-br030/bin/python "$rig/numerics.py" "$out"
-```
-
-The [builder](rig/build.py) verifies the inventory and input hashes and reconstructs
-the [BR-030 fit](../../../../docs/evidence/br030-adjudication.json) from landmark nodes.
-It embeds both complete compressed NIfTI images, masks and display geometry. Keep the
-HTML and screenshots private. The 3D surfaces are smoothed and simplified. Measurements
-use the native arrays. Each guide follows one connected skeleton piece or a published
-P1 path. Its normalized distance runs from 0 to 1 on that piece only. The two rigid
-fits show sensitivity to landmark selection. Neither establishes local accuracy.
-
-The [browser check](rig/check.mjs) exercises picking, the linked sections, profiles,
-empty entries, edge markers and the fallback. The [numerical check](rig/numerics.py)
-recomputes the anterior fit and checks scanner coordinates, fit displacement, trilinear
-intensities and nearest-label section diameters at the sampled cursor positions.
-The connected central mask area gives an equivalent circular diameter. Sections
-touching the sampling window or field boundary have no width. A reference comparison
-describes changes in this proxy only. It cannot assign a clinical grade.
+The [old builders](../../../../docs/archive-index.md#lab-handoffs) are
+historical. The lab reads the reviewed layers directly. It does not need
+to regenerate the original case edits or execute TB3 scripts.
 
 ## Replay the v2 attachment review
 
-Use the pinned original rig geometry and [v1 reference](../../ideas/topcow012-paired-reconciliation.md#provisional-mask-review-v1)
-in their original local directories. The [attachment ledger](attachments.json) records
-reviewed paths in zero-based native i, j, k including endpoints. The
-[builder](connectivity.py) checks inputs, grows short native corridors around
-those paths and checks every new branch and both neighborhood conventions.
-Run from the repository root with a fresh output path.
-
-```sh
-.venv-br030/bin/python groups/tubular-anatomy/methods/topcow012/connectivity.py \
-  .artifacts/cow-refine-v2/reference
-```
+The [attachment ledger](attachments.json) records zero-based native
+paths including endpoints. Original edits grew along short supported
+corridors from the [V1 reference](../../ideas/topcow012-paired-reconciliation.md#provisional-mask-review-v1).
+Use `neurovascular-lab/neurovascular/attachments.py` to compare parent
+paths and test reachability under face and diagonal connectivity.
 
 The manifest SHA-256 is `3e4276c9423650b1ee0067433bbe9dd2c57c1bf6e254c0f2739a05b39a782ba7`.
 Each scan has a full label volume (`*-v2.nii.gz`), an additions-only volume and
@@ -99,20 +67,14 @@ See the [group decision and limits](../../ideas/topcow012-paired-reconciliation.
 
 ## GT v3 networks
 
-Use the pinned v2 geometry and masks. The [network method](networks.py)
-stores observed within-class components separately, including the split
+The V3 network derived from the pinned V2 geometry and masks stores observed within-class components separately, including the split
 CTA basilar label. The case-specific edge sets select contacts for review.
 The route finder minimizes class transitions before grid distance. A route
 represents one example per named class, with zero-based native coordinates.
 It starts at an imaged inflow for arteries or a confluence voxel for veins.
 The order is for navigation only.
 
-```sh
-.venv-br030/bin/python groups/tubular-anatomy/methods/topcow012/networks.py \
-  .artifacts/cow-refine-v3/reference
-```
-
-Choose a fresh destination. The manifest SHA-256 is
+The manifest SHA-256 is
 `55bd3ac43c289a2ae12564a2c79ea055d670eec1087feaa6ada56442ffe92320`.
 The label volumes retain the v2 values. V3 arterial extracts preserve class IDs
 where v2 supplied binary extracts. MRA external carotid IDs 49–56 remain
@@ -126,15 +88,8 @@ records the limits. Keep all generated images, masks and graphs local.
 
 ## Small vein review
 
-Run [tributaries.py](tributaries.py) from the repository root with the original
-scans, pinned v2 geometry and v3 reference available. Use a fresh destination.
+V4 records 15 manually selected proposals in [the path ledger](tributaries.json).
 
-```sh
-.venv-br030/bin/python groups/tubular-anatomy/methods/topcow012/tributaries.py \
-  .artifacts/cow-refine-v4/reference
-```
-
-This replays 15 manually selected proposals from [the path ledger](tributaries.json).
 Each path starts on the published CTA label at zero-based i, j, k. Uppercase
 I, J, K step forward one voxel on that axis and lowercase steps back. The
 threshold and radius in voxels control how much adjacent native signal to
@@ -153,18 +108,10 @@ There is no new MRA segmentation. See the
 
 ## Arterial review v5
 
-V4 was the small-vein overlay. V5 is a provisional revision of the v3
-arterial maps. Use a fresh directory with the private scans, v2 geometry,
-v3 reference and v4 vein proposals available.
-
-```sh
-.venv-br030/bin/python groups/tubular-anatomy/methods/topcow012/arterial_review.py \
-  .artifacts/cow-refine-v5/reference
-```
-
-The [replay](arterial_review.py) checks hashes, limits growth to unlabeled
-CTA voxels near the same published MRA class, excludes conflicting mapped
-labels and keeps the seed's face-connected component. New voxels may not
+V5 is a provisional revision of the V3 arterial maps. The original
+method checked hashes and limited growth to unlabeled
+CTA voxels near the same published MRA class, excluded conflicting mapped
+labels and kept the seed's face-connected component. New voxels may not
 share a face with a v4 vein or sinus. The selected signal floors and radii
 are specific to these four sites. See the [review](../../ideas/topcow012-paired-reconciliation.md#arterial-review-v5).
 

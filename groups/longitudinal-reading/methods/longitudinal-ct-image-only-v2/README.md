@@ -1,19 +1,8 @@
 # Revised CT instructions and conditional localized diagnostic
 
-The [single-use launcher](../../../../docs/archive-index.md#lab-handoffs) retired.
-The original conditions and permissions apply only to the recorded study.
-
-The user authorized one fresh Astra-medium run with generic instance/uncertainty
-clarifications and a conditional narrower diagnostic if lesion regions remain
-missed. [Protocol](../../experiments/longitudinal-ct-v2-astra-medium/protocol.md).
-The original task, prompts, answers, freezes and scores remain unchanged.
-
-`prepare.py` verifies every v1 task file against its retained manifest, copies
-into a fresh destination and requires that only `instruction.md` changes. The
-same data-only solver image and private evaluator image are reused by exact ID.
-`preflight.py whole-volume` rechecks image identity, the two-image solver allowlist,
-absence of private paths and blocked external egress. Native `med run` creates
-new oracle/no-op controls and freeze records before inference.
+Only the whole-volume instructions changed from v1. The two images and
+private evaluator were held fixed. See the [protocol](../../experiments/longitudinal-ct-v2-astra-medium/protocol.md)
+for the conditional diagnostic and the [method index](../README.md) for ownership.
 
 The whole-volume read had a two-hour limit and no retries. The separate
 localized read supplied candidate locations after the omission trigger.
@@ -26,9 +15,9 @@ Both selected model attempts and their oracle/no-op controls completed on
 Do not rerun dispatch as a maintenance or verification action. Fresh generation
 requires a new destination/experiment and an intentionally selected trial.
 
-`prepare_localized.py` scopes a new private reference to the prospectively selected
-missed group and generates candidate centers without diagnostic labels. It keeps
-the exact v1 scorer as `base_score.py`; `recognition_score.py` adds independent
+The localized task supplied candidate centers without diagnoses for the
+preselected missed group. It retained the exact v1 scorer as `base_score.py`.
+The separate `recognition_score.py` adds independent
 judgment validation and positive-reference acceptance. Negative candidates are
 absent, so specificity is undefined. `check_recognition_score.py` exercises six
 meaningful judgment-contract cases against the prepared scorer.
@@ -47,5 +36,5 @@ The analysis environment is the existing `.venv-br037`, with NumPy, SciPy,
 nibabel and Matplotlib. No new runtime or pretrained model was installed.
 The task freeze, CT inputs, Docker images and `.local` outputs must be retained
 to reproduce locally; a Git clone alone does not contain those large artifacts.
-The preparation scripts require retained v1 artifacts and pinned local images;
-portable recovery on a fresh machine was not established in this study.
+Historical preparation required retained v1 artifacts and pinned local images.
+Portable recovery on a fresh machine was not established in this study.
