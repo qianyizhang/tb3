@@ -17,8 +17,8 @@ and errored attempts. Use `--all` to include indexed controls, smoke jobs and
 unknown purposes. An agent filter keeps this default. If only other purposes
 match, the human-readable output suggests the matching `--all --agent` command.
 An explicit attempt ID works with any purpose. Smoke status
-comes from the local Harbor job registry. Use `med hub scan` to discover
-unindexed jobs.
+comes from the local Harbor job registry. Jobs without an indexed attempt
+do not appear here.
 
 Filters match exact values. `--task` accepts a meaningful Harbor task ID or a
 unique catalogue task link. When an experiment links several catalogue entries,
