@@ -578,14 +578,14 @@ The transfer wipe uses the saved field; four discrete clipping stages reproduce
 the retained exclusion. Full-volume metrics retain their original denominators,
 and the occupied-pulp and clinical-laterality questions remain qualified.
 
-The fresh local export is
-`.local/explainers/completion-20260927/027-final-v2/dental-v2/`: HTML, silent
-162-second MP4, captions, transcript, chapter stills and pinned receipts.
+The [archived export](../../../docs/archive-index.md#historical-explainer-exports)
+at the historical path `.local/explainers/completion-20260927/027-final-v2/dental-v2/`
+includes HTML, a silent 162-second MP4, captions, transcript, chapter stills and pinned receipts.
 All 3,888 frames decode. The assistant inspected 213 normal-speed playback
 captures in 21 contact sheets, decisive full-resolution frames, mobile panels
 and no-GPU/Explorer reveal/reset. Browser checks cover 108 states across both
 locales with no remote requests. Review fixed export spacing and delayed identity
-inline narration until the reference appears; preliminary exports are retained.
+inline narration until the reference appears. Preliminary exports were retained at review.
 
 Acceptance is recorded in
 `.local/explainers/completion-20260927/027-acceptance.json` and the per-entry ledger.

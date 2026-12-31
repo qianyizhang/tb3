@@ -156,5 +156,7 @@ staged artifact failure.
 
 Canonical internal copy lives in `groups/<group>/presentation/stories/*.story.md`.
 Shared fixture owners live under `presentation/assets/teaching-fixtures/`, discovered by
-`presentation/assets/teaching-prefabs.json`. Generated HTML, video and acceptance
-receipts stay under `.local/explainers/`. See [canonical explainers](../presentation/EXPLAINERS.md).
+`presentation/assets/teaching-prefabs.json`. Historical acceptance receipts stay
+under `.local/explainers/`. [Restore archived exports](archive-index.md#historical-explainer-exports)
+for the reviewed HTML and video. See [canonical explainers](../presentation/EXPLAINERS.md)
+for current work.

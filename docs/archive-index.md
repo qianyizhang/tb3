@@ -89,7 +89,7 @@ not restore local runs, acquired scans or private inspections.
 
 ## Shared store and retired working copies
 
-The store at `.local/artifact-store/` serves three sets of occurrence manifests. Each occurrence preserves a path and original file identity. A payload may serve many occurrences. As of December 3, all **267 manifests** were pinned and all **10,478 payload files** were reachable. [Storage cleanup ledger](../archive/README.md#storage-cleanup-ledger)
+The store at `.local/artifact-store/` shares payloads across occurrence manifests. Each occurrence preserves a path and original file identity. The [December 3 census](../archive/README.md#storage-cleanup-ledger) covered 267 manifests and 10,478 payload files. The [December 31 explainer retirement](#historical-explainer-exports) added ten manifests.
 
 | Collection | How to reuse it | Before dropping it |
 | --- | --- | --- |
@@ -98,6 +98,31 @@ The store at `.local/artifact-store/` serves three sets of occurrence manifests.
 | **IU X-Ray committed worker baseline.** One additional manifest | The loose `committed-baseline.tar` was retired. Restore its original path from the shared store. [Manifest, command and expected tar hash](../.local/artifact-representation-20261202/loose-worker-baseline/README.md) | Its recipe reuses objects held for other manifests. Review every dependent manifest before dropping shared bytes. |
 | **Compacted HTML and baseline recipes.** Representations of payloads in the store above | For a portable HTML restore, take the [verified copy list for that manifest](../.local/artifact-representation-20261202/html-rollout/verified), the manifest itself, the store marker and the recipe-aware reader. Delta pages also require `zstd`. | Keep every required gzip base, including bases outside the occurrence list. Count the complete portable package when judging a replacement. |
 | **Five September gate workspaces.** `task-anatomy`, `task-3d`, `task-3d-polish`, `sam-lite-bench-20260921`, `model-route-smoke-20260923` | The disposable source trees were retired. Rebuild one by name from main repository history and the local overlay. Four rebuild their Git indexes. [Rebuild command and dependencies](../.local/artifact-representation-20261202/gate-workspaces-20261203/README.md) | Preserve the reachable Git blobs, manifests and ten overlay blobs while rebuilds matter. The smoke workspace’s WSI fixtures and the owners’ original gate logs remain live. |
+
+## Historical explainer exports
+
+The December 31 retirement replaced the original-path requirement for the
+September explainer campaigns under `.local/explainers/`. The 150 acceptance
+receipts, research inputs and live rebuild dependencies remain in place.
+Review pages, media, worker evidence and site snapshots now restore on demand.
+The [ledger revision](#retired-walkthroughs) still identifies the original reviews.
+
+1. Check the [local recovery index](../.local/explainer-retirement-93ea3d8f/index.json)
+   against SHA-256 `5a2d75795d31bf1ed8268e99defd3fe9127f8a5297c8eacf0099d19330700380`.
+   Use the original path to find its
+   [occurrence manifest](../archive/README.md#recover-consolidated-explainer-files).
+   For a discarded duplicate, look up its surviving path in `duplicates.json.gz`
+   beside the index first. For the earlier cleanup's replacement paths, follow
+   the same lookup. The index describes each sidecar and pins its hash.
+2. Compare the manifest digest with the index. Use the
+   [verify and restore commands](artifact-retention.md#cli-scaffold) with
+   `.local/artifact-store/`, `zstd` and a fresh directory per manifest.
+   A review can span the pages manifest and its campaign manifest.
+3. For historical replay, assemble the selected files under their original
+   relative paths in a separate checkout. Copy any mapped duplicate from its
+   verified survivor and check its recorded hash. Preserve the receipts unchanged.
+   Keep the store, recipes, gzip bases, index and sidecars together.
+   Independent backup remains unverified.
 
 ## Research evidence, handoffs and working collections
 
@@ -115,7 +140,7 @@ verified location. [Run inspection](runs.md)
 | **Inputs, freezes, local studies and repository fixtures.** `.local/inputs/`, `.local/freezes/`, `.local/tasks/`, study-specific `.local/` directories and tracked probe packages | Locate acquisitions, task bytes, labels, predictions and test inputs. Use the owning experiment’s freeze record or package manifest to verify identity. [Reproduction guide](reproduce.md) | Recheck access rights, source notices, frozen-tree digests and test consumers. Identical decoded data can have different pinned file bytes. |
 | **September reproduction handoffs.** `runs/support-backfill-20260921/` | The [handoff register](../runs/support-backfill-20260921/HANDOFF.md) names all 11 current packages and their manifest pins. Use `final-corrected/anatomical-landmarks-br040` for BR-040. | Preserve standalone verification, the corrected package and its historical predecessor. Some large files already share APFS blocks. |
 | **Other authored archives and exports.** `runs/archive-closeout/before-authored.tar.gz`, `runs/submission-three-case-clean.tar`, `runs/BR-042-research-showcase.zip` | Recover a pre-closeout authored snapshot, a historical three-case package or the BR-042 showcase. Use the adjacent closeout or package record for context. [Submission ownership](submission.md) | Check the rollback, receiving owner or presentation that needs that specific delivery. The maintained independent submission has separate ownership. |
-| **Explainer builds, visual witnesses and maintenance snapshots.** `.local/explainers/`, `.local/explainer-review-20261002/` and dated QA directories | Open historical pages, inspect the same assets as a reviewer or reproduce a build. | Follow the acceptance receipt, browser witness and pinned preservation list. All 52 previously reviewed loose pages still need their original paths. A stored copy can coexist with a live-path obligation. |
+| **Explainer builds, visual witnesses and maintenance snapshots.** `.local/explainers/`, `.local/explainer-review-20261002/` and dated QA directories | [Restore historical exports](#historical-explainer-exports) to inspect the same assets as a reviewer. | Follow the acceptance receipt and browser witness. Earlier holds outside the retired explainer tree still apply. |
 | **Verification bundles and pruning records.** `.artifacts/<outcome>/` and `.local/artifact-representation-20261202/` | Use the [sweep](../.artifacts/archive-pruning-sweep-20261203/README.md) for pre-pruning measurements and the [applied receipt](../.artifacts/archive-pruning-apply-20261203/README.md) for readbacks, net savings and metadata holds. | Review spent diagnostics after their conclusion is recorded. Keep the indexes, dependency lists and recovery overlays that a restore still uses. |
 | **Tool installs, caches, source mirrors and Git databases.** `.venv*`, `.cache/`, `.git/` and nested checkouts | These can hold wheels, compiler archives, downloaded sources and Git packs. The file list identifies their physical locations. | Check offline or pinned toolchain requirements. Use the owning tool for cleanup. Some historical rollback bundles also live under `.cache/`; their entries are listed above. |
 
