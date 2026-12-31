@@ -1,5 +1,7 @@
 # Original dental contract reader assets
 
+The following attribution and derivation apply to the [archived player](../../../docs/archive-index.md#retired-walkthroughs) at `96ebca77`. Paths to scripts and generated assets refer to that revision.
+
 Derived by the assistant from retained ToothFairy3 F_018 and F_002 native CBCT,
 three unchanged Astra outputs and private research reference labels. Source:
 [ToothFairy3 publisher](https://ditto.ing.unimore.it/toothfairy3/) and

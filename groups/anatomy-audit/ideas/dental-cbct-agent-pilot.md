@@ -14,8 +14,7 @@ Can an agent use native CBCT views and fixed tools to correct tooth identity and
 
 ## Original-contract explainer review — assistant, 2026-09-28
 
-The [canonical story](../presentation/stories/dental-original.story.md) is now
-bound to the original-contract Explorer entry. Its twelve chapters separate the
+The [original contract](../presentation/briefs/tb3-dental-original.md) now has a static overview. The [historical player](../../../docs/archive-index.md#retired-walkthroughs) separated the
 solver packet, saved methods and outputs, private-reference reveal, fixed-geometry
 ID diagnostic, changing score denominators, canal residuals, restoration
 disagreements and five reconstructed pulp stages. Final saved pulp remains nonempty
@@ -26,10 +25,9 @@ The assistant reviewed captured playback across the complete 148-second silent
 video, its transitions, desktop/mobile layouts, Explorer navigation and no-GPU
 reveal/reset. Full decoding separately verified all 3,552 frames. Local receipts are retained under
 `.local/explainers/completion-20260927/026-acceptance.json` and referenced by the
-[completion ledger](../../../presentation/EXPLAINER-LEDGER.json). This accepts the
+[historical completion ledger](../../../docs/archive-index.md#retired-walkthroughs). This accepts the
 teaching explanation only. Original scores, clinical/reference disputes and the
-source-review reopening conditions below remain unchanged. V2 and v3 retain their
-own unfinished entries; remote delivery remains pending at program level.
+source-review reopening conditions below remain unchanged. The recorded scope covered the original task only.
 
 ## Original-contract explainer preparation — assistant, 2026-09-28
 
@@ -41,7 +39,7 @@ evaluations. Source arrays, prior trace diagnostics and pulp-gate counts reprodu
 no solver script or model is executed. The authentication-only invocation stays
 separate from three completed segmentation attempts.
 
-Eight [native teaching views](../../../presentation/task-explorer/dental-original/NOTICE.md)
+Eight [archived native teaching views](../../../presentation/task-explorer/dental-original/NOTICE.md)
 include the same-position tooth-ID disagreement, pooled canal residuals,
 restoration labels and a reference-selected pulp gate example. Their preparation
 does not complete the integrated story or visual/video acceptance. Laterality and
@@ -579,14 +577,14 @@ The transfer wipe uses the saved field; four discrete clipping stages reproduce
 the retained exclusion. Full-volume metrics retain their original denominators,
 and the occupied-pulp and clinical-laterality questions remain qualified.
 
-The fresh local export is
-`.local/explainers/completion-20260927/027-final-v2/dental-v2/`: HTML, silent
-162-second MP4, captions, transcript, chapter stills and pinned receipts.
+The [archived export](../../../docs/archive-index.md#historical-explainer-exports)
+at the historical path `.local/explainers/completion-20260927/027-final-v2/dental-v2/`
+includes HTML, a silent 162-second MP4, captions, transcript, chapter stills and pinned receipts.
 All 3,888 frames decode. The assistant inspected 213 normal-speed playback
 captures in 21 contact sheets, decisive full-resolution frames, mobile panels
 and no-GPU/Explorer reveal/reset. Browser checks cover 108 states across both
 locales with no remote requests. Review fixed export spacing and delayed identity
-inline narration until the reference appears; preliminary exports are retained.
+inline narration until the reference appears. Preliminary exports were retained at review.
 
 Acceptance is recorded in
 `.local/explainers/completion-20260927/027-acceptance.json` and the per-entry ledger.

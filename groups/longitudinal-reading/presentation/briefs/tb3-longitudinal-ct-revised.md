@@ -4,6 +4,8 @@ Find tumor instances across two full native CT volumes, make uncertain inclusion
 
 ## Value
 
+The [original image-only contract](tb3-longitudinal-ct-original.md) left some touching instances ambiguous. The revised instructions and context changed together, so the comparison cannot isolate the effect of either change.
+
 Separates **discovery, inclusion, instance partition, contour quality and temporal association**. Useful foreground masks can coexist with many missed instances; perfect conditional event scores can cover only a small eligible subset.
 
 ## Given

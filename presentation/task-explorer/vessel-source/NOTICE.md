@@ -1,5 +1,7 @@
 # TopCoW source-screen teaching assets
 
+The following attribution and derivation apply to the [archived player](../../../docs/archive-index.md#retired-walkthroughs) at `96ebca77`. Paths to scripts and generated assets refer to that revision.
+
 Sources: TopCoW Challenge Organizers / Yang et al., Benchmarking the CoW with
 the TopCoW Challenge, https://arxiv.org/abs/2312.17670,
 https://zenodo.org/records/15692630. Retained training release License.txt is

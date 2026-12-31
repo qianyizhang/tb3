@@ -1,5 +1,7 @@
 # TopBrain source-screen teaching assets
 
+The following attribution and derivation apply to the [archived player](../../../docs/archive-index.md#retired-walkthroughs) at `96ebca77`. Paths to scripts and generated assets refer to that revision.
+
 Source: TopBrain Challenge Organizers / University Hospital of Zurich, TopBrain data release Batches1n2nTA36_081726, https://zenodo.org/records/21972006. MRA originates in TopCoW: https://zenodo.org/records/15692630. Released TA36 model: https://zenodo.org/records/21959166. Cite Yang et al., TopBrain segmentation challenge for whole brain vessel anatomy (2026), and Yang et al., The TopCoW Challenge (2026).
 
 The exact retained DATA-LICENSE.txt permits noncommercial use with attribution; commercial use requires the owner's permission. Code/model licensing does not replace data terms.

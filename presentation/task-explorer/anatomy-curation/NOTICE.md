@@ -1,5 +1,7 @@
 # VerSe anatomy curation teaching derivative
 
+The following attribution and derivation apply to the [archived player](../../../docs/archive-index.md#retired-walkthroughs) at `96ebca77`. Paths to scripts and generated assets refer to that revision.
+
 VerSe data: Anjany Sekuboyina et al.; Hans Liebl, David Schinz et al.; Maximilian Loffler et al. Source: https://github.com/anjany/verse and https://doi.org/10.1038/s41597-021-01060-0 . Data and this point/reference derivative are CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ . License text and disclaimers are retained. No source author endorses this adaptation.
 
 Derived from seven unmodified retained vertebral masks (six patients), source centroids and author previews. The builder independently recomputes all 145 full-occupancy centroids, voxel counts and volumes, both ordering screens and mask/centroid membership. Every one of 104100 sampled boundary voxel centres is inverse-mapped to its source label and checked for boundary membership and maximum 0.05 mm per-axis quantization error. Little-endian int16 values encode LPS millimetres times ten. No faces or connectivity. The 21 original source members and retained author method are hash-checked; historical code is never run.

@@ -35,7 +35,7 @@ established by this prototype record.
 ### Reference-only material
 
 The source identity key and reviewer preview are outside the public packet.
-The teaching story samples the actual 17 PLY clouds and later reveals this key
+The archived player sampled the actual 17 PLY clouds and later revealed this key
 to the reader. That reveal is not solver assistance or a model answer. This
 review checked each private-key identity against the separately hash-verified
 original occupancy array and taxonomy; it did not adjudicate clinical truth or
@@ -76,7 +76,7 @@ trial or evidence that the residual error defines a fair difficult task.
 | I2: this prototype | Anonymous intact objects; assign identities from shape and arrangement. |
 | I3: identity plus quality | Unusual anatomy and potential errors; identity, annotation quality and anatomical pattern are separate proposed outputs. Not implemented here. |
 
-The display retains up to 1,600 source points per object and one shared fitting
+The archived display retained up to 1,600 source points per object and one shared fitting
 transform; it omits occupancy detail. Case 32 is distinct from the seven-object
 s1233 teaching assembly used for other entries. No model trial was run here.
 

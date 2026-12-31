@@ -1,5 +1,7 @@
 # Original image-only longitudinal CT views
 
+The following attribution and derivation apply to the [archived player](../../../docs/archive-index.md#retired-walkthroughs) at `96ebca77`. Paths to scripts and generated assets refer to that revision.
+
 One retained Longitudinal-CT v3 pair, source case 0a09c8844b; CC BY-NC 4.0, attribution and terms in DATA-LICENSE.txt. The solver received two neutral-named full native CT volumes, without source identity, locations, counts, clinical history, masks or links. Source annotators had CT plus clinical reports; the solver did not. The frozen instruction, scorer and two saved attempts remain unchanged.
 
 The builder verifies 18 shared frozen files, seven source members, release metadata, eight saved answer files and both original metric files. Full source and solver image arrays/affines agree. Both saved answers are rescored only into fresh local destinations with the original private scorer; this is saved-output replay, not new inference. Frozen preparation and analysis authoring modules are never executed.

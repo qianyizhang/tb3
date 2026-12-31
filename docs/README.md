@@ -11,19 +11,17 @@ It works offline; source links use this checkout.
 | Set up, find work, capture an idea, author/run a study, collect and review results | [Daily workflow](workflow.md) |
 | Design a useful medical question, curate references and interpret evidence | [Research design](research-design.md) |
 | Track experiment support/backfill, restore inputs, replay outputs, build views and media | [Reproduction and presentation](reproduce.md) |
-| Explain an internal or external task and build the Task Explorer | [Task Brief rulebook](../presentation/task-explorer/RULEBOOK.md) |
+| Explain a group task and build the Task Explorer | [Task Brief rulebook](../presentation/task-explorer/RULEBOOK.md) |
 | Browse by task capability, distinguish conditions and separate supporting research | [Task taxonomy](task-taxonomy.md) |
 | Explain results, traces, failures or multi-run comparisons from pinned evidence | [Evidence explanation workflow](evidence-explanations.md) |
 | Export a research draft or hand work to a submission owner | [Exports and submission](submission.md) |
 | Inspect indexed attempts, find traces, compare results, or preview smoke cleanup | [Run inspection](runs.md) |
-| Analyze local Codex and med-run tokens, cost estimates, purpose and tool calls | [Workload analytics](workload-analytics.md) |
 
 ## Reference
 
 | Need | Start here |
 | --- | --- |
 | Understand components, research records and execution/presentation flow | [Architecture](architecture.md) |
-| Understand story compilation, reader views and export packaging | [Explainer framework](explainer-framework.md#backend-compiler-and-packager) |
 | Choose types, validation boundaries and shared versus experiment-local code | [Coding style](coding-style.md) |
 | Choose where to put code, experiments, findings, docs or generated files | [Repository layout and file placement](repository-layout.md) |
 | Understand ownership, preserved evidence and what belongs in Git | [Governance](governance.md) |
@@ -42,8 +40,7 @@ defines maintained-link coverage; frozen historical sources retain their citatio
 
 ## Historical records
 
+Search the [external benchmark index](../presentation/README.md#external-research-index) for task definitions and source revisions.
+
 [The archive guide](../archive/README.md) links retained research, verification
 baselines and exact-byte recovery for retired material.
-
-[The October explainer framework review](explainer-framework.md) records the
-migration proposal, its first implementation slice and the storage baseline.

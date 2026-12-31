@@ -22,7 +22,7 @@ Read-only record search, hash checking and source inspection. Each historical pr
 
 ### Reference-only material
 
-Author reference transcripts, controlled label edits, expected masks and private verifier reports. The explainer reveals recorded outcomes separately from the source records. Original solver/reference boundaries remain unchanged.
+Author reference transcripts, controlled label edits, expected masks and private verifier reports. The study distinguishes historical reports from recorded trial outcomes. Original solver/reference boundaries remain unchanged.
 
 ## Task specification
 
@@ -38,7 +38,7 @@ An auditable source screen linking eight excerpts to five candidates: table line
 
 ## Evaluation
 
-The new audit verifies 182 source pins, 76 frozen files, four archives and twelve raw results. Four Terra/high attempts pass their distinct endpoints: 4/4 table checks, 22/22 chat traces, 5/5 correlated QA packets and 12/12 SVG views with all 72 label Dice equal to one. Eight controls are separate executions. These are recorded outcomes, not new model trials.
+The historical audit verified 182 source pins, 76 frozen files, four archives and twelve raw results. Four Terra/high attempts passed their distinct endpoints: 4/4 table checks, 22/22 chat traces, 5/5 correlated QA packets and 12/12 SVG views with all 72 label Dice equal to one. Eight controls are separate executions. These are recorded outcomes, not new model trials.
 
 ## Difficulty
 
@@ -53,4 +53,3 @@ The native experiment index covers six medical executions; the full-round audit 
 - [Original protocol](../../experiments/br003/protocol.md)
 - [Full interpretation and provenance](../../findings/history-sourcing-calibration.md)
 - [Read-only source audit](../sources/history-sourcing-audit.json)
-- [Canonical story](../stories/history-sourcing.story.md)

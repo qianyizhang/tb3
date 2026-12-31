@@ -34,7 +34,6 @@ try {
     'explorer',
     'overview',
     'explainer-export',
-    'restoration-export',
     'native-trace-export',
     'explorer-served',
     'showcase',

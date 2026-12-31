@@ -13,7 +13,7 @@ Extend an existing record or guide when it already owns the subject.
 
 | When changing | Start in |
 | --- | --- |
-| Story compilation, authoring, export batches, review queues or sign-off | [explainers/](../src/tb3_medical/explainers/) |
+| Story compilation and single-story export | [explainers/](../src/tb3_medical/explainers/) |
 | Site and brief assembly, catalogue, translations, browser contracts, frontend builds or tour media | [presentation/](../src/tb3_medical/presentation/) |
 | Dataset records, coverage audits or previews | [datasets/](../src/tb3_medical/datasets/) |
 | Task preparation, snapshots, controls or reproduction | [experiments/](../src/tb3_medical/experiments/) |
@@ -31,7 +31,7 @@ tb3/
 ├── groups/                    Research questions and their owned work
 ├── datasets/                  Source records, sample receipts and previews
 ├── src/tb3_medical/            Shared Python services and CLI
-├── presentation/              Shared browser assets and external task briefs
+├── presentation/              Shared browser assets and external research index
 ├── skills/                    Repository-owned authoring/explanation skills
 ├── .codex/skills/             Codex skills discovered only in this checkout
 ├── scripts/                   Browser/media harnesses and explicit utilities
@@ -62,7 +62,7 @@ the layout used for new work.
 | A regression for shared behavior | `tests/test_<area>.py`; browser/JavaScript checks use the existing `tests/*.cjs` harness and `presentation/tooling/browser.mts`. |
 | A supported claim or evidence explanation | `groups/<group>/findings/`, with a concise discoverable JSON record and linked prose/evidence; `med evidence new` scaffolds explanations. |
 | A current story, internal Task Brief or scientific figure | `groups/<group>/presentation/`; link briefs through its `catalog.json`. |
-| An external task explanation | `presentation/external-tasks/`, following the [Task Brief rulebook](../presentation/task-explorer/RULEBOOK.md). |
+| An external benchmark reference | [Research CSVs](../presentation/README.md#external-research-index) under `presentation/external-tasks/`. |
 | Shared browser layout, styling or interactions | `presentation/`; Python build/validation logic stays in `src/tb3_medical/`. |
 | TB3 Medical Showcase narrative and assets | `presentation/showcase/content.json` and `presentation/frontend/showcase/`; built independently via `med present --profile pages`. |
 | React components and browser state | `presentation/frontend/`; Python owns payload contracts and generates `contracts.generated.ts`. |
@@ -155,7 +155,8 @@ staged artifact failure.
 ## Explanation pilot locations
 
 Canonical internal copy lives in `groups/<group>/presentation/stories/*.story.md`.
-External task stories live beside their briefs in `presentation/external-tasks/stories/`. Shared
-fixture owners live under `presentation/assets/teaching-fixtures/`, discovered by
-`presentation/assets/teaching-prefabs.json`. Generated HTML, video and acceptance
-receipts stay under `.local/explainers/`. See [canonical explainers](../presentation/EXPLAINERS.md).
+Shared fixture owners live under `presentation/assets/teaching-fixtures/`, discovered by
+`presentation/assets/teaching-prefabs.json`. Historical acceptance receipts stay
+under `.local/explainers/`. [Restore archived exports](archive-index.md#historical-explainer-exports)
+for the reviewed HTML and video. See [canonical explainers](../presentation/EXPLAINERS.md)
+for current work.

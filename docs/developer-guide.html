@@ -2024,21 +2024,18 @@ npm run frontend:build</code></pre>
                 </li>
                 <li>
                   Keep internal briefs, stories, and scientific figures in
-                  <code>groups/&lt;group&gt;/presentation/</code>. External task briefs belong in
-                  <code>presentation/external-tasks/</code>.
+                  <code>groups/&lt;group&gt;/presentation/</code>.
                 </li>
                 <li>
                   Reuse the Task Brief or canonical story format, its compiler, and existing
-                  reader/player. For a story, inspect <code>med story recipes</code>, then draft and
-                  check it.
+                  reader/player. Choose a group story ID to build a standalone reader.
                 </li>
                 <li>
                   Label input, helper, prediction, reference, and post-hoc roles. Label symbolic
                   illustrations and missing evidence explicitly.
                 </li>
               </ol>
-              <pre><code>uv run med story recipes
-uv run med story check PATH
+              <pre><code>uv run med story build route-unfold-teaching-v1 --output .local/route-preview
 uv run med brief build --output .local/task-explorer/index.html</code></pre>
             </div>
             <aside>

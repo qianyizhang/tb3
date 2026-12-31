@@ -114,14 +114,14 @@ calibration before any frozen brain task; no score is retroactively corrected.
 
 ## Re-audit and teaching scope
 
-The [builder](../../../scripts/build_topbrain_screen_assets.py) verifies **108
+The [archived builder](../../../docs/archive-index.md#retired-walkthroughs) verified **108
 retained data members**, **314 model/source members**, the complete model/source
 layer, five images/predictions and selected calibration artifacts against retained
 fingerprints. It reproduces class scores, selected contacts/attachments,
 full-volume edits and CPR/route checks. It never loads the checkpoint as executable
 code, imports historical authoring modules, optimizes a route or writes raw evidence.
 
-Views retain native pixels, affine vectors, source bounds, fixed per-view signal
+The archived views retain native pixels, affine vectors, source bounds, fixed per-view signal
 windows and physical pixel aspect. MIPs collapse a named axis. Contact views are
 three native planes per candidate. Source, prediction and reader reference remain
 labeled; crop selection is author/reference assisted. Uniform-arc CPR rendering

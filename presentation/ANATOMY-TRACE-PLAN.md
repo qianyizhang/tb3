@@ -7,9 +7,7 @@ scope and handoff; it does not restart a paused goal or authorize a new run.
 
 ## Scope and baseline
 
-Use [scope JSON](EXPLAINER-SCOPE.json) for membership and priority and
-`med explainer queue` for the original campaign's current review state. Consult
-selected [ledger](EXPLAINER-LEDGER.json) rows and their audits when needed.
+The [historical ledger](../docs/archive-index.md#retired-walkthroughs) preserves the original review.
 The earlier 154/154 core acceptance is separate from this enhancement pass.
 Exclusions remain in force and original acceptance receipts remain unchanged.
 
@@ -85,11 +83,6 @@ is not complete visual access because direct TIFF reads were possible. The
 visual acceptance is recorded here; pathological interpretation remains subject
 to its existing reference and specialist-review limits.
 
-After this bounded entry, prioritize distinct retained P0 capabilities, then
-extend P1/P2 families using the current user scope and source availability.
-Use [the scoped workflow](EXPLAINER-WORKFLOW.md) for ownership, regression packets
-and review. Trials, runtime installs, pushes and publication need their own scope.
-
 ## Historical inventory and implementation limits
 
 The first 2026-10-12 inventory remains at
@@ -98,8 +91,7 @@ The first 2026-10-12 inventory remains at
 20 entries with a model result plus at least one retained trace artifact. Its
 134 further-resolution entries did not establish absence of traces elsewhere.
 Oracle/nop runs were excluded; files over 1 MiB had presence/size checks without
-a fresh hash claim. The [inventory service](../src/tb3_medical/explainers/inventory.py)
-can produce a fresh local report when availability is needed.
+a fresh hash claim.
 
 The two historical prototype validations used three ignored archival Markdown
 dependencies and an empty scratch directory. Their logs and dependency receipt

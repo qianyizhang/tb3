@@ -118,7 +118,7 @@ without launching a browser or encoder. The exporter invokes that operation usin
 ## Video from an established explanation
 
 For a bound story, use its canonical manuscript and timing. Export one story as
-above, or use [a selected batch](../EXPLAINERS.md#review-a-selected-batch). Make
+above. Make
 wording or timing changes in the manuscript so that the Explorer and video agree.
 
 For a standalone video based on a brief or finding, keep a small local

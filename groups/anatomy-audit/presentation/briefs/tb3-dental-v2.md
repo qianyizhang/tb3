@@ -7,6 +7,8 @@ pulp agreement; retained intermediate masks explain several of those losses.
 
 ## Value
 
+The [original contract](tb3-dental-original.md) exposed opposing tooth IDs despite substantial foreground overlap. The F002 comparison here makes naming and boundary rules explicit and varies access to an annotated example.
+
 Separates whole-tooth geometry, tooth identity and fine structures when an
 annotated example is available. This is one exploratory pair on a development
 case, with different realized compute and self-chosen methods. It does not

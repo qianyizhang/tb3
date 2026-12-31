@@ -1,9 +1,7 @@
-"""Portable read-only index, source-linked stories and exact figure extraction."""
+"""Portable read-only index, source-linked stories and figure integrity checks."""
 
-import base64
 import functools
 import html
-import json
 import os
 import re
 import shutil
@@ -28,36 +26,24 @@ def pointer(value: Any, path: str) -> Any:
     return value
 
 
-def assets(root: Pathish, write: bool = False) -> Document:
-    count = 0
-    for a in storage.read(Path(root) / "presentation/assets.json")["assets"]:
+def assets(root: Pathish) -> Document:
+    """Check the published figures and any derivation still owned by this checkout."""
+    records = storage.read(Path(root) / "presentation/assets.json")["assets"]
+    for a in records:
         target = storage.inside(root, a["path"])
+        if not target.is_file() or storage.sha(target) != a["sha256"]:
+            raise MedicalError("Missing/stale figure: " + a["path"])
+        if re.fullmatch(r"[a-f0-9]{40}", a.get("source_revision", "")):
+            # The original container and extraction selector are historical provenance.
+            continue
         source = storage.inside(root, a["source_path"])
         if not source.is_file() or storage.sha(source) != a["source_sha256"]:
             raise MedicalError("Changed/missing figure source: " + a["source_path"])
-        encoding = a["encoding"]
-        if encoding in {"json-base64", "javascript-json-base64"}:
-            raw = source.read_text()
-            if encoding.startswith("javascript"):
-                raw = raw[raw.index("{") :].strip().removesuffix(";")
-            data = pointer(json.loads(raw), a["pointer"])
-            blob = base64.b64decode(data.split(",", 1)[-1], validate=True)
-        elif encoding == "mermaid":
+        if a["encoding"] == "mermaid":
             blocks = re.findall(r"```mermaid\n(.*?)\n```", source.read_text(), re.S)
-            blob = (blocks[a["block"] - 1] + "\n").encode()
-        else:
-            blob = source.read_bytes()
-        import hashlib
-
-        if hashlib.sha256(blob).hexdigest() != a["sha256"]:
-            raise MedicalError("Derived figure digest mismatch: " + a["path"])
-        if write:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(blob)
-        elif not target.is_file() or target.read_bytes() != blob:
-            raise MedicalError("Missing/stale figure: " + a["path"])
-        count += 1
-    return {"verified_assets": count, "written": write}
+            if target.read_bytes() != (blocks[a["block"] - 1] + "\n").encode():
+                raise MedicalError("Derived figure digest mismatch: " + a["path"])
+    return {"verified_assets": len(records), "written": False}
 
 
 def check_links(root: Pathish, source: Path) -> None:

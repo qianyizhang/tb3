@@ -79,8 +79,8 @@
         "subject": "wsi",
         "input": "Actual native PAS kidney slide; optional anatomical regions are a distinct proposed helper condition.",
         "output": "Proposed instance contours plus a CSV inventory of level-0 centers and calibrated profile areas. Retained diagnostic pilots returned points only.",
-        "caption": "Source-derived teaching from one public training slide. Separate reader-reference reveal, reference-selected crop and constructed duplicate example; no evaluated contour/area result.",
-        "story_id": "hubmap-inventory"
+        "caption": "Schematic of the proposed inventory. The pilots returned points only, so contour accuracy and area remain untested.",
+        "static_only": true
       },
       "repo": "TB3 medical workbench",
       "category": "segmentation",
@@ -112,12 +112,12 @@
     {
       "id": "wsi-tiger-context",
       "illustration": {
-        "story_id": "tiger-context",
         "kind": "nuclei",
         "subject": "wsi",
         "input": "Three actual source-defined H&E ROIs and scale; optional tissue masks form a separate assistance condition.",
         "output": "Proposed cells.csv, regions.geojson and calibrated summary.csv; retained pilots submitted ROI-local points and compartment codes only.",
-        "caption": "Source-derived teaching with separately revealed tissue and cell references. Yellow dashed boxes mark merged immune-cell points, not nuclear contours. Counts and density arithmetic cover selected ROIs only."
+        "caption": "Schematic of cell locations and tissue compartments. The reported counts cover three selected regions.",
+        "static_only": true
       },
       "repo": "TB3 medical workbench",
       "category": "segmentation",

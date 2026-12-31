@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import re
+import sys
 from html import escape
 from pathlib import Path
 
@@ -16,6 +17,43 @@ from ..types import Document
 from .assets import check_dependencies
 from .compiler import CompiledStory, compile_view
 
+EXPORT_SOURCES = (
+    "scripts/export_med_tours.mts",
+    "presentation/tooling/media/cli.mts",
+    "presentation/tooling/media/stories.mts",
+    "presentation/tooling/media/capture.mts",
+    "presentation/tooling/media/encoder.mts",
+    "presentation/tooling/review-samples.mts",
+    "presentation/tooling/visual-review.mts",
+    "presentation/tooling/browser.mts",
+    "presentation/tooling/python.mts",
+    "src/tb3_medical/cli.py",
+    "src/tb3_medical/explainers/cli.py",
+    "src/tb3_medical/explainers/packaging.py",
+    "tsconfig.tooling.json",
+    "presentation/ui.css",
+)
+
+
+def export_context(root: Path, entry: frontend_assets.Entry | None = None) -> Document:
+    """Read the existing export boundary's identity; never launch a browser."""
+    context: Document = {
+        "exporter_dependencies": {
+            name: storage.sha(storage.inside(root, name)) for name in EXPORT_SOURCES
+        },
+        "python_version": sys.version,
+    }
+    if entry is not None:
+        context.update(
+            frontend_entry=entry,
+            frontend_build=frontend_assets.identity(root, entry).model_dump(mode="json"),
+            # Whole-build provenance remains literal; it is not a scoped freshness key.
+            frontend_manifest_sha256=storage.sha(
+                root / frontend_assets.BUILD_DIR / "manifest.json"
+            ),
+        )
+    return context
+
 
 def json_script(value: object) -> str:
     return json.dumps(value, ensure_ascii=False).replace("<", "\\u003c").replace("&", "\\u0026")
@@ -25,7 +63,7 @@ def export_entry(view: ExplainerView | None) -> frontend_assets.Entry:
     """One renderer choice shared by packaging and selected batch snapshots."""
     if view is None:
         return "explainer-export"
-    return "native-trace-export" if view["family"] == "native-trace" else "restoration-export"
+    return "native-trace-export"
 
 
 def write_export(root: Path, plan: StoryPlan, output: Path) -> None:

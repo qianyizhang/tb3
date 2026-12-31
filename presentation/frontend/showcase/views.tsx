@@ -188,7 +188,7 @@ export function OverviewView({ data }: { data: ShowcaseData }) {
           <p className="sc-lede">{pick(data.hero.lede)}</p>
           <div className="sc-actions">
             <a className="sc-btn sc-btn-primary" href="#/ladders">
-              {ui('Explore 5 capability ladders', '浏览五大能力阶梯')}{' '}
+              {ui('Explore 5 capability ladders', '浏览 5 条能力阶梯')}{' '}
               <span aria-hidden="true">→</span>
             </a>
             <a className="sc-btn" href="#/traces">
@@ -261,11 +261,11 @@ export function OverviewView({ data }: { data: ShowcaseData }) {
 
       <section className="sc-section" aria-labelledby="takeaways-title">
         <div className="sc-section-head">
-          <h2 id="takeaways-title">{ui('What the runs revealed', '运行揭示了什么')}</h2>
+          <h2 id="takeaways-title">{ui('What the runs revealed', '实验发现了什么')}</h2>
           <p>
             {ui(
               'What the retained trajectories reveal across modalities.',
-              '跨模态保留轨迹共同揭示的能力与失效机制。',
+              '综合跨模态运行结果，总结智能体能做什么、会在哪里失手。',
             )}
           </p>
         </div>
@@ -343,7 +343,7 @@ export function LaddersIndexView({ data }: { data: ShowcaseData }) {
     <div className="sc-traces-page">
       <div className="sc-page-intro">
         <p className="sc-eyebrow">{ui('Capability Ladders', '能力阶梯')}</p>
-        <h1>{ui('Five medical imaging capability ladders', '五大医学影像能力阶梯')}</h1>
+        <h1>{ui('Five medical imaging capability ladders', '5 条医学影像能力阶梯')}</h1>
         <p>
           {ui(
             'Choose a question to compare inputs, reference evidence and recorded steps.',

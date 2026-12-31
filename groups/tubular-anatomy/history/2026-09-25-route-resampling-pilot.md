@@ -1,5 +1,10 @@
 # Route-resampling pilot: next-session handoff
 
+This September handoff is historical. Use the
+[recovery index](../../../docs/archive-index.md#historical-explainer-exports)
+for the reviewed exports. The proposed work and commands below describe the
+original checkout.
+
 The integrated pilot is implemented and polished in commit
 `750498629bb07c970a563cd7d2cc67006f1170ba` on `main`. On 2026-09-25 the user
 reviewed the result as “this is much much better” and requested cleanup, commit
@@ -9,7 +14,7 @@ earlier vague request to choose a reuse case.
 
 ## Full picture before choosing the next batch
 
-The [complete candidate map](../../../presentation/EXPLAINER-CANDIDATES.md) lists
+The candidate map at `d9cb7ee5:presentation/EXPLAINER-CANDIDATES.md` lists
 **all 205 entries across 145 task families**, grouped by operation: 46 internal
 TB3 entries and 159 external entries. One has migrated to the scripted pipeline;
 204 remain planning candidates. It includes existing recipe/state, source brief,
@@ -153,10 +158,10 @@ describe the completed assignment; do not blindly reapply it to the newer checko
 
 ## Local delivery and evidence
 
-All paths below are relative to `/Users/zhangqy/pkgs/tb3/`; generated artifacts
-are intentionally local and untracked. Do not delete earlier evidence as cleanup.
+The paths below are relative to the restored workspace. Both versions are
+in the `pilots` manifest.
 
-Latest output root: `.local/explainers/route-unfold-teaching-v1/20260925-polish/`.
+The polished output used `.local/explainers/route-unfold-teaching-v1/20260925-polish/`.
 
 | File under that root | Purpose |
 | --- | --- |

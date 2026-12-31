@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import type { ExplorerData } from './types';
 
 export type Locale = 'en' | 'zh-CN';
-const STORAGE_KEY = 'tb3-presentation-language';
+const SHARED_LANG_KEY = 'lang';
+const LEGACY_STORAGE_KEY = 'tb3-presentation-language';
 function normalizeLocale(value: string | null): Locale | null {
   if (!value) return null;
   const lower = value.trim().toLowerCase();
@@ -15,12 +16,14 @@ function preferredLocale(): Locale {
   const query = normalizeLocale(new URLSearchParams(location.search).get('lang'));
   if (query) return query;
   try {
-    const stored = normalizeLocale(localStorage.getItem(STORAGE_KEY));
+    const stored = normalizeLocale(
+      localStorage.getItem(SHARED_LANG_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY),
+    );
     if (stored) return stored;
   } catch {
-    // Local file copies can disable storage; browser language still works.
+    // Local file copies can disable storage; URL query still works.
   }
-  return navigator.language.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';
+  return 'en';
 }
 
 const zh: Record<string, string> = {
@@ -371,17 +374,18 @@ const Context = createContext<LocaleContextValue | null>(null);
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const [locale, setState] = useState<Locale>(preferredLocale);
   useEffect(() => {
-    document.documentElement.lang = locale;
-    try {
-      localStorage.setItem(STORAGE_KEY, locale);
-    } catch {
-      // URL and current page still carry the explicit choice.
-    }
+    document.documentElement.lang = locale === 'zh-CN' ? 'zh-Hans' : 'en';
   }, [locale]);
   const setLocale = (value: Locale) => {
     const url = new URL(location.href);
-    url.searchParams.set('lang', value);
+    url.searchParams.set('lang', value === 'zh-CN' ? 'zh' : 'en');
     history.replaceState(history.state, '', url.href);
+    try {
+      localStorage.setItem(SHARED_LANG_KEY, value === 'zh-CN' ? 'zh' : 'en');
+      localStorage.setItem(LEGACY_STORAGE_KEY, value);
+    } catch {
+      // URL and current page still carry the explicit choice.
+    }
     setState(value);
   };
   return <Context.Provider value={{ locale, setLocale }}>{children}</Context.Provider>;
