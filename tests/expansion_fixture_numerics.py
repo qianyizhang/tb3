@@ -92,14 +92,6 @@ class OperationNumerics(unittest.TestCase):
         self.assertEqual(link["relation"], "outside-followup-coverage")
         self.assertEqual(len([x for x in d["links"] if x["source"] and x["target"]]), 2)
 
-    def test_inverse_complex_data_consistency(self):
-        a = np.load(ASSETS / "inverse-problems-v1/arrays.npz")
-        d = fixture("inverse-problems-v1")
-        self.assertEqual(a["sinogram"].shape[1], 90)
-        self.assertLess(d["mri"]["sampled_complex_coefficient_max_error"], 1e-12)
-        self.assertGreater(np.linalg.norm(np.abs(a["mri_zero_filled"]) - a["truth"]), 0.1)
-        self.assertGreater(d["ct"]["relative_reprojection_l2"], 0)
-
     def test_glbs_are_finite_closed_meshes(self):
         files = list(ASSETS.glob("*/*.glb"))
         self.assertEqual(len(files), 4)

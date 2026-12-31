@@ -18,7 +18,7 @@ Current findings and presentation stay separate from those sources.
 | Anatomy, registration, cardiac and landmark session histories | [Anatomy](../groups/anatomy-audit/README.md), [registration](../groups/registration/README.md), [cardiac motion](../groups/cardiac-motion/README.md), [landmarks](../groups/anatomical-landmarks/README.md) |
 | Original protocols, outcomes and receipts | [Round register](../docs/research-rounds.md); the owning experiments cite files in `docs/research-rounds/` and `docs/evidence/`. BR numbers are historical provenance, not unique experiment IDs. |
 | Dated support and replay baseline | [2026-09-21 receipt](../docs/evidence/experiment-support-backfill-20260921.json); current operations are in [reproduction](../docs/reproduce.md). |
-| External-task source research | [Repository survey](../presentation/external-tasks/sources/repository-survey-2026-09-20.md) |
+| External-task source research | [Task and source indexes](../presentation/README.md#external-research-index) · original survey at `d4adcf97` |
 | Retired figure attribution and hashes | [Figure provenance](report-figure.json) |
 | Native migration evidence | [MRI replay receipt](../docs/migration/recovery-check.json) and [retired interfaces](../docs/migration/retired-interfaces.json) |
 

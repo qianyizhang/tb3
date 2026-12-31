@@ -1,120 +1,14 @@
-# Canonical task explainers
+# Research walkthroughs
 
-The Task Explorer combines task-specific narratives, source assets and a shared
-interactive player. Scope and acceptance remain explicit in the
-[scope register](EXPLAINER-SCOPE.json) and [review ledger](EXPLAINER-LEDGER.json).
-The [2026-10-02 closeout](EXPLAINER-COMPLETION-20260929.md) records 154/154 accepted
-core entries; the full catalogue retains 205 entries.
-
-The [native-context and real-trace enhancement goal](ANATOMY-TRACE-PLAN.md),
-authorized on 2026-10-12, is a new pass over the existing core scope. It preserves
-those acceptance records while adding the whole-input/process connection tested
-in the CT-registration and MRA-repair prototypes.
-
-Start with [owners](#owners), [build and export](#build-and-export), and
-[review requirements](#checks-and-visual-acceptance). The
-[framework review](../docs/explainer-framework.md) proposes simplification;
-it does not change the current contract.
-
-## Selected source-specific contracts
-
-`imaging101-eht-original-v1` uses all 421 native visibility rows, per-scan closures,
-six UV-matched gain controls and the six saved calibrated/corrupted outputs.
-Its [source notice](task-explorer/imaging101-eht-original/NOTICE.md) records log
-image display, original pixel sums and distinct metric conventions. `view`
-selects station pairs, controls or methods; `reference` gates truth and scores
-for readers. Actual L1–L3 expose truth. The fitting diagram is conceptual;
-no optimizer runs or new method-performance claims are implied.
-
-`imaging101-eht-features-dynamic-v1` preserves ten native snapshots, fixed station-gain
-cancellation controls, four parameter examples and histograms of every retained
-weighted sample. Its [source notice](task-explorer/imaging101-eht-features-dynamic/NOTICE.md)
-records unit-flux images, native array orientation and bin widths. `view` selects
-epochs or parameter controls; `reference` gates reader comparisons, not solver
-access. Independent fits, effective sample size, weighted spread, point error
-and image scores remain distinct. No new training or calibration is implied.
-
-`imaging101-eht-dynamic-v1` uses all twelve native epochs, explicit DFT weights,
-a conceptual temporal model and both retained videos. Its [source notice](task-explorer/imaging101-eht-dynamic/NOTICE.md)
-preserves array axes, noise convention, synthetic provenance and oracle controls.
-`view` selects epochs or controls; `reference` gates truth, error and answer-based
-diagnostics in explicit chapters. Native image scores, descriptive brightness
-direction and temporal-difference error remain distinct. Actual L1–L3 expose
-truth; the planar player performs no simulation or EM reconstruction.
-
-`imaging101-eht-uq-v1` uses native sparse Fourier coverage, exact station-gain
-cancellation controls and saved posterior arrays. Its [source notice](task-explorer/imaging101-eht-uq/NOTICE.md)
-retains sky coordinates, sample-file identity, source drift and third-party
-attribution. `view` selects native rows and arithmetic controls; `reference`
-gates supplied truth, error and containment for the reader. Actual L1–L3 expose
-truth. One-image containment is distinct from calibration, and generic image
-scoring does not evaluate uncertainty. No flow training, sampling or NUFFT runs
-in the player.
-
-`imaging101-dti-v1` uses native synthetic signal planes, exact gradient/design
-rows, fixed pixel controls and saved tensor-derived maps. Its [source notice](task-explorer/imaging101-dti/NOTICE.md)
-retains source coordinates, display quantization and contradictory source labels.
-`view` selects retained volumes, pixels, scalar maps and evaluator controls;
-`reference` gates truth and error maps for the reader. Actual L1–L3 expose truth
-and the mask. Tensor glyph projections use saved eigenvalues in source axes;
-the planar player performs no fitting. Masked FA, generic full-grid/reference
-selection and the missing-NPY fallback remain distinct scoring conditions.
-
-`imaging101-deflectometry-v1` explains one refracting-lens case using retained
-notebook camera panels, a separate synthetic phase fixture and analytical sections
-from source parameters. Its [source notice](task-explorer/imaging101-deflectometry/NOTICE.md)
-separates rendered pixels from unavailable raw intensities. `view` selects fixed
-phase controls, initial/saved states and a recorded-loss cursor; `reference` gates
-manufacturer dimensions for the reader. Actual L1–L3 staging exposes that truth.
-The custom score ignores pose, and the generic output contract rejects the full
-truth vector. The planar player performs no ray tracing or optical optimization.
-
-`imaging101-fan-beam-v1` uses native full/short sinograms, the source pixel-driven
-geometry, released Parker weights and three saved images. Its [source notice](task-explorer/imaging101-fan-beam/NOTICE.md)
-preserves signed projection values, pixel coordinates, upstream attribution and
-operator controls. `view` selects exact pixel controls and saved outputs;
-`reference` gates truth before switching to the actual normalized scoring crops.
-The saved loss cursor is an inspection aid, not a fresh optimizer. Actual L1–L3
-staging exposes truth; native crop-normalized and generic full-image metrics
-remain distinct. The shared planar player works without WebGL.
-
-`imaging101-dual-energy-v1` uses paired native count sinograms, supplied spectra
-and attenuation curves, selected saved-ray forward checks and both saved material
-maps. The [source notice](task-explorer/imaging101-dual-energy/NOTICE.md) preserves
-pixel geometry, physical units, approximate calibration and separate MIT notices.
-Its `view` channel selects rays, energy bins, saved domains and scoring controls;
-`reference` gates truth before matched tissue and bone comparisons. Actual staging
-exposes the truth archive at every assistance level. Saved FBP replay and the
-shape-dependent generic scorer do not establish fresh decomposition or a pass.
-
-`imaging101-ptychography-v1` uses native simulated diffraction, exact encoder
-windows, labeled initial-state intensity projections and the saved complex object.
-Its [source notice](task-explorer/imaging101-ptychography/NOTICE.md) preserves pixel
-geometry, phase scales and original attribution. `view` selects source scans,
-saved views or controls; `reference` reveals synthetic truth only in its chapter.
-Actual released staging exposes that truth at every assistance level. Generic
-magnitude scoring and native phase scoring remain separate; no fresh inverse or
-benchmark pass is implied.
-
-`imaging101-nlos-v1` uses exact confocal histograms, calibration shifts and
-Stolt-map probes with the released saved-volume projections. The
-[source notice](task-explorer/imaging101-nlos/NOTICE.md) retains Stanford data
-terms, source coordinates, native-pixel display transforms and the identical
-baseline/reference boundary. Its `view` channel selects measured points,
-frequency samples, projection axes and scoring controls; `reference` reveals
-the baseline only in its chapter. Small operator checks and saved-output replay
-do not establish a fresh full-size reconstruction or independent scene truth.
-
-The operation library preserves the original `ours` route pilot and adds explicit
-spatial and planar stories. [The candidate map](EXPLAINER-CANDIDATES.md) and
-[per-entry ledger](EXPLAINER-LEDGER.json) use all **205 entries** as the denominator.
-A bound story is not automatically accepted; unresolved entries remain visible.
+The Workbench renders group-owned stories. The [review ledger](EXPLAINER-LEDGER.json)
+preserves dated acceptance receipts cited by research records. It is frozen
+at campaign closeout and does not select work. Refer to revision `d4adcf97`
+for the original production workflow, scope and source-specific decisions.
 
 ## Owners
 
 - Internal canonical scripts live in `groups/<group>/presentation/stories/`.
-  External task scripts live beside their briefs in
-  `presentation/external-tasks/stories/`. Scripts own captions, narration, scope,
+  Scripts own captions, narration, scope,
   sequencing and integer frame timing. Scientific briefs/protocols remain authoritative.
 - `explainers/stories.py` retains the v1 route parser and adds closed v2 models
   discriminated by recipe. Frontmatter and fenced beats are parsed once; only
@@ -125,11 +19,10 @@ A bound story is not automatically accepted; unresolved entries remain visible.
 - Python presentation contracts still generate browser DTOs. Bindings are explicit
   `illustration.story_id` values, including nested WSI collections.
 - [The retained pack index](assets/teaching-prefabs.json) references the existing
-  route owner, seven selected mathematical fixture packs and the existing anatomy
+  route owner, selected mathematical fixture packs and the existing anatomy
   owner. Topology checks the original route hash; anatomy checks its common source
   case/frame and exact parts/notices. Explicit source-reference packs require a
-  recipe-specific reader-only reveal; they are not solver inputs. Public input/contract
-  packs declare `no-reference-assets` and reject reference-role assets.
+  recipe-specific reader-only reveal. Evaluator references stay separate from solver inputs.
 - `story-timeline.ts` returns an immutable, recipe-discriminated absolute state.
   `use-scene-player.ts` owns the single clock, seek, visibility, reduced motion and
   cleanup for both spatial and planar content.
@@ -166,7 +59,6 @@ A bound story is not automatically accepted; unresolved entries remain visible.
 | Aneurysm localization | Full native MRA, discrete slabs and sections, returned point, weak-region matching, reference miss and source-assisted negative |
 | CT organ segmentation | Ten independent binary masks; native CT, saved polygon interpolation, image-conditioned tool candidates, explicit private-reference reveals and organ-balanced comparisons |
 | Named landmarks | Actual CT/MRI sections, native-to-world conversion, saved point/status outputs, private reference reveal, wrong-level detections and visible-target denominators |
-| CT/MRI | Separate Radon/FFT measurements and image outputs; toy vs task dimensions/assistance explicit |
 
 V2 multiscale stories require `operation: coordinate-navigation`, `supplied-patches`
 or `annotation-coverage`; topology requires `ordered-path` or `edge-inventory`.
@@ -272,102 +164,10 @@ contacts and selected parent attachments. No new inference or agent trial is imp
 
 `hubmap-inventory-v1` uses the [retained PAS slide and polygons](task-explorer/hubmap-inventory/NOTICE.md) to explain the proposed contour/area inventory separately from historical point-only pilots. `view` controls a teaching viewport, worked arithmetic or row progression; `reference` gates source polygons, counts and reference-derived measurements. Native level-0 extents preserve physical aspect, local coordinates return through explicit crop origins, and area uses squared OME pixel spacing. Optional cortex/medulla helpers are a distinct condition. The crop is reference-selected and the duplicate example constructed; neither is agent-search evidence.
 
-### Draft a canonical story
 
-`named-landmarks-v1` uses [retained native sections](task-explorer/named-landmarks/NOTICE.md)
-from PDDCA, AFIDs and VerSe. Closed scene cuts separate source inputs, coordinate
-conversion, teaching navigation, saved outputs, private references and comparisons.
-`view` selects acquired sections or discrete score thresholds; `output` and
-`reference` reveal separate records. Diagnostic sections are reader-selected, not
-supplied hints or an agent trajectory. Physical aspect, native directions, signed
-plane offsets and equal-scale full/crop views preserve three-dimensional meaning
-without requiring WebGL. MRI atlas assistance, unrecovered runtime atlas bytes,
-reference uncertainty and all-visible-target denominators remain explicit.
-
-```sh
-uv run med story recipes
-uv run med story new ENTRY STORY_ID --recipe RECIPE --preview
-uv run med story new ENTRY STORY_ID --recipe RECIPE
-uv run med story check groups/GROUP/presentation/stories/drafts/STORY_ID.story.md
-```
-
-Drafting resolves the entry's leaf catalogue and creates an unbound file in its
-owner's `stories/drafts/`. Replace all `[[AUTHOR:...]]` fields and check the finished
-story before moving it to `stories/` and explicitly setting `illustration.story_id`
-in the owning catalogue. Drafts are excluded from normal story discovery; unfinished
-authoring fields fail compilation. Inverse drafts also require explicit
-`--acquisition ct-parallel` or `--acquisition mri-cartesian`. The retained v1 route
-pilot remains supported but is not a new-draft template.
-Multiscale and topology drafts require `--operation` from the values above.
-Correspondence drafts include an explicit false flag on each beat; author the
-deformation chapter deliberately. `med story recipes` lists each recipe's choices.
-
-### Review a selected batch
-
-```sh
-# After the current frontend build; new only prepares a pinned batch.
-uv run med story batch new tb3-oblique-pose wsi-hiesd-map --output .local/explainers/NEW-BATCH
-uv run med story batch run .local/explainers/NEW-BATCH
-uv run med story batch check .local/explainers/NEW-BATCH --decode
-```
-
-`new --stills-only` prepares a batch without video encoding. `run` invokes the
-existing exporter, stops on the first failure and retains execution logs. It needs
-the same approved browser execution boundary as individual exports. An attempted
-batch is never retried in place. Source changes stop the batch; create a fresh
-destination after rebuilding. `check` verifies required output hashes and one
-source/frontend snapshot against current sources; it is not an offline historical
-verifier. Its schema-1 receipt reader validates consumed fields and safe leaf
-filenames while preserving additional producer metadata. Invalid counts, hashes,
-links, missing files and recorded errors remain failures. `--decode` additionally checks full MP4 decoding,
-dimensions, frame counts and fps. These operations never mark visual acceptance.
-The generated `review.html` links interactive outputs, source captions, receipts
-and representative frames; record actual inspection and limits separately.
-
-Use the existing environments and exporter. Generated media, review frames and
-receipts stay in fresh local destinations; nothing here launches tasks or publishes.
-
-```sh
-UV_CACHE_DIR=/tmp/tb3-uv-cache npm run frontend:build
-npm run media -- --story=topology-path --output=.local/explainers/NEW-STILLS --stills-only
-npm run media -- --story=topology-path --output=.local/explainers/NEW-VIDEO
-```
-
-Each export contains interactive single-file HTML, the canonical script and plan,
-first/chapter/poster frames, VTT/SRT, transcript and a receipt. Full export adds
-silent H.264 MP4 at the script's fps. V1 retains `route-unfold.mp4`; v2 filenames use
-story IDs. The capture bridge exists only in the dedicated export entry.
-
-Capture seeks the exact integer frame and waits for React commit, fonts, HTML and
-SVG image decoding before screenshotting the complete 1280×720 root. Capture uses
-the verified viewport rectangle and rejects any frame or root-bound change across
-the screenshot; it does not require the interactive animation clock to advance. Receipts pin
-source/asset/frontend/lock hashes, dirty files, OS, browser, renderer and outputs.
-These are local rendering receipts, not scientific evidence or cross-GPU equality.
-
-Renderer inputs exclude narrative stories. Selected plans pin their exact story,
-source locators, pack dependencies and compiler implementation/runtime lock files.
-`med story export-context` reads checked frontend/exporter fingerprints and the
-Python runtime version without capture. Individual exports and batches reject
-source drift; failed captures retain their receipt and errors in the fresh folder.
-Story dependencies use `storage.inside`: workspace-relative paths without parent
-segments or symlinks. Pack files are relative to their manifest directory. All
-13 original stories passed this policy before migration; historical task/import
-digest encodings and the standalone reproduction runner are unchanged.
-
-`presentation/tooling/review-samples.mts` selects frame 0 and each beat's
-`endFrame - 1`, deduplicating within a beat; explicit motion review can add
-midpoints. Canonical exports retain `first.png`, chapter PNGs and `poster.png`,
-and generate `review.html` from those same captures. Receipt samples identify the
-export surface, story/source/plan, beat, phase, requested and committed frame,
-renderer and viewport. Standalone canonical exports have no entry scope: their
-images cannot establish correctness of every catalogue binding.
-
-Explorer review remains a UX capture at chapter starts, with its entry scope and
-surface labeled separately. It never gains the export bridge. Saved inventory
-replay keeps original bytes/errors and labels missing frame metadata as unknown.
-Explorer plan fingerprints use the serialized embedded payload; export plan
-fingerprints use the exact `plan.json` bytes.
+Build the frontend with `npm run frontend:build`, then use
+`med story build route-unfold-teaching-v1 --output FRESH-DIR` for an individual
+reader. The [media guide](tours/TOOL.md) covers optional capture.
 
 ## Checks and visual acceptance
 
@@ -377,25 +177,15 @@ node tests/scene_player.cjs
 node tests/explanation_story.cjs
 node tests/explanation_expansion.cjs
 .venv-br030/bin/python tests/expansion_fixture_numerics.py -v
-node tests/explanation_expansion_browser.cjs REVIEW-DIR EXPLORER-HTML
 node tests/explanation_story_browser.cjs ROUTE-EXPORT-DIR EXPLORER-HTML
 make presentation-check
 make check PYTHON=python3.12
 ```
 
-Browser commands use the disposable repository harness outside the restricted
-macOS command sandbox. The expansion matrix exercises actual `file://` pages,
-English and Chinese-source fallback, first/decisive/ending frames, narrow screens,
-no-GPU mode, repeated seeks and navigation. Exact sampled states are required.
-The composed DOM must match exactly on repeated seeks. A documented raster allowance
-covers at most 2,048 of 921,600 pixels differing by one channel level at Chromium
-SVG antialias/translucent-fill edges. V1 retains its existing 16-pixel / 8-level
-raster allowance; displaced content is a failure.
 
-Inspect the resulting scenes in addition to tests. Keep per-entry observations,
-before/after frames, source boundaries and unresolved dependencies in the ledger
-and local acceptance report. A legacy diagram or passing build is not migration
-completion. Do not remove scientific conditions or frozen outcomes for uniformity.
+Use the disposable browser harness for the retained catalogue and native readers.
+Keep observations and material limitations with the owning research group.
+A build checks presentation behavior only.
 
 `tiger-context-v1` uses the [retained TIGER ROIs](task-explorer/tiger-context/NOTICE.md) to explain source tissue masks, merged cell centers, boundary attribution, ROI-to-slide transforms and calibrated compartment densities. The `reference` channel gates masks, points and derived measurements; `view` controls explicit worked arithmetic or a constructed boundary displacement. Proposed cells/regions/summary files remain separate from retained point-only pilots. Code 0 is excluded, absent area is unavailable, and codes 2+6 pool counts and areas. Fixed cell-marker boxes are not nuclear outlines. No new model result is produced.
 
@@ -451,43 +241,3 @@ reveal/reset in the shared planar player without WebGL.
 `localized-ct-v1` explains supplied-location candidate judgment using [native retained views](task-explorer/localized-ct/NOTICE.md). Its `view` channel selects discrete axial, orthogonal and serial planes, while `output` and `reference` keep saved judgments and private source labels separate. Supplied points remain fixed in 3D; native affine directions, physical aspect and signed plane offsets distinguish off-plane projection from point containment. Four saved JPEG montages reconstruct exactly. The decision-first contract, empty output, reference disagreement, verifier consistency gap and clinical-report context gap remain distinct. This planar recipe works without WebGL and implies no new trial or clinical adjudication.
 
 `mri-importer-v1` uses [retained synthetic frame records](task-explorer/mri-importer/NOTICE.md) to separate storage order, descriptor ordinals, actual acquisition labels and physical LPS coordinates. Closed scene cuts retain the original task and saved-code replay. `view` visits each actual frame or physical corner discretely; `output` reveals replayed public results and `reference` reveals private aggregate grades. Numerical tiles are exact source samples; projected geometry is labelled as a diagram. The no-GPU view uses the same SVG/DOM data. No new model execution or clinical DICOM conformance claim is implied.
-
-`bcer-workflow-v1` uses [native PI-CAI MRI and public BCER contracts](task-explorer/bcer-workflow/NOTICE.md). Eight closed scenes trace modality names, physical-header coordinates, the exact eight-node template, four artifact keys and five nonclinical validator fixtures. Its single `view` channel selects discrete source points, nodes, artifacts or fixtures. Base stage success, ten-part TCR and five artifact invariants remain independent; a source documentation discrepancy is explicit. No patient mask or private reference is supplied, so this source-derived pack uses `no-reference-assets`. Synthetic grids are separate from native MRI. The planar recipe works without WebGL and implies no medical tool, model or controller run.
-
-`rex-topcow-v1` uses [native TopCoW CTA](task-explorer/rex-topcow/NOTICE.md) to
-explain the pinned ReX-MLE preparation, 13 vessel IDs, CSV/NIfTI submission and
-nine-measure ranking. `view` selects native planes, public label names or actual
-nonclinical fixtures; `reference` gates case 012's held-out source mask and
-annotation-derived crop. The complete-release filename replay puts this upstream
-training example in the ReX test subset. Magnification preserves source pixels;
-the crop is a reader aid, not solver assistance. Five toy arrays distinguish class
-Dice, binary clDice, B0 and simplified presence/IoU topology. Eight selected metrics,
-a geometry fragment and a rank tie were reproduced; HD95 and the full grader were
-not executed. The planar recipe requires no WebGL and implies no model run.
-
-`imaging101-cars-v1` plots [exact CARS spectral arrays](task-explorer/imaging101-cars/NOTICE.md),
-fixed forward proposals and saved-fit residuals. Eight explicit scenes separate
-input units, L1–L3 staging, forward operations, retained fit, reader reference,
-scoring paths, array shapes and limitations. `view` advances discrete conditions;
-`reference` reveals the clean curve halfway through its chapter and resets hidden.
-This display boundary is not solver privacy: audited staging copies ground truth.
-No inverse solve or agent result is produced; missing thresholds remain unresolved.
-
-
-`healthagentbench-ct-findings-v1` explains the pinned CT requested-label contract with an empty input socket and three hypothetical comparison controls. Report-phrase-derived labels, alias/parser behavior and all-match binary reward remain distinct from diagnosis. The [source notice](task-explorer/healthagentbench/NOTICE.md) records the exact CT-RATE gap. No patient labels, gold, prediction or score are shown.
-
-`radagent-report-v1` exposes the pinned nine-area checklist and tool-action contract without a CT, specialist trace or generated report. The prompt/tool-description draft-order conflict, minimal versus full scenario reference handling, optional reward and separate offline metrics remain explicit. The [source notice](task-explorer/radagent/NOTICE.md) retains the acquisition boundary; checklist selection resets on leaving its scene.
-
-`healthagentbench-tumor-tiles-v1` maps an authored blank 28 by 25 grid to verified native extents, including the half-height final row. Its cursor is unclassified. The [source notice](task-explorer/healthagentbench-tumor-tiles/NOTICE.md) preserves local recovery and unresolved image-reuse terms; no WSI pixels enter the portable pack. Required output, private mask-derived tile set and F1 rule stay separate, with no prediction or score.
-
-`healthagentbench-cxr-correction-v1` uses two abstract existing-clause slots to explain evidence review and keep/correct/remove choices. No new finding action, patient sentence or judge output exists. The [source notice](task-explorer/healthagentbench-cxr-correction/NOTICE.md) identifies missing credentialed report/JPG inputs. FINDINGS-only output, default five calls/absolute three votes, infrastructure errors and the unpinned judge source remain explicit. All four Interpretation A recipes are planar and use the same source-labeled DOM controls without WebGL.
-
-
-## Restoration reader migration
-
-CT-ORG, MRI-SR, MSD Pancreas and TotalSegmentator restoration share the new
-Guided reader and selected packaging. Their original canonical story plans,
-source records and historical review receipts remain authoritative. Reader-only
-controls reset on backward/chapter seeks, reset, and canonical capture. The
-[framework record](../docs/explainer-framework.md#first-vertical-slice) documents
-the three comparison layouts, new ownership and temporary legacy adapters.

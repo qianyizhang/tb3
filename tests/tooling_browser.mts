@@ -31,12 +31,12 @@ export async function checkReview(browser: Browser, site: string, reports: strin
   assert.ok(nativeView?.family === 'native-trace');
   // Exercise a portable copy without local native assets, even on a provisioned host.
   nativeView.payload = null;
-  // Reporting entries now have canonical stories; trial matching deliberately
-  // retains the static input/output illustration outside the core scope.
+  // Exercise the static WSI fallback with its story unbound in this fixture only.
   const staticEntry = data.entries.find(
-    (entry) => entry.illustration?.kind === 'trials' && !entry.illustration.story_id,
+    (entry) => entry !== planar && entry.illustration?.subject === 'wsi',
   );
-  assert.ok(planar && spatial && staticEntry, 'Expected representative production views');
+  assert.ok(planar && spatial && staticEntry?.illustration, 'Expected representative views');
+  delete staticEntry.illustration.story_id;
   data.entries = [spatial, planar, staticEntry, native];
   const input = join(output, 'input.html');
   writeFileSync(

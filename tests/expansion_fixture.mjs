@@ -205,33 +205,3 @@ export * from '../presentation/frontend/task-visuals/dental-v3';
 export * from '../presentation/frontend/task-visuals/segmentation-calibration';
 
 export * from '../presentation/frontend/task-visuals/aneurysm';
-
-export * from '../presentation/frontend/task-visuals/abra-annotation';
-
-export * from '../presentation/frontend/task-visuals/bcer-workflow';
-
-export * from '../presentation/frontend/task-visuals/automed-multiorgan';
-
-export * from '../presentation/frontend/task-visuals/rex-topcow';
-
-export * from '../presentation/frontend/task-visuals/imaging101-cars';
-
-export * from '../presentation/frontend/task-visuals/imaging101-nlos';
-
-export * from '../presentation/frontend/task-visuals/imaging101-ptychography';
-
-export * from '../presentation/frontend/task-visuals/imaging101-dual-energy';
-
-export * from '../presentation/frontend/task-visuals/imaging101-fan-beam';
-
-export * from '../presentation/frontend/task-visuals/imaging101-deflectometry';
-
-export * from '../presentation/frontend/task-visuals/imaging101-dti';
-
-export * from '../presentation/frontend/task-visuals/imaging101-eht-uq';
-
-export * from '../presentation/frontend/task-visuals/imaging101-eht-dynamic';
-
-export * from '../presentation/frontend/task-visuals/imaging101-eht-features-dynamic';
-
-export * from '../presentation/frontend/task-visuals/imaging101-eht-original';

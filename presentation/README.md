@@ -49,13 +49,9 @@ local; static figures remain in Git. The old interview is recoverable through
 ## Task Briefs and task navigation
 
 The [Task Brief rulebook](task-explorer/RULEBOOK.md) defines compact explanations
-with explicit assistance and input-first visuals. The source survey lives under
-`presentation/external-tasks/`; internal briefs stay with groups.
-The [sample-render receipt](external-tasks/samples.json) identifies the renderer
-used for the retained survey samples. Use the [maintained render script](external-tasks/render_samples.py)
-for new renders.
+with explicit assistance and input-first visuals. Groups own the briefs.
 The [task taxonomy](../docs/task-taxonomy.md) separates capabilities, research
-roles and ownership. The root catalogue composes group catalogues and the survey;
+roles and ownership. The root catalogue composes group catalogues and
 it offers capability and repository views plus a supporting-research filter.
 Build the standalone explorer with `med brief build`, check it with
 `med brief check`, or scaffold a proposed brief with `med brief new --help`.
@@ -65,7 +61,22 @@ The explorer also has [dataset learning pages](../datasets/README.md): a searcha
 source index, selected sample provenance, input/reference explanations and links
 back to the tasks. Dataset pages are included in standalone and integrated builds.
 
-## Explainer completion scope
+## External research index
 
-Start with `med explainer queue` and the [scoped workflow](EXPLAINER-WORKFLOW.md)
-for selection, dependency resolution, worker ownership and review collection.
+Filter [tasks.csv](external-tasks/tasks.csv) by modality, category or agent work.
+Join `brief_id` to [sources.csv](external-tasks/sources.csv) to find the original
+contract, revision, conditions and case links. For example, `healthagentbench`
+groups ten chest CT inventory items under one task definition. Use
+`repository_id` and `source_id` together for the source key. Import IDs as text.
+
+The 2026-09-21 survey covers seven repositories. The 159 summaries and 284
+source items describe upstream definitions, cases and release variants. They
+do not count agent runs or grant dataset access. Check the cited source before
+reuse. The TB3 paths resolve at each row's `tb3_revision`. The last full
+presentation before retirement is available at `d4adcf97`.
+
+The index has no player or build dependency. The [original sample receipt](external-tasks/samples.json)
+stays at its pinned path for dataset ownership checks, previews and provenance.
+The [ReX split audit](external-tasks/sources/rex-topcow-audit.json) supports
+the [TopCoW record](../datasets/topcow.json) for case 012.
+[Group walkthroughs](EXPLAINERS.md) remain available in the Workbench.

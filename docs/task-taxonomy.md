@@ -92,10 +92,9 @@ role, experiment assessment and whether an executable package is available.
 ## Authoring and checks
 
 The [root collection](../presentation/task-explorer/catalog.json) composes
-`groups/*/presentation/catalog.json` and the external source-survey collection.
+`groups/*/presentation/catalog.json`.
 Each group owns its internal briefs, classification and scoped experiment links.
-The external collection owns imported definitions; its inventory retains source
-IDs, revisions, case links and release/condition differences.
+The separate [research index](../presentation/README.md#external-research-index) retains external definitions, source IDs, revisions, case links and conditions.
 
 ```sh
 med brief new named-target --title "Locate a named target" \

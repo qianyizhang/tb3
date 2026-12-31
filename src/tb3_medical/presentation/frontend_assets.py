@@ -17,7 +17,6 @@ Entry = Literal[
     "explorer",
     "overview",
     "explainer-export",
-    "restoration-export",
     "native-trace-export",
     "explorer-served",
     "showcase",
@@ -26,26 +25,17 @@ ENTRIES: tuple[Entry, ...] = (
     "explorer",
     "overview",
     "explainer-export",
-    "restoration-export",
     "native-trace-export",
     "explorer-served",
     "showcase",
 )
-# Retained for schema-1 batch snapshots. Do not reinterpret historical inventories.
-BUILD_INPUTS = (
+SHARED_INPUTS = (
     "package.json",
     "package-lock.json",
     "tsconfig.json",
     "tsconfig.tooling.json",
     "scripts/build_frontend.mts",
     "presentation/tooling/python.mts",
-    "src/tb3_medical/frontend.py",
-    "src/tb3_medical/presentation_contracts.py",
-    "presentation/assets/teaching-prefabs.json",
-    "presentation/task-explorer/assets/Apache-2.0.txt",
-)
-SHARED_INPUTS = (
-    *BUILD_INPUTS[:6],
     "src/tb3_medical/presentation/frontend.py",
     "src/tb3_medical/presentation/contracts.py",
     "src/tb3_medical/presentation/frontend_assets.py",

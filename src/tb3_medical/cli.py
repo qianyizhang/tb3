@@ -384,8 +384,6 @@ def main(argv: Sequence[str] | None = None) -> int:
                     args.analysis_kind,
                     args.targets,
                 )
-        elif command == "explainer":
-            result = explainers_cli.explainer(root, args)
         elif command == "story":
             result = explainers_cli.story(root, args)
         elif command == "new":
@@ -509,8 +507,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             raise MedicalError(f"Unknown command: {command}")
         print(json.dumps(result, indent=2, allow_nan=False))
-        if command == "story" and isinstance(result, dict) and result.get("ok") is False:
-            return 1
         if (
             command in {"run", "batch"}
             and isinstance(result, dict)

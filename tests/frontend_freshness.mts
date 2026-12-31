@@ -88,7 +88,7 @@ test('real build scopes freshness, preserves evidence, and rejects incomplete pu
     `,
     );
     write('presentation/frontend/explainer-export.tsx', 'import "./explorer";');
-    for (const entry of ['overview', 'restoration-export', 'native-trace-export', 'showcase'])
+    for (const entry of ['overview', 'native-trace-export', 'showcase'])
       write(
         `presentation/frontend/${entry}.tsx`,
         'import {shared} from "./shared"; console.log(shared);',
@@ -108,13 +108,13 @@ test('real build scopes freshness, preserves evidence, and rejects incomplete pu
       const original = read(name);
       write(name, original + '\nchanged');
       assert.throws(() => check('explorer'), /missing or stale/);
-      check('restoration-export');
+      check('native-trace-export');
       write(name, original);
     }
     const shared = 'presentation/frontend/shared.ts';
     write(shared, 'export const shared = 2;');
     assert.throws(() => check('overview'), /missing or stale/);
-    assert.throws(() => check('restoration-export'), /missing or stale/);
+    assert.throws(() => check('native-trace-export'), /missing or stale/);
     write(shared, 'export const shared = 1;');
     for (const directory of ['images', 'empty']) {
       const name = `presentation/task-explorer/${directory}/new.json`;
@@ -125,12 +125,11 @@ test('real build scopes freshness, preserves evidence, and rejects incomplete pu
     }
     write('presentation/frontend/unimported.ts', 'export const unused = 2;');
     write('presentation/task-explorer/pack/source.json', '{"source":2}');
-    for (const entry of ['overview', 'restoration-export', 'native-trace-export', 'showcase'])
-      check(entry);
+    for (const entry of ['overview', 'native-trace-export', 'showcase']) check(entry);
     build();
     const rebuilt = receipt();
     assert.notDeepEqual(rebuilt.entries.explorer, first.entries.explorer);
-    for (const entry of ['overview', 'restoration-export', 'native-trace-export', 'showcase'])
+    for (const entry of ['overview', 'native-trace-export', 'showcase'])
       assert.deepEqual(
         rebuilt.entries[entry],
         first.entries[entry],

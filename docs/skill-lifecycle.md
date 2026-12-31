@@ -23,7 +23,7 @@ question and protocol; `author-task-brief` explains the task;
 `explain-medical-evidence` interprets retained results.
 [Build Medical Report](../skills/build-medical-report/SKILL.md) turns reviewed
 single-exam or longitudinal evidence into a private offline comparison with
-time and token costs. `author-task-story` creates canonical interactive explanations.
+time and token costs.
 [Babysit](../.codex/skills/babysit/SKILL.md)
 handles authorized pickup, monitoring and resumption of an existing TB3 job.
 
@@ -42,9 +42,11 @@ The evidence skill has maintenance review cases. Packaging checks and case
 definitions alone establish packaging and documented expectations. New agent
 evaluations need their own execution scope and receipts.
 
+The story production campaign and its `author-task-story` skill retired after the original review. The last source is at `d4adcf97`.
+
 The retired `complete-explainers`, `govern-artifacts` and `video-explainer` skill
 trees and their feedback ledgers are recoverable from Git at `6286327f`. Use the
-[explainer workflow](../presentation/EXPLAINER-WORKFLOW.md),
+[retained story guide](../presentation/EXPLAINERS.md),
 [artifact retention guide](artifact-retention.md), or
 [video guide](../presentation/tours/TOOL.md#video-from-an-established-explanation)
 for current operations.
