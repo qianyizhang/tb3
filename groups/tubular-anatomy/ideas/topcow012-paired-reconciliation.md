@@ -186,3 +186,22 @@ Reopen disputed attachments for source-blinded reader tracing, especially at
 the skull base, paired branch origins, low-contrast fragments and vertebral edge.
 The [recipe](../methods/topcow012/README.md#replay-the-v2-attachment-review)
 records the exact decisions and output identity. No clinical adjudication.
+
+### Arterial identity versus venous contact
+
+The v2 test compared arterial parents and preserved published foreground.
+It did not determine vessel type independently. The [TB56 protocol](https://topbrain2026.grand-challenge.org/tb56-seg-track/)
+provides venous and sinus classes 37–48 on CTA only. Case 012 has all 12 in
+one 154,050-voxel face-connected component, with nine additional voxels.
+None of 967 cumulative CTA additions touches a labeled vein even diagonally.
+Blank-only edits preclude direct overlap. Missing venous labels remain possible.
+
+With 16 landmarks, none of 1,053 cumulative MRA additions projects onto a
+CTA venous label. With ten anterior landmarks, 25 of 421 samples on branch
+57 hit the right basal vein. That fit also loses all 1,791 matching samples
+among 2,681 nearby published right PCA P1/P2 voxels. In the original CTA
+box the seed reaches right PCA at threshold 261 versus 78 for right basal
+vein. Favor an arterial attachment provisionally. Reopen with independent
+tracing of both arterial origins and possible drainage routes. No change
+to masks or scores. The native comparison and undirected contact counts
+are in `.artifacts/cow-refine-v2/venous-audit/`.
